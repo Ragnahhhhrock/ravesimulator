@@ -24,3 +24,14 @@ Times are camera-tape time (minutes:seconds into each tape), not Perth clock tim
 - No published tracklist exists. Track starts in `dist/tracklist.js` are estimates from audio analysis.
 - The technician conversation speaker, Rob Fender's appearance and the grey-shirt dancer at tape 4 06:40 need a firsthand check.
 - The direct Vimeo recording and the YouTube camera reference could not be opened from the build environment, so the camera-to-direct-audio drift has not been measured.
+
+## Lights-on pass (tape 7, house lights)
+
+| Tape time | Seen | In the scene |
+| --- | --- | --- |
+| 02:30 to 03:10 | Rows of ceiling downlights, red upper walls, haze | Downlight grid lit with the house lights |
+| 03:15 to 06:40 | Three open steel-frame dance boxes in a line towards the rear bar, about chest high, dark square decks, bottles piled underneath | Three boxes with dancers; positions estimated |
+| 06:20 to 06:40 | Parquet floor with a grey carpet border and a low dark red side wall | Already modelled |
+| 06:40 to 07:00 | Black PA stacks and road cases by the stage | PA stacks modelled; road cases not yet |
+
+Stage banner: tape 2 05:00 and tape 4 27:45 show a fluoro mandala cloth. No lettering is readable.

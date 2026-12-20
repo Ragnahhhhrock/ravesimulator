@@ -270,17 +270,22 @@ for(let i=0;i<6;i++){
  box(brick,x,.31,9.26,3.02,.62,.23);box(coping,x,.645,9.26,3.02,.05,.25);
  for(let flip of [false,true])signage.push({panel:brickCanvas,x,y:.31,z:9.26+(flip?-.118:.118),w:3.02,h:.62,flip})
 }
-// Two raised dance boxes on the open floor (Mal). The lights-on footage on tape 7 from about
-// 03:15 shows them as open steel frames, roughly waist high, with a black square deck and
-// cross braces. Their floor positions are estimates.
-const danceBoxes=[[-3.2,6.4],[3.2,4.6]];
-{const deck=mat(0x15141a,.7),steel2=mat(0x2c2c33,.45,.5);
+// Raised dance boxes on the open floor (Mal). The lights-on footage on tape 7 from about
+// 03:15 shows three in a line towards the rear bar: open steel frames about chest high with
+// a dark square deck and cross braces, and empty water bottles piled underneath by the end.
+// Their exact floor positions are estimates.
+const danceBoxes=[[-1.4,2.6],[0,5.0],[1.4,7.3]],houseOnly=[];
+{const deck=mat(0x16201f,.7),steel2=mat(0x2c2c33,.45,.5),bottle=mat(0xa9c4dc,.35,.1),H=1.2;
 for(let [x,z] of danceBoxes){
- box(deck,x,1.0,z,1.25,.06,1.25);
- for(let sx of [-1,1])for(let sz of [-1,1])box(steel2,x+sx*.59,.485,z+sz*.59,.045,.97,.045);
- for(let sgn of [-1,1]){box(steel2,x,.94,z+sgn*.59,1.2,.04,.04);box(steel2,x+sgn*.59,.94,z,.04,.04,1.2);box(steel2,x,.12,z+sgn*.59,1.2,.035,.035);box(steel2,x+sgn*.59,.12,z,.035,.035,1.2);
-  let a=box(steel2,x,.53,z+sgn*.59,1.44,.025,.025);a.rotation.z=sgn*.6;let b=box(steel2,x+sgn*.59,.53,z,.025,.025,1.44);b.rotation.x=sgn*.6}
+ box(deck,x,H,z,1.25,.06,1.25);
+ for(let sx of [-1,1])for(let sz of [-1,1])box(steel2,x+sx*.59,H/2-.015,z+sz*.59,.045,H-.03,.045);
+ for(let sgn of [-1,1]){box(steel2,x,H-.06,z+sgn*.59,1.2,.04,.04);box(steel2,x+sgn*.59,H-.06,z,.04,.04,1.2);box(steel2,x,.12,z+sgn*.59,1.2,.035,.035);box(steel2,x+sgn*.59,.12,z,.035,.035,1.2);
+  let a=box(steel2,x,H/2+.03,z+sgn*.59,1.52,.025,.025);a.rotation.z=sgn*.72;let b=box(steel2,x+sgn*.59,H/2+.03,z,.025,.025,1.52);b.rotation.x=sgn*.72}
+ for(let k=0;k<26;k++){let a=k*2.4,r=.12+.42*((k*37)%10)/10,o=box(bottle,x+Math.cos(a)*r,.04+(k%3)*.03,z+Math.sin(a)*r,.07,.07,.21);o.rotation.y=k*1.7;houseOnly.push(o)}
 }}
+// Rows of ceiling downlights, seen once the house lights come up on tape 7.
+const downMat=new THREE.MeshBasicMaterial({color:0x2c2a30});
+for(let x=-7.5;x<8;x+=3)for(let z=-7;z<12;z+=3){box(downMat,x,5.27,z,.24,.03,.24);houseOnly.push(glow(x,5.2,z,0xffe9cf,1.5,.55))}
 // One brick wide, with a single rail along the top (Mal, who stood on it).
 for(let z of [9.26]){
  tube(0,1.03,z,18.1,.032,true);
@@ -661,7 +666,7 @@ for(let [i,x] of [-4.25,-2.64,-1.04,1.03,2.48,4.21,-3.3,-1.82,.35,1.83,3.59].ent
  add(x,i<6?-10.63:-11.96,'guestStage',{shirt:[0x221833,0xf5efe2,0x4b576c,0x17182a,0x303644,0xa9abae,0xd5d2c9,0xfcbe3f,0xeeeeef,0x583438,0x292433][i],pants:mal?0x42689f:pick(trousers),skin:mal?0xe7ba97:pick(skins),ang:Math.PI+range(-.48,.48),style:mal?1:i%5,scale:mal?1:.89+rand()*.15,hair:mal?0x56382a:pick(hairColors),number:i,mal})
 }
 // 0 MC Preecha: red shirt, jeans. 1 DJ Kev: white shirt, black jeans. 4 Rob Fender: look unknown.
-for(let [k,[x,z]] of danceBoxes.entries())for(let j=0;j<2;j++)add(x+(j?.3:-.3),z+(j?.18:-.18),'podium',{y:1.03,shirt:[0xf3f1ea,0xd85a9a,0x39a7e0,0x15161b][k*2+j],pants:pick(trousers),ang:Math.PI+range(-.5,.5),style:j,scale:.93+j*.06,number:k*2+j});
+for(let [k,[x,z]] of danceBoxes.entries())for(let j=0;j<2;j++)add(x+(j?.3:-.3),z+(j?.18:-.18),'podium',{y:1.23,shirt:[0xf3f1ea,0xd85a9a,0x39a7e0,0x15161b,0xe9c02a,0x8fd32a][k*2+j],pants:pick(trousers),ang:Math.PI+range(-.5,.5),style:j,scale:.93+j*.06,number:k*2+j});
 add(1.6,-10.42,'chris',{shirt:0x2a2d3a,pants:0x3a4660,hair:0x2a1d18});
 for(let [number,shirt] of [0xf12c26,0xf6f3e8,0x1c2133,0xa6a6b3,0x3b3f4c].entries())add(0,-10.45,'host',{number,shirt,pants:[0x91b7db,0x141418][number]??0x344052,hair:0x211d1e,scale:.995+number*.016});
 for(let j=0;j<17;j++)add(-9.97+(j%2)*.84+Math.sin(j*4)*.09,21.57+j*.55,'line',{number:j,y:0,scale:range(.88,1.02),ang:j%2?.47:-.38});
@@ -1187,7 +1192,7 @@ const clock=new THREE.Clock();let time=0,lastMap=0,lastProjection=-1,animT=0;con
  for(let st of spots){let i=st.i;target.set(Math.sin(t*.36*slow+i*.91)*8.8, .3+Math.sin(t*.18*slow+i*1.4)*1.1,6+Math.cos(t*.24*slow+i)*6);target.sub(st.origin).normalize();st.group.quaternion.setFromUnitVectors(down,target);
  let colors=[0x477aff,0x9666ff,0x8cffe5,0x36ff91,0xffdc98,0xd153ff,0x91bcff,0xe5dfed];let colorIndex=Math.floor(t/(safe?18:12)+i*.9)%colors.length;let co=colors[colorIndex];st.lens.material.color.set(co);st.cone.material.color.set(co);st.tight.material.color.set(co);st.glowSprite.material.color.set(co);let strength=house?0:safe?.065:.07+pulse*.075;st.cone.material.opacity=strength;st.tight.material.opacity=strength*.56;st.glowSprite.material.opacity=house?.07:.32+pulse*.7;let L=17+Math.sin(t*.17*slow+i)*5;st.cone.scale.set(1.29,L,1.29);st.tight.scale.set(.285,L,.285);}
  for(let k=0;k<movingLights.length;k++){let ss=spots[k*4],l=movingLights[k];l.color.copy(ss.lens.material.color);l.target.position.copy(ss.origin).addScaledVector(down.clone().applyQuaternion(ss.group.quaternion),16);l.intensity=house?0:19+pulse*22;}
- projectionMat.color.set(house?0x8b8a9c:0xe2c8ff);if(Math.floor(t*12)!==lastProjection){project(safe?t*.15:t);lastProjection=Math.floor(t*12)}uvMat.color.set(house?0x68528b:0x7c39ff);
+ projectionMat.color.set(house?0x8b8a9c:0xe2c8ff);downMat.color.set(house?0xfff1d8:0x2c2a30);for(const o of houseOnly)o.visible=house;if(Math.floor(t*12)!==lastProjection){project(safe?t*.15:t);lastProjection=Math.floor(t*12)}uvMat.color.set(house?0x68528b:0x7c39ff);
  rig(t,pulse);fillFloor(t);throwLollies(t);animatePeople(t,energy);dustPts.rotation.y=Math.sin(t*.03)*.02;dustPts.visible=!house;
  if(time-lastMap>.055){drawMap();positionClock();lastMap=time}renderer.render(scene,cam);labels.draw();
 }
