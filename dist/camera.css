@@ -1,0 +1,49 @@
+/* Keep the tape in the left margin, clear of the viewpoint controls. */
+#monitor,#cameraShow{position:absolute;top:143px;left:24px;z-index:4}
+#monitor[hidden],#cameraShow[hidden],#monitor [hidden]{display:none!important}
+#monitor{width:clamp(184px,17vw,256px);background:#100c19ed;border:1px solid #e7deff47;border-radius:9px;overflow:hidden;box-shadow:0 8px 32px #07050e73;backdrop-filter:blur(10px)}
+#cameraPicture{display:block;position:relative;width:100%;padding:0;aspect-ratio:4/3;overflow:hidden;background:#060509;border:0;border-radius:0;cursor:zoom-in}
+#cameraPicture:focus-visible{outline:2px solid var(--lime);outline-offset:-2px}
+#cameraPicture video,#cameraPicture canvas{width:100%;height:100%;display:block;object-fit:contain;pointer-events:none}
+#cameraNotice{display:grid;place-items:center;position:absolute;inset:0;background:#100e19fc;font-size:12px;color:#dfd6ea}
+#cameraApprox{display:block;text-align:center;padding:5px 2px;font-size:11px;color:#ffda9d;background:#342536}
+#camBar{display:flex;align-items:center;gap:3px;padding:4px 5px 4px 10px;height:33px}
+#camBar strong{font-size:10px;text-transform:uppercase;letter-spacing:.12em;flex:1;color:#f5f1fa;white-space:nowrap}
+#camBar strong:before,#cameraShow:before{content:"";display:inline-block;background:var(--lime);width:6px;height:6px;border-radius:50%;margin:0 7px 1px 0}
+#camBar button{padding:4px;display:grid;place-items:center;width:27px;height:26px;background:transparent;border-color:transparent}
+#camBar button:hover,#camBar button:focus-visible{color:var(--lime);border-color:#ffffff55}
+#camBar svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7}
+#camPosition{display:block;font:600 11px/1.2 ui-monospace,monospace;white-space:pre;letter-spacing:.04em;text-align:center;padding:7px 2px;color:#e5dcec}
+#cameraShow{padding:8px 12px;font-size:12px;background:#100c19dc}
+#monitor.large{width:min(460px,calc(100vw - 195px),calc((100dvh - 355px)*1.33));min-width:200px}
+#monitor.large #cameraPicture{cursor:zoom-out}
+#monitor.large #cameraZoom svg{transform:rotate(90deg)}
+#experience:has(#vHost.floating) .map-wrap,#experience:has(#monitor.large:not([hidden])) .map-wrap{display:none}
+#experience #vHost.floating{top:auto;bottom:149px;left:24px;width:202px;z-index:3}
+#experience:has(#vHost.floating) #monitor.large{width:min(390px,42vw);left:245px}
+@media(max-height:715px) and (min-width:801px){
+ #monitor{width:174px}
+ #experience:has(#monitor:not([hidden])) .map-wrap{display:none}
+ #experience #vHost.floating{left:214px;width:167px}
+ #experience:has(#vHost.floating) #monitor.large{left:24px;top:110px}
+ #experience:has(#monitor.large) #vHost.floating{left:auto;right:178px}
+}
+@media(max-width:800px){
+ #monitor,#cameraShow{left:12px;top:103px}
+ #monitor{width:clamp(130px,35vw,178px)}
+ #camBar{height:29px;padding:1px 3px 1px 6px;gap:0}
+ #camBar strong{font-size:9px;letter-spacing:.04em}
+ #camBar button{width:25px}
+ #camPosition{font-size:10px;padding:5px 0}
+ #cameraApprox{font-size:10px}
+ #monitor.large,#experience:has(#vHost.floating) #monitor.large{left:12px;width:min(calc(100vw - 24px),420px,calc((100dvh - 354px)*1.33));min-width:160px}
+ #experience #vHost.floating{left:12px;bottom:167px;width:154px}
+}
+@media(max-height:610px){
+ #monitor,#cameraShow{top:76px;left:12px}
+ #monitor{width:134px}
+ #experience:has(#monitor:not([hidden])) .map-wrap{display:none}
+ #experience #vHost.floating{left:160px;bottom:auto;top:76px;width:141px}
+ #monitor.large,#experience:has(#vHost.floating) #monitor.large{left:12px;top:70px;width:min(54vw,calc((100dvh - 190px)*1.25));min-width:150px}
+}
+.drawer video.audioOnly{height:54px;aspect-ratio:auto}
