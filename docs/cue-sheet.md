@@ -30,7 +30,7 @@ Times are camera-tape time (minutes:seconds into each tape), not Perth clock tim
 | Tape time | Seen | In the scene |
 | --- | --- | --- |
 | 02:30 to 03:10 | Rows of ceiling downlights, red upper walls, haze | Downlight grid lit with the house lights |
-| 03:15 to 06:40 | Three open steel-frame dance boxes in a line towards the rear bar, about chest high, dark square decks, bottles piled underneath | Three boxes with dancers; positions estimated |
+| 05:02, 06:34, 06:49 | Two open steel-frame dance boxes, one behind the other towards the rear bar, about chest high, dark square decks, bottles piled underneath | Two boxes with dancers; location confirmed by Mal from the frames, exact spot estimated |
 | 06:20 to 06:40 | Parquet floor with a grey carpet border and a low dark red side wall | Already modelled |
 | 06:40 to 07:00 | Black PA stacks and road cases by the stage | PA stacks modelled; road cases not yet |
 

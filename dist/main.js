@@ -271,10 +271,10 @@ for(let i=0;i<6;i++){
  for(let flip of [false,true])signage.push({panel:brickCanvas,x,y:.31,z:9.26+(flip?-.118:.118),w:3.02,h:.62,flip})
 }
 // Raised dance boxes on the open floor (Mal). The lights-on footage on tape 7 from about
-// 03:15 shows three in a line towards the rear bar: open steel frames about chest high with
+// 03:15 shows two, one behind the other in line with the rear bar (06:34, 06:49): open steel frames about chest high with
 // a dark square deck and cross braces, and empty water bottles piled underneath by the end.
 // Their exact floor positions are estimates.
-const danceBoxes=[[-1.4,2.6],[0,5.0],[1.4,7.3]],houseOnly=[];
+const danceBoxes=[[.8,3.0],[1.4,6.0]],houseOnly=[];
 {const deck=mat(0x16201f,.7),steel2=mat(0x2c2c33,.45,.5),bottle=mat(0xa9c4dc,.35,.1),H=1.2;
 for(let [x,z] of danceBoxes){
  box(deck,x,H,z,1.25,.06,1.25);
