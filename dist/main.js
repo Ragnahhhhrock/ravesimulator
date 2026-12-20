@@ -411,6 +411,8 @@ allGuests.forEach((p,i)=>{
  if(p.glow)p.glowColor=[0x95ff27,0xff6823,0x45ff85,0xff3939,0xf9ff4c,0x58bdff][i%6];
  p.whistle=!p.glow&&p.z<9&&i%29===4;
  p.offset=(i*1.61803%1)*21;
+ // Five days before Christmas: a few Santa hats, and white dust masks as on tape 1.
+ p.santa=i%43===9;p.mask=!p.santa&&!p.whistle&&i%47===13;
 });
 const sticks=[];
 if(!software)for(const halo of [false,true]){
@@ -608,16 +610,36 @@ function onStage(p){
 const n=people.length;
 const partMaterial=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.83,metalness:0});
 const parts={};function part(name,geo,qty=1,m=partMaterial){let ob=new THREE.InstancedMesh(geo,m,n*qty);ob.instanceMatrix.setUsage(THREE.DynamicDrawUsage);ob.frustumCulled=false;scene.add(ob);parts[name]={ob,qty};return ob}
-part('cord',cylGeo,2);part('whistle',cylGeo);part('cup',cylGeo);part('brush',cylGeo);part('ink',cylGeo,3);part('torso',new THREE.CylinderGeometry(.29,.225,.64,12,2));part('pelvis',sphereGeo);part('head',sphereGeo);part('hair',sphereGeo);part('neck',cylGeo);part('shoulder',sphereGeo,2);part('upperArm',cylGeo,2);part('forearm',cylGeo,2);part('hand',sphereGeo,2);part('thigh',cylGeo,2);part('calf',cylGeo,2);part('shoe',sphereGeo,2);part('nose',sphereGeo);part('eyes',sphereGeo,2);part('glowstick',cylGeo,1,new THREE.MeshBasicMaterial({color:0xffffff}));part('mic',cylGeo,1);part('grille',sphereGeo);part('cap',sphereGeo);part('beard',sphereGeo);part('glasses',sphereGeo,2);part('peak',sphereGeo);
+part('santa',new THREE.ConeGeometry(1,1,10));part('trim',cylGeo);part('pom',sphereGeo);part('mask',sphereGeo);part('cord',cylGeo,2);part('whistle',cylGeo);part('cup',cylGeo);part('brush',cylGeo);part('ink',cylGeo,3);part('torso',new THREE.CylinderGeometry(.29,.225,.64,12,2));part('pelvis',sphereGeo);part('head',sphereGeo);part('hair',sphereGeo);part('neck',cylGeo);part('shoulder',sphereGeo,2);part('upperArm',cylGeo,2);part('forearm',cylGeo,2);part('hand',sphereGeo,2);part('thigh',cylGeo,2);part('calf',cylGeo,2);part('shoe',sphereGeo,2);part('nose',sphereGeo);part('eyes',sphereGeo,2);part('glowstick',cylGeo,1,new THREE.MeshBasicMaterial({color:0xffffff}));part('mic',cylGeo,1);part('grille',sphereGeo);part('cap',sphereGeo);part('beard',sphereGeo);part('glasses',sphereGeo,2);part('peak',sphereGeo);
 const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),V=new THREE.Vector3(),S=new THREE.Vector3(),D=new THREE.Vector3(),col=new THREE.Color();
 function place(name,i,x,y,z,sx,sy,sz,rot,color,sub=0){let {ob,qty}=parts[name];let idx=i*qty+sub;V.set(x,y,z);S.set(sx,sy,sz);M.compose(V,rot,S);ob.setMatrixAt(idx,M);if(color!==undefined){col.set(color);ob.setColorAt(idx,col)}}
 const hiddenQ=new THREE.Quaternion();function hide(name,i,sub=0){place(name,i,0,-100,0,0,0,0,hiddenQ,undefined,sub)}
 const labels=performerLabels($('venue'),cam);
+$('lolliBtn').onclick=()=>{entered=true;$('intro').hidden=true;$('archivePanel').hidden=true;chooseView('high');cam.position.set(3.4,2.75,-4.6);yaw=.42;pitch=-.02;lolliStart=animT+.6;toast('Reconstructed replay · time and thrower unverified')};
 $('labelToggle').onclick=()=>{
  const on=labels.toggle();
  $('labelToggle').setAttribute('aria-pressed',String(on));
  $('labelToggle').textContent=on?'Name labels on':'Name labels off';
 };
+// Reconstructed Chupa Chups throw. The time and thrower are unverified, so it only
+// plays when asked. Paths are closed-form from the replay clock, so pausing and
+// seeking back show the same throw again.
+const lolliN=54,lolliRand=rng(1220),lolliCols=[0xff3b5c,0xffd23a,0x3fd0ff,0x7dff5a,0xff8a2a,0xc95bff];
+const lolliHeads=new THREE.InstancedMesh(sphereGeo,new THREE.MeshStandardMaterial({roughness:.35,emissive:0x1c1c1c}),lolliN),lolliSticks=new THREE.InstancedMesh(cylGeo,new THREE.MeshStandardMaterial({color:0xf6f3ea,roughness:.6}),lolliN);
+const lollies=[];for(let i=0;i<lolliN;i++){lollies.push({delay:Math.floor(i/18)*1.1+lolliRand()*.4,x0:(lolliRand()-.5)*1.8,vx:(lolliRand()-.5)*7.5,vy:2.4+lolliRand()*2.2,vz:3.5+lolliRand()*6,spin:5+lolliRand()*9,axis:new THREE.Vector3(lolliRand()-.5,lolliRand()-.5,lolliRand()-.5).normalize(),catchY:1.5+lolliRand()*.5});lolliHeads.setColorAt(i,new THREE.Color(lolliCols[i%lolliCols.length]))}
+for(const m of [lolliHeads,lolliSticks]){m.frustumCulled=false;m.visible=false;scene.add(m)}
+let lolliStart=null,lolliLive=false;const lolliObj=new THREE.Object3D();
+function throwLollies(t){
+ const u0=lolliStart===null?-1:t-lolliStart;lolliLive=u0>=0&&u0<6.5;
+ lolliHeads.visible=lolliSticks.visible=lolliLive;if(!lolliLive)return;
+ lollies.forEach((l,i)=>{
+  const u=u0-l.delay,y=2.3+l.vy*u-4.9*u*u,gone=u<0||(u>.4&&y<l.catchY);
+  lolliObj.position.set(l.x0+l.vx*u,y,-10.2+l.vz*u);lolliObj.quaternion.setFromAxisAngle(l.axis,l.spin*u);
+  lolliObj.scale.setScalar(gone?0:.046);lolliObj.updateMatrix();lolliHeads.setMatrixAt(i,lolliObj.matrix);
+  lolliObj.translateY(-.09);lolliObj.scale.set(gone?0:.008,gone?0:.12,gone?0:.008);lolliObj.updateMatrix();lolliSticks.setMatrixAt(i,lolliObj.matrix)
+ });
+ lolliHeads.instanceMatrix.needsUpdate=lolliSticks.instanceMatrix.needsUpdate=true
+}
 function animatePeople(t,energy){
  labels.begin();
  const act=entered?currentSet(tapeNow,localSec,vimeo?t:null):null;
@@ -663,6 +685,14 @@ function animatePeople(t,energy){
    segment('ink',[.322,y,-.022],[.315,y+.015,-.059-v*.008],.012,0x23223c,v)
   }else hide('ink',i,v)
  }
+ if(p.santa){
+  // The tip flops to one side and the pom-pom lags the bounce.
+  let lag=Math.sin(ph*1.02-.9)*.035,hx=sway*.035;
+  object('trim',hx,hd+.085,-.012,.14,.05,.143,0xf4f1ea);
+  segment('santa',[hx,hd+.1,-.012],[hx+.1+lag,hd+.33,.02],.128,0xc4161c);
+  object('pom',hx+.16+lag*1.6,hd+.3-Math.abs(lag)*.8,.035,.045,.045,.045,0xfaf8f2);
+ }else{hide('santa',i);hide('trim',i);hide('pom',i)}
+ if(p.mask)object('mask',sway*.035,hd-.045,-.1,.078,.062,.06,0xf1f0ea);else hide('mask',i);
  if(p.cap){
  object('cap',sway*.035,hd+.108,-.014,.149,.105,.15,0x161824);
  object('peak',sway*.035,hd+.077,-.17,.138,.018,.117,0x25283b);
@@ -695,7 +725,7 @@ function animatePeople(t,energy){
  let up=.5+.5*Math.sin(ph*.5+j*1.7),reach=(p.style===1&&j===1||p.style===0||p.style===2&&j===0)?.76:.29;
  elbow=[side*(.34+.12*up),sh-.28+up*reach*.6,-.14+.07*beat];
  hand=[side*(.35+.20*Math.sin(ph*.48+j)),sh-.23+up*reach,-.28+.13*Math.sin(ph+j)]
- }else if(!closing&&(mic||(!st&&p.glow&&j===1)||p.style===0||(p.style===1&&j===1))){let up=.50+.50*Math.sin(ph*.5+j*1.7),raise=(dance||mic)? .24+up*.53:up*.62;elbow=[side*(.34+.13*up),sh-.23+raise,-.10+Math.cos(ph)*.11];hand=[side*(.47+.14*Math.sin(ph*.55)),sh-.12+raise+.24,-.13+Math.sin(ph+j)*.15]}else{elbow=[side*(.32+.065*Math.sin(ph+j)),sh-.24,-.01+Math.cos(ph+j)*.13];hand=[side*(.31+.14*Math.cos(ph*.7+j)),sh-.43+.14*Math.sin(ph+j),-.25+Math.sin(ph*.61+j)*.16]}
+ }else if(!closing&&(mic||(!st&&p.glow&&j===1)||p.style===0||(p.style===1&&j===1)||(lolliLive&&!st&&p.z<-1.5&&Math.abs(p.x)<6.5))){let up=.50+.50*Math.sin(ph*.5+j*1.7),raise=(dance||mic)? .24+up*.53:up*.62;elbow=[side*(.34+.13*up),sh-.23+raise,-.10+Math.cos(ph)*.11];hand=[side*(.47+.14*Math.sin(ph*.55)),sh-.12+raise+.24,-.13+Math.sin(ph+j)*.15]}else{elbow=[side*(.32+.065*Math.sin(ph+j)),sh-.24,-.01+Math.cos(ph+j)*.13];hand=[side*(.31+.14*Math.cos(ph*.7+j)),sh-.43+.14*Math.sin(ph+j),-.25+Math.sin(ph*.61+j)*.16]}
  object('shoulder',...shoulder,.105,.116,.095,p.shirt,j);let sleeve=[shoulder[0]+(elbow[0]-shoulder[0])*.44,shoulder[1]+(elbow[1]-shoulder[1])*.44,shoulder[2]+(elbow[2]-shoulder[2])*.44];segment('upperArm',shoulder,sleeve,.083,p.shirt,j);segment('forearm',sleeve,elbow,.068,p.skin,j); // elbow to hand via extended tapered skin segment in place of sleeve cuff
  // Forearm length has a bent elbow: use the existing segment from elbow to wrist, upper arm sleeve covers shoulder.
  segment('forearm',elbow,hand,.055,p.skin,j);
@@ -1023,10 +1053,12 @@ const clock=new THREE.Clock();let time=0,lastMap=0,lastProjection=-1,animT=0;con
  let colors=[0x477aff,0x9666ff,0x8cffe5,0x36ff91,0xffdc98,0xd153ff,0x91bcff,0xe5dfed];let colorIndex=Math.floor(t/(safe?18:12)+i*.9)%colors.length;let co=colors[colorIndex];st.lens.material.color.set(co);st.cone.material.color.set(co);st.tight.material.color.set(co);st.glowSprite.material.color.set(co);let strength=house?0:safe?.065:.07+pulse*.075;st.cone.material.opacity=strength;st.tight.material.opacity=strength*.56;st.glowSprite.material.opacity=house?.07:.32+pulse*.7;let L=17+Math.sin(t*.17*slow+i)*5;st.cone.scale.set(1.29,L,1.29);st.tight.scale.set(.285,L,.285);}
  for(let k=0;k<movingLights.length;k++){let ss=spots[k*4],l=movingLights[k];l.color.copy(ss.lens.material.color);l.target.position.copy(ss.origin).addScaledVector(down.clone().applyQuaternion(ss.group.quaternion),16);l.intensity=house?0:19+pulse*22;}
  projectionMat.color.set(house?0x8b8a9c:0xe2c8ff);if(Math.floor(t*12)!==lastProjection){project(safe?t*.15:t);lastProjection=Math.floor(t*12)}uvMat.color.set(house?0x68528b:0x7c39ff);
- rig(t,pulse);fillFloor(t);animatePeople(t,energy);dustPts.rotation.y=Math.sin(t*.03)*.02;dustPts.visible=!house;
+ rig(t,pulse);fillFloor(t);throwLollies(t);animatePeople(t,energy);dustPts.rotation.y=Math.sin(t*.03)*.02;dustPts.visible=!house;
  if(time-lastMap>.055){drawMap();positionClock();lastMap=time}renderer.render(scene,cam);labels.draw();
 }
 window.addEventListener('resize',()=>{renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
+// Test hook for automated playtests.
+window.raveDebug={get time(){return animT},get people(){return people.length},lolli(u=0){lolliStart=animT-u},fps:()=>new Promise(r=>{let n=0,t0=performance.now();(function f(){n++;performance.now()-t0<3000?requestAnimationFrame(f):r(n/3)})()})};
 animate();
 // Canvas software 3D view: perspective-project the same world coordinates, useful in
 // browser/VM environments without hardware acceleration. No pre-rendered viewpoints.
