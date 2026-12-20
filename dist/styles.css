@@ -55,3 +55,4 @@
 #trackList [aria-current]{border-color:var(--lime);background:#cdf64d14}
 #trackList [aria-current] b,#trackList [aria-current] time{color:var(--lime)}
 #trackTotal{float:right;font-size:12px;color:var(--lime);font-weight:600;line-height:20px}
+.recon-tag{float:right;font-size:11px;font-weight:600;color:#ffcf7a;border:1px solid #ffcf7a66;border-radius:99px;padding:2px 8px;line-height:14px}

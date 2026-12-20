@@ -1,0 +1,26 @@
+# Entropy III cue sheet
+
+Times are camera-tape time (minutes:seconds into each tape), not Perth clock time. The camera stopped between shots, so tape time is not elapsed time. "Checked" means a frame was pulled from `dist/camera/` and looked at. Audio around these cuts has not been listened to.
+
+| Tape | Time | What the frame shows | Confidence | In the scene |
+| --- | --- | --- | --- | --- |
+| 1 | 01:04 | Man in a dark shirt with UV-bright sleeve trim beside dark rack gear | Checked, high | Chapter "Stage equipment", technician view |
+| 1 | 01:07 | Silver-edged racks with rows of indicator lights | Checked, high | Technician desk and racks |
+| 1 | 01:10 | Two men talking over a small mixer, one bald, one in a dark shirt | Checked, high. Speaker not identified | Technician figure only |
+| 1 | 05:11 | Massage: hands working on a bare back on a white table | Checked, high | Chapter "Massage room" |
+| 1 | 05:13 | Person in a pale patterned short-sleeve shirt leaning over a seated person | Checked. Shirt looks pale here, not dark | Chapter "Temporary tattoos" |
+| 2 | 13:44 | Pale housing with two dark apertures on a silver-edged flight case, beam leaving to the left | Checked, high | Striped scanner housing at stage right |
+| 2 | 17:10 | Estimated start of the UltraSonic live PA | Estimate | Lineup cue |
+| 2 | 21:36 | UltraSonic dancers, blue wash, vertical light tubes on stage | Checked, high | Chapter "UltraSonic · dancers" |
+| 2 | 24:00 | Green wash over the dancers | Checked, high | Chapter "From the brick wall" |
+| 3 | 15:14 | Pale pad sampler with a display and a four-by-four pad grid | Checked, high | Sampler beside the keyboard |
+| 3 | 15:30 | Keyboard, keys glowing pink under UV | Checked, high | Stage keyboard |
+| 4 | 06:36–06:50 | People dancing on stage seen from behind, facing the crowd. Red shirt at far left | Checked. Grey shirt not confirmed in these frames | Chapter "On stage · grey shirt" |
+| 4 | 19:54–20:02 | Scanner fans from stage right: white-gold, then pink and violet, with near-dark frames between | Checked, high | Chapter "Scanner fans", sampled colour sequence and blackouts |
+
+## Not found or not verified
+
+- The Chupa Chups throw has not been located. It plays only as a labelled reconstruction.
+- No published tracklist exists. Track starts in `dist/tracklist.js` are estimates from audio analysis.
+- The technician conversation speaker, Rob Fender's appearance and the grey-shirt dancer at tape 4 06:40 need a firsthand check.
+- The direct Vimeo recording and the YouTube camera reference could not be opened from the build environment, so the camera-to-direct-audio drift has not been measured.

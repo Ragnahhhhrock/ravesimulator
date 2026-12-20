@@ -16,14 +16,14 @@
   <a class="launch-badge" href="https://30products30days.com/?ref=badge" target="_blank" rel="noopener noreferrer">
    <img src="launch-badge.svg" width="32" height="32" alt=""><span><span class="part-of">Part of </span>30 Products 30 Days</span>
   </a>
-  <a class="water-tip" href="https://buy.stripe.com/9B6cMX2TT3tPaFi0UcaAw00?client_reference_id=ravesim_water" target="_blank" rel="noopener noreferrer" aria-label="Buy me a bottle of water for A$5. Opens the Buy me a Coffee tip in Stripe.">
+  <a class="water-tip" href="https://buy.stripe.com/5kQcMXbqpe8tbJmgTaaAw0q?client_reference_id=ravesim_water" target="_blank" rel="noopener noreferrer" aria-label="Buy me a water for A$5. Opens Stripe checkout.">
    <svg viewBox="0 0 24 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
     <g transform="rotate(12 12 16)"><rect x="8.5" y="2" width="7" height="4" rx="1.2" fill="currentColor"/>
      <path d="M9 6v2c0 2-4 2.5-4 6v13q0 3 3 3h8q3 0 3-3V14c0-3.5-4-4-4-6V6Z"/>
      <path d="M6 16q3-2 6 0t6 0v10q0 2-2 2H8q-2 0-2-2Z" opacity=".34" fill="currentColor" stroke="none"/>
      <path d="M5 15q3.5-2 7 0t7 0M5 24h14" stroke-linecap="round"/></g>
    </svg>
-   <span><strong>Buy me a bottle of water</strong> <b>A$5</b><span class="checkout-note">Stripe lists this as “Buy me a Coffee”</span></span>
+   <span><strong>Buy me a water</strong> <b>A$5</b></span>
   </a>
  </div>
  <nav><button id="archiveBtn" class="pill" title="Original recordings">◉ <span>Archive</span></button><button id="lightBtn" class="pill" title="Toggle house lights">☼ <span>Club lights</span></button><button id="soundBtn" class="pill" title="Toggle sound">♪ <span>Sound on</span></button><button id="fullBtn" class="square" title="Full screen">⛶</button></nav>
@@ -54,9 +54,9 @@
 <aside class="view-tools">
  <div class="tool-label">VIEWPOINT</div>
  <button data-view="floor" class="view active">Dancefloor</button><button data-view="front" class="view">Front row</button><button class="view" data-view="audience">Stage → crowd</button><button class="view" data-view="wall">On the wall</button>
-<button data-view="booth" class="view">DJ box</button><button data-view="room" class="view">Dressing room</button><button data-view="after" class="view">After the PA</button><button data-view="bar" class="view">Rear bar</button><button class="view" data-view="rail">Bar railing</button><button class="view" data-view="massage">Massage room</button>
+<button data-view="booth" class="view">DJ box</button><button data-view="room" class="view">Dressing room</button><button data-view="after" class="view">After the PA</button><button data-view="bar" class="view">Rear bar</button><button class="view" data-view="rail">Bar railing</button><button class="view" data-view="massage">Massage room</button><button data-view="tattoo" class="view">Temporary tattoos</button>
 <button data-view="tickets" class="view">Ticket office</button><button data-view="street" class="view">Entrance</button><button data-view="rig" class="view">Scanners</button><button data-view="synth" class="view">Keyboard</button>
-<button data-view="duo" class="view">Dancers</button><button data-view="side" class="view">Stage side</button><button data-view="back" class="view">Back of room</button><button data-view="high" class="view">Free camera</button>
+<button data-view="duo" class="view">Dancers</button><button data-view="side" class="view">Stage side</button><button data-view="tech" class="view">Stage equipment</button><button data-view="back" class="view">Back of room</button><button data-view="high" class="view">Free camera</button>
  <button class="view" id="strobeBtn" title="Enables repeated flashes. Select Reduce effects for slower beams." aria-pressed="false">Strobes off</button><div class="tool-label capture-label">CAPTURE</div><button id="photoBtn" class="view">◉ Photo</button><button id="recordBtn" class="view">● Record</button>
 </aside>
 <div class="map-wrap"><div class="map-title">BALLROOM PLAN <span>EST.</span></div><canvas id="minimap" width="180" height="145" aria-label="Click to move around the ballroom"></canvas><div class="map-key"><span class="you-dot"></span> Your position</div></div>
@@ -74,6 +74,7 @@
  <section class="drawer-section" id="runningOrder">
  <h3>Lineup <span id="setClock">Camera tapes</span></h3>
  <p id="setHelp">The advertised start was 8 pm. Select an act to jump to an estimated point in the replay. The camera stopped between shots, so these times don’t show actual set lengths.</p>
+ <button type="button" id="whistleToggle" class="pill" aria-pressed="true">Whistle effects on</button>
  <button type="button" id="labelToggle" class="pill" aria-pressed="true">Name labels on</button>
  <div id="setList"></div>
  <p class="set-source">UltraSonic came on half an hour late and played for about an hour. Kev covered Brian Gee’s scheduled slot. <a href="https://hutchosravepage.com/review97.htm" target="_blank" rel="noopener">Hutcho’s review</a> also mentions Brian Gee in the closing mix, but his appearance is unconfirmed.</p>
@@ -88,6 +89,7 @@
  <div id="clipList" class="clip-list"></div>
  <div class="drawer-section"><h3>Direct recording</h3><p>Paul Holden, UltraSonic and Greg Packer. The three-hour recording covers part of the night. The artist images suggest UltraSonic begins around 1h 04m and Greg Packer around 2h. The 3D lighting and movement are estimates based on the camera tapes.</p><button id="liveSet" class="pill archive-mode">UltraSonic · live PA</button><button id="packerSet" class="pill archive-mode">Greg Packer · DJ box</button><button id="directBtn" class="pill archive-mode">Play direct recording</button><div id="vMount"><div id="vHost" hidden><p>Start playback in Vimeo, then close the archive. If the player is unavailable, use the link below. Vimeo audio cannot be captured by the ballroom recorder.</p></div></div><a href="https://vimeo.com/71414338" target="_blank" rel="noopener">Listen on Vimeo ↗</a></div>
  <div class="drawer-section"><h3>Full billed lineup</h3><p>Mr.T · Hutcho · Kev · Paul Holden · UltraSonic (live PA) · Greg Packer · Daz Willott · Brian Gee</p><img class="flyer" src="flyer.webp" alt="Entropy III — phase three, Saturday 20 December 1997, all ages event"></div>
+ <div class="drawer-section"><h3>Chupa Chups throw <span class="recon-tag">Reconstructed</span></h3><p>Chris came out on stage holding a tin of Chupa Chups, reached in and threw them into the crowd, who caught them in their hands. Mal filmed it from the stage. The likely shot is tape 2 at 06:18, where the crowd is seen from the stage holding small bright objects, but that match is not confirmed. Chris’s clothing and the lollipop paths are an illustration, not a record.</p><button id="lolliBtn" class="pill archive-mode">Play the reconstructed throw</button></div>
  <div class="drawer-section"><h3>Reconstruction notes</h3><p>Timber floor, warm wall lighting, low ceiling, speakers, UV-lit stage and projected visuals are based on the archival footage. Dimensions, detailed placement, faces and choreography are estimated. The peak crowd of about 1,500 and the DJ box on the left follow an attendee’s recollection. Crowd changes, lighting positions and the boundaries of the live set are estimates.</p></div>
 </aside>
 <div id="error" hidden class="error">WebGL could not start. Try a desktop browser with hardware acceleration enabled.</div>
