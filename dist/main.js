@@ -79,17 +79,21 @@ const uvMat=new THREE.MeshBasicMaterial({color:0x7f37ff});box(uvMat,0,.98,-10.02
 function rod(m,a,b,r=.04,parent=scene){const d=new THREE.Vector3().subVectors(b,a);const obj=mesh(cylGeo,m,(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2,r,d.length(),r,parent);obj.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return obj}
 for(let x=-7.5;x<7.5;x+=.75){for(let j=0;j<2;j++){rod(steel,new THREE.Vector3(x,4.7-j*.26,-10.65),new THREE.Vector3(x+.75,4.7-j*.26,-10.65),.035);rod(steel,new THREE.Vector3(x,4.7,-10.65),new THREE.Vector3(x+.75,4.44,-10.65),.022)}}
 const beamGeo=new THREE.ConeGeometry(1,1,32,1,true);beamGeo.translate(0,-.5,0);
+// Beams in the footage are brightest at the lens and dissolve into the haze.
+const beamFade=new THREE.CanvasTexture(paint(4,128,(g,w,h)=>{let a=g.createLinearGradient(0,0,0,h);a.addColorStop(0,'rgba(255,255,255,1)');a.addColorStop(.12,'rgba(255,255,255,.62)');a.addColorStop(.45,'rgba(255,255,255,.26)');a.addColorStop(1,'rgba(255,255,255,.03)');g.fillStyle=a;g.fillRect(0,0,w,h)}));
 const pal=[0x477aff,0x8d40ff,0x36ff91,0xffc26b,0x72b6ff,0xff489e,0xe7e9ff,0x39ffc2];
 const spots=[];
 for(let i=0;i<10;i++){
  let x=-7.4+i*1.64,z=-10.7-(i%2)*3.1,y=4.43,group=new THREE.Group;group.position.set(x,y,z);scene.add(group);const body=cylinder(black,0,.05,0,.17,.47,.17,group);const rim=cylinder(steel,0,-.2,0,.2,.08,.2,group);const lens=cylinder(new THREE.MeshBasicMaterial({color:pal[i%pal.length]}),0,-.25,0,.159,.035,.159,group);
- let m=new THREE.MeshBasicMaterial({color:pal[i%pal.length],transparent:true,opacity:.085,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending});
+ let m=new THREE.MeshBasicMaterial({color:pal[i%pal.length],map:beamFade,transparent:true,opacity:.085,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending});
  const cone=mesh(beamGeo,m,0,-.27,0,2.1,15,2.1,group);const tight=mesh(beamGeo,m.clone(),0,-.28,0,.59,15,.59,group);tight.material.opacity=.05;const glowSprite=glow(x,y,z,pal[i%pal.length],1.8,.7);spots.push({group,cone,tight,lens,glowSprite,i,origin:new THREE.Vector3(x,y,z)})
 }
 const movingLights=[];for(let i=0;i<3;i++){let l=new THREE.SpotLight(pal[i],26,32,.64,.7,1.25);l.position.copy(spots[i*4].origin);scene.add(l,l.target);movingLights.push(l)}
 const lasers=[];for(let k=0;k<2;k++){const positions=new Float32Array(3*2*12);const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));let m=new THREE.LineBasicMaterial({color:k?0x46ff64:0x58a4ff,transparent:true,opacity:.62,blending:THREE.AdditiveBlending,depthWrite:false});const l=new THREE.LineSegments(geo,m);l.frustumCulled=false;scene.add(l);lasers.push({l,positions,k});glow((k?1:-1)*6.6,4.15,-11.1,k?0x72ff79:0x6699ff,1.2,.8)}
 // Long soft haze particles create fog-rich 1990s club atmosphere.
 const dustGeo=new THREE.BufferGeometry();let dust=new Float32Array(240*3);for(let i=0;i<240;i++){dust[i*3]=range(-11,11);dust[i*3+1]=range(.5,5);dust[i*3+2]=range(-14,15)}dustGeo.setAttribute('position',new THREE.BufferAttribute(dust,3));const dustPts=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xa4a5ff,size:.035,transparent:true,opacity:.42,depthWrite:false,map:glowTex,blending:THREE.AdditiveBlending}));scene.add(dustPts);
+// Smoke banks. The camcorder saw the wash colour hanging in the air more than on people.
+const hazeBanks=[];if(!software)for(let i=0;i<26;i++){let s=glow(range(-10,10),range(1.4,4.6),range(-11,13),0x4288ff,range(7,13),.0);s.material.fog=false;hazeBanks.push({s,x:s.position.x,z:s.position.z,y:s.position.y,ph:rand()*TAU,k:range(.5,1.2)})}
 // Individually posed low-poly human anatomy rendered using instanced geometry.
 // Audience-left booth. Dimensions are approximate, two decks, recessed operator well.
 const boothX=-9.54,boxZ=-10.15,vinyl=[],deckLamps=[],boothDiscs=[],litFace=c=>new THREE.MeshBasicMaterial({color:c,toneMapped:false});
@@ -316,7 +320,7 @@ for(let s of [-1,1]){
   let halo=glow(origin.x,origin.y-.04,origin.z+(r?-.37:.38),0xffcc80,1.75,.85);
   let count=r?3:9;
   for(let j=0;j<count;j++){
-   let m=new THREE.MeshBasicMaterial({color:0xffb054,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.13,side:THREE.DoubleSide});
+   let m=new THREE.MeshBasicMaterial({color:0xffb054,map:beamFade,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.13,side:THREE.DoubleSide});
    let shaft=mesh(beamGeo,m,origin.x,origin.y,origin.z,.25,17,.25);rays.push({s,r,j,origin,shaft,halo,tip:new THREE.Vector3(),width:0})
   }
  }
@@ -333,6 +337,9 @@ function rig(t,pulse){
  const pair=frames[idx],gold=tapeNow===4||tapeNow===2&&localSec>=238&&localSec<336||tapeNow===3&&localSec>865&&localSec<945;
  const pattern=safe?0:seq?(idx>=23?2:1):gold?0:Math.floor(tt/5.33)%4;
  const hue=showColor,accent=safe?0x92bcff:gold?0xffe6ab:colours[pair[0]];
+ // Short blackouts between hits, as on tape 4 around 19:54. Never in reduced effects.
+ const dark=!safe&&!house&&!seq&&(tt*.31+Math.sin(tt*.07)*2)%1<.11;
+ for(let h of hazeBanks){h.s.position.set(h.x+Math.sin(t*.05*h.k+h.ph)*2.2,h.y+Math.sin(t*.08+h.ph)*.3,h.z+Math.cos(t*.04*h.k+h.ph)*1.8);h.s.material.color.set(hue);h.s.material.opacity=house?.012:dark?.012:(.034+.03*pulse)*h.k}
  flash=(!safe&&strobeOn&&!house&&entered&&!paused&&gate%16<7&&t*2.65%1<.207)?1:0;
  for(let st of flashUnits){st.m.color.set(flash?0xffffff:0x242839);st.h.material.opacity=flash?1:.012}
  for(let m of tubeGroup)m.color.set(house?0x55444f:livePA?0xff7a28:accent);
@@ -351,20 +358,21 @@ function rig(t,pulse){
   tip.set(clamp(x,-11.7,11.7),clamp(y,1.92,5.16),r?-13:14.7);
   scanDir.subVectors(tip,origin);let len=scanDir.length();shaft.quaternion.setFromUnitVectors(down,scanDir.normalize());a.width=r?.23:pattern===2?.122:.139+.044*pulse;shaft.scale.set(a.width,len,a.width);
   a.on=!house&&(pattern!==2||j===0||j===5)&&(!r||pattern!==1);
-  shaft.material.color.set(co);shaft.material.opacity=!a.on?0:safe?.045:(r?.08:.137)+.108*pulse;
+  if(dark)a.on=false;
+  shaft.material.color.set(co);shaft.material.opacity=!a.on?0:safe?.07:(r?.13:.24)+.16*pulse;
   if(!j){halo.material.color.set(co);halo.material.opacity=a.on?(safe?.52:.93):0}
  }
  screen.visible=!closing;neon.color.set(closing?0x434051:0x9670ff);
  if(!house){
- ambient.intensity=.4+.34*pulse+flash*.9;fill.color.set(hue);fill.intensity=1.05+pulse+flash*1.8;
+ ambient.intensity=.2+.24*pulse+flash*.9;fill.color.set(hue);fill.intensity=.62+.9*pulse+flash*1.8;
  stageFill.color.set(hue).lerp(dimLight.set(0xffe8d8),.61);stageFill.intensity=1.6+pulse+flash*3;
- stageBack.color.set(accent);scene.fog.color.set(hue).multiplyScalar(.035);scene.fog.density=.047;
+ stageBack.color.set(accent);scene.fog.color.set(hue).multiplyScalar(dark?.03:.075+.05*pulse);scene.fog.density=.058;
  for(let st of spots){let co=st.i%4===0?accent:hue;for(let obj of [st.lens,st.cone,st.tight,st.glowSprite])obj.material.color.set(co);
  st.cone.material.opacity*=.35;st.tight.material.opacity*=1.6}
  for(let k=0;k<movingLights.length;k++)movingLights[k].color.copy(spots[k*4].lens.material.color)
  }
  if(cam.position.x>11.9||cam.position.z>16||cam.position.x< -11.7||cam.position.z< -12&&cam.position.x< -8.4){
- ambient.intensity=1.36;fill.color.set(0xffe1c6);stageFill.color.set(0xffdfc3);stageBack.color.set(0xd9dcff);scene.fog.density=.023;scene.fog.color.set(0x171321)
+ ambient.intensity=1.36;fill.color.set(0xffe1c6);stageFill.color.set(0xffdfc3);stageBack.color.set(0xd9dcff);scene.fog.density=.023;scene.fog.color.set(0x171321);for(let h of hazeBanks)h.s.material.opacity=0
  }
  // Thin planes and separate diverging pencil beams, alternating with the radial effects.
  for(let l of lasers){
