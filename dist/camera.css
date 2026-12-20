@@ -5,7 +5,7 @@
 #cameraPicture{display:block;position:relative;width:100%;padding:0;aspect-ratio:4/3;overflow:hidden;background:#060509;border:0;border-radius:0;cursor:zoom-in}
 #cameraPicture:focus-visible{outline:2px solid var(--lime);outline-offset:-2px}
 #cameraPicture video,#cameraPicture canvas{width:100%;height:100%;display:block;object-fit:contain;pointer-events:none}
-#cameraNotice{display:grid;place-items:center;position:absolute;inset:0;background:#100e19fc;font-size:12px;color:#dfd6ea}
+#cameraNotice{display:grid;place-items:center;position:absolute;inset:0;background:#100e19;text-align:center;text-wrap:balance;padding:8px 10px;font-size:clamp(12px,1vw,14px);line-height:1.4;color:#f3edf9}
 #cameraApprox{display:block;text-align:center;padding:5px 2px;font-size:11px;color:#ffda9d;background:#342536}
 #camBar{display:flex;align-items:center;gap:3px;padding:4px 5px 4px 10px;height:33px}
 #camBar strong{font-size:10px;text-transform:uppercase;letter-spacing:.12em;flex:1;color:#f5f1fa;white-space:nowrap}

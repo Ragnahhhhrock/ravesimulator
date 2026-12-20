@@ -1,0 +1,31 @@
+// Offsets in the edited camera tapes. These are estimates, not wall-clock times.
+// The running order follows DJ Hutcho's review of Entropy III.
+// Tempo breaks suggest the early and late joins, but cannot identify a DJ.
+export const sets = [
+ {name:'Mr.T',detail:'Opening jungle set',tape:0,sec:0},
+ {name:'DJ Hutcho',detail:'Techno / trancecore',tape:0,sec:460},
+ {name:'DJ Kev',detail:'Jump-up to trancecore',tape:0,sec:1030},
+ {name:'DJ Paul Holden',detail:'Hardcore',tape:1,sec:0,direct:0},
+ {name:'UltraSonic',detail:'Live PA',tape:1,sec:1030,direct:3859},
+ {name:'Greg Packer',detail:'Jungle / hardcore',tape:2,sec:425,direct:7205},
+ {name:'Daz Willott',detail:'House',tape:2,sec:1640},
+ {name:'Greg Packer',detail:'Old school UK',tape:4,sec:130},
+ {name:'Mr.T',detail:'Closing mix · Brian Gee unconfirmed',tape:5,sec:800},
+];
+export const paIn=sets[4].direct, paOut=7168, packerIn=sets[5].direct;
+const change={name:'Stage change',detail:'After UltraSonic',break:true};
+const close={name:'House lights',detail:'End of the night',break:true};
+export function currentSet(tape,sec,directTime=null){
+ if(directTime!==null){
+  if(directTime>=paOut&&directTime<packerIn)return change;
+  return sets.findLast(s=>s.direct!==undefined&&directTime>=s.direct)??sets[3];
+ }
+ if(tape===6&&sec>=157)return close;
+ return sets.findLast(s=>tape>s.tape||(tape===s.tape&&sec>=s.sec))??sets[0];
+}
+export function cueTime(s,starts,extended,duration){
+ if(!extended||s.tape===0)return starts[s.tape]+s.sec;
+ if(s.direct!==undefined)return starts[1]+s.direct;
+ // The extended cut rejoins the camera at tape four, partway through Daz's set.
+ return starts[1]+duration+Math.max(0,starts[s.tape]+s.sec-starts[3]);
+}

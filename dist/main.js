@@ -1,3 +1,4 @@
+import {sets,currentSet,cueTime,paIn,paOut,packerIn} from './lineup.js';
 import {cameraMonitor} from './camera.js';
 import * as THREE from './vendor/three.module.js';
 const $=id=>document.getElementById(id), TAU=Math.PI*2, clamp=THREE.MathUtils.clamp;
@@ -545,7 +546,7 @@ function audioSetup(){if(ac){if(ac.state==='suspended')ac.resume().catch(()=>{})
 function format(t){if(!Number.isFinite(t))return '0:00';let s=Math.floor(t),h=Math.floor(s/3600);return (h?h+':':'')+String(Math.floor(s/60)%60).padStart(h?2:1,'0')+':'+String(s%60).padStart(2,'0')}
 const monitor=cameraMonitor(video,format);
 function tapeLabel(c){let tape=c.file.match(/_(\d)\.avi/)[1];return (c.file.startsWith('disc2')?'Disc 2':'Disc 1')+' · Tape '+tape}
-function selectClip(i,play=entered&&!video.paused,seek=null){if(!clips.length)return;if(vimeo)exitDirect();let length=mode==='full'?7:clips.length;current=(i+length)%length;let c=clips[current],full=mode==='full'&&c.fullPath;pendingSeek=seek;sourceSec=(seek??0)+(full?0:c.offset);video.src=full?c.fullPath:c.path;if(full)video.removeAttribute('poster');else video.poster=c.poster;video.classList.toggle('audioOnly',!!full);video.load();$('trackTitle').textContent=full?tapeLabel(c):c.title;$('trackRef').textContent=full?'Camera tape · '+format(c.fullDuration):tapeLabel(c)+' excerpt';$('clipCount').textContent=full?'NIGHT':String(current+1).padStart(2,'0')+' / '+String(clips.length).padStart(2,'0');$('scrub').value=0;$('currentTime').textContent='0:00';$('duration').textContent=full?format(c.fullDuration):format(c.duration);$('modeBtn').textContent=full?'Video excerpts':'Camera tapes';$('modeBtn').classList.toggle('active',!!full);$('archiveMode').textContent=full?'Return to recorded video excerpt':'Play camera tapes';$('archiveCaption').textContent=full?'The small screen follows '+tapeLabel(c)+'. Close the archive to see the 3D scene and the original camera angle together.':tapeLabel(c)+' · from '+format(c.offset)+' in the original file. Original camera angle; movement in the ballroom is independent.';$('clipList').querySelectorAll('button').forEach((b,k)=>b.classList.toggle('active',k===current));if(play){audioSetup();video.play().catch(()=>toast('Press play to start the tape.'))}}
+function selectClip(i,play=entered&&!video.paused,seek=null){if(!clips.length)return;if(vimeo)exitDirect();let length=mode==='full'?7:clips.length;current=(i+length)%length;let c=clips[current],full=mode==='full'&&c.fullPath;pendingSeek=seek;sourceSec=(seek??0)+(full?0:c.offset);video.src=full?c.fullPath:c.path;if(full)video.removeAttribute('poster');else video.poster=c.poster;video.classList.toggle('audioOnly',!!full);video.load();$('clipCount').textContent=full?'NIGHT':String(current+1).padStart(2,'0')+' / '+String(clips.length).padStart(2,'0');$('scrub').value=0;$('currentTime').textContent='0:00';$('duration').textContent=full?format(c.fullDuration):format(c.duration);$('modeBtn').textContent=full?'Video excerpts':'Camera tapes';$('modeBtn').classList.toggle('active',!!full);$('archiveMode').textContent=full?'Return to recorded video excerpt':'Play camera tapes';$('archiveCaption').textContent=full?'The small screen follows '+tapeLabel(c)+'. Close the archive to see the 3D scene and the original camera angle together.':tapeLabel(c)+' · from '+format(c.offset)+' in the original file. Original camera angle; movement in the ballroom is independent.';$('clipList').querySelectorAll('button').forEach((b,k)=>b.classList.toggle('active',k===current));if(play){audioSetup();video.play().catch(()=>toast('Press play to start the tape.'))}}
 function toggleMode(){if(!clips.length)return;if(extended){let at=vimeo?directScene(vTime):starts[current]+video.currentTime;jumpTime(at,true);return}if(vimeo){exitDirect();selectClip(current,true,video.currentTime);return}let c=clips[current];if(!c.fullPath){toast('Full audio is not yet available.');return}let pt=video.currentTime,play=!video.paused;mode=mode==='full'?'excerpt':'full';let excerpt=mode==='excerpt'?clips.findIndex(r=>r.file===c.file&&pt>=r.offset&&pt<r.offset+r.duration):-1;
  selectClip(mode==='full'?(c.tape??(current===7?1:current)):excerpt>=0?excerpt:current,play,mode==='full'?c.offset+pt:excerpt>=0?pt-clips[excerpt].offset:0);toast(mode==='full'?'Playing the complete original tape':'Showing the original video excerpt')}
 $('modeBtn').onclick=toggleMode;$('archiveMode').onclick=toggleMode;
@@ -628,12 +629,12 @@ function download(blob,name){const url=URL.createObjectURL(blob);const a=documen
 $('photoBtn').onclick=()=>{renderer.render(scene,cam);can.toBlob(b=>{if(b)download(b,'Entropy-III-'+Date.now()+'.png')},'image/png');toast('Photo captured')};
 let recorder=null,chunks=[];$('recordBtn').onclick=()=>{if(recorder&&recorder.state==='recording'){recorder.stop();return}if(!can.captureStream||!window.MediaRecorder){toast('Video capture is unavailable in this browser.');return}try{audioSetup();let stream=can.captureStream(30);if(recordDestination)for(let tr of recordDestination.stream.getAudioTracks())stream.addTrack(tr);let types=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];let type=types.find(x=>MediaRecorder.isTypeSupported(x));recorder=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:3500000}:undefined);chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{const format=recorder.mimeType.includes('mp4')?'mp4':'webm';download(new Blob(chunks,{type:recorder.mimeType}),'Entropy-III-'+Date.now()+'.'+format);$('recordBtn').textContent='● Record';$('recordBtn').classList.remove('recording');toast('Video recording saved');for(let tr of stream.getVideoTracks())tr.stop()};recorder.start(500);$('recordBtn').textContent='■ Stop';$('recordBtn').classList.add('recording');toast('Recording your viewpoint…')}catch(e){toast('Unable to record video');console.error(e)}};
 const chapters=[
- [0,0,'Doors open','street'],[0,145,'Ticket office','tickets'],[0,237,'Rear bar','bar'],[0,309,'Massage room','massage'],[0,370,'Early dancefloor','floor'],[0,880,'Floor fills'],[0,1404,'Dressing room','room'],[1,0,'Main room','floor'],[1,435,'Projection & scans'],[1,1030,'Live PA · estimated start'],[1,1296,'UltraSonic · dancers'],[1,1420,'From the brick wall','wall'],[1,1530,'From the stage','audience'],[1,1655,'Green wash'],[2,25,'Live PA · crowd'],[2,425,'Greg Packer · estimated','after'],[2,488,'Mr Preecha','after'],[3,0,'Late night','floor'],[3,400,'On stage · grey shirt','after'],[3,1194,'Scanner fans','rig'],[4,0,'Daz Willott · estimated','after'],[5,0,'Final sets'],[6,0,'Last tracks'],[6,157,'House lights'],[6,395,'Pack-down']
+ [0,0,'Doors open','street'],[0,145,'Ticket office','tickets'],[0,237,'Rear bar','bar'],[0,309,'Massage room','massage'],[0,370,'Early dancefloor','floor'],[0,880,'Floor fills'],[0,1404,'Dressing room','room'],[1,0,'Main room','floor'],[1,435,'Projection & scans'],[1,1030,'Live PA · estimated start'],[1,1296,'UltraSonic · dancers'],[1,1420,'From the brick wall','wall'],[1,1530,'From the stage','audience'],[1,1655,'Green wash'],[2,25,'Live PA · crowd'],[2,425,'Greg Packer · estimated','after'],[2,488,'Mr Preecha','after'],[2,1640,'Daz Willott · estimated','after'],[3,0,'Late night','floor'],[3,400,'On stage · grey shirt','after'],[3,1194,'Scanner fans','rig'],[4,130,'Greg Packer · old school','after'],[5,0,'Final sets'],[6,0,'Last tracks'],[6,157,'House lights'],[6,395,'Pack-down']
 ];
 let cues=[],total=0,starts=[],manualHouse=false,autoHouse=false,nightOver=false,selectedChapter=-1,sourceSec=0;
 let extended=false,vSeek=null,autoDirect=false,autoPlayV=false;
 // Approximate cues from the artist images and flyer in the direct recording.
-const paIn=3859,paOut=7168,packerIn=7205;
+
 let vSample=0;
 function directScene(t){
  const liveStart=starts[1]+1030,liveEnd=starts[2]+425;
@@ -688,8 +689,49 @@ function positionClock(){
  $('clipCount').textContent='EXTENDED';$('reconstructionNote').textContent=vimeo?'Estimated sets · Vimeo audio excluded from capture':'Extended replay · approximate joins';
  $('modeBtn').textContent='Camera tapes'
  }
- if(vimeo){$('trackTitle').textContent=vTime<paIn?'Paul Holden':vTime<paOut?'UltraSonic · live PA':vTime<packerIn?'Stage change':'Greg Packer';$('trackRef').textContent='Vimeo · estimated set';return}
- if(mode==='full'){$('trackTitle').textContent=chapters[ch][2];$('trackRef').textContent=tapeLabel(clips[i])+' · '+format(sourceSec)}
+ updateLineup(i,sourceSec,ch);
+}
+let lastAct=null,lastClock='',lastSetContext='';
+const setButtons=[];
+function buildLineup(){
+ for(const act of sets){
+  const button=document.createElement('button'),when=document.createElement('time'),name=document.createElement('strong'),detail=document.createElement('small');
+  name.textContent=act.name;detail.textContent=act.detail;
+  button.append(when,name,detail);
+  button.onclick=()=>{
+   const long=extended||vimeo,at=cueTime(act,starts,long,vDuration);
+   $('archivePanel').hidden=true;entered=true;$('intro').hidden=true;
+   if(long)jumpExtended(at);else jumpTime(at);
+   if(act===sets[4])chooseView('duo');else if(['room','street','tickets','massage','after'].includes(activeView))chooseView('floor');
+  };
+  $('setList').append(button);setButtons.push({button,when,act});
+ }
+}
+$('setInfo').onclick=()=>{
+ $('archivePanel').hidden=false;
+ $('archivePanel').scrollTop=$('runningOrder').offsetTop-12;
+};
+function updateLineup(i,sec,ch){
+ const long=extended||vimeo,clock=long?'Extended replay':'Camera tapes';
+ const clockKey=clock+' '+vDuration;
+ if(lastClock!==clockKey){
+  lastClock=clockKey;$('setClock').textContent=clock;
+  for(const {act,when} of setButtons)when.textContent=format(Math.ceil(cueTime(act,starts,long,vDuration)));
+ }
+ const act=entered?currentSet(i,sec,vimeo?vTime:null):null;
+ const context=vimeo?'Direct recording':mode==='full'?chapters[ch]?.[2]:clips[current].title;
+ if(lastAct===act&&lastSetContext===context)return;
+ lastAct=act;lastSetContext=context;
+ for(const {act:item,button} of setButtons){
+  if(item===act)button.setAttribute('aria-current','true');else button.removeAttribute('aria-current');
+ }
+ $('setInfo').classList.toggle('onAir',!!act);
+ $('playingLabel').textContent=!act?'ORIGINAL RECORDING':act.break?'SET UPDATE':'NOW PLAYING · EST.';
+ const name=act?.name;
+ $('trackTitle').textContent=!act?clips[current].title:act===sets[4]?'UltraSonic · Live PA':act===sets[7]?'Greg Packer · Old school':act===sets[8]?'Mr.T · Closing mix':name;
+ const detail=act?.detail;
+ $('trackRef').textContent=!act?tapeLabel(clips[current])+' excerpt':act.break?detail:act===sets[8]?'Brian Gee unconfirmed':(act===sets[4]||act===sets[7]?'':detail+' · ')+context;
+ $('setInfo').title=($('trackRef').textContent||'')+' — Open lineup';
 }
 function updateStory(t){
  let i=(clips[current]?.tape??(current===7?1:current)),sec=entered?sourceSec:1301;
@@ -703,7 +745,9 @@ function updateStory(t){
   // Use the same tape and seconds as the scene, including the estimated Vimeo mapping.
   const rate=vimeo?Math.round(clamp((directScene(t+.1)-directScene(t))*10,.25,2)*1000)/1000:video.playbackRate;
   const moving=vimeo?vRun&&performance.now()-vSample<600:!video.paused&&!video.seeking&&video.readyState>=3;
-  monitor.update(i,sec,clips[i],!vimeo&&mode==='excerpt',vimeo,moving,rate);
+  // The direct recording includes a changeover with no matching tape segment.
+  const hasCoverage=!vimeo||t<paOut||t>=packerIn;
+  monitor.update(i,sec,clips[i],!vimeo&&mode==='excerpt',vimeo,moving,rate,hasCoverage);
  }
  closing=i===6&&sec>=157;cast(i,sec,t);tapeNow=i;localSec=sec;
  let crowd=i===0?72+1428*clamp(sec/1240,0,1):i<3?1500:i===3?1410:i===4?1220:i===5?1190-425*sec/1688:Math.max(6,750-290*clamp(sec/145,0,1)-250*clamp((sec-145)/27,0,1)-205*clamp((sec-172)/265,0,1));
@@ -723,6 +767,7 @@ function updateStory(t){
 }
 function setTimeline(){
  starts=[];total=0;for(let c of clips.slice(0,7)){starts.push(total);total+=c.fullDuration}
+ buildLineup();
  for(let [i,t,label,view] of chapters){
  let btn=document.createElement('button');btn.textContent=label;let sm=document.createElement('span');sm.textContent=format(starts[i]+t);btn.prepend(sm);btn.onclick=()=>{jumpTime(starts[i]+t);$('archivePanel').hidden=true;if(view)chooseView(view);else if(label.includes('dancers'))chooseView('duo')};$('chapters').append(btn)}
 }
@@ -748,7 +793,7 @@ function exitDirect(){
 $('directBtn').onclick=()=>{
  if(vimeo){endExtended();exitDirect();selectClip(current,false,video.currentTime);return}
  if(!autoDirect)endExtended();
- video.pause();video.hidden=true;vimeo=true;paused=true;vReady=false;vRun=false;vTime=0;vDuration=10898;
+ video.pause();video.hidden=true;vimeo=true;paused=true;vReady=false;vRun=false;vTime=vSeek??0;vDuration=10898;
  $('vHost').hidden=false;$('directBtn').textContent='Return to camera tapes';$('modeBtn').textContent='Camera tapes';$('playStatus').textContent='Start the Vimeo player';$('reconstructionNote').textContent='Estimated sets · Vimeo audio excluded from capture';
  if(autoDirect){$('experience').append($('vHost'));$('vHost').classList.add('floating')}
  vRef=document.createElement('iframe');vRef.title='Entropy III · direct recording';vRef.allow='autoplay; fullscreen';vRef.src='https://player.vimeo.com/video/71414338?api=1&dnt=1&playsinline=1';$('vHost').prepend(vRef);vRef.addEventListener('load',()=>vSend('ping'));if(!autoDirect)$('vHost').scrollIntoView({block:'nearest'})

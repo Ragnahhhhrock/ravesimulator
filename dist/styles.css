@@ -18,3 +18,22 @@
 .view-tools .view{padding:7px 9px;font-size:12px;white-space:nowrap}
 @media(max-width:850px){.view-tools .view{font-size:11px;padding:6px 5px}.view-tools{max-height:calc(100dvh - 324px)}}
 @media(max-height:560px){.view-tools{max-height:calc(100dvh - 190px)}}
+/* Keep the active set visible independently of camera and archive controls. */
+#setInfo{font:inherit;color:inherit;text-align:left;padding:0;background:none;border:0;max-width:100%}
+#setInfo:hover strong,#setInfo:focus-visible strong,#playingLabel{color:var(--lime)}
+#playingLabel{margin:0}
+#setInfo.onAir #clipCount{display:none}
+#setInfo strong{font-size:clamp(15px,1.23vw,18px);white-space:normal;line-height:1.08}
+#setInfo small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#setClock{float:right;font-size:12px;color:var(--lime);font-weight:600;line-height:20px}
+#setList{display:grid;gap:4px}
+#setList button{display:grid;grid-template-columns:69px 1fr;gap:3px 8px;text-align:left;align-items:center;padding:9px 10px}
+#setList time{grid-row:1/3;font:13px ui-monospace,monospace;color:#cec5d1}
+#setList strong{font-size:15px}
+#setList small{font-size:12px;color:#d5cddc}
+#setList [aria-current]{border-color:var(--lime);background:#cdf64d14}
+#setList [aria-current] strong,#setList [aria-current] time,#runningOrder a{color:var(--lime)}
+#runningOrder .set-source{margin:12px 0 20px;font-size:13px}
+@media(max-width:970px){#setInfo .artwork{width:42px;height:42px}}
+@media(max-width:800px){#setInfo{padding-right:122px}#setInfo strong{font-size:14px}}
+@media(max-width:430px){#setInfo .artwork{display:none}#setInfo .track-overline{font-size:9px}}

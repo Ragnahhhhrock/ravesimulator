@@ -22,7 +22,7 @@
   <video id="handheldA" muted playsinline disablepictureinpicture preload="auto" hidden></video>
   <video id="handheldB" muted playsinline disablepictureinpicture preload="auto" hidden></video>
   <canvas id="excerptMirror" width="512" height="384" hidden></canvas>
-  <span id="cameraNotice">Loading tape…</span>
+  <span id="cameraNotice" role="status" aria-live="polite" aria-atomic="true">Loading tape…</span>
  </button>
  <span id="camPosition"></span>
  <span id="cameraApprox" hidden title="Estimated tape position. The camera stopped between shots.">Approximate match</span>
@@ -47,7 +47,7 @@
 <div class="map-wrap"><div class="map-title">BALLROOM PLAN <span>EST.</span></div><canvas id="minimap" width="180" height="145" aria-label="Click to move around the ballroom"></canvas><div class="map-key"><span class="you-dot"></span> Your position</div></div>
 <div id="toast" role="status"></div>
 <section class="transport">
- <div class="track-info"><div class="artwork"><img src="flyer.webp" alt="Original Entropy III event flyer"></div><div class="track-text"><div class="track-overline">ORIGINAL RECORDING <span id="clipCount">08 / 15</span></div><strong id="trackTitle">UltraSonic · dancers</strong><small id="trackRef">Disc 1 · Tape 2 excerpt</small></div></div>
+ <button id="setInfo" class="track-info" title="Open the lineup" aria-controls="archivePanel"><div class="artwork"><img src="flyer.webp" alt="Original Entropy III event flyer"></div><div class="track-text"><div class="track-overline"><span id="playingLabel">ORIGINAL RECORDING</span> <span id="clipCount">08 / 15</span></div><strong id="trackTitle" aria-live="polite" aria-atomic="true">UltraSonic · dancers</strong><small id="trackRef">Disc 1 · Tape 2 excerpt</small></div></button>
  <div class="player"><div class="player-controls"><button id="prevBtn" title="Previous tape">|◀</button><button id="playBtn" class="play" title="Play or pause">▶</button><button id="nextBtn" title="Next tape">▶|</button><span id="currentTime">0:00</span><input type="range" id="scrub" min="0" max="60" step=".1" value="0" aria-label="Playback position"><span id="duration">1:00</span></div><div class="player-note"><span id="playStatus">Ready to play</span><span id="reconstructionNote">Camera time · gaps between shots</span></div></div>
  <div class="volume"><label for="vol">VOL</label><input id="vol" type="range" min="0" max="1" step=".01" value=".8"><button id="modeBtn" class="pill small" title="Switch between complete camera tapes and excerpts">Camera tapes</button><button id="safeBtn" class="pill small">Reduce effects</button></div>
 </section>
@@ -56,11 +56,16 @@
 <aside id="archivePanel" class="drawer" aria-label="Event archive" hidden>
  <div class="drawer-head"><div><div class="tool-label">ENTROPY III</div><h2>The night</h2></div><button id="closeArchive" class="square" aria-label="Close archive">×</button></div>
  <button id="mainSets" class="primary">Start three-hour recording</button><button id="nightBtn" class="primary">Start from the first tape</button><p class="archive-caption">Recorded time · 2 h 39 min. On the wall puts you between the rails during UltraSonic when selected from the opening screen. Stage → crowd looks back across the floor. The camera stopped between shots. Set changes and mic handovers are estimates. Dressing room and After the PA jump to the tapes when the performers are elsewhere.</p>
- <div id="chapters"></div><h3>Original video excerpts</h3><video id="recording" playsinline preload="metadata" controls crossorigin="anonymous"></video>
+ <section class="drawer-section" id="runningOrder">
+ <h3>Lineup <span id="setClock">Camera tapes</span></h3>
+ <p id="setHelp">Choose an act to jump to its estimated start in the recording. The camera stopped between shots.</p>
+ <div id="setList"></div>
+ <p class="set-source">Kev covered Brian Gee’s scheduled slot. <a href="https://hutchosravepage.com/review97.htm" target="_blank" rel="noopener">Hutcho’s review</a> also mentions Brian Gee in the closing mix, but his appearance is unconfirmed.</p>
+ </section><h3>Camera chapters</h3><div id="chapters"></div><h3>Original video excerpts</h3><video id="recording" playsinline preload="metadata" controls crossorigin="anonymous"></video>
  <button id="archiveMode" class="pill small archive-mode">Play camera tapes</button><div class="archive-caption" id="archiveCaption">Explore the ballroom while the original handheld footage plays.</div>
  <div id="clipList" class="clip-list"></div>
  <div class="drawer-section"><h3>Direct recording</h3><p>Paul Holden, UltraSonic and Greg Packer. The three-hour recording covers part of the night. The artist images suggest UltraSonic begins around 1h 04m and Greg Packer around 2h. The 3D lighting and movement are estimates based on the camera tapes.</p><button id="liveSet" class="pill archive-mode">UltraSonic · live PA</button><button id="packerSet" class="pill archive-mode">Greg Packer · DJ box</button><button id="directBtn" class="pill archive-mode">Play direct recording</button><div id="vMount"><div id="vHost" hidden><p>Start playback in Vimeo, then close the archive. If the player is unavailable, use the link below. Vimeo audio cannot be captured by the ballroom recorder.</p></div></div><a href="https://vimeo.com/71414338" target="_blank" rel="noopener">Listen on Vimeo ↗</a></div>
- <div class="drawer-section"><h3>Full billed lineup</h3><p>Mr.T · Hutcho · Kev · Paul Holden · UltraSonic (live PA) · Greg Packer · Daz Willot · Brian Gee</p><img class="flyer" src="flyer.webp" alt="Entropy III — phase three, Saturday 20 December 1997, all ages event"></div>
+ <div class="drawer-section"><h3>Full billed lineup</h3><p>Mr.T · Hutcho · Kev · Paul Holden · UltraSonic (live PA) · Greg Packer · Daz Willott · Brian Gee</p><img class="flyer" src="flyer.webp" alt="Entropy III — phase three, Saturday 20 December 1997, all ages event"></div>
  <div class="drawer-section"><h3>Reconstruction notes</h3><p>Timber floor, warm wall lighting, low ceiling, speakers, UV-lit stage and projected visuals are based on the archival footage. Dimensions, detailed placement, faces and choreography are estimated. The peak crowd of about 1,500 and the DJ box on the left follow an attendee’s recollection. Crowd changes, lighting positions and the boundaries of the live set are estimates.</p></div>
 </aside>
 <div id="error" hidden class="error">WebGL could not start. Try a desktop browser with hardware acceleration enabled.</div>
