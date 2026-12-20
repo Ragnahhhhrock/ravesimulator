@@ -592,7 +592,7 @@ add(-5.37,20.47,'staff',{shirt:0x355688,scale:.92,y:0});add(-10.55,18.61,'staff'
 for(let [x,z,shirt,ang,sit] of [[-12.15,-15.19,0x1f342e,3.54,1],[-11.29,-15.21,0x181721,2.95,1],[-10.52,-15.17,0x24212a,2.91,1],[-10.31,-13.19,0x1d1e29,1.13,0],[-9.71,-14.53,0xe4e8ee,1.86,0],[-11.39,-13.73,0x282934,-1.04,0]])add(x,z,'crew',{y:0,ang,shirt,sit,scale:sit?.94:1,cap:!sit&&x!==-11.39,skin:pick([0xe7b796,0xf2c8a4,0xc8976d]),hair:0x332621,long:sit&&x>-12});
 add(14.68,10.066,'therapist',{ang:Math.PI,skin:0xe7ba96,scale:.976,shirt:0x9d9a91,hair:0xb59469,pants:0x37373b,y:0});
 add(15.9,10.74,'client',{ang:0,scale:.963,shirt:0x242134,pants:0x7084a0,skin:0xc48766,hair:0x261e1b,y:.961});
-add(15.88,13.96,'seated',{ang:Math.PI/2,shirt:0xced4dc,pants:0x506890,y:0,sit:1,scale:1,skin:0xe9ac86,style:4});
+add(15.88,13.96,'seated',{ang:Math.PI/2,shirt:0xe9ac86,pants:0x506890,y:0,sit:1,scale:1,skin:0xe9ac86,style:4});
 add(14.67,13.96,'seated',{ang:-Math.PI/2,shirt:0x141419,pants:0x292733,y:0,sit:1,artist:true,skin:0xe2ac87,hair:0xe2ac87,scale:1,style:4});
 add(9.82,-13.37,'staff',{ang:Math.PI,shirt:0x16171d,pants:0x242430,y:0,scale:1,engineer:true});
 function cast(tape,sec,t){
