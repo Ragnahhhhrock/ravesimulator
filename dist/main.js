@@ -578,10 +578,13 @@ function stageCanvas(queue,view,project,g,F,shade,poly){
 let afterPA=false,crewCount=0,host=-1,prior=-1,change=1,waiting=0,prep=false;
 const add=(x,z,role,opts)=>people.push(makePerson(x,z,role,opts));
 for(let [i,x] of [-4.25,-2.64,-1.04,1.03,2.48,4.21,-3.3,-1.82,.35,1.83,3.59].entries()){
- let mal=i===4;
- add(x,i<6?-10.63:-11.96,'guestStage',{shirt:[0x221833,0xf5efe2,0x4b576c,0x17182a,0xadafb0,0x303644,0xd5d2c9,0xfcbe3f,0xeeeeef,0x583438,0x292433][i],pants:mal?0x42689f:pick(trousers),skin:mal?0xe7ba97:pick(skins),ang:Math.PI+range(-.48,.48),style:mal?1:i%5,scale:mal?1:.89+rand()*.15,hair:mal?0x56382a:pick(hairColors),number:i})
+ // Mal, who filmed the tapes: audience's right of the stage after UltraSonic, grey shirt over a
+ // white T-shirt, baggy denim jeans, blue skate shoes and a silver chain.
+ let mal=i===5;
+ add(x,i<6?-10.63:-11.96,'guestStage',{shirt:[0x221833,0xf5efe2,0x4b576c,0x17182a,0x303644,0xa9abae,0xd5d2c9,0xfcbe3f,0xeeeeef,0x583438,0x292433][i],pants:mal?0x42689f:pick(trousers),skin:mal?0xe7ba97:pick(skins),ang:Math.PI+range(-.48,.48),style:mal?1:i%5,scale:mal?1:.89+rand()*.15,hair:mal?0x56382a:pick(hairColors),number:i,mal})
 }
 // 0 MC Preecha: red shirt, jeans. 1 DJ Kev: white shirt, black jeans. 4 Rob Fender: look unknown.
+add(1.6,-10.42,'chris',{shirt:0x2a2d3a,pants:0x3a4660,hair:0x2a1d18});
 for(let [number,shirt] of [0xf12c26,0xf6f3e8,0x1c2133,0xa6a6b3,0x3b3f4c].entries())add(0,-10.45,'host',{number,shirt,pants:[0x91b7db,0x141418][number]??0x344052,hair:0x211d1e,scale:.995+number*.016});
 for(let j=0;j<17;j++)add(-9.97+(j%2)*.84+Math.sin(j*4)*.09,21.57+j*.55,'line',{number:j,y:0,scale:range(.88,1.02),ang:j%2?.47:-.38});
 for(let x of [-3.13,2.96,9.14])add(x,14.26,'staff',{ang:0,shirt:0xf8ebdf,y:0,scale:.97});
@@ -607,7 +610,8 @@ function onStage(p){
  case 'line':return p.number<waiting;
  case 'crew':return prep;
  case 'client':case 'seated':case 'therapist':case 'staff':return !closing;
- case 'guestStage':return p.number<crewCount;
+ case 'chris':return lolliLive;
+ case 'guestStage':return p.mal?crewCount>0:p.number<crewCount;
  case 'host':return p.number===host||change<1&&p.number===prior;
  case 'dj':return !closing;
  case 'mc':case 'keys':return livePA;
@@ -623,7 +627,7 @@ const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),
 function place(name,i,x,y,z,sx,sy,sz,rot,color,sub=0){let {ob,qty}=parts[name];let idx=i*qty+sub;V.set(x,y,z);S.set(sx,sy,sz);M.compose(V,rot,S);ob.setMatrixAt(idx,M);if(color!==undefined){col.set(color);ob.setColorAt(idx,col)}}
 const hiddenQ=new THREE.Quaternion();function hide(name,i,sub=0){place(name,i,0,-100,0,0,0,0,hiddenQ,undefined,sub)}
 const labels=performerLabels($('venue'),cam);
-$('lolliBtn').onclick=()=>{entered=true;$('intro').hidden=true;$('archivePanel').hidden=true;chooseView('high');cam.position.set(3.4,2.75,-4.6);yaw=.42;pitch=-.02;lolliStart=animT+.6;toast('Reconstructed replay · time and thrower unverified')};
+$('lolliBtn').onclick=()=>{entered=true;$('intro').hidden=true;$('archivePanel').hidden=true;chooseView('high');cam.position.set(3.4,2.75,-4.6);yaw=.42;pitch=-.02;lolliStart=animT+.6;toast('Reconstructed from Mal’s recollection · Chris throws from a tin')};
 $('labelToggle').onclick=()=>{
  const on=labels.toggle();
  $('labelToggle').setAttribute('aria-pressed',String(on));
@@ -634,11 +638,11 @@ $('labelToggle').onclick=()=>{
 // seeking back show the same throw again.
 const lolliN=54,lolliRand=rng(1220),lolliCols=[0xff3b5c,0xffd23a,0x3fd0ff,0x7dff5a,0xff8a2a,0xc95bff];
 const lolliHeads=new THREE.InstancedMesh(sphereGeo,new THREE.MeshStandardMaterial({roughness:.35,emissive:0x1c1c1c}),lolliN),lolliSticks=new THREE.InstancedMesh(cylGeo,new THREE.MeshStandardMaterial({color:0xf6f3ea,roughness:.6}),lolliN);
-const lollies=[];for(let i=0;i<lolliN;i++){lollies.push({delay:Math.floor(i/18)*1.1+lolliRand()*.4,x0:(lolliRand()-.5)*1.8,vx:(lolliRand()-.5)*7.5,vy:2.4+lolliRand()*2.2,vz:3.5+lolliRand()*6,spin:5+lolliRand()*9,axis:new THREE.Vector3(lolliRand()-.5,lolliRand()-.5,lolliRand()-.5).normalize(),catchY:1.5+lolliRand()*.5});lolliHeads.setColorAt(i,new THREE.Color(lolliCols[i%lolliCols.length]))}
+const lollies=[];for(let i=0;i<lolliN;i++){lollies.push({delay:Math.floor(i/11)*1.1+.66+lolliRand()*.12,x0:1.6+(lolliRand()-.5)*.5,vx:(lolliRand()-.5)*7.5,vy:2.4+lolliRand()*2.2,vz:3.5+lolliRand()*6,spin:5+lolliRand()*9,axis:new THREE.Vector3(lolliRand()-.5,lolliRand()-.5,lolliRand()-.5).normalize(),catchY:1.5+lolliRand()*.5});lolliHeads.setColorAt(i,new THREE.Color(lolliCols[i%lolliCols.length]))}
 for(const m of [lolliHeads,lolliSticks]){m.frustumCulled=false;m.visible=false;scene.add(m)}
 let lolliStart=null,lolliLive=false;const lolliObj=new THREE.Object3D();
 function throwLollies(t){
- const u0=lolliStart===null?-1:t-lolliStart;lolliLive=u0>=0&&u0<6.5;
+ const u0=lolliStart===null?-1:t-lolliStart;lolliLive=u0>=0&&u0<8;
  lolliHeads.visible=lolliSticks.visible=lolliLive;if(!lolliLive)return;
  lollies.forEach((l,i)=>{
   const u=u0-l.delay,y=2.3+l.vy*u-4.9*u*u,gone=u<0||(u>.4&&y<l.catchY);
@@ -685,21 +689,28 @@ function animatePeople(t,energy){
   let u=p.lift,tip=[.035*sway,1.166+bob+.404*u,-.227-.021*u];
   segment('whistle',[tip[0],tip[1]-.092+.092*u,tip[2]+.024+.085*u],tip,.025,0xffd02a);
   for(let j=0;j<2;j++)segment('cord',[(j?1:-1)*.119,sh+.068,-.086],tip,.009,0xd96621,j)
- }else{hide('whistle',i);hide('cord',i,0);hide('cord',i,1)}
- if(!p.artist){hide('brush',i);hide('cup',i)}
+ }else if(!p.mal){hide('whistle',i);hide('cord',i,0);hide('cord',i,1)}else hide('whistle',i);
+ if(!p.artist){hide('brush',i);if(p.role!=='chris')hide('cup',i)}
  for(let v=0;v<3;v++){
   if(p.sit&&!p.artist){
-   let y=1.025+v*.022;
-   segment('ink',[.322,y,-.022],[.315,y+.015,-.059-v*.008],.012,0x23223c,v)
+   // The design goes on the inner forearm, held out face up.
+   let z=-.4-v*.035;
+   segment('ink',[.168+v*.006,.992,z],[.182-v*.004,.994,z-.03],.012,0x23223c,v)
   }else hide('ink',i,v)
  }
- if(p.santa){
+ if(p.role==='chris'&&!tooClose)labels.add('chris','ON STAGE','Chris · Chupa Chups',pt(sway*.035,hd+.21,-.012),1);
+ if(p.mal){
+  object('trim',0,1.425+bob,-.03,.1,.03,.1,0xf6f5f0);object('pom',0,1.36+bob,-.165,.022,.022,.012,0xd9dde4);
+  for(let j=0;j<2;j++)segment('cord',[(j?1:-1)*.085,1.44+bob,-.04],[0,1.365+bob,-.162],.007,0xcfd4dc,j);
+  if(!tooClose)labels.add('mal','ON STAGE','Mal · filmed the tapes',pt(sway*.035,hd+.21,-.012),2)
+ }
+ if(p.santa&&!p.mal){
   // The tip flops to one side and the pom-pom lags the bounce.
   let lag=Math.sin(ph*1.02-.9)*.035,hx=sway*.035;
   object('trim',hx,hd+.085,-.012,.14,.05,.143,0xf4f1ea);
   segment('santa',[hx,hd+.1,-.012],[hx+.1+lag,hd+.33,.02],.128,0xc4161c);
   object('pom',hx+.16+lag*1.6,hd+.3-Math.abs(lag)*.8,.035,.045,.045,.045,0xfaf8f2);
- }else{hide('santa',i);hide('trim',i);hide('pom',i)}
+ }else if(!p.mal){hide('santa',i);hide('trim',i);hide('pom',i)}else hide('santa',i);
  if(p.mask)object('mask',sway*.035,hd-.045,-.1,.078,.062,.06,0xf1f0ea);else hide('mask',i);
  if(p.cap){
  object('cap',sway*.035,hd+.108,-.014,.149,.105,.15,0x161824);
@@ -708,20 +719,31 @@ function animatePeople(t,energy){
  object('pelvis',0,hip,0,.225,.19,.15,p.pants);object('torso',sway*.028,tor,0,1,1,.65,p.shirt);object('neck',0,1.45+bob,0,.082,.14,.08,p.skin);object('head',sway*.035,hd,-.012,.125,.166,.128,p.skin);object('hair',sway*.035,hd+(p.long?-.063:.075),p.long?.091:.023,.13,p.long?.263:p.cap?.072:p.style===3?.15:.11,p.style===3?.135:.126,p.hair);object('nose',sway*.035,hd-.015,-.135,.036,.045,.041,p.skin);for(let j=0;j<2;j++)object('eyes',sway*.035+(j?1:-1)*.049,hd+.019,-.12,.018,.012,.012,0x342324,j);
  for(let j=0;j<2;j++){let side=j?1:-1;let k=[side*(.12+.07*(.5+.5*Math.sin(ph*.5+j*Math.PI))),.42+Math.max(0,Math.sin(ph+j*Math.PI))*.045,Math.sin(ph*.55+j*Math.PI)*.065];let ankle=[side*(.15+.055*Math.sin(ph*.52+j)),.09,Math.sin(ph*.55+j*Math.PI)*.15];if(prone){k=[side*.13,.44,0];ankle=[side*.14,.085,0]} if(p.sit){k=[side*.16,.53,-.42];ankle=[side*.16,.09,-.48]}
  if(dance){let step=Math.max(0,Math.sin(ph*.5+j*Math.PI));ankle[0]+=step*side*.11;ankle[1]+=.135*step;ankle[2]-=.13*step;k[1]+=.12*step;k[2]-=.25*step}
- segment('thigh',[side*.12,hip,0],k,.112,p.pants,j,.95);segment('calf',k,ankle,.09,p.pants,j);object('shoe',ankle[0],ankle[1]-.024,ankle[2]-.041,.104,.071,.17,p.style===1?0xbfc1c6:0x22222b,j);let shoulder=[side*.246,sh,0],elbow,hand;
+ segment('thigh',[side*.12,hip,0],k,p.mal?.132:.112,p.pants,j,.95);segment('calf',k,ankle,p.mal?.12:.09,p.pants,j);object('shoe',ankle[0],ankle[1]-.024,ankle[2]-.041,.104,.071,.17,p.mal?0x2b5fc4:p.style===1?0xbfc1c6:0x22222b,j);let shoulder=[side*.246,sh,0],elbow,hand;
  if(p.whistle&&j){
   let u=p.lift;elbow=[.304,sh-.24+.094*u,-.16-.092*u];hand=[.284-.216*u,1.012+bob+.539*u,-.242]
+ }
+ else if(p.role==='chris'){
+  // Chris holds the tin against his chest, reaches in, winds up and throws. Mal's recollection.
+  if(!j){elbow=[-.3,sh-.27,-.1];hand=[-.15,sh-.3,-.28];segment('cup',[-.13,sh-.4,-.36],[-.13,sh-.22,-.36],.09,0xc9302c)}
+  else{
+   let q=((t-(lolliStart??0))%1.1+1.1)%1.1/1.1,a=q<.3?q/.3:q<.6?(q-.3)/.3:(q-.6)/.4;
+   if(q<.3){elbow=[.3,sh-.25,-.12];hand=[.3-.4*a,sh-.3+.1*a,-.3-.05*a]}
+   else if(q<.6){elbow=[.34,sh+.05*a,-.05+.15*a];hand=[-.1+.45*a,sh-.2+.55*a,-.35+.6*a]}
+   else{elbow=[.33,sh+.05+.2*a,.1-.4*a];hand=[.35,sh+.35+.2*Math.sin(a*Math.PI),.25-.95*a]}
+  }
  }
  else if(p.artist){
   if(!j){
    let touch=1-dip;
-   elbow=[-.255,sh-.145,-.32];hand=[-.256+.33*dip,1.086-.074*dip,-.69+.31*dip];
-   segment('brush',hand,[-.324+.404*dip,1.045-.163*dip+.02*Math.sin(t*9)*touch,-.862+.48*dip],.012,0xfff2ce)
+   elbow=[-.27,sh-.16,-.34];hand=[-.17+.244*dip,1.075-.063*dip,-.68+.3*dip];
+   segment('brush',hand,[-.155+.235*dip,1.008-.126*dip+.008*Math.sin(t*9)*touch,-.76+.378*dip],.012,0xfff2ce)
   }else{
    elbow=[.265,sh-.204,-.177];hand=[.16,.899,-.393];
    segment('cup',[.079,.83,-.39],[.079,.967,-.39],.071,0x38b076)
   }
  }
+ else if(p.sit&&p.x>15&&j===1){elbow=[.21,.93,-.28];hand=[.16,.965,-.6]}
  else if(p.sit){elbow=[side*.29,.794,-.055];hand=[side*.177,.637,-.315]}
  else if(p.engineer){elbow=[side*.29,1.14,-.24];hand=[side*.252+.038*Math.sin(t*1.35+j),1.085+.049*beat,-.568]}
  else if(press){elbow=[side*.225,1.23-.05*knead,-.31];hand=[side*.098+.059*Math.sin(t*1.65+j),1.135-.035*knead,-.526+.048*side]}
@@ -837,7 +859,7 @@ function download(blob,name){const url=URL.createObjectURL(blob);const a=documen
 $('photoBtn').onclick=()=>{renderer.render(scene,cam);can.toBlob(b=>{if(b)download(b,'Entropy-III-'+Date.now()+'.png')},'image/png');toast('Photo captured')};
 let recorder=null,chunks=[];$('recordBtn').onclick=()=>{if(recorder&&recorder.state==='recording'){recorder.stop();return}if(!can.captureStream||!window.MediaRecorder){toast('Video capture is unavailable in this browser.');return}try{audioSetup();let stream=can.captureStream(30);if(recordDestination)for(let tr of recordDestination.stream.getAudioTracks())stream.addTrack(tr);let types=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];let type=types.find(x=>MediaRecorder.isTypeSupported(x));recorder=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:3500000}:undefined);chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{const format=recorder.mimeType.includes('mp4')?'mp4':'webm';download(new Blob(chunks,{type:recorder.mimeType}),'Entropy-III-'+Date.now()+'.'+format);$('recordBtn').textContent='● Record';$('recordBtn').classList.remove('recording');toast('Video recording saved');for(let tr of stream.getVideoTracks())tr.stop()};recorder.start(500);$('recordBtn').textContent='■ Stop';$('recordBtn').classList.add('recording');toast('Recording your viewpoint…')}catch(e){toast('Unable to record video');console.error(e)}};
 const chapters=[
- [0,0,'Doors open','street'],[0,64,'Stage equipment','tech'],[0,145,'Ticket office','tickets'],[0,237,'Rear bar','bar'],[0,311,'Massage room','massage'],[0,313,'Temporary tattoos','tattoo'],[0,324,'Behind the bar','bar'],[0,370,'Early dancefloor','floor'],[0,880,'Floor fills'],[0,1404,'Dressing room','room'],[1,0,'Main room','floor'],[1,435,'Projection & scans'],[1,1030,'Live PA · estimated start'],[1,1296,'UltraSonic · dancers'],[1,1420,'From the brick wall','wall'],[1,1530,'From the stage','audience'],[1,1655,'Green wash'],[2,25,'Live PA · crowd'],[2,425,'Greg Packer · estimated','after'],[2,488,'MC Preecha','after'],[2,1640,'Daz Willott · estimated','after'],[3,0,'Late night','floor'],[3,400,'On stage · grey shirt','after'],[3,1194,'Scanner fans','rig'],[4,130,'Greg Packer · old school','after'],[5,0,'Final sets'],[6,0,'Last tracks'],[6,157,'House lights'],[6,395,'Pack-down']
+ [0,0,'Doors open','street'],[0,64,'Stage equipment','tech'],[0,145,'Ticket office','tickets'],[0,237,'Rear bar','bar'],[0,311,'Massage room','massage'],[0,313,'Temporary tattoos','tattoo'],[0,324,'Behind the bar','bar'],[0,370,'Early dancefloor','floor'],[0,880,'Floor fills'],[0,1404,'Dressing room','room'],[1,0,'Main room','floor'],[1,378,'Chupa Chups throw · likely','audience'],[1,435,'Projection & scans'],[1,1030,'Live PA · estimated start'],[1,1296,'UltraSonic · dancers'],[1,1420,'From the brick wall','wall'],[1,1530,'From the stage','audience'],[1,1655,'Green wash'],[2,25,'Live PA · crowd'],[2,425,'Greg Packer · estimated','after'],[2,488,'MC Preecha','after'],[2,1640,'Daz Willott · estimated','after'],[3,0,'Late night','floor'],[3,400,'On stage · grey shirt','after'],[3,1194,'Scanner fans','rig'],[4,130,'Greg Packer · old school','after'],[5,0,'Final sets'],[6,0,'Last tracks'],[6,157,'House lights'],[6,395,'Pack-down']
 ];
 let cues=[],total=0,starts=[],manualHouse=false,autoHouse=false,nightOver=false,selectedChapter=-1,sourceSec=0;
 let extended=false,vSeek=null,autoDirect=false,autoPlayV=false;
@@ -923,7 +945,7 @@ function updateTrack(i,sec){
   if(t===track)button.setAttribute('aria-current','true');else button.removeAttribute('aria-current');
  }
  $('trackNow').hidden=!track;
- if(track)$('trackNow').textContent='♪ Track '+track.number+' · '+trackName(track)+(track.artist||track.title?'':' · est. start');
+ if(track){const set=currentSet(i,sec),style=set.break?'':set.detail.replace(/^Likely /,'');$('trackNow').textContent='♪ Track '+track.number+' · '+trackName(track)+(track.artist||track.title?'':style?' · '+style.toLowerCase():' · est. start')}
 }
 function buildLineup(){
  for(const act of sets){
