@@ -59,3 +59,6 @@
 #trackRemembered{margin:0 0 10px;padding-left:18px;font-size:13px;color:#d5cddc;line-height:1.5}
 .player-controls .skip30{font-size:12px;font-weight:700;padding:6px 7px;min-width:38px;font-variant-numeric:tabular-nums}
 @media(max-width:800px){.player-controls .skip30{padding:6px 4px;min-width:32px;font-size:11px}}
+.zoom-tools{display:inline-flex;align-items:center;gap:2px}.zoom-tools .zoom-level{min-width:46px;padding:8px 4px;font-size:12px;font-variant-numeric:tabular-nums;background:none;border-color:transparent}
+@media(max-width:800px){.zoom-tools .zoom-level{min-width:34px;font-size:11px;padding:8px 0}}
+@media(max-width:800px){.zoom-tools{position:fixed;left:136px;bottom:162px;z-index:6;background:var(--panel);border:1px solid var(--outline);border-radius:12px;padding:2px}.zoom-tools .square{width:34px;height:34px;padding:0}}
