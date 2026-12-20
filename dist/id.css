@@ -1,0 +1,53 @@
+:root{color-scheme:dark;--ink:#f4efed;--muted:#aaa5b0;--lime:#cdf64d;--outline:#ffffff25;font-family:Inter,Arial,Helvetica,sans-serif}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:#100e18 radial-gradient(ellipse at 50% -10%,#2a1640,transparent 60%) no-repeat;color:var(--ink);min-height:100vh;padding-bottom:90px}
+button,input,textarea,a.button{font:inherit;color:inherit}
+button,a.button{cursor:pointer;border:1px solid var(--outline);background:#1d1828;border-radius:6px;padding:9px 13px;text-decoration:none;display:inline-block}
+button:hover,button:focus-visible,a.button:hover,a.button:focus-visible{border-color:var(--lime);outline:none}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:var(--lime);color:#121905;border:0;font-weight:800}
+.primary:hover{background:#e7ff9a}
+a{color:var(--lime)}
+.head,main{max-width:760px;margin:0 auto;padding:0 18px}
+.head{padding-top:18px}
+.back{font-size:13px}
+.mark{font-family:Impact,'Arial Black',sans-serif;font-size:44px;font-style:italic;letter-spacing:-1px;margin-top:14px;color:#f0ead8;text-shadow:2px 3px 0 #36155c,0 0 20px #d51ac2a0}
+.mark span{margin-left:8px;color:var(--lime)}
+.info{font-size:11px;font-weight:700;letter-spacing:.12em;color:#ddd5d5;margin-top:6px}
+h1{font-size:clamp(30px,6vw,44px);letter-spacing:-.04em;margin:26px 0 10px}
+h2{font-size:18px;margin:28px 0 8px}
+.lead{font-size:16px;line-height:1.5;color:#dfd6e5}
+.note{font-size:13px;line-height:1.5;color:var(--muted)}
+input,textarea{width:100%;background:#0c0a12;border:1px solid #ffffff30;border-radius:5px;padding:8px 10px;margin-top:4px}
+input:focus,textarea:focus{border-color:var(--lime);outline:none}
+.who{display:block;font-size:13px;font-weight:700;max-width:320px;margin:18px 0}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
+.filters button{font-size:13px;padding:7px 11px}
+.filters [aria-pressed=true]{background:var(--lime);color:#121905;border-color:var(--lime);font-weight:700}
+.tape{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--lime);margin:26px 0 8px}
+.slot{border:1px solid var(--outline);border-radius:8px;background:#16121dcc;padding:12px;margin-bottom:8px}
+.slot[hidden],.tape[hidden]{display:none}
+.slot-head{display:flex;gap:12px;align-items:flex-start}
+.slot-head span{font:12px ui-monospace,monospace;color:#cec5d1}
+.slot-head small{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+.slot-head strong{display:block;margin-top:4px}
+.play{width:40px;height:40px;border-radius:50%;padding:0;flex-shrink:0;background:#262033}
+.fields{display:grid;grid-template-columns:1fr 1fr auto;gap:8px 10px;margin-top:10px;align-items:end}
+.fields label{font-size:12px;color:#cec5d1}
+.fields .wide{grid-column:1/-1}
+.sure{white-space:nowrap;padding-bottom:9px}
+.sure input{width:auto;margin:0 4px 0 0;vertical-align:-2px;accent-color:var(--lime)}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;align-items:center;gap:16px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:#15101df2;border-top:1px solid var(--outline);backdrop-filter:blur(12px)}
+.bar span{font-size:14px;color:#dfd6e5}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+pre{background:#0c0a12;border:1px solid var(--outline);border-radius:6px;padding:12px;overflow-x:auto;font-size:12px;line-height:1.6;white-space:pre}
+dialog{background:#1a1423;color:var(--ink);border:1px solid #ffffff35;border-radius:10px;padding:20px 22px;width:min(480px,calc(100% - 28px))}
+dialog::backdrop{background:#000a}
+dialog h2{margin-top:0}
+dialog p{font-size:14px;line-height:1.5;color:#dfd6e5}
+dialog textarea{font-size:12px;resize:vertical}
+.close{margin-top:12px;float:right}
+#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);max-width:80vw;background:#15101ded;padding:11px 16px;border:1px solid #ffffff30;border-radius:7px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
+#toast.show{opacity:1}
+@media(max-width:560px){.fields{grid-template-columns:1fr}.sure{padding-bottom:0}.mark{font-size:34px}}

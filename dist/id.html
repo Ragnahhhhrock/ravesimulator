@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#100e18">
+<title>Name the tracks — Entropy III, 1997</title>
+<meta name="description" content="Help identify the tracks played at Entropy III, Embassy Ballroom, Perth, 20 December 1997.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="id.css">
+</head>
+<body>
+<header class="head">
+ <a class="back" href="./">← Back to the ballroom</a>
+ <div class="mark">ENTROPY<span>III</span></div>
+ <div class="info">20 DEC 1997 · EMBASSY BALLROOM · PERTH, WA</div>
+</header>
+
+<main id="form" hidden>
+ <h1>Name the tracks</h1>
+ <p class="lead">The camera tapes from the night hold 61 tracks that nobody has named yet. Press ▶ to hear each one from where it starts on the tape, then type the artist and title if you know it. Fill in as many or as few as you can, then press <b>Send my IDs</b>.</p>
+ <p class="note">Start times come from an audio analysis, so a track can begin up to 30 seconds either side. Nothing is published until it has been checked. Your answers are saved in this browser as you type.</p>
+ <label class="who">Your name <input id="who" autocomplete="name" placeholder="e.g. DJ Kev" maxlength="60"></label>
+ <div class="filters" role="group" aria-label="Show">
+  <button type="button" data-filter="all" aria-pressed="true">All tracks</button>
+  <button type="button" data-filter="open" aria-pressed="false">Still unnamed</button>
+  <button type="button" data-filter="mine" aria-pressed="false">My answers</button>
+ </div>
+ <div id="slots"></div>
+</main>
+
+<main id="review" hidden>
+ <h1>Track IDs from <span id="from"></span></h1>
+ <p class="lead" id="reviewLead"></p>
+ <div id="reviewList"></div>
+ <h2>For tracklist.js</h2>
+ <p class="note">Check each ID, then paste these lines over the matching slots in <code>dist/tracklist.js</code>. Only IDs added there appear on the site.</p>
+ <pre id="code"></pre>
+ <div class="actions"><button type="button" id="copyCode" class="primary">Copy lines</button><button type="button" id="mergeBtn">Add to my own answers</button></div>
+</main>
+
+<footer class="bar" id="bar" hidden>
+ <span id="count">0 tracks named</span>
+ <button type="button" id="sendBtn" class="primary" disabled>Send my IDs</button>
+</footer>
+
+<dialog id="sendDialog">
+ <form method="dialog">
+  <h2>Send your IDs</h2>
+  <p>Your answers are packed into one link. Send it to whoever shared this page with you, by message or email.</p>
+  <div class="actions">
+   <button type="button" id="shareBtn" class="primary" hidden>Share…</button>
+   <button type="button" id="copyBtn">Copy link</button>
+   <a id="mailBtn" class="button">Email</a>
+  </div>
+  <textarea id="sendText" readonly rows="6" aria-label="Message to send"></textarea>
+  <button value="close" class="close">Done</button>
+ </form>
+</dialog>
+<div id="toast" role="status"></div>
+<audio id="player" preload="none"></audio>
+<script type="module" src="id.js"></script>
+</body>
+</html>
