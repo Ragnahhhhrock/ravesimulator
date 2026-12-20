@@ -37,3 +37,11 @@
 @media(max-width:970px){#setInfo .artwork{width:42px;height:42px}}
 @media(max-width:800px){#setInfo{padding-right:122px}#setInfo strong{font-size:14px}}
 @media(max-width:430px){#setInfo .artwork{display:none}#setInfo .track-overline{font-size:9px}}
+#labelToggle{font-size:13px;padding:6px 12px;margin:0 0 12px}
+#labelToggle[aria-pressed=true]{border-color:var(--lime);color:var(--lime)}
+.performerLabel{position:absolute;left:0;top:0;pointer-events:none;display:flex;align-items:center;gap:6px;padding:5px 8px;background:#100d1cef;color:#fff;border:1px solid #ddd4ff75;border-radius:5px;white-space:nowrap;box-shadow:0 2px 9px #000b;font-size:clamp(12px,1vw,15px);line-height:1.1}
+.performerLabel[hidden]{display:none}
+.performerLabel span{color:var(--lime);font-size:.74em;letter-spacing:.06em;font-weight:800}
+.performerLabel:after,.performerLabel:before{content:'';position:absolute;left:var(--tip);top:100%;width:1px;height:var(--leader);background:var(--lime);box-shadow:0 0 3px #141024}
+.performerLabel:before{height:5px;width:5px;border-radius:50%;transform:translate(-2px,calc(var(--leader) - 2px))}
+@media(max-width:600px){.performerLabel{padding:4px 5px;gap:4px}}

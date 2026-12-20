@@ -1,3 +1,4 @@
+import {performerLabels} from './labels.js';
 import {sets,currentSet,cueTime,paIn,paOut,packerIn} from './lineup.js';
 import {cameraMonitor} from './camera.js';
 import * as THREE from './vendor/three.module.js';
@@ -493,7 +494,15 @@ part('torso',new THREE.CylinderGeometry(.29,.225,.64,12,2));part('pelvis',sphere
 const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),V=new THREE.Vector3(),S=new THREE.Vector3(),D=new THREE.Vector3(),col=new THREE.Color();
 function place(name,i,x,y,z,sx,sy,sz,rot,color,sub=0){let {ob,qty}=parts[name];let idx=i*qty+sub;V.set(x,y,z);S.set(sx,sy,sz);M.compose(V,rot,S);ob.setMatrixAt(idx,M);if(color!==undefined){col.set(color);ob.setColorAt(idx,col)}}
 const hiddenQ=new THREE.Quaternion();function hide(name,i,sub=0){place(name,i,0,-100,0,0,0,0,hiddenQ,undefined,sub)}
+const labels=performerLabels($('venue'),cam);
+$('labelToggle').onclick=()=>{
+ const on=labels.toggle();
+ $('labelToggle').setAttribute('aria-pressed',String(on));
+ $('labelToggle').textContent=on?'Name labels on':'Name labels off';
+};
 function animatePeople(t,energy){
+ labels.begin();
+ const act=entered?currentSet(tapeNow,localSec,vimeo?t:null):null;
  for(let i=0;i<n;i++){if(i>=nearN&&i<nearLimit){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}let p=people[i],st=p.role!=='crowd',dance=p.role==='guestStage',talk=p.role==='host',quiet=p.z>9||['staff','crew','line'].includes(p.role),mic=p.role==='mc'||talk&&p.number===(change<.5?prior:host),dj=p.role==='dj'||p.role==='keys';
  if(!onStage(p)){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}
  let ph=beatTime*Math.PI*(dj?.5:1)+p.phase,beat=Math.sin(ph),sway=Math.sin(ph*.5),bounce=Math.abs(beat)*(.05+.035*energy)*p.amp,scale=p.scale;
@@ -510,6 +519,16 @@ function animatePeople(t,energy){
  function object(name,x,y,z,sx,sy,sz,c,sub=0){let o=pt(x,y,z);if(tooClose)hide(name,i,sub);else place(name,i,o.x,o.y,o.z,sx*scale,sy*scale,sz*scale,bodyQ,c,sub)}
  function segment(name,a,b,r,c,j=0,zfac=1){if(tooClose){hide(name,i,j);return}let u=pt(...a),v=pt(...b);D.subVectors(v,u);let l=D.length();Q.setFromUnitVectors(Y,D.normalize());place(name,i,(u.x+v.x)/2,(u.y+v.y)/2,(u.z+v.z)/2,r*scale,l,r*scale*zfac,Q,c,j)}
  if(p.sit)bob-=.37;let hip=.79+bob*.58,tor=1.14+bob,sh=1.39+bob,hd=1.64+bob;
+ if(!tooClose&&act&&!act.break&&(dj||mic)){
+  const head=pt(sway*.035,hd+(p.cap?.24:.21),-.012);
+  if(p.role==='dj'&&!livePA)labels.add('dj','DJ BOX',act.name,head,0);
+  if(p.role==='mc')labels.add('pa','LIVE PA','UltraSonic · Mallorca Lee',head,0);
+  if(p.role==='keys'){
+   const keys=p.x<0;
+   labels.add(keys?'keyboard':'console',keys?'KEYS':'DESK','UltraSonic',head,keys?1:2);
+  }
+  if(talk&&mic)labels.add('host','MIC',p.number===0?'Mr Preecha':'MC',head,1);
+ }
  if(p.cap){
  object('cap',sway*.035,hd+.108,-.014,.149,.105,.15,0x161824);
  object('peak',sway*.035,hd+.077,-.17,.138,.018,.117,0x25283b);
@@ -730,7 +749,7 @@ function updateLineup(i,sec,ch){
  const name=act?.name;
  $('trackTitle').textContent=!act?clips[current].title:act===sets[4]?'UltraSonic · Live PA':act===sets[7]?'Greg Packer · Old school':act===sets[8]?'Mr.T · Closing mix':name;
  const detail=act?.detail;
- $('trackRef').textContent=!act?tapeLabel(clips[current])+' excerpt':act.break?detail:act===sets[8]?'Brian Gee unconfirmed':(act===sets[4]||act===sets[7]?'':detail+' · ')+context;
+ $('trackRef').textContent=!act?tapeLabel(clips[current])+' excerpt':act.break?detail:act===sets[8]?'Brian Gee unconfirmed':(act===sets[4]?'Main stage · ':'DJ box · ')+context;
  $('setInfo').title=($('trackRef').textContent||'')+' — Open lineup';
 }
 function updateStory(t){
@@ -829,7 +848,7 @@ const clock=new THREE.Clock();let time=0,lastMap=0,lastProjection=-1,animT=0;con
  for(let k=0;k<movingLights.length;k++){let ss=spots[k*4],l=movingLights[k];l.color.copy(ss.lens.material.color);l.target.position.copy(ss.origin).addScaledVector(down.clone().applyQuaternion(ss.group.quaternion),16);l.intensity=house?0:19+pulse*22;}
  projectionMat.color.set(house?0x8b8a9c:0xe2c8ff);if(Math.floor(t*12)!==lastProjection){project(safe?t*.15:t);lastProjection=Math.floor(t*12)}uvMat.color.set(house?0x68528b:0x7c39ff);
  rig(t,pulse);fillFloor(t);animatePeople(t,energy);dustPts.rotation.y=Math.sin(t*.03)*.02;dustPts.visible=!house;
- if(time-lastMap>.055){drawMap();positionClock();lastMap=time}renderer.render(scene,cam);
+ if(time-lastMap>.055){drawMap();positionClock();lastMap=time}renderer.render(scene,cam);labels.draw();
 }
 window.addEventListener('resize',()=>{renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
 animate();
