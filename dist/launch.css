@@ -1,0 +1,35 @@
+/* Keep the two external links together, apart from the playback controls. */
+.launch-links{display:flex;align-items:center;justify-content:center;gap:14px;flex:none}
+.launch-links a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;gap:7px;text-decoration:none;line-height:1.16;transition:filter .15s,background-color .15s}
+.launch-links a:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
+.launch-links a:hover{filter:brightness(1.13)}
+.launch-badge{background:#16234f;border:3px solid #f2f5fa;color:#f2f5fa;border-radius:999px;box-shadow:4px 4px 0 #050a1f;padding:4px 15px 4px 7px;font:700 14px/1.2 'DM Sans',Arial,sans-serif}
+.launch-badge img{display:block;flex:none}
+.water-tip{border:1px solid #62e0ff91;border-radius:8px;padding:6px 12px 6px 8px;background:linear-gradient(110deg,#113451f5,#141731f5);box-shadow:0 3px 14px #09061666;color:#f2fcff;font-size:14px;white-space:nowrap}
+.water-tip svg{width:24px;height:32px;color:#8aeeff;flex:none}
+.water-tip b{color:#8aeeff;margin-left:3px}
+.water-tip .checkout-note{display:block;color:#c6dbe5;font-size:11px;font-weight:400;margin-top:3px}
+.hud-top .launch-links{margin-top:3px}
+.intro .launch-links,.drawer .launch-links{display:none}
+@media(max-width:1239px){
+ .hud-top .launch-links{display:none}
+ .intro .launch-links,.drawer .launch-links{display:flex;gap:10px;margin:15px auto 4px;flex-wrap:wrap}
+ .intro .launch-links{border-top:1px solid var(--outline);padding-top:15px}
+ .drawer .launch-links{margin:0 0 15px}
+ .launch-badge{font-size:13px;padding-right:12px}
+ .launch-badge img{width:29px;height:29px}
+ .launch-badge .part-of{display:none}
+ .water-tip{font-size:13px}
+ .water-tip .checkout-note{font-size:11px}
+ .drawer .launch-links a{width:min(100%,252px)}
+}
+@media(max-width:490px){
+ .intro .launch-links a{width:min(100%,252px)}
+ .intro .launch-links{gap:12px}
+}
+@media(min-width:1240px) and (max-width:1320px){
+ .hud-top .part-of{display:none}
+ .hud-top .launch-links{gap:10px}
+ .hud-top .launch-badge{padding-right:10px;font-size:13px}
+ .hud-top .water-tip{font-size:13px}
+}
