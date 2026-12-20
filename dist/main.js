@@ -1,5 +1,6 @@
 import {performerLabels} from './labels.js';
 import {sets,currentSet,cueTime,paIn,paOut,packerIn} from './lineup.js';
+import {tracks,trackCount,trackName,currentTrack} from './tracklist.js';
 import {cameraMonitor} from './camera.js';
 import * as THREE from './vendor/three.module.js';
 const launchLinks=document.querySelector('.launch-links');
@@ -348,7 +349,11 @@ for(let row=0;row<45;row++)for(let k=0;k<39;k++){
  positions.push({x,z,rank:rand()+Math.max(0,z-6)*.047+Math.max(0,Math.abs(x)-8)*.063});
 }
 if(positions.length<count)throw Error('Crowd layout capacity');positions.sort((a,b)=>a.rank-b.rank);positions.length=count;
-const makePerson=(x,z,role='crowd',opts={})=>({x,z,role,y:role==='crowd'?0:.89,scale:role==='crowd'?range(.86,1.045):1.03,skin:pick(skins),shirt:pick(clothes),pants:pick(trousers),hair:pick(hairColors),phase:rand()*TAU,ang:role==='crowd'?range(-.43,.43)+Math.atan2(x,z+12):Math.PI,amp:range(.45,1.1),style:Math.floor(rand()*5),glow:rand()<.095,glowColor:pick([0x91ff1f,0x27c8ff,0xff397e,0xffd438]),...opts});
+const makePerson=(x,z,role='crowd',opts={})=>withGloves({x,z,role,y:role==='crowd'?0:.89,scale:role==='crowd'?range(.86,1.045):1.03,skin:pick(skins),shirt:pick(clothes),pants:pick(trousers),hair:pick(hairColors),phase:rand()*TAU,ang:role==='crowd'?range(-.43,.43)+Math.atan2(x,z+12):Math.PI,amp:range(.45,1.1),style:Math.floor(rand()*5),glow:rand()<.095,glowColor:pick([0x91ff1f,0x27c8ff,0xff397e,0xffd438]),...opts});
+function withGloves(p){if(p.role==='crowd'&&(p.phase*997)%1<.08)p.gloves=true;return p}
+const hostNames=['MC Preecha','DJ Kev',,,'Rob Fender'];
+// DJ looks from attendee descriptions. Others keep the booth default.
+const djLooks={'DJ Hutcho':{cap:true,beard:true,glasses:true,shirt:0x1d1d24,pants:0x2b2e38},'DJ Kev':{shirt:0xf2efe8,pants:0x141418}};let djBase=null;
 for(let i=count-1;i>0;i--){let k=Math.floor(rand()*(i+1));[positions[i],positions[k]]=[positions[k],positions[i]]}
 positions.forEach(p=>allGuests.push(makePerson(p.x,p.z,'crowd',p.z>9?{ang:Math.PI+range(-.65,.65),amp:.16,style:4}:{})));
 const nearLimit=64;
@@ -458,7 +463,8 @@ for(let [i,x] of [-4.25,-2.64,-1.04,1.03,2.48,4.21,-3.3,-1.82,.35,1.83,3.59].ent
  let mal=i===4;
  add(x,i<6?-10.63:-11.96,'guestStage',{shirt:[0x221833,0xf5efe2,0x4b576c,0x17182a,0xadafb0,0x303644,0xd5d2c9,0xfcbe3f,0xeeeeef,0x583438,0x292433][i],pants:mal?0x42689f:pick(trousers),skin:mal?0xe7ba97:pick(skins),ang:Math.PI+range(-.48,.48),style:mal?1:i%5,scale:mal?1:.89+rand()*.15,hair:mal?0x56382a:pick(hairColors),number:i})
 }
-for(let [number,shirt] of [0xf12c26,0xf6f3e8,0x1c2133,0xa6a6b3].entries())add(0,-10.45,'host',{number,shirt,pants:number===0?0x91b7db:0x344052,hair:0x211d1e,scale:.995+number*.016});
+// 0 MC Preecha: red shirt, jeans. 1 DJ Kev: white shirt, black jeans. 4 Rob Fender: look unknown.
+for(let [number,shirt] of [0xf12c26,0xf6f3e8,0x1c2133,0xa6a6b3,0x3b3f4c].entries())add(0,-10.45,'host',{number,shirt,pants:[0x91b7db,0x141418][number]??0x344052,hair:0x211d1e,scale:.995+number*.016});
 for(let j=0;j<17;j++)add(-9.97+(j%2)*.84+Math.sin(j*4)*.09,21.57+j*.55,'line',{number:j,y:0,scale:range(.88,1.02),ang:j%2?.47:-.38});
 for(let x of [-3.13,2.96,9.14])add(x,14.26,'staff',{ang:0,shirt:0xf8ebdf,y:0,scale:.97});
 add(-5.37,20.47,'staff',{shirt:0x355688,scale:.92,y:0});add(-10.55,18.61,'staff',{shirt:0x232430,scale:1.05,y:0});
@@ -473,7 +479,7 @@ function cast(tape,sec,t){
  prep=!livePA&&!closing&&(tape<2||tape===2&&sec<780);
  waiting=tape===0?Math.round(17*clamp(1-(sec-225)/900,0,1)):0;
  // Clothing and positions follow the tape cuts. The intervening changes are estimated.
- let slots=[[[690,2],[1020,1],[1450,0]],[[0,2],[380,1],[706,0]],[[425,0],[696,3],[812,2],[931,0],[1221,1],[1530,2]],[[0,2],[169,3],[355,1],[596,2],[943,1],[1370,2]],[[0,2],[169,3],[237,1],[330,2],[477,1]],[[0,1],[132,2],[505,0],[889,2],[1122,3],[1465,0]],[[0,2]]][tape]||[];
+ let slots=[[[690,2],[1020,1],[1450,0],[1642,4]],[[0,2],[380,1],[706,0]],[[425,0],[696,3],[812,2],[931,0],[1221,1],[1530,2]],[[0,2],[169,3],[355,1],[596,2],[943,1],[1370,2]],[[0,2],[169,3],[237,1],[330,2],[477,1]],[[0,1],[132,2],[505,0],[889,2],[1122,3],[1465,0]],[[0,2]]][tape]||[];
  let k=slots.findLastIndex(a=>sec>=a[0]);host=closing||livePA||k<0||vimeo&&t>=paOut&&t<packerIn?-1:slots[k][1];
  prior=host<0||k<=0?-1:slots[k-1][1];change=prior<0?1:clamp((sec-slots[k][0])/4,0,1);
 }
@@ -493,7 +499,7 @@ function onStage(p){
 const n=people.length;
 const partMaterial=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.83,metalness:0});
 const parts={};function part(name,geo,qty=1,m=partMaterial){let ob=new THREE.InstancedMesh(geo,m,n*qty);ob.instanceMatrix.setUsage(THREE.DynamicDrawUsage);ob.frustumCulled=false;scene.add(ob);parts[name]={ob,qty};return ob}
-part('torso',new THREE.CylinderGeometry(.29,.225,.64,12,2));part('pelvis',sphereGeo);part('head',sphereGeo);part('hair',sphereGeo);part('neck',cylGeo);part('shoulder',sphereGeo,2);part('upperArm',cylGeo,2);part('forearm',cylGeo,2);part('hand',sphereGeo,2);part('thigh',cylGeo,2);part('calf',cylGeo,2);part('shoe',sphereGeo,2);part('nose',sphereGeo);part('eyes',sphereGeo,2);part('glowstick',cylGeo,1,new THREE.MeshBasicMaterial({color:0xffffff}));part('mic',cylGeo,1);part('grille',sphereGeo);part('cap',sphereGeo);part('peak',sphereGeo);
+part('torso',new THREE.CylinderGeometry(.29,.225,.64,12,2));part('pelvis',sphereGeo);part('head',sphereGeo);part('hair',sphereGeo);part('neck',cylGeo);part('shoulder',sphereGeo,2);part('upperArm',cylGeo,2);part('forearm',cylGeo,2);part('hand',sphereGeo,2);part('thigh',cylGeo,2);part('calf',cylGeo,2);part('shoe',sphereGeo,2);part('nose',sphereGeo);part('eyes',sphereGeo,2);part('glowstick',cylGeo,1,new THREE.MeshBasicMaterial({color:0xffffff}));part('mic',cylGeo,1);part('grille',sphereGeo);part('cap',sphereGeo);part('beard',sphereGeo);part('glasses',sphereGeo,2);part('peak',sphereGeo);
 const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),V=new THREE.Vector3(),S=new THREE.Vector3(),D=new THREE.Vector3(),col=new THREE.Color();
 function place(name,i,x,y,z,sx,sy,sz,rot,color,sub=0){let {ob,qty}=parts[name];let idx=i*qty+sub;V.set(x,y,z);S.set(sx,sy,sz);M.compose(V,rot,S);ob.setMatrixAt(idx,M);if(color!==undefined){col.set(color);ob.setColorAt(idx,col)}}
 const hiddenQ=new THREE.Quaternion();function hide(name,i,sub=0){place(name,i,0,-100,0,0,0,0,hiddenQ,undefined,sub)}
@@ -506,7 +512,7 @@ $('labelToggle').onclick=()=>{
 function animatePeople(t,energy){
  labels.begin();
  const act=entered?currentSet(tapeNow,localSec,vimeo?t:null):null;
- for(let i=0;i<n;i++){if(i>=nearN&&i<nearLimit){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}let p=people[i],st=p.role!=='crowd',dance=p.role==='guestStage',talk=p.role==='host',quiet=p.z>9||['staff','crew','line'].includes(p.role),mic=p.role==='mc'||talk&&p.number===(change<.5?prior:host),dj=p.role==='dj'||p.role==='keys';
+ for(let i=0;i<n;i++){if(i>=nearN&&i<nearLimit){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}let p=people[i];if(p.role==='dj'){djBase??={cap:p.cap,shirt:p.shirt,pants:p.pants,beard:false,glasses:false};Object.assign(p,djBase,act&&!(act.name==='DJ Kev'&&host===1)?djLooks[act.name]:null)}let st=p.role!=='crowd',dance=p.role==='guestStage',talk=p.role==='host',quiet=p.z>9||['staff','crew','line'].includes(p.role),mic=p.role==='mc'||talk&&p.number===(change<.5?prior:host),dj=p.role==='dj'||p.role==='keys';
  if(!onStage(p)){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}
  let ph=beatTime*Math.PI*(dj?.5:1)+p.phase,beat=Math.sin(ph),sway=Math.sin(ph*.5),bounce=Math.abs(beat)*(.05+.035*energy)*p.amp,scale=p.scale;
  if(quiet){ph=t*1.13+p.phase;beat=Math.sin(ph);bounce=.008*beat;sway=beat*.46}
@@ -530,8 +536,10 @@ function animatePeople(t,energy){
    const keys=p.x<0;
    labels.add(keys?'keyboard':'console',keys?'KEYS':'DESK','UltraSonic',head,keys?1:2);
   }
-  if(talk&&mic)labels.add('host','MIC',p.number===0?'Mr Preecha':'MC',head,1);
+  if(talk&&mic)labels.add('host','MIC',hostNames[p.number]??'MC',head,1);
  }
+ if(p.beard)object('beard',sway*.035,hd-.088,-.07,.112,.075,.095,p.hair);else hide('beard',i);
+ if(p.glasses)for(let j=0;j<2;j++)object('glasses',sway*.035+(j?1:-1)*.05,hd+.02,-.128,.04,.03,.012,0x0b0b0e,j);else{hide('glasses',i,0);hide('glasses',i,1)}
  if(p.cap){
  object('cap',sway*.035,hd+.108,-.014,.149,.105,.15,0x161824);
  object('peak',sway*.035,hd+.077,-.17,.138,.018,.117,0x25283b);
@@ -555,7 +563,7 @@ function animatePeople(t,energy){
  segment('forearm',elbow,hand,.055,p.skin,j);
  // Lengthen upper arm to elbow; darker sleeve gives believable separate silhouette.
  segment('upperArm',shoulder,elbow,.074,p.shirt,j);
- object('hand',...hand,.06,.073,.053,p.skin,j);
+ object('hand',...hand,.06,.073,.053,p.gloves?0xf3f2ee:p.skin,j);
  if(j===1){if(p.glow&&!st&&!closing){let tip=[hand[0]+side*.05,hand[1]+.23,hand[2]-.06];segment('glowstick',hand,tip,.016,p.glowColor)}else hide('glowstick',i);if(mic){let tip=[hand[0]-.073,hand[1]+.105,hand[2]+.078];segment('mic',[hand[0]+.047,hand[1]-.079,hand[2]-.055],tip,.026,0x17151b);object('grille',...tip,.048,.049,.049,0x565862)}else {hide('mic',i);hide('grille',i)}}
  }
  }
@@ -651,7 +659,7 @@ function download(blob,name){const url=URL.createObjectURL(blob);const a=documen
 $('photoBtn').onclick=()=>{renderer.render(scene,cam);can.toBlob(b=>{if(b)download(b,'Entropy-III-'+Date.now()+'.png')},'image/png');toast('Photo captured')};
 let recorder=null,chunks=[];$('recordBtn').onclick=()=>{if(recorder&&recorder.state==='recording'){recorder.stop();return}if(!can.captureStream||!window.MediaRecorder){toast('Video capture is unavailable in this browser.');return}try{audioSetup();let stream=can.captureStream(30);if(recordDestination)for(let tr of recordDestination.stream.getAudioTracks())stream.addTrack(tr);let types=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];let type=types.find(x=>MediaRecorder.isTypeSupported(x));recorder=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:3500000}:undefined);chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{const format=recorder.mimeType.includes('mp4')?'mp4':'webm';download(new Blob(chunks,{type:recorder.mimeType}),'Entropy-III-'+Date.now()+'.'+format);$('recordBtn').textContent='● Record';$('recordBtn').classList.remove('recording');toast('Video recording saved');for(let tr of stream.getVideoTracks())tr.stop()};recorder.start(500);$('recordBtn').textContent='■ Stop';$('recordBtn').classList.add('recording');toast('Recording your viewpoint…')}catch(e){toast('Unable to record video');console.error(e)}};
 const chapters=[
- [0,0,'Doors open','street'],[0,145,'Ticket office','tickets'],[0,237,'Rear bar','bar'],[0,309,'Massage room','massage'],[0,370,'Early dancefloor','floor'],[0,880,'Floor fills'],[0,1404,'Dressing room','room'],[1,0,'Main room','floor'],[1,435,'Projection & scans'],[1,1030,'Live PA · estimated start'],[1,1296,'UltraSonic · dancers'],[1,1420,'From the brick wall','wall'],[1,1530,'From the stage','audience'],[1,1655,'Green wash'],[2,25,'Live PA · crowd'],[2,425,'Greg Packer · estimated','after'],[2,488,'Mr Preecha','after'],[2,1640,'Daz Willott · estimated','after'],[3,0,'Late night','floor'],[3,400,'On stage · grey shirt','after'],[3,1194,'Scanner fans','rig'],[4,130,'Greg Packer · old school','after'],[5,0,'Final sets'],[6,0,'Last tracks'],[6,157,'House lights'],[6,395,'Pack-down']
+ [0,0,'Doors open','street'],[0,145,'Ticket office','tickets'],[0,237,'Rear bar','bar'],[0,309,'Massage room','massage'],[0,370,'Early dancefloor','floor'],[0,880,'Floor fills'],[0,1404,'Dressing room','room'],[1,0,'Main room','floor'],[1,435,'Projection & scans'],[1,1030,'Live PA · estimated start'],[1,1296,'UltraSonic · dancers'],[1,1420,'From the brick wall','wall'],[1,1530,'From the stage','audience'],[1,1655,'Green wash'],[2,25,'Live PA · crowd'],[2,425,'Greg Packer · estimated','after'],[2,488,'MC Preecha','after'],[2,1640,'Daz Willott · estimated','after'],[3,0,'Late night','floor'],[3,400,'On stage · grey shirt','after'],[3,1194,'Scanner fans','rig'],[4,130,'Greg Packer · old school','after'],[5,0,'Final sets'],[6,0,'Last tracks'],[6,157,'House lights'],[6,395,'Pack-down']
 ];
 let cues=[],total=0,starts=[],manualHouse=false,autoHouse=false,nightOver=false,selectedChapter=-1,sourceSec=0;
 let extended=false,vSeek=null,autoDirect=false,autoPlayV=false;
@@ -715,6 +723,30 @@ function positionClock(){
 }
 let lastAct=null,lastClock='',lastSetContext='';
 const setButtons=[];
+const trackButtons=[];let lastTrack;
+function buildTracklist(){
+ $('trackTotal').textContent=trackCount+' tracks · '+tracks.flat().filter(t=>t.artist||t.title).length+' named';
+ tracks.forEach((tape,k)=>tape.forEach(track=>{
+  const button=document.createElement('button'),num=document.createElement('b'),when=document.createElement('time'),name=document.createElement('strong'),info=document.createElement('small');
+  const at=starts[k]+track.sec,act=currentSet(k,track.sec);
+  num.textContent=String(track.number).padStart(2,'0');when.textContent=format(at);
+  name.textContent=trackName(track);name.classList.toggle('unknown',!track.artist&&!track.title);
+  info.textContent=act.name+' · Tape '+(k+1)+' '+format(track.sec)+(track.by?' · ID: '+track.by:'');
+  button.append(num,when,name,info);
+  button.onclick=()=>{entered=true;$('intro').hidden=true;$('archivePanel').hidden=true;jumpTime(at)};
+  $('trackList').append(button);trackButtons.push({button,track});
+ }));
+}
+function updateTrack(i,sec){
+ const track=entered&&!vimeo&&mode==='full'?currentTrack(i,sec):null;
+ if(track===lastTrack)return;
+ lastTrack=track;
+ for(const {button,track:t} of trackButtons){
+  if(t===track)button.setAttribute('aria-current','true');else button.removeAttribute('aria-current');
+ }
+ $('trackNow').hidden=!track;
+ if(track)$('trackNow').textContent='♪ Track '+track.number+' · '+trackName(track)+(track.artist||track.title?'':' · est. start');
+}
 function buildLineup(){
  for(const act of sets){
   const button=document.createElement('button'),when=document.createElement('time'),name=document.createElement('strong'),detail=document.createElement('small');
@@ -741,6 +773,7 @@ function updateLineup(i,sec,ch){
   for(const {act,when} of setButtons)when.textContent=format(Math.ceil(cueTime(act,starts,long,vDuration)));
  }
  const act=entered?currentSet(i,sec,vimeo?vTime:null):null;
+ updateTrack(i,sec);
  const context=vimeo?'Direct recording':mode==='full'?chapters[ch]?.[2]:clips[current].title;
  if(lastAct===act&&lastSetContext===context)return;
  lastAct=act;lastSetContext=context;
@@ -789,7 +822,7 @@ function updateStory(t){
 }
 function setTimeline(){
  starts=[];total=0;for(let c of clips.slice(0,7)){starts.push(total);total+=c.fullDuration}
- buildLineup();
+ buildLineup();buildTracklist();
  for(let [i,t,label,view] of chapters){
  let btn=document.createElement('button');btn.textContent=label;let sm=document.createElement('span');sm.textContent=format(starts[i]+t);btn.prepend(sm);btn.onclick=()=>{jumpTime(starts[i]+t);$('archivePanel').hidden=true;if(view)chooseView(view);else if(label.includes('dancers'))chooseView('duo')};$('chapters').append(btn)}
 }

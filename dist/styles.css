@@ -45,3 +45,13 @@
 .performerLabel:after,.performerLabel:before{content:'';position:absolute;left:var(--tip);top:100%;width:1px;height:var(--leader);background:var(--lime);box-shadow:0 0 3px #141024}
 .performerLabel:before{height:5px;width:5px;border-radius:50%;transform:translate(-2px,calc(var(--leader) - 2px))}
 @media(max-width:600px){.performerLabel{padding:4px 5px;gap:4px}}
+#trackNow{display:block;margin-top:2px;font-size:11px;color:var(--lime);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#trackList{display:grid;gap:3px;max-height:340px;overflow-y:auto;margin-bottom:6px}
+#trackList button{display:grid;grid-template-columns:30px 62px 1fr;gap:2px 8px;text-align:left;align-items:baseline;padding:7px 10px;font-size:13px}
+#trackList b{font:12px ui-monospace,monospace;color:#8f8899}
+#trackList time{font:12px ui-monospace,monospace;color:#cec5d1}
+#trackList small{grid-column:3;font-size:11px;color:#a89fb2}
+#trackList .unknown{color:#d5cddc;font-style:italic}
+#trackList [aria-current]{border-color:var(--lime);background:#cdf64d14}
+#trackList [aria-current] b,#trackList [aria-current] time{color:var(--lime)}
+#trackTotal{float:right;font-size:12px;color:var(--lime);font-weight:600;line-height:20px}
