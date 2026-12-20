@@ -1,6 +1,6 @@
 import {performerLabels} from './labels.js';
 import {sets,currentSet,cueTime,paIn,paOut,packerIn} from './lineup.js';
-import {tracks,trackCount,trackName,currentTrack} from './tracklist.js';
+import {tracks,trackCount,trackName,currentTrack,remembered} from './tracklist.js';
 import {cameraMonitor} from './camera.js';
 import * as THREE from './vendor/three.module.js';
 const launchLinks=document.querySelector('.launch-links');
@@ -16,7 +16,7 @@ if(software){const c=document.createElement('canvas');const g=c.getContext('2d')
 
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;$('venue').appendChild(renderer.domElement);
 const cam=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.07,68);cam.rotation.order='YXZ';let yaw=0,pitch=.045,free=false,house=false,safe=false;
-const poses={floor:[0,1.89,4,0,.062],front:[0,1.82,-8.35,0,.09],side:[-6.05,2.52,-10.32,-1.34,-.13],booth:[-9.54,3.51,-7.94,0,-.56],duo:[0,2.45,-6.84,0,-.138],back:[0,1.82,11.85,0,.045],bar:[1.55,1.79,9.96,Math.PI,-.025],wall:[0,2.493,9.26,0,-.014],audience:[.45,2.65,-10.088,Math.PI,-.104],tattoo:[15.29,1.41,12.54,Math.PI,-.235],tech:[9.5,2.47,-10.51,.12,-.49],massage:[13.79,1.62,12.95,-.47,-.22],rail:[1.76,1.7,12.63,.205,-.249],street:[-9.48,1.75,30.85,0,.027],tickets:[-8.61,1.69,25.65,-.27,.025],room:[-12.8,1.72,-12.51,-.69,-.19],after:[1.54,2.31,-7.02,.09,-.115],rig:[.14,2.34,-5.66,-.88,.105],synth:[-3.64,3.41,-14.81,Math.PI,-.66],high:[-5,3.9,7.5,-.26,-.16]};
+const poses={floor:[0,1.89,4,0,.062],front:[0,1.82,-8.35,0,.09],side:[-6.05,2.52,-10.32,-1.34,-.13],booth:[-9.54,3.51,-7.94,0,-.56],duo:[0,2.45,-6.84,0,-.138],back:[0,1.82,11.85,0,.045],bar:[1.55,1.79,9.96,Math.PI,-.025],wall:[0,2.39,9.26,0,-.014],audience:[.45,2.65,-10.088,Math.PI,-.104],tattoo:[15.29,1.41,12.54,Math.PI,-.235],tech:[9.5,2.47,-10.51,.12,-.49],massage:[13.79,1.62,12.95,-.47,-.22],rail:[1.76,1.7,12.63,.205,-.249],street:[-9.48,1.75,30.85,0,.027],tickets:[-8.61,1.69,25.65,-.27,.025],room:[-12.8,1.72,-12.51,-.69,-.19],after:[1.54,2.31,-7.02,.09,-.115],rig:[.14,2.34,-5.66,-.88,.105],synth:[-3.64,3.41,-14.81,Math.PI,-.66],high:[-5,3.9,7.5,-.26,-.16]};
 let activeView='floor';function setView(key){const p=poses[key];if(!p)return;activeView=key;free=['tech','high','booth','side','synth','audience'].includes(key);document.body.classList.toggle('free',free);cam.position.set(...p.slice(0,3));yaw=p[3];pitch=p[4];document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===key));}
 setView('floor');
 const ambient=new THREE.HemisphereLight(0xc3b5ff,0x9c4424,.7);scene.add(ambient);
@@ -218,7 +218,7 @@ box(rail,-9.04,.78,-13.34,.72,.09,1.7);for(let z of [-14,-12.66])box(steel,-9.04
 for(let j=0;j<4;j++){box(shadeBlue,-9,.97,-13.71+j*.21,.091,.26,.09);box(chalk,-9,1.124,-13.71+j*.21,.05,.05,.05)}
 box(black,-9.09,.31,-14.56,.76,.57,.54);box(silver,-9.09,.48,-14.56,.78,.035,.55);
 
-// Seven courses, a coping wide enough for a pair of shoes, rails on either edge.
+// A low brick wall, about one brick wide.
 const brickCanvas=paint(1024,256,(g,w,h)=>{
  let r=rng(171);g.fillStyle='#b99984';g.fillRect(0,0,w,h);
  for(let j=0;j<7;j++)for(let i=-1;i<12;i++){
@@ -236,13 +236,18 @@ function tube(x,y,z,h,r,horiz=false){
 }
 for(let i=0;i<6;i++){
  let x=(i-2.5)*3.02;
- box(brick,x,.354,9.26,3.02,.708,.432);box(coping,x,.736,9.26,3.02,.063,.465);
- for(let flip of [false,true])signage.push({panel:brickCanvas,x,y:.354,z:9.26+(flip?-.22:.22),w:3.02,h:.708,flip})
+ box(brick,x,.31,9.26,3.02,.62,.23);box(coping,x,.645,9.26,3.02,.05,.25);
+ for(let flip of [false,true])signage.push({panel:brickCanvas,x,y:.31,z:9.26+(flip?-.118:.118),w:3.02,h:.62,flip})
 }
-for(let z of [9.073,9.447]){
- tube(0,1.13,z,18.1,.032,true);
- for(let j=-6;j<6;j++){let x=1.51*(j+.5);tube(x,.942,z,.39,.025);tube(x,.79,z,.042,.052)}
- for(let x of [-9.016,9.016])tube(x,.945,z,.39,.032)
+// Raised dance boxes towards the rear of the floor (Mal). One raised dancer shows in the
+// stage camera on tape 4 at about 09:00; the second box and the sizes are estimates.
+const danceBoxes=[[-3.2,6.4],[3.2,6.4]];
+for(let [x,z] of danceBoxes){box(mat(0x17161c,.8),x,.5,z,1.3,1,1.3);box(mat(0x3a3840,.6),x,1.008,z,1.34,.03,1.34)}
+// One brick wide, with a single rail along the top (Mal, who stood on it).
+for(let z of [9.26]){
+ tube(0,1.03,z,18.1,.032,true);
+ for(let j=-6;j<6;j++){let x=1.51*(j+.5);tube(x,.85,z,.36,.025);tube(x,.69,z,.042,.052)}
+ for(let x of [-9.016,9.016])tube(x,.85,z,.36,.032)
 }
 // Warm side room from tape 1 at 05:09–05:22. The connection to the bar is inferred.
 const rust=mat(0x954941,.8,0,{emissive:0x321919}),linen=mat(0xe2dfd3,.9,0,{emissive:0x423c39}),towelling=mat(0x96b1c9);
@@ -427,6 +432,7 @@ allGuests.forEach((p,i)=>{
 // jerseys with numbers, singlets, crop and halter tops, bare chests, caps worn both ways,
 // shaved heads, bleached crops, ponytails and long hair. Each guest keeps one look all night.
 function dress(p,i){
+ for(let [bx,bz] of danceBoxes)if(Math.abs(p.x-bx)<.9&&Math.abs(p.z-bz)<.9)p.z=bz+(p.z<bz?-1:1)*(.95+Math.abs(p.x-bx)*.2);
  const r=k=>{let x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x)},of=(a,k)=>a[Math.floor(r(k)*a.length)];
  p.fem=r(1)<.36;p.bw=p.fem?.8+r(2)*.1:.93+r(2)*.22;p.bd=p.fem?.88+r(3)*.1:.95+r(3)*.28;
  if(p.fem)p.scale*=.935;
@@ -617,6 +623,7 @@ for(let [i,x] of [-4.25,-2.64,-1.04,1.03,2.48,4.21,-3.3,-1.82,.35,1.83,3.59].ent
  add(x,i<6?-10.63:-11.96,'guestStage',{shirt:[0x221833,0xf5efe2,0x4b576c,0x17182a,0x303644,0xa9abae,0xd5d2c9,0xfcbe3f,0xeeeeef,0x583438,0x292433][i],pants:mal?0x42689f:pick(trousers),skin:mal?0xe7ba97:pick(skins),ang:Math.PI+range(-.48,.48),style:mal?1:i%5,scale:mal?1:.89+rand()*.15,hair:mal?0x56382a:pick(hairColors),number:i,mal})
 }
 // 0 MC Preecha: red shirt, jeans. 1 DJ Kev: white shirt, black jeans. 4 Rob Fender: look unknown.
+for(let [k,[x,z]] of danceBoxes.entries())for(let j=0;j<2;j++)add(x+(j?.3:-.3),z+(j?.18:-.18),'podium',{y:1.02,shirt:[0xf3f1ea,0xd85a9a,0x39a7e0,0x15161b][k*2+j],pants:pick(trousers),ang:Math.PI+range(-.5,.5),style:j,scale:.93+j*.06,number:k*2+j});
 add(1.6,-10.42,'chris',{shirt:0x2a2d3a,pants:0x3a4660,hair:0x2a1d18});
 for(let [number,shirt] of [0xf12c26,0xf6f3e8,0x1c2133,0xa6a6b3,0x3b3f4c].entries())add(0,-10.45,'host',{number,shirt,pants:[0x91b7db,0x141418][number]??0x344052,hair:0x211d1e,scale:.995+number*.016});
 for(let j=0;j<17;j++)add(-9.97+(j%2)*.84+Math.sin(j*4)*.09,21.57+j*.55,'line',{number:j,y:0,scale:range(.88,1.02),ang:j%2?.47:-.38});
@@ -644,6 +651,7 @@ function onStage(p){
  case 'crew':return prep;
  case 'client':case 'seated':case 'therapist':case 'staff':return !closing;
  case 'chris':return lolliLive;
+ case 'podium':return !closing&&attendance>120;
  case 'guestStage':return p.mal?crewCount>0:p.number<crewCount;
  case 'host':return p.number===host||change<1&&p.number===prior;
  case 'dj':return !closing;
@@ -688,7 +696,7 @@ function throwLollies(t){
 function animatePeople(t,energy){
  labels.begin();
  const act=entered?currentSet(tapeNow,localSec,vimeo?t:null):null;
- for(let i=0;i<n;i++){if(i>=nearN&&i<nearLimit){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}let p=people[i];if(p.role==='dj'){djBase??={cap:p.cap,shirt:p.shirt,pants:p.pants,beard:false,glasses:false};Object.assign(p,djBase,act&&!(act.name==='DJ Kev'&&host===1)?djLooks[act.name]:null)}let st=p.role!=='crowd',dance=p.role==='guestStage',talk=p.role==='host',quiet=p.z>9||['staff','crew','line'].includes(p.role),mic=p.role==='mc'||talk&&p.number===(change<.5?prior:host),dj=p.role==='dj'||p.role==='keys';
+ for(let i=0;i<n;i++){if(i>=nearN&&i<nearLimit){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}let p=people[i];if(p.role==='dj'){djBase??={cap:p.cap,shirt:p.shirt,pants:p.pants,beard:false,glasses:false};Object.assign(p,djBase,act&&!(act.name==='DJ Kev'&&host===1)?djLooks[act.name]:null)}let st=p.role!=='crowd',dance=p.role==='guestStage'||p.role==='podium',talk=p.role==='host',quiet=p.z>9||['staff','crew','line'].includes(p.role),mic=p.role==='mc'||talk&&p.number===(change<.5?prior:host),dj=p.role==='dj'||p.role==='keys';
  if(!onStage(p)){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}
  let ph=beatTime*Math.PI*(dj?.5:1)+p.phase,beat=Math.sin(ph),sway=Math.sin(ph*.5),bounce=Math.abs(beat)*(.05+.035*energy)*p.amp,scale=p.scale;
  if(quiet){ph=t*1.13+p.phase;beat=Math.sin(ph);bounce=.008*beat;sway=beat*.46}
@@ -885,7 +893,8 @@ function walkable(x,z){
   if(x<12.42)return z>10.28&&z<12.56;
   return x<17.07&&z>8.98&&z<14.73&&!(x>13.55&&x<16.45&&z>9.64&&z<11.53)&&!(x>14&&z>13.38)&&!(x>16.12&&z<10.28)
  }
- if(Math.abs(z-9.26)<.492&&Math.abs(x)<9.33&&!free)return false;
+ if(Math.abs(z-9.26)<.39&&Math.abs(x)<9.33&&!free)return false;
+ if(!free&&danceBoxes.some(([bx,bz])=>Math.abs(x-bx)<.85&&Math.abs(z-bz)<.85))return false;
  if(z>=22.57)return z<31.54&&x> -15&&x<5;
  if(z>21.53)return x> -10.51&&x< -8.37;
  if(z>16.43)return x> -11.56&&x< -8.29;
@@ -982,6 +991,7 @@ const setButtons=[];
 const trackButtons=[];let lastTrack;
 function buildTracklist(){
  $('trackTotal').textContent=trackCount+' tracks · '+tracks.flat().filter(t=>t.artist||t.title).length+' named';
+ for(const t of remembered){const li=document.createElement('li');li.textContent=trackName(t)+(t.note?' · '+t.note:'');$('trackRemembered').append(li)}
  tracks.forEach((tape,k)=>tape.forEach(track=>{
   const button=document.createElement('button'),num=document.createElement('b'),when=document.createElement('time'),name=document.createElement('strong'),info=document.createElement('small');
   const at=starts[k]+track.sec,act=currentSet(k,track.sec);
