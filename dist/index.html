@@ -62,7 +62,7 @@
 <div class="map-wrap"><div class="map-title">BALLROOM PLAN <span>EST.</span></div><canvas id="minimap" width="180" height="145" aria-label="Click to move around the ballroom"></canvas><div class="map-key"><span class="you-dot"></span> Your position</div></div>
 <div id="toast" role="status"></div>
 <section class="transport">
- <button id="setInfo" class="track-info" title="Open the lineup" aria-controls="archivePanel"><div class="artwork"><img src="flyer.webp" alt="Original Entropy III event flyer"></div><div class="track-text"><div class="track-overline"><span id="playingLabel">ORIGINAL RECORDING</span> <span id="clipCount">08 / 15</span></div><strong id="trackTitle" aria-live="polite" aria-atomic="true">UltraSonic · dancers</strong><small id="trackRef">Disc 1 · Tape 2 excerpt</small></div></button>
+ <button id="setInfo" class="track-info" title="Open the lineup" aria-controls="archivePanel"><div class="artwork"><img src="flyer.webp" alt="Original Entropy III event flyer"></div><div class="track-text"><div class="track-overline"><span id="playingLabel">ORIGINAL RECORDING</span> <span id="clipCount">08 / 15</span></div><strong id="trackTitle" aria-live="polite" aria-atomic="true">UltraSonic · dancers</strong><small id="trackRef">Disc 1 · Tape 2 excerpt</small><small id="trackNow" hidden></small></div></button>
  <div class="player"><div class="player-controls"><button id="prevBtn" title="Previous tape">|◀</button><button id="playBtn" class="play" title="Play or pause">▶</button><button id="nextBtn" title="Next tape">▶|</button><span id="currentTime">0:00</span><input type="range" id="scrub" min="0" max="60" step=".1" value="0" aria-label="Playback position"><span id="duration">1:00</span></div><div class="player-note"><span id="playStatus">Ready to play</span><span id="reconstructionNote">Camera time · gaps between shots</span></div></div>
  <div class="volume"><label for="vol">VOL</label><input id="vol" type="range" min="0" max="1" step=".01" value=".8"><button id="modeBtn" class="pill small" title="Switch between complete camera tapes and excerpts">Camera tapes</button><button id="safeBtn" class="pill small">Reduce effects</button></div>
 </section>
@@ -77,6 +77,12 @@
  <button type="button" id="labelToggle" class="pill" aria-pressed="true">Name labels on</button>
  <div id="setList"></div>
  <p class="set-source">UltraSonic came on half an hour late and played for about an hour. Kev covered Brian Gee’s scheduled slot. <a href="https://hutchosravepage.com/review97.htm" target="_blank" rel="noopener">Hutcho’s review</a> also mentions Brian Gee in the closing mix, but his appearance is unconfirmed.</p>
+ </section>
+ <section class="drawer-section" id="tracklistSection">
+ <h3>Tracklist <span id="trackTotal"></span></h3>
+ <p>Each track start was found by analysing the camera tape audio, so times are estimates. No published tracklist has been found, and no track is identified yet. Select a track to hear it, then name it with Shazam or from memory.</p>
+ <div id="trackList"></div>
+ <p class="set-source">MCs on the night: MC Preecha (red shirt, jeans), DJ Kev (white shirt, black jeans, who also MCed throughout) and Rob Fender, on the mic from 27:22. Some ravers wore white gloves.</p>
  </section><h3>Camera chapters</h3><div id="chapters"></div><h3>Original video excerpts</h3><video id="recording" playsinline preload="metadata" controls crossorigin="anonymous"></video>
  <button id="archiveMode" class="pill small archive-mode">Play camera tapes</button><div class="archive-caption" id="archiveCaption">Explore the ballroom while the original handheld footage plays.</div>
  <div id="clipList" class="clip-list"></div>
