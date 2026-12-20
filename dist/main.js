@@ -76,11 +76,42 @@ for(const x of [-4.3,-3]){let b=box(steel,x,1.33,-13.05,.08,.88,.08);b.rotation.
  for(let a=0;a<4;a++)for(let b=0;b<4;b++)box(pad,sx-.05-a*.052,sy+.04,sz-.17+b*.052,.043,.012,.043);
  for(let k=0;k<5;k++)box(pad,sx+.19,sy+.04,sz-.16+k*.05,.03,.012,.025);
  box(redLed,sx+.13,sy+.04,sz-.17,.03,.012,.02);box(mat(0xe9e6da),sx-.02,sy+.045,sz+.25,.3,.004,.2).rotation.y=.2}
-// Fabric backdrop with an animated psychedelic projection.
+// Fabric backdrop.
 const backdrop=paint(1024,512,(g,w,h)=>{}), projectionTex=canvasTexture(backdrop);
 const projectionMat=new THREE.MeshBasicMaterial({map:projectionTex,color:0xc7b4ff});
 box(mat(0x11101c),0,3.1,-15.67,14.5,4.3,.10);const screen=mesh(new THREE.PlaneGeometry(11.9,3.9),projectionMat,0,3.08,-15.55);
-function project(t){let g=backdrop.getContext('2d'),w=backdrop.width,h=backdrop.height;g.fillStyle='#1b123c';g.fillRect(0,0,w,h);g.save();g.translate(w/2,h/2);g.scale(1.12,.83);for(let a=0;a<24;a++){g.save();g.rotate(a*TAU/24+t*.042);let gr=g.createLinearGradient(0,0,450,0);gr.addColorStop(0,'#ded2fe');gr.addColorStop(.22,'#7956ff');gr.addColorStop(.55,'#e41dac');gr.addColorStop(1,'#1122b4');g.strokeStyle=gr;g.lineWidth=18;g.beginPath();for(let i=0;i<=72;i++){let r=5+i*6,ang=i*.05+Math.sin(i*.1+t*.65)*.36;let x=r*Math.cos(ang),y=r*Math.sin(ang);i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();g.restore()}for(let k=0;k<5;k++){g.strokeStyle=['#fc59d3','#ab64ff','#b3e9ff','#392de5','#fb90ce'][k];g.lineWidth=6;g.beginPath();g.ellipse(0,0,65+k*39,57+k*39,t*.07,0,TAU);g.stroke()}g.restore();let v=g.createRadialGradient(w/2,h/2,10,w/2,h/2,w*.64);v.addColorStop(0,'#190c2b00');v.addColorStop(1,'#100b23da');g.fillStyle=v;g.fillRect(0,0,w,h);projectionTex.needsUpdate=true}
+// Painted fluoro banner behind the stage, after tape 2 at 05:00 and tape 4 at 27:45: a dark
+// cloth with a ringed mandala of blue crackle cells and red-orange flame shapes, and pale
+// mottled lobes either side. No lettering can be read on the tapes, so none is drawn.
+let bannerDone=false;
+function project(t){
+ if(bannerDone)return;bannerDone=true;
+ let g=backdrop.getContext('2d'),w=backdrop.width,h=backdrop.height,sd=7;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ g.fillStyle='#120d2e';g.fillRect(0,0,w,h);
+ // Pale mottled lobes, left and right.
+ for(let side of [-1,1])for(let k=0;k<2;k++){
+  g.save();g.translate(w/2+side*(330+k*105),h*(.5-.06*k));g.rotate(side*(.5+k*.16));
+  g.beginPath();g.ellipse(0,0,58,190-k*40,0,0,TAU);g.fillStyle='#3a3f9c';g.fill();g.lineWidth=5;g.strokeStyle='#9fb4ff';g.stroke();g.clip();
+  for(let i=0;i<150;i++){g.fillStyle=['#e9ecff','#f7b6df','#9fc4ff','#c9a2ff','#5a63d8'][Math.floor(r()*5)];g.globalAlpha=.55+r()*.4;g.beginPath();g.ellipse((r()-.5)*120,(r()-.5)*380,5+r()*11,4+r()*8,r()*3,0,TAU);g.fill()}
+  g.restore()
+ }
+ g.save();g.translate(w/2,h*.47);g.scale(1.5,1);
+ const ring=(r0,r1,n,fill,line)=>{for(let i=0;i<n;i++){let a0=i*TAU/n,a1=(i+1)*TAU/n,j0=(r()-.5)*.05,j1=(r()-.5)*.05;g.beginPath();g.arc(0,0,r1,a0+j0,a1+j1);g.arc(0,0,r0,a1+j1,a0+j0,true);g.closePath();g.fillStyle=fill[Math.floor(r()*fill.length)];g.fill();g.lineWidth=2.4;g.strokeStyle=line;g.stroke()}};
+ const flames=(rad,len,n,dir)=>{for(let i=0;i<n;i++){let a=(i+.5)*TAU/n,wd=TAU/n*.46,tip=rad+dir*len*(.75+r()*.4);g.beginPath();g.moveTo(Math.cos(a-wd)*rad,Math.sin(a-wd)*rad);
+  g.lineTo(Math.cos(a-wd*.35)*(rad+dir*len*.45),Math.sin(a-wd*.35)*(rad+dir*len*.45));g.lineTo(Math.cos(a-wd*.2)*(rad+dir*len*.2),Math.sin(a-wd*.2)*(rad+dir*len*.2));
+  g.lineTo(Math.cos(a)*tip,Math.sin(a)*tip);g.lineTo(Math.cos(a+wd*.2)*(rad+dir*len*.2),Math.sin(a+wd*.2)*(rad+dir*len*.2));g.lineTo(Math.cos(a+wd*.35)*(rad+dir*len*.45),Math.sin(a+wd*.35)*(rad+dir*len*.45));
+  g.lineTo(Math.cos(a+wd)*rad,Math.sin(a+wd)*rad);g.closePath();g.fillStyle=i%2?'#ff5a2c':'#f2362f';g.fill();g.lineWidth=2;g.strokeStyle='#ffb07a';g.stroke()}};
+ const blues=['#20286f','#2a2f86','#1b2160','#343aa0','#272a78'];
+ ring(196,232,34,blues,'#8fb2ff');ring(160,196,28,blues,'#a9c6ff');
+ g.beginPath();g.arc(0,0,160,0,TAU);g.fillStyle='#1a1648';g.fill();flames(158,-46,16,1);
+ ring(84,112,18,blues,'#8fb2ff');flames(84,34,12,1);
+ g.beginPath();g.arc(0,0,84,0,TAU);g.fillStyle='#241a5c';g.fill();g.lineWidth=4;g.strokeStyle='#c7b4ff';g.stroke();
+ flames(20,52,11,1);g.beginPath();g.arc(0,0,22,0,TAU);g.fillStyle='#ff7a3a';g.fill();g.beginPath();g.arc(0,0,10,0,TAU);g.fillStyle='#ffd9a0';g.fill();
+ g.lineWidth=5;g.strokeStyle='#b9a2ff';g.beginPath();g.arc(0,0,234,0,TAU);g.stroke();
+ g.restore();
+ let v=g.createRadialGradient(w/2,h/2,120,w/2,h/2,w*.62);v.addColorStop(0,'#0b082000');v.addColorStop(1,'#0b0820b0');g.fillStyle=v;g.fillRect(0,0,w,h);
+ projectionTex.needsUpdate=true
+}
 project(0);
 const uvMat=new THREE.MeshBasicMaterial({color:0x7f37ff});box(uvMat,0,.98,-10.025,10.5,.045,.035);for(let x=-4;x<5;x+=2){box(uvMat,x,1.05,-10.03,1.3,.048,.035);glow(x,.98,-9.99,0x7737ff,.62,.6)}
 // Overhead truss and par cans rather than a modern LED rig.
@@ -853,6 +884,7 @@ video.addEventListener('loadedmetadata',()=>{if(pendingSeek!==null){video.curren
 video.addEventListener('timeupdate',positionClock);
 let seeking=false,resumeSeek=false;
 $('scrub').onpointerdown=()=>{seeking=true;resumeSeek=!video.paused};
+for(const [id,step] of [['back30',-30],['fwd30',30]])$(id).onclick=()=>{const e=$('scrub');e.value=clamp(+e.value+step,0,+e.max);e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))};
 $('scrub').oninput=()=>{seeking=true;$('currentTime').textContent=format(+$('scrub').value)};
 $('scrub').onchange=()=>{let at=Number($('scrub').value);seeking=false;if(extended)jumpExtended(at,resumeSeek||vRun||!video.paused);else if(vimeo)vSend('setCurrentTime',at);else if(mode==='full'){if(at>=starts[current]&&at<starts[current]+clips[current].fullDuration){nightOver=false;video.currentTime=at-starts[current]}else jumpTime(at,resumeSeek||!video.paused)}else video.currentTime=at;resumeSeek=false};
 window.addEventListener('pointerup',()=>seeking=false);
