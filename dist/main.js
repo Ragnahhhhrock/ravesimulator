@@ -68,6 +68,14 @@ box(rimMat,-3.65,1.85,-12.93,1.72,.12,.31);
 for(let j=0;j<14;j++){box(black,-4.38+j*.043,1.925,-12.99,.026,.035,.024);box(j%3?steel:redLed,-3.35+j*.034,1.92,-13,.025,.022,.06)}
 box(greenLed,-3.62,1.918,-12.95,.19,.02,.07);
 for(const x of [-4.3,-3]){let b=box(steel,x,1.33,-13.05,.08,.88,.08);b.rotation.z=(x<-4?-.3:.3)}
+// Pale pad sampler beside the keyboard, as on tape 3 at 15:14: display at the top,
+// a four-by-four pad grid at the lower right, and a sheet of notes tucked behind it.
+{const body=mat(0xcfcdc4,.6),pad=mat(0x57575c,.8),sx=-2.42,sz=-13.14,sy=1.86;
+ box(black,sx,1.4,sz,.5,.86,.42);box(body,sx,sy,sz,.47,.07,.44);
+ box(new THREE.MeshBasicMaterial({color:0x9fb38a}),sx+.02,sy+.04,sz+.15,.17,.012,.05);
+ for(let a=0;a<4;a++)for(let b=0;b<4;b++)box(pad,sx-.05-a*.052,sy+.04,sz-.17+b*.052,.043,.012,.043);
+ for(let k=0;k<5;k++)box(pad,sx+.19,sy+.04,sz-.16+k*.05,.03,.012,.025);
+ box(redLed,sx+.13,sy+.04,sz-.17,.03,.012,.02);box(mat(0xe9e6da),sx-.02,sy+.045,sz+.25,.3,.004,.2).rotation.y=.2}
 // Fabric backdrop with an animated psychedelic projection.
 const backdrop=paint(1024,512,(g,w,h)=>{}), projectionTex=canvasTexture(backdrop);
 const projectionMat=new THREE.MeshBasicMaterial({map:projectionTex,color:0xc7b4ff});
