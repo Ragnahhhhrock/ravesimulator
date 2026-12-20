@@ -4,13 +4,13 @@
 export const sets = [
  {name:'Mr.T',detail:'Opening jungle set',tape:0,sec:0},
  {name:'DJ Hutcho',detail:'Techno / trancecore',tape:0,sec:460},
- {name:'DJ Kev',detail:'Jump-up to trancecore',tape:0,sec:1030},
- {name:'DJ Paul Holden',detail:'Hardcore',tape:1,sec:0,direct:0},
- {name:'UltraSonic',detail:'Live PA',tape:1,sec:1030,direct:3859},
+ {name:'DJ Kev',detail:'Jump-up, happy hardcore, trancecore · 2 hr set',tape:0,sec:1030},
+ {name:'DJ Paul Holden',detail:'Likely hard house / hardcore',tape:1,sec:0,direct:0},
+ {name:'UltraSonic',detail:'Live PA · likely hardcore techno / happy hardcore',tape:1,sec:1030,direct:3859},
  {name:'Greg Packer',detail:'Jungle / hardcore',tape:2,sec:425,direct:7205},
  {name:'Daz Willott',detail:'House',tape:2,sec:1640},
- {name:'Greg Packer',detail:'Old school UK',tape:4,sec:130},
- {name:'Mr.T',detail:'Closing mix · Brian Gee unconfirmed',tape:5,sec:800},
+ {name:'Greg Packer',detail:'Old school UK breakbeat',tape:4,sec:130},
+ {name:'Mr.T',detail:'Closing mix · style unknown',tape:5,sec:800},
 ];
 export const paIn=sets[4].direct, paOut=7168, packerIn=sets[5].direct;
 const change={name:'Stage change',detail:'After UltraSonic',break:true};
