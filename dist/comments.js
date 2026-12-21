@@ -18,8 +18,8 @@ async function load(){
  }catch{comments=local().map(c=>({...c,mine:true}));shared=false}
  render();
 }
-async function post(body,name){
- const c={tape,sec:Math.round(sec*10)/10,name,body};
+async function post(body,name,at){
+ const c={tape:at.tape,sec:Math.round(at.sec*10)/10,name,body};
  if(shared){
   const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...c,website:$('commentSite').value})});
   const data=await r.json().catch(()=>({}));
@@ -57,29 +57,30 @@ function render(){
  marks.hidden=!nightAxis;
 }
 
-function openComposer(){
- const box=$('commentBox');box.hidden=!box.hidden;if(box.hidden)return;
- opts.pause?.();
- $('commentAt').textContent=(starts.length?format(starts[tape]+sec)+' · ':'')+where({tape,sec});
- $('commentName').value=localStorage.getItem(NAME)||'';
- $('commentError').textContent='';
- ($('commentName').value?$('commentText'):$('commentName')).focus();
-}
+// The comment bar sits under the timeline and always shows the current moment. Once
+// someone starts typing, the moment is held so the comment lands where they heard it.
+let held=null;
+function stamp(){const at=held||{tape,sec};$('commentAt').textContent=starts.length?format(starts[at.tape]+at.sec):where(at)}
+function hold(){if(!held)held={tape,sec};stamp()}
+function release(){held=null;stamp()}
 
 export function initComments(options){
  opts=options;
- $('commentBtn').onclick=openComposer;
- $('commentCancel').onclick=()=>{$('commentBox').hidden=true};
+ $('commentName').value=localStorage.getItem(NAME)||'';
+ $('commentText').addEventListener('focus',hold);
+ $('commentText').addEventListener('input',hold);
+ $('commentText').addEventListener('blur',()=>{if(!$('commentText').value.trim())release()});
  $('commentForm').onsubmit=async e=>{
   e.preventDefault();
   const name=$('commentName').value.trim(),body=$('commentText').value.trim(),btn=$('commentSend');
-  if(!name||!body){$('commentError').textContent='Add your name and a comment.';return}
-  btn.disabled=true;
-  try{await post(body,name);localStorage.setItem(NAME,name);$('commentText').value='';$('commentBox').hidden=true;opts.toast?.('Comment added at '+where({tape,sec}))}
+  if(!body){$('commentError').textContent='Write a comment first.';$('commentText').focus();return}
+  if(!name){$('commentError').textContent='Add your name so others know who named it.';$('commentName').focus();return}
+  const at=held||{tape,sec};btn.disabled=true;$('commentError').textContent='';
+  try{await post(body,name,at);localStorage.setItem(NAME,name);$('commentText').value='';$('commentText').blur();release();opts.toast?.('Comment added at '+where(at))}
   catch(err){$('commentError').textContent=err.message}
   btn.disabled=false;
  };
- $('commentForm').addEventListener('keydown',e=>{if(e.key==='Escape')$('commentBox').hidden=true;e.stopPropagation()});
+ $('commentForm').addEventListener('keydown',e=>{if(e.key==='Escape'){$('commentText').value='';$('commentText').blur();release()}e.stopPropagation()});
  load();
 }
 
@@ -89,7 +90,7 @@ export function commentsTick(t,s,timeline){
  const axis=timeline.nightAxis&&!!timeline.total;
  if(axis!==nightAxis||timeline.total!==total||timeline.starts!==starts){nightAxis=axis;total=timeline.total;starts=timeline.starts;render()}
  tape=t;sec=s;
- if($('commentBox').hidden===false)return;
+ if(!held)stamp();
  const now=comments.filter(c=>c.tape===t&&s>=c.sec-1&&s-c.sec<6).sort((a,b)=>b.sec-a.sec)[0]||null;
  if(now===lastShown)return;lastShown=now;
  const pop=$('commentNow');pop.hidden=!now;
