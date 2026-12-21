@@ -1170,7 +1170,7 @@ $('laterBtn').onclick=()=>previewMoment('after',3,400);
 $('rigBtn').onclick=()=>previewMoment('rig',3,1192);
 $('ultraBtn').onclick=jumpDuo;
 $('nightBtn').onclick=()=>{jumpTime(0,true);$('archivePanel').hidden=true;chooseView('street')};
-$('strobeBtn').onclick=()=>{strobeOn=!strobeOn;$('strobeBtn').classList.toggle('active',strobeOn);$('strobeBtn').setAttribute('aria-pressed',String(strobeOn));$('strobeBtn').textContent=strobeOn?'Strobes on':'Strobes off'};
+$('strobeBtn').onclick=()=>{strobeOn=!strobeOn;$('strobeBtn').classList.toggle('active',strobeOn);$('strobeBtn').setAttribute('aria-pressed',String(strobeOn));$('strobeBtn').textContent='⚡ Strobe effect · '+(strobeOn?'on':'off');if(strobeOn)toast('Strobe effect on · flashing lights')};
 $('extendedBtn').onclick=()=>{chooseView('street');jumpExtended(0)};
 $('liveSet').onclick=()=>{chooseView('duo');jumpExtended(starts[1]+paIn)};
 $('packerSet').onclick=()=>{chooseView('booth');jumpExtended(starts[1]+packerIn)};
