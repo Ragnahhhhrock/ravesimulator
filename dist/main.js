@@ -541,8 +541,9 @@ positions.forEach(p=>allGuests.push(makePerson(p.x,p.z,'crowd',p.z>9?{ang:Math.P
 allGuests.forEach((p,i)=>{
  p.glow=p.glow&&p.z<9;
  if(p.glow)p.glowColor=[0x95ff27,0xff6823,0x45ff85,0xff3939,0xf9ff4c,0x58bdff][i%6];
- p.whistle=!p.glow&&p.z<9&&i%29===4;
- p.offset=(i*1.61803%1)*21;
+ // Whistles were everywhere on the floor: about one raver in nine has one on a cord and blows it every few seconds.
+ p.whistle=!p.glow&&p.z<9&&i%9===4;
+ p.offset=(i*1.61803%1)*9;p.whistleColor=[0xffd02a,0xff4fa3,0x7dff5a,0x3fd0ff,0xff7a1f][i%5];
  // Five days before Christmas: a few Santa hats, and white dust masks as on tape 1.
  p.santa=i%43===9;p.mask=!p.santa&&!p.whistle&&i%47===13;
  dress(p,i);
@@ -577,21 +578,21 @@ if(!software)for(const halo of [false,true]){
  }),count);
  m.frustumCulled=false;scene.add(m);sticks.push(m)
 }
-let whistleSound=true,lastCall=-Infinity;
+let whistleSound=true,whistleHold=false,lastCall=-Infinity;
 $('whistleToggle').onclick=()=>{
  whistleSound=!whistleSound;
  $('whistleToggle').textContent='Whistle effects '+(whistleSound?'on':'off');
  $('whistleToggle').setAttribute('aria-pressed',String(whistleSound));
 };
 function whistleCue(p,t,dx,dz,d2){
- const age=(t+p.offset)%21;
- p.lift=closing?0:clamp(Math.min(age/.34,(1.39-age)/.31),0,1);
- const note=age<.72?age-.38:age-.78;
+ const age=(t+p.offset)%9;
+ p.lift=closing?0:whistleHold?1:clamp(Math.min(age/.34,(2.3-age)/.31),0,1);
+ const note=age<.72?age-.38:age<1.3?age-.78:age-1.4;
  if(note<0||note>.125||d2>30||!whistleSound||safe||muted||!entered||closing||!ac||!gain||
-    (vimeo?!vRun:video.paused||video.seeking)||document.hidden||ac.currentTime-lastCall<.29||
+    (vimeo?!vRun:video.paused||video.seeking)||document.hidden||ac.currentTime-lastCall<.55||
     cam.position.x>11.9||cam.position.z>15.9||cam.position.x< -11.7)return;
  lastCall=ac.currentTime;
- const voice=ac.createOscillator(),amp=ac.createGain(),at=lastCall+.01,len=age<.72?.142:.226;
+ const voice=ac.createOscillator(),amp=ac.createGain(),at=lastCall+.01,len=age<.72?.142:age<1.3?.226:.3;
  const freq=1690+23*p.offset;
  voice.frequency.setValueAtTime(freq*.91,at);
  voice.frequency.linearRampToValueAtTime(freq,at+.028);
@@ -619,7 +620,7 @@ function fillFloor(t){
  if(d2<1.12&&cam.position.y<2.7)continue;
  if(p.whistle)whistleCue(p,t,dx,dz,d2);
  let dep=-(sn*dx+cs*dz);if(dep< -1.4||Math.abs(dx*cs-dz*sn)>Math.max(0,dep)*cam.aspect*.83+4.7)continue;
- if(d2<(p.whistle?30:5.7)&&nearN<nearLimit){people[nearN++]=p;continue}
+ if(d2<(p.whistle?p.lift>0?110:30:5.7)&&nearN<nearLimit){people[nearN++]=p;continue}
  let ph=(p.z>9?t*.53:beatTime*Math.PI)+p.phase,arm=Math.sin(ph*.5)*.17,up=!closing&&(p.style===0||p.style===1);
  p.bob=Math.abs(Math.sin(ph))*(.028+energy*.065)*p.amp;p.sway=Math.sin(ph*.47)*.055;p.arm=arm;
  if(software){if(cam.position.x<12&&cam.position.z<16.2&&!(cam.position.x< -8.45&&cam.position.z< -12))farVisible.push(p);continue}
@@ -870,7 +871,7 @@ function animatePeople(t,energy){
  if(p.glasses)for(let j=0;j<2;j++)object('glasses',sway*.035+(j?1:-1)*.05,hd+.02,-.128,.04,.03,.012,0x0b0b0e,j);else{hide('glasses',i,0);hide('glasses',i,1)}
  if(p.whistle){
   let u=p.lift,tip=[.035*sway,1.166+bob+.404*u,-.227-.021*u];
-  segment('whistle',[tip[0],tip[1]-.092+.092*u,tip[2]+.024+.085*u],tip,.025,0xffd02a);
+  segment('whistle',[tip[0],tip[1]-.092+.092*u,tip[2]+.024+.085*u],tip,.036,p.whistleColor??0xffd02a);
   for(let j=0;j<2;j++)segment('cord',[(j?1:-1)*.119,sh+.068,-.086],tip,.009,0xd96621,j)
  }else if(!p.mal){hide('whistle',i);hide('cord',i,0);hide('cord',i,1)}else hide('whistle',i);
  if(!p.artist){hide('brush',i);if(p.role!=='chris')hide('cup',i)}
@@ -1332,7 +1333,7 @@ const clock=new THREE.Clock();let time=0,lastMap=0,lastProjection=-1,animT=0;con
 }
 window.addEventListener('resize',()=>{renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
 // Test hook for automated playtests.
-window.raveDebug={cam(x,y,z,a=0,b=0,f=72){setRoam(false,true);free=true;cam.position.set(x,y,z);yaw=a;pitch=b;cam.fov=f;cam.updateProjectionMatrix()},get zoom(){return zoom},get fov(){return cam.fov},get time(){return animT},get people(){return people.length},lolli(u=0){lolliStart=animT-u},fps:()=>new Promise(r=>{let n=0,t0=performance.now();(function f(){n++;performance.now()-t0<3000?requestAnimationFrame(f):r(n/3)})()})};
+window.raveDebug={cam(x,y,z,a=0,b=0,f=72){setRoam(false,true);free=true;cam.position.set(x,y,z);yaw=a;pitch=b;cam.fov=f;cam.updateProjectionMatrix()},get zoom(){return zoom},get fov(){return cam.fov},get time(){return animT},get people(){return people.length},set whistleHold(v){whistleHold=!!v},get whistlers(){return allGuests.filter(p=>p.whistle&&p.lift>0).map(p=>[p.x,p.z,p.lift])},lolli(u=0){lolliStart=animT-u},fps:()=>new Promise(r=>{let n=0,t0=performance.now();(function f(){n++;performance.now()-t0<3000?requestAnimationFrame(f):r(n/3)})()})};
 animate();
 // Canvas software 3D view: perspective-project the same world coordinates, useful in
 // browser/VM environments without hardware acceleration. No pre-rendered viewpoints.
