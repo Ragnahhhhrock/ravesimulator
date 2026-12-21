@@ -1015,7 +1015,7 @@ window.addEventListener('pointerup',()=>seeking=false);
 $('vol').oninput=()=>{if(vimeo)vSend('setVolume',muted?0:Number($('vol').value));if(gain)gain.gain.value=muted?0:Number($('vol').value);else video.volume=muted?0:Number($('vol').value)};
 $('soundBtn').onclick=()=>{muted=!muted;if(vimeo)vSend('setVolume',muted?0:Number($('vol').value));if(gain)gain.gain.value=muted?0:Number($('vol').value);else video.muted=muted;$('soundBtn').innerHTML=muted?'♪ <span>Muted</span>':'♪ <span>Sound on</span>';toast(muted?'Sound muted':'Sound restored')};
 $('archiveBtn').onclick=()=>{$('archivePanel').hidden=!$('archivePanel').hidden;};$('closeArchive').onclick=()=>{$('archivePanel').hidden=true};
-$('lightBtn').onclick=()=>{manualHouse=!manualHouse;house=!house;$('lightBtn').innerHTML=house?'☼ <span>House lights</span>':'☼ <span>Club lights</span>';toast(house?'House lights: venue inspection':'Club lights: performance mode')};
+;
 ;
 $('fullBtn').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.().catch(()=>toast('Fullscreen unavailable in this browser'))};
 document.querySelectorAll('[data-view]').forEach(btn=>btn.onclick=()=>{setRoam(false);if(['tattoo','massage','tech'].includes(btn.dataset.view)){
@@ -1246,7 +1246,7 @@ function updateStory(t){
  if(!entered)showColor=0x396aff;
  if(closing)beatTime=sec*.16;
  for(let dancer of dancers)dancer.update(beatTime,sec);
- let label=house?'House lights':'Club lights';if($('lightBtn').lastElementChild.textContent!==label)$('lightBtn').lastElementChild.textContent=label;
+
 }
 function setTimeline(){
  starts=[];total=0;for(let c of clips.slice(0,7)){starts.push(total);total+=c.fullDuration}
