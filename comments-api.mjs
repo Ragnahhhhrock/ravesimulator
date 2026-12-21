@@ -1,5 +1,7 @@
 // Shared timestamped comments for dist/comments.js, stored in the D1 database bound as DB.
-// Table: comments(id, tape, sec, name, body, created_at, ip_hash, hidden).
+// Table: comments(id, tape, sec, name, body, created_at, ip_hash, hidden, discogs, is_id).
+// is_id is 1 when the comment names a track (it then joins the playlist).
+// discogs holds a Discogs release or master URL for a track ID, set by hand in D1.
 // A comment is hidden from the site with: UPDATE comments SET hidden = 1 WHERE id = ?;
 const TAPES = 7
 const MAX_SEC = 2000
@@ -23,7 +25,7 @@ export async function comments(request, env) {
 
   if (request.method === 'GET') {
     const { results } = await env.DB.prepare(
-      'SELECT id, tape, sec, name, body, created_at FROM comments WHERE hidden = 0 ORDER BY tape, sec LIMIT 5000'
+      'SELECT id, tape, sec, name, body, created_at, discogs, is_id FROM comments WHERE hidden = 0 ORDER BY tape, sec LIMIT 5000'
     ).all()
     return json({ comments: results })
   }
@@ -51,7 +53,7 @@ export async function comments(request, env) {
 
   const ipHash = await hash((request.headers.get('CF-Connecting-IP') || '') + '|ravesim-comments')
   const comment = await env.DB.prepare(
-    'INSERT INTO comments (tape, sec, name, body, ip_hash) VALUES (?, ?, ?, ?, ?) RETURNING id, tape, sec, name, body, created_at'
-  ).bind(tape, sec, name, body, ipHash).first()
+    'INSERT INTO comments (tape, sec, name, body, ip_hash, is_id) VALUES (?, ?, ?, ?, ?, ?) RETURNING id, tape, sec, name, body, created_at, discogs, is_id'
+  ).bind(tape, sec, name, body, ipHash, input.isId === false ? 0 : 1).first()
   return json({ comment }, 201)
 }
