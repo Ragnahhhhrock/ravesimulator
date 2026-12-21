@@ -24,6 +24,10 @@ Type in the comment bar under the timeline to leave a comment at that moment of 
 
 Comments are stored in the `ravesim-comments` D1 database (see `wrangler.toml` and `comments-api.mjs`). To hide one, run `UPDATE comments SET hidden = 1 WHERE id = <id>;` in the D1 console. Each row keeps a one-way hash of the poster's IP address, so comments from the same person can be grouped. Without the API, such as on a local `http.server`, comments are saved in the browser only.
 
+## Playlist
+
+Every comment is treated as a track ID. Playlist (top right) lists them in time order with the tracks already named in `dist/tracklist.js`; select one to jump there. While a named track plays, its title shows on screen under Now playing until the next ID starts, for up to 7 minutes.
+
 ## People on the night
 
 MC Preecha wore a red shirt and jeans. DJ Kev wore a white shirt and black jeans and also MCed throughout. DJ Hutcho wore a black hat and glasses and had a beard. Rob Fender is on the mic from 27:22 on the first tape. Some ravers wore white gloves.
