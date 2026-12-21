@@ -678,7 +678,14 @@ for(let [k,[x,z]] of danceBoxes.entries())for(let j=0;j<2;j++)add(x+(j?.3:-.3),z
 add(1.6,-10.42,'chris',{shirt:0x2a2d3a,pants:0x3a4660,hair:0x2a1d18});
 for(let [number,shirt] of [0xf12c26,0xf6f3e8,0x1c2133,0xa6a6b3,0x3b3f4c].entries())add(0,-10.45,'host',{number,shirt,pants:[0x91b7db,0x141418][number]??0x344052,hair:0x211d1e,scale:.995+number*.016});
 for(let j=0;j<17;j++)add(-9.97+(j%2)*.84+Math.sin(j*4)*.09,21.57+j*.55,'line',{number:j,y:0,scale:range(.88,1.02),ang:j%2?.47:-.38});
-for(let x of [-3.13,2.96,9.14])add(x,14.26,'staff',{ang:0,shirt:0xf8ebdf,y:0,scale:.97});
+// Bar service all night: each bartender serves the customer opposite on a nine second loop.
+// By position they hand over bottled water, pour and serve a beer, or hand over a bottled drink.
+for(let [n,x] of [-6.2,-3.13,0,2.96,6.0,9.14].entries()){
+ add(x,14.26,'staff',{ang:0,shirt:0xf8ebdf,y:0,scale:.97,bar:true,number:n});
+ add(x+.02,12.74,'patron',{ang:Math.PI,y:0,bar:true,number:n,scale:.92+.03*(n%4),style:4});
+ if(n%3===1){box(brass,x+.2,1.37,13.72,.05,.36,.05);box(brass,x+.2,1.54,13.68,.05,.04,.15);box(black,x+.2,1.62,13.63,.035,.13,.035)}
+}
+for(let [n,x] of [-4.6,-1.5,1.4,4.4,7.6].entries())add(x,12.55+.1*(n%2),'patron',{ang:Math.PI+(n%2?.5:-.4),y:0,number:n,scale:.9+.03*n,style:4});
 add(-5.37,20.47,'staff',{shirt:0x355688,scale:.92,y:0});add(-10.55,18.61,'staff',{shirt:0x232430,scale:1.05,y:0});
 for(let [x,z,shirt,ang,sit] of [[-12.15,-15.19,0x1f342e,3.54,1],[-11.29,-15.21,0x181721,2.95,1],[-10.52,-15.17,0x24212a,2.91,1],[-10.31,-13.19,0x1d1e29,1.13,0],[-9.71,-14.53,0xe4e8ee,1.86,0],[-11.39,-13.73,0x282934,-1.04,0]])add(x,z,'crew',{y:0,ang,shirt,sit,scale:sit?.94:1,cap:!sit&&x!==-11.39,skin:pick([0xe7b796,0xf2c8a4,0xc8976d]),hair:0x332621,long:sit&&x>-12});
 add(14.68,10.066,'therapist',{ang:Math.PI,skin:0xe7ba96,scale:.976,shirt:0x9d9a91,hair:0xb59469,pants:0x37373b,y:0});
@@ -702,6 +709,7 @@ function onStage(p){
  case 'crew':return prep;
  case 'client':case 'seated':case 'therapist':case 'staff':return !closing;
  case 'chris':return lolliLive;
+ case 'patron':return !closing&&(p.bar||attendance>200);
  case 'podium':return !closing&&attendance>120;
  case 'guestStage':return p.mal?crewCount>0:p.number<crewCount;
  case 'host':return p.number===host||change<1&&p.number===prior;
@@ -857,6 +865,24 @@ function animatePeople(t,energy){
    elbow=[.265,sh-.204,-.177];hand=[.16,.899,-.393];
    segment('cup',[.079,.83,-.39],[.079,.967,-.39],.071,0x38b076)
   }
+ }
+ else if(p.bar){
+  const u=((t+p.number*2.3)/9)%1,kind=p.number%3,col=[0xa9c8e6,0xd9a441,0x2f7d46][kind],len=[.2,.13,.19][kind],rad=[.034,.042,.03][kind];
+  const hold=h=>segment('cup',[h[0],h[1]-.03,h[2]-.05],[h[0],h[1]-.03+(kind===1&&u<.4&&p.role==='staff'?len*(.25+.75*u/.4):len),h[2]-.05],rad,col);
+  if(p.role==='staff'){
+   if(j===1){
+    if(u<.2){let a=u/.2;if(kind===1){elbow=[.3,sh-.2,-.25];hand=[.2,1.33,-.5]}else{elbow=[.31,sh-.3,-.04];hand=[.26,.82+.1*Math.sin(a*Math.PI),-.1]}}
+    else if(u<.4){let a=(u-.2)/.2;if(kind===1){elbow=[.3,sh-.2,-.25];hand=[.2,1.33,-.5]}else{elbow=[.3,sh-.26,-.18];hand=[.26-.2*a,.82+.48*a,-.1-.5*a]}}
+    else if(u<.7){let a=Math.min(1,(u-.4)/.12);elbow=[.27,sh-.2,-.3-.1*a];hand=[.05,1.3,-.6-.2*a]}
+    else{let a=Math.min(1,(u-.7)/.1);elbow=[.29,sh-.26,-.2];hand=[.2,1.23,-.8+.42*a]}
+    if(kind===1?u<.7:u>.1&&u<.7)hold(hand)
+   }else if(kind===1&&u<.4){elbow=[-.24,sh-.12,-.28];hand=[.17,1.6,-.6+.05*Math.sin(u*40)]}
+   else{elbow=[-.29,sh-.27,-.2];hand=[-.22,1.23,-.42]}
+  }else if(j===1){
+   if(u>.5&&u<.7){let a=Math.min(1,(u-.5)/.1);elbow=[.27,sh-.22,-.2-.1*a];hand=[.2-.17*a,1.23+.07*a,-.42-.26*a]}
+   else if(u>=.7||u<.4){let v=(u>=.7?u-.7:u+.3)/.7,sip=Math.max(0,Math.sin(v*Math.PI*3-.6))**3;elbow=[.3,sh-.3+.1*sip,-.18];hand=[.2-.13*sip,1.22+.3*sip,-.42+.2*sip];hold(hand)}
+   else{elbow=[.29,sh-.28,-.12];hand=[.25,1.23,-.42]}
+  }else{elbow=[-.29,sh-.28,-.12];hand=[-.25,1.23,-.42]}
  }
  else if(p.sit&&p.x>15&&j===1){elbow=[.21,.93,-.28];hand=[.16,.965,-.6]}
  else if(p.sit){elbow=[side*.29,.794,-.055];hand=[side*.177,.637,-.315]}
