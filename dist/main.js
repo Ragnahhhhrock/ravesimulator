@@ -112,6 +112,23 @@ function project(t){
  g.lineWidth=5;g.strokeStyle='#b9a2ff';g.beginPath();g.arc(0,0,234,0,TAU);g.stroke();
  g.restore();
  let v=g.createRadialGradient(w/2,h/2,120,w/2,h/2,w*.62);v.addColorStop(0,'#0b082000');v.addColorStop(1,'#0b0820b0');g.fillStyle=v;g.fillRect(0,0,w,h);
+ // The banner reads ENTROPY (Mal). The logo follows the Entropy III flyer: a slanted white
+ // wordmark with a dark red edge across a tall Roman three in teal and lime.
+ g.fillStyle='#0d0a2599';g.fillRect(0,0,w,h);
+ g.save();g.translate(w/2,h*.52);
+ const pillar=(x0,x1,spread)=>{const top=-150,bot=170,mid=-28;
+  g.beginPath();g.moveTo(x0,top);g.lineTo(x1,top);g.lineTo(x1+spread*.45,mid);g.lineTo(x0+spread*.45-(spread?0:0),mid);g.closePath();g.fillStyle='#3fa3b4';g.fill();
+  g.beginPath();g.moveTo(x0+spread*.45,mid);g.lineTo(x1+spread*.45,mid);g.lineTo(x1+spread,bot);g.lineTo(x0+spread,bot);g.closePath();g.fillStyle='#cfe06a';g.fill();
+  g.beginPath();g.moveTo(x0,top);g.lineTo(x1,top);g.lineTo(x1+spread,bot);g.lineTo(x0+spread,bot);g.closePath();g.lineWidth=5;g.strokeStyle='#f6e9c8';g.stroke();g.lineWidth=2;g.strokeStyle='#5a1030';g.stroke()};
+ pillar(-118,-52,-120);pillar(-34,34,0);pillar(52,118,120);
+ g.fillStyle='#cfe06a';g.strokeStyle='#f6e9c8';g.lineWidth=5;
+ for(const [y,x0,x1] of [[-168,-150,150],[176,-262,262]]){g.beginPath();g.rect(x0,y,x1-x0,20);g.fillStyle=y<0?'#3fa3b4':'#cfe06a';g.fill();g.stroke()}
+ g.transform(1,0,-.32,1,0,0);
+ g.lineWidth=3;g.strokeStyle='#f6e9c8aa';for(const y of [-62,2])for(const sx of [-1,1]){g.beginPath();g.moveTo(sx*250,y);g.lineTo(sx*395,y);g.stroke()}
+ g.font='italic 900 118px Impact,"Arial Black","Helvetica Neue",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+ g.lineWidth=26;g.strokeStyle='#f6e9c8';g.strokeText('Entropy',0,-30);g.lineWidth=18;g.strokeStyle='#5a0f2a';g.strokeText('Entropy',0,-30);
+ g.fillStyle='#ffffff';g.fillText('Entropy',0,-30);
+ g.restore();
  projectionTex.needsUpdate=true
 }
 project(0);
