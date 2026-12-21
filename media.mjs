@@ -1,7 +1,10 @@
 // Serve single byte ranges for browser media seeks when the asset binding
 // returns the whole recording. Each media file in this release is under 8 MB.
+import { comments } from './comments-api.mjs'
+
 export default {
   async fetch(request, env) {
+    if (new URL(request.url).pathname === '/api/comments') return comments(request, env)
     const response = await env.ASSETS.fetch(request)
     if (response.status !== 200 || !/\.(ogg|mp4)$/i.test(new URL(request.url).pathname)) {
       return response

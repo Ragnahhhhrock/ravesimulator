@@ -1,6 +1,7 @@
 import {performerLabels} from './labels.js';
 import {sets,currentSet,cueTime,paIn,paOut,packerIn} from './lineup.js';
 import {tracks,trackCount,trackName,currentTrack,remembered} from './tracklist.js';
+import {initComments,commentsTick} from './comments.js';
 import {cameraMonitor} from './camera.js';
 import * as THREE from './vendor/three.module.js';
 const launchLinks=document.querySelector('.launch-links');
@@ -1145,6 +1146,7 @@ function positionClock(){
  $('clipCount').textContent='EXTENDED';$('reconstructionNote').textContent=vimeo?'Estimated sets':'Extended replay · approximate joins';
  }
  updateLineup(i,sourceSec,ch);
+ commentsTick(i,sourceSec,{nightAxis:mode==='full'&&!extended&&!vimeo,starts,total});
 }
 let lastAct=null,lastClock='',lastSetContext='';
 const setButtons=[];
@@ -1249,6 +1251,7 @@ function updateStory(t){
 function setTimeline(){
  starts=[];total=0;for(let c of clips.slice(0,7)){starts.push(total);total+=c.fullDuration}
  buildLineup();buildTracklist();
+ initComments({jump:(k,sec)=>{entered=true;$('intro').hidden=true;$('archivePanel').hidden=true;jumpTime(starts[k]+sec)},pause:()=>{if(!vimeo&&!video.paused)video.pause()},toast});
  for(let [i,t,label,view] of chapters){
  let btn=document.createElement('button');btn.textContent=label;let sm=document.createElement('span');sm.textContent=format(starts[i]+t);btn.prepend(sm);btn.onclick=()=>{jumpTime(starts[i]+t);$('archivePanel').hidden=true;if(view)chooseView(view);else if(label.includes('dancers'))chooseView('duo')};$('chapters').append(btn)}
 }
