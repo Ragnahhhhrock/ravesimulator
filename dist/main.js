@@ -742,7 +742,7 @@ function stageCanvas(queue,view,project,g,F,shade,poly){
  for(let o of boothDiscs)surface(o,true)
 }
 // Guests on the riser, audience right is positive x.
-let malOn=false,malFigure=null,afterPA=false,crewCount=0,host=-1,prior=-1,change=1,waiting=0,prep=false;
+let kevPlaying=false,malOn=false,malFigure=null,afterPA=false,crewCount=0,host=-1,prior=-1,change=1,waiting=0,prep=false;
 const add=(x,z,role,opts)=>people.push(makePerson(x,z,role,opts));
 for(let [i,x] of [-4.25,-2.64,-1.04,1.03,2.48,4.21,-3.3,-1.82,.35,1.83,3.59].entries()){
  // Mal, who filmed the tapes: dancing at either side of the stage for most of the night (which
@@ -781,6 +781,10 @@ function cast(tape,sec,t){
  let slots=[[[690,2],[1020,1],[1450,0],[1642,4]],[[0,2],[380,1],[706,0]],[[425,0],[696,3],[812,2],[931,0],[1221,1],[1530,2]],[[0,2],[169,3],[355,1],[596,2],[943,1],[1370,2]],[[0,2],[169,3],[237,1],[330,2],[477,1]],[[0,1],[132,2],[505,0],[889,2],[1122,3],[1465,0]],[[0,2]]][tape]||[];
  let k=slots.findLastIndex(a=>sec>=a[0]);host=closing||livePA||k<0||vimeo&&t>=paOut&&t<packerIn?-1:slots[k][1];
  prior=host<0||k<=0?-1:slots[k-1][1];change=prior<0?1:clamp((sec-slots[k][0])/4,0,1);
+ // DJ Kev also MCed, but he cannot be on stage while he is playing: during his own set he is in
+ // the DJ box, with the mic there, and the stage has no MC until someone else takes it (Mal).
+ kevPlaying=currentSet(tape,sec,vimeo?t:null).name==='DJ Kev';
+ if(kevPlaying){if(host===1){host=-1;prior=-1;change=1}else if(prior===1){prior=-1;change=1}}
 }
 function onStage(p){
  switch(p.role){
@@ -854,7 +858,7 @@ function animatePeople(t,energy){
  if(p.sit)bob-=.37;let hip=.79+bob*.58,tor=1.14+bob,sh=1.39+bob,hd=1.64+bob;
  if(!tooClose&&act&&!act.break&&(dj||mic)){
   const head=pt(sway*.035,hd+(p.cap?.24:.21),-.012);
-  if(p.role==='dj'&&!livePA)labels.add('dj','DJ BOX',act.name,head,0);
+  if(p.role==='dj'&&!livePA)labels.add('dj',kevPlaying?'DJ BOX · MIC':'DJ BOX',act.name,head,0);
   if(p.role==='mc')labels.add('pa','LIVE PA','UltraSonic · Mallorca Lee',head,0);
   if(p.role==='keys'){
    const keys=p.x<0;
@@ -1175,7 +1179,7 @@ function updateTrack(i,sec){
  $('trackNow').hidden=!track;
  if(track){const set=currentSet(i,sec),style=set.break?'':set.detail.replace(/^Likely /,'');$('trackNow').textContent='♪ Track '+track.number+' · '+trackName(track)+(track.artist||track.title?'':style?' · '+style.toLowerCase():' · est. start')}
 }
-if(innerHeight<790||innerWidth<=800)$('viewsBox').open=false;
+if(innerHeight<840||innerWidth<=800)$('viewsBox').open=false;
 function buildLineup(){
  for(const act of sets){
   const button=document.createElement('button'),when=document.createElement('time'),name=document.createElement('strong'),detail=document.createElement('small');
