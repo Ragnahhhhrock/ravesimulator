@@ -2,7 +2,7 @@
 
 Explore a 3D reconstruction of the Embassy Ballroom in Perth, Western Australia, on 20–21 December 1997. Walk the dance floor, stand on the back wall or look out from the stage. The floating screen follows seven original camera tapes.
 
-**Flashing lights** appear in the original footage. Simulated strobes are on by default, except when the device asks for reduced motion. Turn them off with Strobe effect. Use Reduce effects or hide the footage as needed.
+**Flashing lights** appear in the original footage. Simulated strobes are on by default, except when the device asks for reduced motion. Turn them off with Strobe effect. With reduced motion set, the beams also move more slowly. Hide the footage with its close button if needed.
 
 ## Run locally
 
