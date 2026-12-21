@@ -63,3 +63,4 @@
 @media(max-width:800px){.zoom-tools .zoom-level{min-width:34px;font-size:11px;padding:8px 0}}
 @media(max-width:800px){.zoom-tools{position:fixed;left:136px;bottom:162px;z-index:6;background:var(--panel);border:1px solid var(--outline);border-radius:12px;padding:2px}.zoom-tools .square{width:34px;height:34px;padding:0}}
 .view.roam{border-color:#cdf64d66;color:var(--lime)}.view.roam[aria-pressed=false]{color:var(--muted);border-color:var(--outline)}
+@media(max-width:800px){body:has(#intro:not([hidden])) .zoom-tools{display:none}}

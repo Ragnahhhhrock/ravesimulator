@@ -1235,13 +1235,11 @@ function jumpDuo(){if(!clips.length)return;chooseView('duo');jumpTime(starts[1]+
 function previewMoment(key,i,t){
  if(!clips.length)return;entered=true;$('intro').hidden=true;$('archivePanel').hidden=true;chooseView(key);jumpTime(starts[i]+t)
 }
-$('laterBtn').onclick=()=>previewMoment('after',3,400);
-$('rigBtn').onclick=()=>previewMoment('rig',3,1192);
 $('ultraBtn').onclick=jumpDuo;
 $('nightBtn').onclick=()=>{jumpTime(0,true);$('archivePanel').hidden=true;chooseView('street')};
 if(strobeOn){$('strobeBtn').classList.add('active');$('strobeBtn').setAttribute('aria-pressed','true');$('strobeBtn').textContent='⚡ Strobe effect · on'}
 $('strobeBtn').onclick=()=>{strobeOn=!strobeOn;$('strobeBtn').classList.toggle('active',strobeOn);$('strobeBtn').setAttribute('aria-pressed',String(strobeOn));$('strobeBtn').textContent='⚡ Strobe effect · '+(strobeOn?'on':'off');if(strobeOn)toast('Strobe effect on · flashing lights')};
-$('extendedBtn').onclick=()=>{chooseView('street');jumpExtended(0)};
+$('extendedBtn').onclick=()=>{chooseView('floor');jumpExtended(0)};
 $('liveSet').onclick=()=>{chooseView('duo');jumpExtended(starts[1]+paIn)};
 $('packerSet').onclick=()=>{chooseView('booth');jumpExtended(starts[1]+packerIn)};
 $('mainSets').onclick=()=>{chooseView('high');jumpExtended(starts[1])};
