@@ -7,7 +7,7 @@ Times are camera-tape time (minutes:seconds into each tape), not Perth clock tim
 | 1 | 01:04 | Man in a dark shirt with UV-bright sleeve trim beside dark rack gear | Checked, high | Chapter "Stage equipment", technician view |
 | 1 | 01:07 | Silver-edged racks with rows of indicator lights | Checked, high | Technician desk and racks |
 | 1 | 01:10 | Two men talking over a small mixer, one bald, one in a dark shirt | Checked, high. Speaker not identified | Technician figure only |
-| 1 | 05:11 | Massage: hands working on a bare back on a white table | Checked, high | Chapter "Massage room" |
+| 1 | 05:11 | Massage: hands working on a bare back on a white table | Checked, high | Chapter "Massage table" |
 | 1 | 05:13 | Person in a pale patterned short-sleeve shirt leaning over a seated person | Checked. Shirt looks pale here, not dark | Chapter "Temporary tattoos" |
 | 2 | 13:44 | Pale housing with two dark apertures on a silver-edged flight case, beam leaving to the left | Checked, high | Striped scanner housing at stage right |
 | 2 | 17:10 | Estimated start of the UltraSonic live PA | Estimate | Lineup cue |
@@ -24,3 +24,14 @@ Times are camera-tape time (minutes:seconds into each tape), not Perth clock tim
 - No published tracklist exists. Track starts in `dist/tracklist.js` are estimates from audio analysis.
 - The technician conversation speaker, Rob Fender's appearance and the grey-shirt dancer at tape 4 06:40 need a firsthand check.
 - The direct Vimeo recording and the YouTube camera reference could not be opened from the build environment, so the camera-to-direct-audio drift has not been measured.
+
+## Lights-on pass (tape 7, house lights)
+
+| Tape time | Seen | In the scene |
+| --- | --- | --- |
+| 02:30 to 03:10 | Rows of ceiling downlights, red upper walls, haze | Downlight grid lit with the house lights |
+| 05:02, 06:34, 06:49 | Two open steel-frame dance boxes, one behind the other towards the rear bar, about chest high, dark square decks, bottles piled underneath | Two boxes with dancers; location confirmed by Mal from the frames, exact spot estimated |
+| 06:20 to 06:40 | Parquet floor with a grey carpet border and a low dark red side wall | Already modelled |
+| 06:40 to 07:00 | Black PA stacks and road cases by the stage | PA stacks modelled; road cases not yet |
+
+Stage banner: tape 2 05:00 and tape 4 27:45 show a fluoro mandala cloth. No lettering is readable.

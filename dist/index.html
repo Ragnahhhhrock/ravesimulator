@@ -26,7 +26,7 @@
    <span><strong>Buy me a water</strong> <b>A$5</b></span>
   </a>
  </div>
- <nav><button id="archiveBtn" class="pill" title="Original recordings">◉ <span>Archive</span></button><button id="lightBtn" class="pill" title="Toggle house lights">☼ <span>Club lights</span></button><button id="soundBtn" class="pill" title="Toggle sound">♪ <span>Sound on</span></button><button id="fullBtn" class="square" title="Full screen">⛶</button></nav>
+ <nav><button id="archiveBtn" class="pill" title="Original recordings">◉ <span>Archive</span></button><button id="lightBtn" class="pill" title="Toggle house lights">☼ <span>Club lights</span></button><button id="soundBtn" class="pill" title="Toggle sound">♪ <span>Sound on</span></button><span class="zoom-tools" role="group" aria-label="Zoom"><button id="zoomOut" class="square" title="Zoom out (−)" aria-label="Zoom out">−</button><button id="zoomLevel" class="zoom-level" title="Reset zoom (0)" aria-label="Reset zoom">1.0×</button><button id="zoomIn" class="square" title="Zoom in (+)" aria-label="Zoom in">+</button></span><button id="fullBtn" class="square" title="Full screen">⛶</button></nav>
 </header>
 <div class="scene-tag"><i></i><span id="zone">DANCEFLOOR</span><span class="separator"></span><span>3D RECONSTRUCTION</span></div>
 <aside id="monitor" hidden aria-label="Original camera footage">
@@ -48,29 +48,31 @@
  <h1>Return to the<br><em>dancefloor.</em></h1>
  <p>Watch the original footage alongside the 3D scene. Camera tapes follow the recording exactly. The extended replay estimates the match during the three-hour Vimeo set.</p>
  <button id="extendedBtn" class="primary">Start extended replay <b>4h 44m</b></button><div class="startOptions"><button id="enterBtn" class="primary alt">Camera tapes · 2h 39m</button>
- <button id="ultraBtn" class="primary alt">Jump to UltraSonic</button></div><div class="jumps"><button id="roomBtn">Dressing room</button><button id="rigBtn">Light show</button><button id="laterBtn">After UltraSonic</button></div><small>Original footage contains flashing lights · Simulated strobes off by default</small>
+ <button id="ultraBtn" class="primary alt">Jump to UltraSonic</button></div><div class="jumps"><button id="rigBtn">Light show</button><button id="laterBtn">After UltraSonic</button></div><small>Original footage contains flashing lights · Simulated strobes are on · turn them off with Strobe effect or Reduce effects</small>
 </div>
 <div id="crosshair">+</div>
 <aside class="view-tools">
  <div class="tool-label">VIEWPOINT</div>
+ <button id="roamBtn" class="view roam" aria-pressed="true" title="Move to a new viewpoint every 15 seconds">Roam camera · on</button>
+ <button class="view" id="strobeBtn" title="Enables repeated flashes. Select Reduce effects for slower beams." aria-pressed="false">⚡ Strobe effect · off</button>
  <button data-view="floor" class="view active">Dancefloor</button><button data-view="front" class="view">Front row</button><button class="view" data-view="audience">Stage → crowd</button><button class="view" data-view="wall">On the wall</button>
-<button data-view="booth" class="view">DJ box</button><button data-view="room" class="view">Dressing room</button><button data-view="after" class="view">After the PA</button><button data-view="bar" class="view">Rear bar</button><button class="view" data-view="rail">Bar railing</button><button class="view" data-view="massage">Massage room</button><button data-view="tattoo" class="view">Temporary tattoos</button>
+<button data-view="booth" class="view">DJ box</button><button data-view="after" class="view">After the PA</button><button data-view="bar" class="view">Rear bar</button>
 <button data-view="tickets" class="view">Ticket office</button><button data-view="street" class="view">Entrance</button><button data-view="rig" class="view">Scanners</button><button data-view="synth" class="view">Keyboard</button>
-<button data-view="duo" class="view">Dancers</button><button data-view="side" class="view">Stage side</button><button data-view="tech" class="view">Stage equipment</button><button data-view="back" class="view">Back of room</button><button data-view="high" class="view">Free camera</button>
- <button class="view" id="strobeBtn" title="Enables repeated flashes. Select Reduce effects for slower beams." aria-pressed="false">Strobes off</button><div class="tool-label capture-label">CAPTURE</div><button id="photoBtn" class="view">◉ Photo</button><button id="recordBtn" class="view">● Record</button>
+<button data-view="duo" class="view">Dancers</button><button data-view="side" class="view">Stage side</button><button data-view="back" class="view">Back centre · whole floor</button><button data-view="high" class="view">Free camera</button>
+ <div class="tool-label capture-label">CAPTURE</div><button id="photoBtn" class="view">◉ Photo</button><button id="recordBtn" class="view">● Record</button>
 </aside>
 <div class="map-wrap"><div class="map-title">BALLROOM PLAN <span>EST.</span></div><canvas id="minimap" width="180" height="145" aria-label="Click to move around the ballroom"></canvas><div class="map-key"><span class="you-dot"></span> Your position</div></div>
 <div id="toast" role="status"></div>
 <section class="transport">
  <button id="setInfo" class="track-info" title="Open the lineup" aria-controls="archivePanel"><div class="artwork"><img src="flyer.webp" alt="Original Entropy III event flyer"></div><div class="track-text"><div class="track-overline"><span id="playingLabel">ORIGINAL RECORDING</span> <span id="clipCount">08 / 15</span></div><strong id="trackTitle" aria-live="polite" aria-atomic="true">UltraSonic · dancers</strong><small id="trackRef">Disc 1 · Tape 2 excerpt</small><small id="trackNow" hidden></small></div></button>
- <div class="player"><div class="player-controls"><button id="prevBtn" title="Previous tape">|◀</button><button id="playBtn" class="play" title="Play or pause">▶</button><button id="nextBtn" title="Next tape">▶|</button><span id="currentTime">0:00</span><input type="range" id="scrub" min="0" max="60" step=".1" value="0" aria-label="Playback position"><span id="duration">1:00</span></div><div class="player-note"><span id="playStatus">Ready to play</span><span id="reconstructionNote">Camera time · gaps between shots</span></div></div>
+ <div class="player"><div class="player-controls"><button id="prevBtn" title="Previous tape">|◀</button><button id="back30" class="skip30" title="Back 30 seconds" aria-label="Back 30 seconds">−30</button><button id="playBtn" class="play" title="Play or pause">▶</button><button id="fwd30" class="skip30" title="Forward 30 seconds" aria-label="Forward 30 seconds">+30</button><button id="nextBtn" title="Next tape">▶|</button><span id="currentTime">0:00</span><input type="range" id="scrub" min="0" max="60" step=".1" value="0" aria-label="Playback position"><span id="duration">1:00</span></div><div class="player-note"><span id="playStatus">Ready to play</span><span id="reconstructionNote">Camera time · gaps between shots</span></div></div>
  <div class="volume"><label for="vol">VOL</label><input id="vol" type="range" min="0" max="1" step=".01" value=".8"><button id="modeBtn" class="pill small" title="Switch between complete camera tapes and excerpts">Camera tapes</button><button id="safeBtn" class="pill small">Reduce effects</button></div>
 </section>
-<div class="controls-hint"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span><span>Drag to look</span><span><kbd>Shift</kbd> Walk faster</span><span><kbd>Space</kbd> Pause</span><span class="free-hint"><kbd>Q</kbd><kbd>E</kbd> Change height (free camera)</span></div>
+<div class="controls-hint"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span><span>Drag to look</span><span><kbd>Shift</kbd> Walk faster</span><span><kbd>Space</kbd> Pause</span><span><kbd>+</kbd><kbd>−</kbd> or scroll to zoom</span><span class="free-hint"><kbd>Q</kbd><kbd>E</kbd> Change height (free camera)</span></div>
 <div id="touchControls"><div class="dpad"><button data-key="KeyW">▲</button><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div></div>
 <aside id="archivePanel" class="drawer" aria-label="Event archive" hidden>
  <div class="drawer-head"><div><div class="tool-label">ENTROPY III</div><h2>The night</h2></div><button id="closeArchive" class="square" aria-label="Close archive">×</button></div>
- <button id="mainSets" class="primary">Start three-hour recording</button><button id="nightBtn" class="primary">Start from the first tape</button><p class="archive-caption">Recorded time · 2 h 39 min. On the wall puts you between the rails during UltraSonic when selected from the opening screen. Stage → crowd looks back across the floor. The camera stopped between shots. Set changes and mic handovers are estimates. Dressing room and After the PA jump to the tapes when the performers are elsewhere.</p>
+ <button id="mainSets" class="primary">Start three-hour recording</button><button id="nightBtn" class="primary">Start from the first tape</button><p class="archive-caption">Recorded time · 2 h 39 min. On the wall puts you between the rails during UltraSonic when selected from the opening screen. Stage → crowd looks back across the floor. The camera stopped between shots. Set changes and mic handovers are estimates. After the PA jumps to the tapes when the performers are elsewhere.</p>
  <section class="drawer-section" id="runningOrder">
  <h3>Lineup <span id="setClock">Camera tapes</span></h3>
  <p id="setHelp">The advertised start was 8 pm. Select an act to jump to an estimated point in the replay. The camera stopped between shots, so these times don’t show actual set lengths.</p>
@@ -81,8 +83,9 @@
  </section>
  <section class="drawer-section" id="tracklistSection">
  <h3>Tracklist <span id="trackTotal"></span></h3>
- <p>Each track start was found by analysing the camera tape audio, so times are estimates. No published tracklist has been found, and no track is identified yet. Select a track to hear it, then name it with Shazam or from memory.</p>
+ <p>Each track start was found by analysing the camera tape audio, so times are estimates. No published tracklist has been found, so most tracks still need an ID. Select a track to hear it, then name it with Shazam or from memory.</p>
  <div id="trackList"></div>
+ <p class="set-source">Played on the night, from Mal’s memory. Tape time not yet matched:</p><ul id="trackRemembered"></ul>
  <p class="set-source">MCs on the night: MC Preecha (red shirt, jeans), DJ Kev (white shirt, black jeans, who also MCed throughout) and Rob Fender, on the mic from 27:22. Some ravers wore white gloves.</p>
  </section><h3>Camera chapters</h3><div id="chapters"></div><h3>Original video excerpts</h3><video id="recording" playsinline preload="metadata" controls crossorigin="anonymous"></video>
  <button id="archiveMode" class="pill small archive-mode">Play camera tapes</button><div class="archive-caption" id="archiveCaption">Explore the ballroom while the original handheld footage plays.</div>
