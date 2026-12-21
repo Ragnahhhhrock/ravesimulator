@@ -7,7 +7,7 @@ Times are camera-tape time (minutes:seconds into each tape), not Perth clock tim
 | 1 | 01:04 | Man in a dark shirt with UV-bright sleeve trim beside dark rack gear | Checked, high | Chapter "Stage equipment", technician view |
 | 1 | 01:07 | Silver-edged racks with rows of indicator lights | Checked, high | Technician desk and racks |
 | 1 | 01:10 | Two men talking over a small mixer, one bald, one in a dark shirt | Checked, high. Speaker not identified | Technician figure only |
-| 1 | 05:11 | Massage: hands working on a bare back on a white table | Checked, high | Chapter "Massage room" |
+| 1 | 05:11 | Massage: hands working on a bare back on a white table | Checked, high | Chapter "Massage table" |
 | 1 | 05:13 | Person in a pale patterned short-sleeve shirt leaning over a seated person | Checked. Shirt looks pale here, not dark | Chapter "Temporary tattoos" |
 | 2 | 13:44 | Pale housing with two dark apertures on a silver-edged flight case, beam leaving to the left | Checked, high | Striped scanner housing at stage right |
 | 2 | 17:10 | Estimated start of the UltraSonic live PA | Estimate | Lineup cue |

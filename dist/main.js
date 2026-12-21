@@ -39,7 +39,7 @@ const wallTex=canvasTexture(paint(128,128,(g,w,h)=>{g.fillStyle='#7a3e3e';g.fill
 const floorMat=mat(0xffffff,.63,.04,{map:wood}), carpetMat=mat(0xffffff,.96,0,{map:carpet}), wallMat=mat(0xa77a74,.85,0,{map:wallTex}), darkWall=mat(0x34262f), ceilingMat=mat(0x34303b), beamMat=mat(0x292630,.8), stageMat=mat(0x21202b,.74), steel=mat(0x4e5056,.4,.62), black=mat(0x171820,.8);
 box(floorMat,0,-.12,0,23.8,.2,32);
 box(carpetMat,-10.5,0,.1,3.2,.03,32);box(carpetMat,10.5,0,.1,3.2,.03,32);box(carpetMat,0,.01,12.61,23.65,.035,6.76);
-slab(12,2.7,-3.1,.35,5.4,26.12,wallMat);slab(12,2.7,14.52,.35,5.4,3.21,wallMat);slab(12,4.13,11.455,.35,2.54,2.95,wallMat);box(darkWall,0,2.7,-16,24,5.4,.35);box(ceilingMat,0,5.42,0,24.3,.28,32.3);
+slab(12,2.7,-3.845,.35,5.4,24.63,wallMat);slab(12,2.7,15.66,.35,5.4,.9,wallMat);slab(12,4.3,11.845,.35,2.2,6.75,wallMat);box(darkWall,0,2.7,-16,24,5.4,.35);box(ceilingMat,0,5.42,0,24.3,.28,32.3);
 for(const x of [-11.75,11.75]){box(darkWall,x,.7,x<0?4.7:-2.96,.12,1.4,x<0?22.3:25.68);box(mat(0x776150,.67),x,1.45,x<0?4.7:-2.96,.15,.07,x<0?22.3:25.68);box(darkWall,x,4.8,0,.27,.65,31.6);for(let z=(x<0?-6:-12);z<12;z+=6){box(darkWall,x,2.75,z,.34,5.4,.48);box(steel,x,3.3,z+.65,.12,.24,.35)}}
 
 for(let z=-14;z<=14;z+=7){box(beamMat,0,5.13,z,23.6,.35,.68);for(let x=-9;x<=9;x+=6){box(beamMat,x,5.25,z+2.8,1.1,.13,4.9);}}
@@ -294,7 +294,8 @@ for(let z of [9.26]){
  for(let j=-6;j<6;j++){let x=1.51*(j+.5);tube(x,.85,z,.36,.025);tube(x,.69,z,.042,.052)}
  for(let x of [-9.016,9.016])tube(x,.85,z,.36,.032)
 }
-// Warm side room from tape 1 at 05:09–05:22. The connection to the bar is inferred.
+// Back section from tape 1 at 05:09–05:22: a massage table and a tattoo table set up in an
+// open part of the one large room (Mal), not a separate room.
 const rust=mat(0x954941,.8,0,{emissive:0x321919}),linen=mat(0xe2dfd3,.9,0,{emissive:0x423c39}),towelling=mat(0x96b1c9);
 tiles(14.65,11.86,5.74,6.85,carpetMat);
 slab(14.8,1.57,8.47,5.75,3.14,.17,rust);slab(14.8,1.57,15.22,5.75,3.14,.17,rust);
@@ -305,9 +306,6 @@ for(let z of [8.61,15.08]){box(rail,14.73,1.18,z,5.49,.11,.1);box(rail,14.73,.09
 box(rail,17.36,1.18,11.84,.075,.11,6.4);
 for(let x of [13.5,14.66]){box(shadeBlue,x,1.84,8.62,1.09,1.3,.06);box(chalk,x-.553,1.84,8.66,.055,1.4,.08)}
 box(chalk,14.08,1.16,8.67,2.36,.076,.15);box(rail,14.08,2.52,8.64,2.44,.09,.12);
-placard(15.95,2.15,8.585,1.75,.32,'MASSAGE','#472834','#f3dcbc');
-for(let z of [9.99,12.92]){box(walnut,11.89,1.27,z,.31,2.55,.14);box(brass,11.72,1.33,z,.03,2.49,.06)}
-box(walnut,11.95,2.74,11.45,.32,.47,3.03);
 // Folding table and pillow.
 for(let x of [14.17,15.79])for(let z of [10.43,11.04])box(steel,x,.364,z,.049,.728,.05);
 box(black,15,.677,10.74,2.19,.147,.84);box(linen,15,.773,10.74,1.69,.071,.831);
@@ -357,12 +355,15 @@ for(let x of [9.95,10.72]){
  }
 }
 fillLamp(9.92,2.37,-12.15,0xffcb94,4,3.9);
-const tubeGroup=[],flashUnits=[],rays=[],rims=[];
+const tubeGroup=[],flashUnits=[],rays=[],rims=[],bubbleTubes=[],perTube=16;
 for(let s of [-1,1]){
  for(let z of [-7,-1,5,11]){box(black,s*10,4.86,z,1.5,.19,.24);box(neon,s*10,4.745,z,1.38,.066,.07)}
  for(let x of [3.7,6.35]){box(black,x*s,3.94,-10.68,.82,.34,.37);let m=litFace(0x546488);box(m,x*s,3.94,-10.48,.72,.18,.03);let h=glow(x*s,3.93,-10.4,0xe1f3ff,3.5,.02);flashUnits.push({m,h})}
  for(let z of [-10.35,-13.8]){
-  let x=6.55*s;box(black,x,1.58,z,.15,1.39,.14);let m=litFace(0xe18736);box(m,x,1.57,z+.08,.093,1.21,.032);tubeGroup.push(m)
+  // Bubble tubes: upright clear cylinders of lit fluid with bubbles rising through them
+  // (Mal; one is filmed close up on tape 2 at about 05:15).
+  let x=6.55*s,m=new THREE.MeshBasicMaterial({color:0xe18736,transparent:true,opacity:.62});
+  box(black,x,.98,z,.3,.2,.3);cylinder(m,x,1.83,z,.095,1.5,.095);cylinder(brass,x,2.6,z,.105,.06,.105);tubeGroup.push(m);bubbleTubes.push([x,1.08,z])
  }
  let lamp=new THREE.PointLight(0x5899ff,9,6.8);lamp.position.set(s*2.8,3.67,-10.01);scene.add(lamp);rims.push(lamp);
  for(let r=0;r<2;r++){
@@ -389,6 +390,8 @@ const dimLight=new THREE.Color(),hueColor=new THREE.Color(),scanDir=new THREE.Ve
 const colours={w:0xffefc0,p:0xff2273,r:0xff4727,o:0xff8e27,b:0x306aff,v:0x9a3bff,y:0xffdf26,c:0x28dfff,g:0x18fa92};
 const frames='ww pp ww pb pp vv wo rb ro bp pv pr yp wc cp yy pv bc pw cg cw cg wv gg gg gg gy gy gv bb pv cc'.split(' ');
 let tapeNow=1,localSec=0;
+const bubbleObj=new THREE.Object3D(),bubbleMesh=software?null:new THREE.InstancedMesh(new THREE.SphereGeometry(1,6,5),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85}),bubbleTubes.length*perTube);
+if(bubbleMesh){bubbleMesh.frustumCulled=false;scene.add(bubbleMesh)}
 function rig(t,pulse){
  const tt=safe?t*.17:t,gate=(beatTime%32+32)%32;
  const seq=tapeNow===3&&localSec>=1194&&localSec<1202,idx=seq?Math.floor((localSec-1194)*4):Math.floor(tt*2.75)%32;
@@ -401,6 +404,9 @@ function rig(t,pulse){
  flash=(!safe&&strobeOn&&!house&&entered&&!paused&&gate%16<7&&t*2.65%1<.207)?1:0;
  for(let st of flashUnits){st.m.color.set(flash?0xffffff:0x242839);st.h.material.opacity=flash?1:.012}
  for(let m of tubeGroup)m.color.set(house?0x55444f:livePA?0xff7a28:accent);
+ if(bubbleMesh){let n=0;for(const [bx,by,bz] of bubbleTubes)for(let k=0;k<perTube;k++){const u=(t*(.16+.05*(k%5))+k*.137)%1,a=k*2.4+t*1.3,r=.055*(.4+.6*((k*7)%5)/4),sz=.012+.006*(k%3);
+  bubbleObj.position.set(bx+Math.cos(a)*r,by+u*1.46,bz+Math.sin(a)*r);bubbleObj.scale.setScalar(sz);bubbleObj.updateMatrix();bubbleMesh.setMatrixAt(n++,bubbleObj.matrix)}
+  bubbleMesh.instanceMatrix.needsUpdate=true}
  for(let l of rims){l.color.set(flash?0xffffff:hue);l.intensity=house?2:6+pulse*8+flash*29}
  for(let marker of vinyl)marker.rotation.y=t*3.491;
  deckLamps.forEach((l,i)=>l.material.color.set((i%5)<1+(safe?2:pulse*4+Math.sin(t*6+i*.4))?(i%5<4?0x61ff77:0xff7034):0x102223));
@@ -888,7 +894,7 @@ function toggleMode(){if(!clips.length)return;if(extended){let at=vimeo?directSc
  selectClip(mode==='full'?(c.tape??(current===7?1:current)):excerpt>=0?excerpt:current,play,mode==='full'?c.offset+pt:excerpt>=0?pt-clips[excerpt].offset:0);toast(mode==='full'?'Playing the complete original tape':'Showing the original video excerpt')}
 $('modeBtn').onclick=toggleMode;$('archiveMode').onclick=toggleMode;
 fetch('archive/clips.json').then(r=>r.json()).then(c=>{clips=c;let par=$('clipList');c.forEach((item,i)=>{let btn=document.createElement('button');btn.className='clip-row';let im=new Image();im.src=item.poster;im.alt='';let info=document.createElement('div'),strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=item.title;small.textContent=tapeLabel(item)+' · '+format(item.offset);info.append(strong,small);btn.append(im,info);btn.onclick=()=>{endExtended();mode='excerpt';selectClip(i,true);if(i===7)chooseView('duo');else if(item.view)chooseView(item.view)};par.append(btn)});setTimeline();if(entered)jumpTime(0,true);else selectClip(7,false)}).catch(e=>toast('Archive clips unavailable.'));
-function begin(){entered=true;$('intro').hidden=true;audioSetup();chooseView('street');if(clips.length)jumpTime(0,true);else toast('Loading the original recordings…')}
+function begin(){entered=true;$('intro').hidden=true;audioSetup();chooseView('floor');roamAt=performance.now();if(clips.length)jumpTime(0,true);else toast('Loading the original recordings…')}
 function togglePlay(){if(vimeo){vSend(vRun?'pause':'play');return}if(nightOver){if(extended)jumpExtended(0);else jumpTime(0);return}if(!entered){begin();return}audioSetup();if(video.paused){video.play().catch(()=>toast('Press play to start the tape.'))}else video.pause()}
 $('enterBtn').onclick=begin;$('playBtn').onclick=togglePlay;$('prevBtn').onclick=()=>extended?skipExtended(-1):vimeo?vSend('setCurrentTime',Math.max(0,vTime-60)):selectClip(current-1,true);$('nextBtn').onclick=()=>extended?skipExtended(1):vimeo?vSend('setCurrentTime',Math.min(vDuration,vTime+60)):selectClip(current+1,true);
 video.addEventListener('play',()=>{entered=true;paused=false;$('intro').hidden=true;$('playBtn').textContent='Ⅱ';$('playStatus').textContent='Playing original tape';audioSetup()});
@@ -908,10 +914,10 @@ $('archiveBtn').onclick=()=>{$('archivePanel').hidden=!$('archivePanel').hidden;
 $('lightBtn').onclick=()=>{manualHouse=!manualHouse;house=!house;$('lightBtn').innerHTML=house?'☼ <span>House lights</span>':'☼ <span>Club lights</span>';toast(house?'House lights: venue inspection':'Club lights: performance mode')};
 $('safeBtn').onclick=()=>{safe=!safe;monitor.setOpen(!safe);if(safe&&strobeOn)$('strobeBtn').click();$('strobeBtn').disabled=safe;$('safeBtn').classList.toggle('active',safe);$('safeBtn').textContent=safe?'Effects reduced':'Reduce effects';toast(safe?'Strobes off · slower beams':'Moving beams restored')};
 $('fullBtn').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.().catch(()=>toast('Fullscreen unavailable in this browser'))};
-document.querySelectorAll('[data-view]').forEach(btn=>btn.onclick=()=>{if(['tattoo','massage','tech'].includes(btn.dataset.view)){
+document.querySelectorAll('[data-view]').forEach(btn=>btn.onclick=()=>{setRoam(false);if(['tattoo','massage','tech'].includes(btn.dataset.view)){
  const k=btn.dataset.view;previewMoment(k,0,({tattoo:313,massage:311,tech:64})[k]);return
 }if(btn.dataset.view==='room'&&!prep){previewMoment('room',0,1404);return}if(btn.dataset.view==='after'&&!afterPA){previewMoment('after',3,400);return}setView(btn.dataset.view);$('zone').textContent=btn.textContent.toUpperCase();if(!entered){entered=true;$('intro').hidden=true;audioSetup();if(['street','tickets','bar','massage','rail','audience','wall','synth','duo','rig'].includes(btn.dataset.view))jumpTime(({street:0,tickets:145,bar:490,massage:311,rail:399,audience:starts[1]+1530,wall:starts[1]+1420,synth:starts[1]+1280,duo:starts[1]+1296,rig:starts[3]+1194})[btn.dataset.view]);else if(!vimeo)video.play().catch(()=>{})}});
-let keys=new Set();window.addEventListener('keydown',e=>{if(['INPUT','VIDEO','BUTTON'].includes(document.activeElement.tagName)&&e.code==='Space')return;if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','Space','KeyQ','KeyE','ShiftLeft','ShiftRight'].includes(e.code)){if(document.activeElement.tagName==='INPUT')return;e.preventDefault();if(e.code==='Space'&&!e.repeat){togglePlay();return}keys.add(e.code)}if(e.code==='Escape')$('archivePanel').hidden=true});window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());
+let keys=new Set();window.addEventListener('keydown',e=>{if(['INPUT','VIDEO','BUTTON'].includes(document.activeElement.tagName)&&e.code==='Space')return;if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','Space','KeyQ','KeyE','ShiftLeft','ShiftRight'].includes(e.code)){if(document.activeElement.tagName==='INPUT')return;e.preventDefault();if(e.code==='Space'&&!e.repeat){togglePlay();return}if(e.code!=='Space'&&entered)setRoam(false);keys.add(e.code)}if(e.code==='Escape')$('archivePanel').hidden=true});window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());
 let drag=false,lastX=0,lastY=0;const can=renderer.domElement;
 const touches=new Map();let pinch=0;
 const spread=()=>{const [a,b]=[...touches.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1};
@@ -921,8 +927,8 @@ for(const type of ['pointerup','pointercancel','lostpointercapture'])can.addEven
 can.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom*Math.exp(-e.deltaY*(e.deltaMode?.05:.0015)))},{passive:false});
 $('zoomIn').onclick=()=>setZoom(zoom*1.25);$('zoomOut').onclick=()=>setZoom(zoom/1.25);$('zoomLevel').onclick=()=>setZoom(1);
 window.addEventListener('keydown',e=>{if(document.activeElement.tagName==='INPUT'||e.ctrlKey||e.metaKey)return;if(e.code==='Equal'||e.code==='NumpadAdd')setZoom(zoom*1.25);else if(e.code==='Minus'||e.code==='NumpadSubtract')setZoom(zoom/1.25);else if(e.code==='Digit0')setZoom(1)});
-can.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;can.setPointerCapture(e.pointerId);if(!entered){entered=true;$('intro').hidden=true;audioSetup();if(!vimeo)video.play().catch(()=>{})}});can.addEventListener('pointermove',e=>{if(!drag)return;if(touches.size>1)return;yaw-=(e.clientX-lastX)*.0045/zoom;pitch-= (e.clientY-lastY)*.0045/zoom;pitch=clamp(pitch,-1.25,1.25);lastX=e.clientX;lastY=e.clientY});can.addEventListener('pointerup',()=>drag=false);can.addEventListener('pointercancel',()=>drag=false);
-for(const b of document.querySelectorAll('[data-key]')){b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(b.dataset.key);if(!entered){entered=true;$('intro').hidden=true;audioSetup();if(!vimeo)video.play().catch(()=>{})}});b.addEventListener('pointerup',()=>keys.delete(b.dataset.key));b.addEventListener('pointercancel',()=>keys.delete(b.dataset.key))}
+can.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;can.setPointerCapture(e.pointerId);if(!entered){entered=true;$('intro').hidden=true;audioSetup();if(!vimeo)video.play().catch(()=>{})}});can.addEventListener('pointermove',e=>{if(!drag)return;if(touches.size>1)return;if(entered&&Math.abs(e.clientX-lastX)+Math.abs(e.clientY-lastY)>2)setRoam(false);yaw-=(e.clientX-lastX)*.0045/zoom;pitch-= (e.clientY-lastY)*.0045/zoom;pitch=clamp(pitch,-1.25,1.25);lastX=e.clientX;lastY=e.clientY});can.addEventListener('pointerup',()=>drag=false);can.addEventListener('pointercancel',()=>drag=false);
+for(const b of document.querySelectorAll('[data-key]')){b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(b.dataset.key);setRoam(false);if(!entered){entered=true;$('intro').hidden=true;audioSetup();if(!vimeo)video.play().catch(()=>{})}});b.addEventListener('pointerup',()=>keys.delete(b.dataset.key));b.addEventListener('pointercancel',()=>keys.delete(b.dataset.key))}
 const map=$('minimap'),mg=map.getContext('2d'),mx=x=>82+x*5.54,mz=z=>49+z*2.85;
 function drawMap(){
  mg.clearRect(0,0,180,145);
@@ -945,7 +951,7 @@ map.addEventListener('click',e=>{
 });
 function walkable(x,z){
  if(x>11.35){
-  if(x<12.42)return z>10.28&&z<12.56;
+  if(x<12.42)return z>8.98&&z<14.73;
   return x<17.07&&z>8.98&&z<14.73&&!(x>13.55&&x<16.45&&z>9.64&&z<11.53)&&!(x>14&&z>13.38)&&!(x>16.12&&z<10.28)
  }
  if(Math.abs(z-9.26)<.39&&Math.abs(x)<9.33&&!free)return false;
@@ -979,7 +985,7 @@ function download(blob,name){const url=URL.createObjectURL(blob);const a=documen
 $('photoBtn').onclick=()=>{renderer.render(scene,cam);can.toBlob(b=>{if(b)download(b,'Entropy-III-'+Date.now()+'.png')},'image/png');toast('Photo captured')};
 let recorder=null,chunks=[];$('recordBtn').onclick=()=>{if(recorder&&recorder.state==='recording'){recorder.stop();return}if(!can.captureStream||!window.MediaRecorder){toast('Video capture is unavailable in this browser.');return}try{audioSetup();let stream=can.captureStream(30);if(recordDestination)for(let tr of recordDestination.stream.getAudioTracks())stream.addTrack(tr);let types=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];let type=types.find(x=>MediaRecorder.isTypeSupported(x));recorder=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:3500000}:undefined);chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{const format=recorder.mimeType.includes('mp4')?'mp4':'webm';download(new Blob(chunks,{type:recorder.mimeType}),'Entropy-III-'+Date.now()+'.'+format);$('recordBtn').textContent='● Record';$('recordBtn').classList.remove('recording');toast('Video recording saved');for(let tr of stream.getVideoTracks())tr.stop()};recorder.start(500);$('recordBtn').textContent='■ Stop';$('recordBtn').classList.add('recording');toast('Recording your viewpoint…')}catch(e){toast('Unable to record video');console.error(e)}};
 const chapters=[
- [0,0,'Doors open','street'],[0,64,'Stage equipment','tech'],[0,145,'Ticket office','tickets'],[0,237,'Rear bar','bar'],[0,311,'Massage room','massage'],[0,313,'Temporary tattoos','tattoo'],[0,324,'Behind the bar','bar'],[0,370,'Early dancefloor','floor'],[0,880,'Floor fills'],[0,1404,'Dressing room','room'],[1,0,'Main room','floor'],[1,378,'Chupa Chups throw · likely','audience'],[1,435,'Projection & scans'],[1,1030,'Live PA · estimated start'],[1,1296,'UltraSonic · dancers'],[1,1420,'From the brick wall','wall'],[1,1530,'From the stage','audience'],[1,1655,'Green wash'],[2,25,'Live PA · crowd'],[2,425,'Greg Packer · estimated','after'],[2,488,'MC Preecha','after'],[2,1640,'Daz Willott · estimated','after'],[3,0,'Late night','floor'],[3,400,'On stage · grey shirt','after'],[3,1194,'Scanner fans','rig'],[4,130,'Greg Packer · old school','after'],[5,0,'Final sets'],[6,0,'Last tracks'],[6,157,'House lights'],[6,395,'Pack-down']
+ [0,0,'Doors open','street'],[0,64,'Stage equipment','tech'],[0,145,'Ticket office','tickets'],[0,237,'Rear bar','bar'],[0,311,'Massage table','massage'],[0,313,'Temporary tattoos','tattoo'],[0,324,'Behind the bar','bar'],[0,370,'Early dancefloor','floor'],[0,880,'Floor fills'],[0,1404,'Dressing room','room'],[1,0,'Main room','floor'],[1,378,'Chupa Chups throw · likely','audience'],[1,435,'Projection & scans'],[1,1030,'Live PA · estimated start'],[1,1296,'UltraSonic · dancers'],[1,1420,'From the brick wall','wall'],[1,1530,'From the stage','audience'],[1,1655,'Green wash'],[2,25,'Live PA · crowd'],[2,425,'Greg Packer · estimated','after'],[2,488,'MC Preecha','after'],[2,1640,'Daz Willott · estimated','after'],[3,0,'Late night','floor'],[3,400,'On stage · grey shirt','after'],[3,1194,'Scanner fans','rig'],[4,130,'Greg Packer · old school','after'],[5,0,'Final sets'],[6,0,'Last tracks'],[6,157,'House lights'],[6,395,'Pack-down']
 ];
 let cues=[],total=0,starts=[],manualHouse=false,autoHouse=false,nightOver=false,selectedChapter=-1,sourceSec=0;
 let extended=false,vSeek=null,autoDirect=false,autoPlayV=false;
@@ -1147,13 +1153,20 @@ function setTimeline(){
  for(let [i,t,label,view] of chapters){
  let btn=document.createElement('button');btn.textContent=label;let sm=document.createElement('span');sm.textContent=format(starts[i]+t);btn.prepend(sm);btn.onclick=()=>{jumpTime(starts[i]+t);$('archivePanel').hidden=true;if(view)chooseView(view);else if(label.includes('dancers'))chooseView('duo')};$('chapters').append(btn)}
 }
-function chooseView(k){setView(k);$('zone').textContent=document.querySelector('[data-view="'+k+'"]').textContent.toUpperCase()}
+// Roaming camera: on by default, it moves to the next viewpoint inside the ballroom every
+// 15 seconds until the visitor picks a view, looks around or walks.
+const roamViews=['floor','front','audience','wall','side','booth','high','back','rig'];
+let roam=true,roamAt=performance.now(),roamIndex=0;
+function setRoam(on,quiet){if(roam===on)return;roam=on;roamAt=performance.now();const b=$('roamBtn');b.setAttribute('aria-pressed',String(on));b.textContent='Roam camera · '+(on?'on':'off');if(!on&&!quiet)toast('Roaming camera off · select Roam camera to resume')}
+$('roamBtn').onclick=()=>setRoam(!roam,true);
+setInterval(()=>{if(!roam||!entered||document.hidden||!$('archivePanel').hidden||performance.now()-roamAt<15000)return;roamAt=performance.now();roamIndex=(roamViews.indexOf(activeView)+1||roamIndex+1)%roamViews.length;chooseView(roamViews[roamIndex])},500);
+const viewNames={massage:'Massage table',tattoo:'Temporary tattoos',tech:'Stage equipment',rail:'Bar railing',room:'Dressing room'};
+function chooseView(k){roamAt=performance.now();setView(k);$('zone').textContent=(document.querySelector('[data-view="'+k+'"]')?.textContent??viewNames[k]??k).toUpperCase()}
 function jumpDuo(){if(!clips.length)return;chooseView('duo');jumpTime(starts[1]+1296);$('archivePanel').hidden=true}
 function previewMoment(key,i,t){
  if(!clips.length)return;entered=true;$('intro').hidden=true;$('archivePanel').hidden=true;chooseView(key);jumpTime(starts[i]+t)
 }
 $('laterBtn').onclick=()=>previewMoment('after',3,400);
-$('roomBtn').onclick=()=>previewMoment('room',0,1404);
 $('rigBtn').onclick=()=>previewMoment('rig',3,1192);
 $('ultraBtn').onclick=jumpDuo;
 $('nightBtn').onclick=()=>{jumpTime(0,true);$('archivePanel').hidden=true;chooseView('street')};
@@ -1209,7 +1222,7 @@ const clock=new THREE.Clock();let time=0,lastMap=0,lastProjection=-1,animT=0;con
 }
 window.addEventListener('resize',()=>{renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
 // Test hook for automated playtests.
-window.raveDebug={cam(x,y,z,a=0,b=0,f=72){free=true;cam.position.set(x,y,z);yaw=a;pitch=b;cam.fov=f;cam.updateProjectionMatrix()},get zoom(){return zoom},get fov(){return cam.fov},get time(){return animT},get people(){return people.length},lolli(u=0){lolliStart=animT-u},fps:()=>new Promise(r=>{let n=0,t0=performance.now();(function f(){n++;performance.now()-t0<3000?requestAnimationFrame(f):r(n/3)})()})};
+window.raveDebug={cam(x,y,z,a=0,b=0,f=72){setRoam(false,true);free=true;cam.position.set(x,y,z);yaw=a;pitch=b;cam.fov=f;cam.updateProjectionMatrix()},get zoom(){return zoom},get fov(){return cam.fov},get time(){return animT},get people(){return people.length},lolli(u=0){lolliStart=animT-u},fps:()=>new Promise(r=>{let n=0,t0=performance.now();(function f(){n++;performance.now()-t0<3000?requestAnimationFrame(f):r(n/3)})()})};
 animate();
 // Canvas software 3D view: perspective-project the same world coordinates, useful in
 // browser/VM environments without hardware acceleration. No pre-rendered viewpoints.
