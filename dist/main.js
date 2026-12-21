@@ -1002,15 +1002,17 @@ function selectClip(i,play=entered&&!video.paused,seek=null){if(!clips.length)re
 function toggleMode(){if(!clips.length)return;if(extended){let at=vimeo?directScene(vTime):starts[current]+video.currentTime;jumpTime(at,true);return}if(vimeo){exitDirect();selectClip(current,true,video.currentTime);return}let c=clips[current];if(!c.fullPath){toast('Full audio is not yet available.');return}let pt=video.currentTime,play=!video.paused;mode=mode==='full'?'excerpt':'full';let excerpt=mode==='excerpt'?clips.findIndex(r=>r.file===c.file&&pt>=r.offset&&pt<r.offset+r.duration):-1;
  selectClip(mode==='full'?(c.tape??(current===7?1:current)):excerpt>=0?excerpt:current,play,mode==='full'?c.offset+pt:excerpt>=0?pt-clips[excerpt].offset:0);toast(mode==='full'?'Playing the complete original tape':'Showing the original video excerpt')}
 
-fetch('archive/clips.json').then(r=>r.json()).then(c=>{clips=c;let par=$('clipList');c.forEach((item,i)=>{let btn=document.createElement('button');btn.className='clip-row';let im=new Image();im.src=item.poster;im.alt='';let info=document.createElement('div'),strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=item.title;small.textContent=tapeLabel(item)+' · '+format(item.offset);info.append(strong,small);btn.append(im,info);btn.onclick=()=>{const tape=+(item.fullPath||'').replace(/\D/g,'')-1;if(!(tape>=0)){toast('This moment is not on the tapes yet.');return}if(i===7)chooseView('duo');else if(item.view)chooseView(item.view);jumpTime(starts[tape]+item.offset,true);$('archivePanel').hidden=true};par.append(btn)});setTimeline();if(entered)jumpTime(0,true);else selectClip(0,false)}).catch(e=>toast('Archive clips unavailable.'));
+fetch('archive/clips.json').then(r=>r.json()).then(c=>{clips=c;let par=$('clipList');c.forEach((item,i)=>{let btn=document.createElement('button');btn.className='clip-row';let im=new Image();im.src=item.poster;im.alt='';let info=document.createElement('div'),strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=item.title;small.textContent=tapeLabel(item)+' · '+format(item.offset);info.append(strong,small);btn.append(im,info);btn.onclick=()=>{const tape=+(item.fullPath||'').replace(/\D/g,'')-1;if(!(tape>=0)){toast('This moment is not on the tapes yet.');return}if(i===7)chooseView('duo');else if(item.view)chooseView(item.view);jumpTime(starts[tape]+Math.min(item.offset,clips[tape].fullDuration-60),true);$('archivePanel').hidden=true};par.append(btn)});setTimeline();if(entered)jumpTime(0,true);else selectClip(0,false)}).catch(e=>toast('Archive clips unavailable.'));
 function begin(){entered=true;$('intro').hidden=true;audioSetup();chooseView('floor');roamAt=performance.now();if(clips.length)jumpTime(0,true);else toast('Loading the original recordings…')}
 function togglePlay(){if(vimeo){vSend(vRun?'pause':'play');return}if(nightOver){if(extended)jumpExtended(0);else jumpTime(0);return}if(!entered){begin();return}audioSetup();if(video.paused){video.play().catch(()=>toast('Press play to start the tape.'))}else video.pause()}
 $('playBtn').onclick=togglePlay;$('prevBtn').onclick=()=>extended?skipExtended(-1):vimeo?vSend('setCurrentTime',Math.max(0,vTime-60)):selectClip(current-1,true);$('nextBtn').onclick=()=>extended?skipExtended(1):vimeo?vSend('setCurrentTime',Math.min(vDuration,vTime+60)):selectClip(current+1,true);
 video.addEventListener('play',()=>{entered=true;paused=false;$('intro').hidden=true;$('playBtn').textContent='Ⅱ';$('playStatus').textContent='Playing original tape';audioSetup()});
-video.addEventListener('pause',()=>{if(vimeo)return;paused=true;$('playBtn').textContent='▶';$('playStatus').textContent='Paused'});
-video.addEventListener('ended',()=>{if(vimeo)return;if(extended&&current===0){jumpExtended(starts[1]);return}if(mode==='full'&&current===6){nightOver=true;paused=true;$('playStatus').textContent='End of the tapes';return}selectClip(current+1,true)});
+video.addEventListener('pause',()=>{if(vimeo)return;paused=true;$('playBtn').textContent='▶';$('playStatus').textContent=nightOver?'End of the night':'Paused'});
+video.addEventListener('ended',()=>{if(vimeo)return;if(extended&&current===0){jumpExtended(starts[1]);return}if(mode==='full'&&current===6){nightOver=true;paused=true;$('playStatus').textContent='End of the night';return}selectClip(current+1,true)});
 video.addEventListener('loadedmetadata',()=>{if(pendingSeek!==null){video.currentTime=clamp(pendingSeek,0,Math.max(0,video.duration-.2));pendingSeek=null}positionClock()});
 video.addEventListener('timeupdate',positionClock);
+const nightEnd=155.9;
+video.addEventListener('timeupdate',()=>{if(vimeo||mode!=='full'||current!==6||nightOver||video.currentTime<nightEnd)return;nightOver=true;video.pause();video.currentTime=nightEnd-.05});
 let seeking=false,resumeSeek=false;
 $('scrub').onpointerdown=()=>{seeking=true;resumeSeek=!video.paused};
 for(const [id,step] of [['back30',-30],['fwd30',30]])$(id).onclick=()=>{const e=$('scrub');e.value=clamp(+e.value+step,0,+e.max);e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))};
@@ -1091,7 +1093,7 @@ function move(dx,dz){
 }
 
 const chapters=[
- [0,0,'Doors open','street'],[0,64,'Stage equipment','tech'],[0,145,'Ticket office','tickets'],[0,237,'Rear bar','bar'],[0,311,'Massage table','massage'],[0,313,'Temporary tattoos','tattoo'],[0,324,'Behind the bar','bar'],[0,370,'Early dancefloor','floor'],[0,880,'Floor fills'],[1,0,'Main room','floor'],[1,378,'Chupa Chups throw · likely','audience'],[1,435,'Projection & scans'],[1,1030,'Live PA · estimated start'],[1,1296,'UltraSonic · dancers'],[1,1420,'From the brick wall','wall'],[1,1530,'From the stage','audience'],[1,1655,'Green wash'],[2,25,'Live PA · crowd'],[2,425,'Greg Packer · estimated','after'],[2,488,'MC Preecha','after'],[2,1640,'Daz Willott · estimated','after'],[3,0,'Late night','floor'],[3,400,'On stage · grey shirt','after'],[3,1194,'Scanner fans','rig'],[4,130,'Greg Packer · old school','after'],[5,0,'Final sets'],[6,0,'Last tracks'],[6,157,'House lights'],[6,395,'Pack-down']
+ [0,0,'Doors open','street'],[0,64,'Stage equipment','tech'],[0,145,'Ticket office','tickets'],[0,237,'Rear bar','bar'],[0,311,'Massage table','massage'],[0,313,'Temporary tattoos','tattoo'],[0,324,'Behind the bar','bar'],[0,370,'Early dancefloor','floor'],[0,880,'Floor fills'],[1,0,'Main room','floor'],[1,378,'Chupa Chups throw · likely','audience'],[1,435,'Projection & scans'],[1,1030,'Live PA · estimated start'],[1,1296,'UltraSonic · dancers'],[1,1420,'From the brick wall','wall'],[1,1530,'From the stage','audience'],[1,1655,'Green wash'],[2,25,'Live PA · crowd'],[2,425,'Greg Packer · estimated','after'],[2,488,'MC Preecha','after'],[2,1640,'Daz Willott · estimated','after'],[3,0,'Late night','floor'],[3,400,'On stage · grey shirt','after'],[3,1194,'Scanner fans','rig'],[4,130,'Greg Packer · old school','after'],[5,0,'Final sets'],[6,0,'Last tracks']
 ];
 let cues=[],total=0,starts=[],manualHouse=false,autoHouse=false,nightOver=false,selectedChapter=-1,sourceSec=0;
 let extended=false,vSeek=null,autoDirect=false,autoPlayV=false;
@@ -1258,6 +1260,8 @@ function updateStory(t){
 
 }
 function setTimeline(){
+ // The night ends when the music stops on tape 7; the silent lights-on footage after that is left out (Mal).
+ clips[6].fullDuration=Math.min(clips[6].fullDuration,nightEnd);
  starts=[];total=0;for(let c of clips.slice(0,7)){starts.push(total);total+=c.fullDuration}
  buildLineup();buildTracklist();
  initComments({jump:(k,sec)=>{entered=true;$('intro').hidden=true;$('archivePanel').hidden=true;jumpTime(starts[k]+sec)},pause:()=>{if(!vimeo&&!video.paused)video.pause()},toast});
