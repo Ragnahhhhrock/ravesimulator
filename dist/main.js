@@ -401,7 +401,7 @@ for(let s of [-1,1]){
   }
  }
 }
-let strobeOn=false,flash=0,showColor=0x4288ff,attendance=1500,livePA=true,beatTime=0,closing=false;
+let strobeOn=!matchMedia('(prefers-reduced-motion: reduce)').matches,flash=0,showColor=0x4288ff,attendance=1500,livePA=true,beatTime=0,closing=false;
 const dimLight=new THREE.Color(),hueColor=new THREE.Color(),scanDir=new THREE.Vector3();
 // Tape 4, 19:54–20:02. Four samples a second of the colour changes at the stack.
 const colours={w:0xffefc0,p:0xff2273,r:0xff4727,o:0xff8e27,b:0x306aff,v:0x9a3bff,y:0xffdf26,c:0x28dfff,g:0x18fa92};
@@ -1241,6 +1241,7 @@ $('laterBtn').onclick=()=>previewMoment('after',3,400);
 $('rigBtn').onclick=()=>previewMoment('rig',3,1192);
 $('ultraBtn').onclick=jumpDuo;
 $('nightBtn').onclick=()=>{jumpTime(0,true);$('archivePanel').hidden=true;chooseView('street')};
+if(strobeOn){$('strobeBtn').classList.add('active');$('strobeBtn').setAttribute('aria-pressed','true');$('strobeBtn').textContent='⚡ Strobe effect · on'}
 $('strobeBtn').onclick=()=>{strobeOn=!strobeOn;$('strobeBtn').classList.toggle('active',strobeOn);$('strobeBtn').setAttribute('aria-pressed',String(strobeOn));$('strobeBtn').textContent='⚡ Strobe effect · '+(strobeOn?'on':'off');if(strobeOn)toast('Strobe effect on · flashing lights')};
 $('extendedBtn').onclick=()=>{chooseView('street');jumpExtended(0)};
 $('liveSet').onclick=()=>{chooseView('duo');jumpExtended(starts[1]+paIn)};
