@@ -1175,6 +1175,7 @@ function updateTrack(i,sec){
  $('trackNow').hidden=!track;
  if(track){const set=currentSet(i,sec),style=set.break?'':set.detail.replace(/^Likely /,'');$('trackNow').textContent='♪ Track '+track.number+' · '+trackName(track)+(track.artist||track.title?'':style?' · '+style.toLowerCase():' · est. start')}
 }
+if(innerHeight<790||innerWidth<=800)$('viewsBox').open=false;
 function buildLineup(){
  for(const act of sets){
   const button=document.createElement('button'),when=document.createElement('time'),name=document.createElement('strong'),detail=document.createElement('small');
@@ -1187,6 +1188,9 @@ function buildLineup(){
    if(act===sets[4])chooseView('duo');else if(['tech','tattoo','room','street','tickets','massage','after'].includes(activeView))chooseView('floor');
   };
   $('setList').append(button);setButtons.push({button,when,act});
+  const mini=document.createElement('button'),miniWhen=document.createElement('time'),miniName=document.createElement('strong');
+  miniName.textContent=act.name;mini.title=act.detail;mini.append(miniWhen,miniName);mini.onclick=button.onclick;
+  $('lineupMini').append(mini);setButtons.push({button:mini,when:miniWhen,act});
  }
 }
 $('setInfo').onclick=()=>{
@@ -1269,14 +1273,14 @@ function previewMoment(key,i,t){
  if(!clips.length)return;entered=true;$('intro').hidden=true;$('archivePanel').hidden=true;chooseView(key);jumpTime(starts[i]+t)
 }
 $('ultraBtn').onclick=jumpDuo;
-$('nightBtn').onclick=()=>{jumpTime(0,true);$('archivePanel').hidden=true;chooseView('street')};
+
 if(safe){$('strobeBtn').disabled=true;$('strobeBtn').title='Off because this device asks for reduced motion'}
 if(strobeOn){$('strobeBtn').classList.add('active');$('strobeBtn').setAttribute('aria-pressed','true');$('strobeBtn').textContent='⚡ Strobe effect · on'}
 $('strobeBtn').onclick=()=>{strobeOn=!strobeOn;$('strobeBtn').classList.toggle('active',strobeOn);$('strobeBtn').setAttribute('aria-pressed',String(strobeOn));$('strobeBtn').textContent='⚡ Strobe effect · '+(strobeOn?'on':'off');if(strobeOn)toast('Strobe effect on · flashing lights')};
 $('extendedBtn').onclick=()=>{chooseView('floor');jumpExtended(0)};
 $('liveSet').onclick=()=>{chooseView('duo');jumpExtended(starts[1]+paIn)};
 $('packerSet').onclick=()=>{chooseView('booth');jumpExtended(starts[1]+packerIn)};
-$('mainSets').onclick=()=>{chooseView('high');jumpExtended(starts[1])};
+
 function vSend(method,value){vRef?.contentWindow?.postMessage(JSON.stringify({method,value}),'https://player.vimeo.com')}
 function exitDirect(){
  video.hidden=false;vimeo=false;vRun=false;vReady=false;vSeek=null;autoDirect=false;$('vHost').classList.remove('floating');$('vMount').append($('vHost'));vRef?.remove();vRef=null;$('vHost').hidden=true;$('directBtn').textContent='Play direct recording';$('playBtn').textContent='▶';$('playStatus').textContent='Paused';$('reconstructionNote').textContent='Camera time · gaps between shots';paused=true;selectedChapter=-1
