@@ -3,7 +3,6 @@
 // A comment is hidden from the site with: UPDATE comments SET hidden = 1 WHERE id = ?;
 const TAPES = 7
 const MAX_SEC = 2000
-const PER_TEN_MINUTES = 6
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -51,11 +50,6 @@ export async function comments(request, env) {
   if (!name || !body) return json({ error: 'Add your name and a comment.' }, 400)
 
   const ipHash = await hash((request.headers.get('CF-Connecting-IP') || '') + '|ravesim-comments')
-  const recent = await env.DB.prepare(
-    "SELECT COUNT(*) AS n FROM comments WHERE ip_hash = ? AND created_at > datetime('now', '-10 minutes')"
-  ).bind(ipHash).first()
-  if (recent.n >= PER_TEN_MINUTES) return json({ error: 'Too many comments in a short time. Try again in a few minutes.' }, 429)
-
   const comment = await env.DB.prepare(
     'INSERT INTO comments (tape, sec, name, body, ip_hash) VALUES (?, ?, ?, ?, ?) RETURNING id, tape, sec, name, body, created_at'
   ).bind(tape, sec, name, body, ipHash).first()
