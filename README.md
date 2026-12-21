@@ -20,7 +20,7 @@ No published tracklist for Entropy III has been found. The 61 track starts in `d
 
 ## Comments
 
-Type in the comment bar under the timeline to leave a comment at that moment of the tape, like on SoundCloud or Mixcloud, so listeners can name tracks as they hear them. Comments show as dots on the timeline, pop up as the tape plays and are listed under Archive → Comments. Anyone can post with a name, with no sign-in, up to 6 comments per 10 minutes.
+Type in the comment bar under the timeline to leave a comment at that moment of the tape, like on SoundCloud or Mixcloud, so listeners can name tracks as they hear them. Comments show as dots on the timeline, pop up as the tape plays and are listed under Archive → Comments. Anyone can post with a name, with no sign-in.
 
 Comments are stored in the `ravesim-comments` D1 database (see `wrangler.toml` and `comments-api.mjs`). To hide one, run `UPDATE comments SET hidden = 1 WHERE id = <id>;` in the D1 console. Each row keeps a one-way hash of the poster's IP address, so comments from the same person can be grouped. Without the API, such as on a local `http.server`, comments are saved in the browser only.
 
