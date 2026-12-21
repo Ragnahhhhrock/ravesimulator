@@ -1,7 +1,7 @@
 import {performerLabels} from './labels.js';
 import {sets,currentSet,cueTime,paIn,paOut,packerIn} from './lineup.js';
 import {tracks,trackCount,trackName,currentTrack,remembered} from './tracklist.js';
-import {initComments,commentsTick} from './comments.js';
+import {initComments,commentsTick,playlistAt} from './comments.js';
 import {cameraMonitor} from './camera.js';
 import * as THREE from './vendor/three.module.js';
 const launchLinks=document.querySelector('.launch-links');
@@ -1153,11 +1153,11 @@ function positionClock(){
  $('clipCount').textContent='EXTENDED';$('reconstructionNote').textContent=vimeo?'Estimated sets':'Extended replay · approximate joins';
  }
  updateLineup(i,sourceSec,ch);
- commentsTick(i,sourceSec,{nightAxis:mode==='full'&&!extended&&!vimeo,starts,total});
+ commentsTick(i,sourceSec,{nightAxis:mode==='full'&&!extended&&!vimeo,live:entered&&!vimeo,starts,total});
 }
 let lastAct=null,lastClock='',lastSetContext='';
 const setButtons=[];
-const trackButtons=[];let lastTrack;
+const trackButtons=[];let lastTrack,lastId;
 function buildTracklist(){
  $('trackTotal').textContent=trackCount+' tracks · '+tracks.flat().filter(t=>t.artist||t.title).length+' named';
  for(const t of remembered){const li=document.createElement('li');li.textContent=trackName(t)+(t.note?' · '+t.note:'');$('trackRemembered').append(li)}
@@ -1173,14 +1173,15 @@ function buildTracklist(){
  }));
 }
 function updateTrack(i,sec){
- const track=entered&&!vimeo&&mode==='full'?currentTrack(i,sec):null;
- if(track===lastTrack)return;
- lastTrack=track;
+ const track=entered&&!vimeo&&mode==='full'?currentTrack(i,sec):null,id=entered&&!vimeo?playlistAt(i,sec):null;
+ if(track===lastTrack&&id===lastId)return;
+ lastTrack=track;lastId=id;
  for(const {button,track:t} of trackButtons){
   if(t===track)button.setAttribute('aria-current','true');else button.removeAttribute('aria-current');
  }
  $('trackNow').hidden=!track;
  if(track){const set=currentSet(i,sec),style=set.break?'':set.detail.replace(/^Likely /,'');$('trackNow').textContent='♪ Track '+track.number+' · '+trackName(track)+(track.artist||track.title?'':style?' · '+style.toLowerCase():' · est. start')}
+ if(id){$('trackNow').hidden=false;$('trackNow').textContent='♪ '+id.title}
 }
 if(innerHeight<840||innerWidth<=800)$('viewsBox').open=false;
 function buildLineup(){
