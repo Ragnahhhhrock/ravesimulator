@@ -18,6 +18,12 @@ The `dist/archive` folder contains excerpts, thumbnails and timing data. Audio i
 
 No published tracklist for Entropy III has been found. The 61 track starts in `dist/tracklist.js` were found by analysing the camera tape audio for the biggest changes in timbre and harmony, so each time is an estimate. Open Archive → Tracklist, select a track to play it, and name it with Shazam or from memory. Then add `artist`, `title` and `by` (how it was identified) to that entry in `dist/tracklist.js`.
 
+## Comments
+
+Select 💬 on the player to leave a comment at that moment of the tape, like on SoundCloud or Mixcloud, so listeners can name tracks as they hear them. Comments show as dots on the timeline, pop up as the tape plays and are listed under Archive → Comments. Anyone can post with a name, with no sign-in, up to 6 comments per 10 minutes.
+
+Comments are stored in the `ravesim-comments` D1 database (see `wrangler.toml` and `comments-api.mjs`). To hide one, run `UPDATE comments SET hidden = 1 WHERE id = <id>;` in the D1 console. Each row keeps a one-way hash of the poster's IP address, so comments from the same person can be grouped. Without the API, such as on a local `http.server`, comments are saved in the browser only.
+
 ## People on the night
 
 MC Preecha wore a red shirt and jeans. DJ Kev wore a white shirt and black jeans and also MCed throughout. DJ Hutcho wore a black hat and glasses and had a beard. Rob Fender is on the mic from 27:22 on the first tape. Some ravers wore white gloves.
