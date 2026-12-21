@@ -3,6 +3,7 @@
 // a second into that tape, the same clock that dist/tracklist.js uses.
 // Comments are shared through /api/comments (media.mjs, stored in D1). Where that is
 // unavailable, such as a local server or the preview, they are kept on this device.
+import {tracks,trackName} from './tracklist.js';
 const API='/api/comments',LOCAL='ravesim-comments',NAME='ravesim-comment-name';
 let comments=[],shared=true,starts=[],total=0,nightAxis=false,tape=0,sec=0,lastShown=null,opts={};
 const $=id=>document.getElementById(id);
@@ -41,7 +42,35 @@ function line(c,withWhen=true){
  b.append(when,who,text);b.onclick=()=>opts.jump?.(c.tape,c.sec);
  return b;
 }
+// The playlist: every timestamped comment is treated as a track ID, joined by the
+// tracks already named in tracklist.js. A track stays "now playing" until the next
+// ID starts, for at most TRACK_MAX seconds, on the same tape.
+const TRACK_MAX=420;
+let list=[],lastNow;
+function buildPlaylist(){
+ const named=tracks.flatMap((tape,k)=>tape.filter(t=>(t.artist||t.title)&&!/ID needed/i.test(t.title||'')).map(t=>({tape:k,sec:t.sec,title:trackName(t),by:'tracklist'})));
+ const ids=comments.map(c=>({tape:c.tape,sec:c.sec,title:c.body,by:c.name}));
+ list=[...ids,...named].sort((a,b)=>a.tape-b.tape||a.sec-b.sec);
+}
+export function playlistAt(t,s){
+ let now=null;
+ for(const e of list){if(e.tape===t&&e.sec<=s+1)now=e;else if(e.tape>t||(e.tape===t&&e.sec>s+1))break}
+ return now&&s-now.sec<TRACK_MAX?now:null;
+}
+function renderPlaylist(){
+ const box=$('playlist');if(!box)return;
+ $('playlistEmpty').hidden=!!list.length;
+ box.replaceChildren(...list.map((e,k)=>{
+  const b=document.createElement('button');b.type='button';b.className='playlist-item';
+  const n=document.createElement('b'),when=document.createElement('time'),title=document.createElement('strong'),by=document.createElement('small');
+  n.textContent=String(k+1).padStart(2,'0');when.textContent=starts.length?format(starts[e.tape]+e.sec):where(e);
+  title.textContent=e.title;by.textContent='Tape '+(e.tape+1)+' '+format(e.sec)+' · ID by '+e.by;
+  b.append(n,when,title,by);b.onclick=()=>{opts.jump?.(e.tape,e.sec);if(innerWidth<=800)$('closePlaylist').click()};e.button=b;return b;
+ }));
+ lastNow=undefined;
+}
 function render(){
+ buildPlaylist();renderPlaylist();
  const list=$('commentList'),marks=$('commentMarks');if(!list||!marks)return;
  list.replaceChildren(...sorted().map(c=>line(c)));
  $('commentTotal').textContent=comments.length?String(comments.length):'';
@@ -66,6 +95,8 @@ function release(){held=null;stamp()}
 
 export function initComments(options){
  opts=options;
+ $('playlistBtn').onclick=()=>{const p=$('playlistPanel');p.hidden=!p.hidden;$('playlistBtn').setAttribute('aria-pressed',String(!p.hidden))};
+ $('closePlaylist').onclick=()=>{$('playlistPanel').hidden=true;$('playlistBtn').setAttribute('aria-pressed','false')};
  $('commentName').value=localStorage.getItem(NAME)||'';
  $('commentText').addEventListener('focus',hold);
  $('commentText').addEventListener('input',hold);
@@ -91,6 +122,13 @@ export function commentsTick(t,s,timeline){
  if(axis!==nightAxis||timeline.total!==total||timeline.starts!==starts){nightAxis=axis;total=timeline.total;starts=timeline.starts;render()}
  tape=t;sec=s;
  if(!held)stamp();
+ const playing=timeline.live?playlistAt(t,s):null;
+ if(playing!==lastNow){
+  lastNow=playing;
+  for(const e of list)e.button?.toggleAttribute('aria-current',e===playing);
+  $('nowTrack').hidden=!playing;
+  if(playing){$('nowTrackTitle').textContent=playing.title;$('nowTrackBy').textContent='ID by '+playing.by;playing.button?.scrollIntoView({block:'nearest'})}
+ }
  const now=comments.filter(c=>c.tape===t&&s>=c.sec-1&&s-c.sec<6).sort((a,b)=>b.sec-a.sec)[0]||null;
  if(now===lastShown)return;lastShown=now;
  const pop=$('commentNow');pop.hidden=!now;
