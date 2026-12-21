@@ -649,6 +649,12 @@ function floorCanvas(queue,view,project,g,F,shade,w,h){
 }
 // Joint positions drive both the solid stage meshes and the compatibility renderer.
 const dancers=[],unitY=new THREE.Vector3(0,1,0),ballGeo=new THREE.SphereGeometry(1,14,10),linkGeo=new THREE.CylinderGeometry(.83,1,1,12);
+// UltraSonic's two dancers in white, mapped from tape 2 at about 22:00 to 26:40. The tape is
+// 256 by 192 and the shots are short, so this follows the moves that can be made out, in
+// eight-beat phrases: a high-knee running step with pumping arms, both arms overhead, one arm
+// held straight out at the crowd with the other hand on the hip, a low wide crouch with the
+// arms out, a hip sway with both hands on the hips, and a turn. The order is an estimate.
+// Outfits from the same shots: white long-sleeved crop tops, white shorts, white boots.
 for(let i=0;i<2;i++){
  const root=new THREE.Group();scene.add(root);let pieces=[],mats=new Map(),index=0,mirror=i?1:-1;
  const skin=i?0xcb8964:0xe5ad87,hair=i?0x37202b:0x946039,kit=i?0xe5ebff:0xf7f2dc,trim=i?0x6733d8:0x2a344b;
@@ -660,27 +666,30 @@ for(let i=0;i<2;i++){
  function bar(a,b,w,d,color){let obj=piece('bar',color),diff=b.clone().sub(a);obj.position.copy(a).lerp(b,.5);obj.scale.set(w,diff.length(),d);obj.quaternion.setFromUnitVectors(unitY,diff.normalize())}
  function update(b,t){
  root.visible=livePA&&!closing;if(!root.visible)return;
- const V=(x,y,z)=>new THREE.Vector3(x,y,z),sin=Math.sin,cos=Math.cos,ph=Math.PI*b+mirror*.11,step=sin(ph*.5),wave=sin(ph*.25),bounce=.032*cos(2*ph),section=(Math.floor(b/8)%4+4)%4;
- let dip=section===3?Math.pow((1-cos(ph*.5))*.5,1.7):0;
+ const V=(x,y,z)=>new THREE.Vector3(x,y,z),sin=Math.sin,cos=Math.cos,ph=Math.PI*b+mirror*.11,step=sin(ph*.5),wave=sin(ph*.25),bounce=.032*cos(2*ph),section=(Math.floor(b/8)%6+6)%6;
+ let dip=section===3?.55+.45*Math.pow((1-cos(ph*.5))*.5,1.7):0;
  if(t>1346&&t<1354)dip=Math.sin((t-1346)*Math.PI/8)**2;
- index=0;root.position.set(mirror*(1.92+.33*wave),.902,-10.66-.12*step);root.rotation.y=mirror*(.32*wave-.14)+(section===2?Math.PI*(1-cos(ph*.25)):0);
+ index=0;root.position.set(mirror*(1.92+.33*wave),.902,-10.66-.12*step);root.rotation.y=mirror*(.32*wave-.14)+(section===5?Math.PI*(1-cos(ph*.25)):0);
  const hip=V(step*.096,.893+bounce-.197*dip,.02-.12*dip),chest=hip.clone().add(V(-step*.12,.406-.14*dip,.043+.306*dip)),neck=chest.clone().add(V(-.017*step,.119-.053*dip,.062*dip)),head=neck.clone().add(V(.012*wave,.145-.045*dip,.026+.051*dip));
  const waist=hip.clone().lerp(chest,.34),rib=hip.clone().lerp(chest,.62);
- bar(hip,waist,.142,.118,kit);bar(rib,waist,.167,.128,kit);bar(chest,rib,.183,.13,kit);blob(chest,.192,.093,.119,kit);blob(hip,.177,.124,.134,kit);bar(waist,waist.clone().add(V(0,.034,0)),.144,.12,trim);
+ bar(hip,waist,.142,.118,skin);bar(rib,waist,.16,.122,skin);bar(chest,rib,.183,.13,kit);blob(chest,.192,.093,.119,kit);blob(hip,.177,.124,.134,kit);bar(waist,waist.clone().add(V(0,.034,0)),.144,.12,trim);
  bar(chest,neck,.069,.07,skin);blob(head,.112,.143,.113,skin);
  blob(head.clone().add(V(0,.064,-.03)),.125,.113,.117,hair);
  for(let side of [-1,1]){
  let temple=head.clone().add(V(side*.1,.027,-.029)),curl=temple.clone().add(V(.043*wave+side*.022,-.184,-.094)),end=curl.clone().add(V(.051*step,-.182,.051*sin(ph*.45)));
  bar(temple,curl,.059,.081,hair);bar(curl,end,.055,.065,hair);blob(end,.046,.061,.052,hair);
  blob(head.clone().add(V(side*.041,.008,.106)),.014,.009,.007,0x2a1924);
- let lift=Math.max(0,side*step),foot=V(side*(.188+.107*lift),.065+.108*lift,side*.064*wave+.084*lift),joint=hip.clone().add(V(side*.099,0,0));
+ let lift=Math.max(0,side*step)*(section===0?2.3:section===4?.25:1),foot=V(side*(.188+(section===3?.14:0)+.107*Math.min(lift,1)),.065+.108*lift,side*.064*wave+.084*lift),joint=hip.clone().add(V(side*.099,0,0));
  let knee=joint.clone().lerp(foot,.53);knee.z+=Math.sqrt(Math.max(.002,.43**2-joint.distanceToSquared(foot)*.25));knee.x+=side*.035;
  let cuff=joint.clone().lerp(knee,.38);bar(joint,cuff,.099,.106,kit);bar(cuff,knee,.085,.087,skin);blob(knee,.069,.071,.069,skin);
- let boot=knee.clone().lerp(foot,.24);bar(knee,boot,.069,.068,skin);bar(boot,foot,.078,.082,0x1a1a29);bar(boot,boot.clone().lerp(foot,.12),.081,.088,kit);blob(foot.clone().add(V(0,0,.045)),.077,.068,.137,0x20202f);
- let shoulder=chest.clone().add(V(side*.165,.01,0)),angle=section===0?.93+.82*sin(ph+side*1.5):section===1?2.37+.43*cos(ph):section===2?1.42+.42*wave:.54+.6*wave;
- angle*=1-dip*.87;let elbow=shoulder.clone().add(V(side*.274*sin(angle),-.274*cos(angle),.068)),reach=angle+(1.05+.4*step)*(1-dip);
+ let boot=knee.clone().lerp(foot,.24);bar(knee,boot,.069,.068,skin);bar(boot,foot,.078,.082,0xf2f0ea);bar(boot,boot.clone().lerp(foot,.12),.081,.088,kit);blob(foot.clone().add(V(0,0,.045)),.077,.068,.137,0xe6e4de);
+ let shoulder=chest.clone().add(V(side*.165,.01,0)),angle=section===0?.93+.82*sin(ph+side*1.5):section===1||section===5?2.37+.43*cos(ph):section===3?1.5+.12*sin(ph):1.0;
+ angle*=1-dip*.2;let elbow=shoulder.clone().add(V(side*.274*sin(angle),-.274*cos(angle),.068)),reach=angle+(1.05+.4*step)*(1-dip);
  let hand=elbow.clone().add(V(side*.221*sin(reach),-.221*cos(reach),.114+.04*sin(ph+side)));
- blob(shoulder,.065,.073,.068,kit);bar(shoulder,elbow,.056,.054,skin);blob(elbow,.045,.045,.045,skin);bar(elbow,hand,.046,.045,skin);bar(hand.clone().lerp(elbow,.2),hand,.043,.043,trim);blob(hand,.041,.061,.041,skin);
+ if(section===3)hand=elbow.clone().add(V(side*.21,.03+.03*sin(ph),.06));
+ if(section===4||section===2&&side!==mirror){elbow=shoulder.clone().add(V(side*.21,-.19,-.1));hand=hip.clone().add(V(side*.165,.05,.0))}
+ if(section===2&&side===mirror){let jab=.5+.5*sin(ph);elbow=shoulder.clone().add(V(side*.06,-.03-.05*(1-jab),.2+.07*jab));hand=elbow.clone().add(V(side*.02,.03,.16+.06*jab))}
+ blob(shoulder,.065,.073,.068,kit);bar(shoulder,elbow,.058,.056,kit);blob(elbow,.046,.046,.046,kit);bar(elbow,hand,.048,.047,kit);bar(hand.clone().lerp(elbow,.2),hand,.043,.043,trim);blob(hand,.041,.061,.041,skin);
  }
  blob(head.clone().add(V(0,-.047,.107)),.026,.007,.005,0x95354a)
  }
