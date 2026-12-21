@@ -1229,7 +1229,7 @@ let roam=true,roamAt=performance.now(),roamIndex=0;
 function setRoam(on,quiet){if(roam===on)return;roam=on;roamAt=performance.now();const b=$('roamBtn');b.setAttribute('aria-pressed',String(on));b.textContent='Roam camera · '+(on?'on':'off');if(!on&&!quiet)toast('Roaming camera off · select Roam camera to resume')}
 $('roamBtn').onclick=()=>setRoam(!roam,true);
 setInterval(()=>{if(!roam||!entered||document.hidden||!$('archivePanel').hidden||performance.now()-roamAt<15000)return;roamAt=performance.now();roamIndex=(roamViews.indexOf(activeView)+1||roamIndex+1)%roamViews.length;chooseView(roamViews[roamIndex])},500);
-const viewNames={massage:'Massage table',tattoo:'Temporary tattoos',tech:'Stage equipment',rail:'Bar railing',room:'Dressing room',after:'After the PA',rig:'Scanners',synth:'Keyboard',duo:'Dancers'};
+const viewNames={massage:'Massage table',tattoo:'Temporary tattoos',tech:'Stage equipment',rail:'Bar railing',room:'Dressing room',after:'After the PA',rig:'Scanners',synth:'Keyboard',duo:'Dancers',bar:'Rear bar',tickets:'Ticket office'};
 function chooseView(k){roamAt=performance.now();setView(k);$('zone').textContent=(document.querySelector('[data-view="'+k+'"]')?.textContent??viewNames[k]??k).toUpperCase()}
 function jumpDuo(){if(!clips.length)return;chooseView('duo');jumpTime(starts[1]+1296);$('archivePanel').hidden=true}
 function previewMoment(key,i,t){
