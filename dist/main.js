@@ -216,8 +216,11 @@ for(let i=0;i<6;i++){
  }
 }
 placard(1.54,3.26,13.69,3.45,.47,'B A R   /   COLD DRINKS','#32212b','#ffe3ac',true);
-// Entry lobby and window. The exterior beyond the camera is an approximation.
-tiles(-8,19.08,8.5,6.5,cream);tiles(-5,27,29,10,mat(0x69585c));
+// Entry lobby and window. The frontage follows the photograph on the venue's own old website
+// (The Embassy Ballroom, 115 President Street): a white rendered wall, timber double doors in a
+// dark glazed surround, stepped slit windows either side, a steel space-frame canopy on tall
+// columns, palms, globe lamps, a lawn and a white plinth sign. Sizes are read off that one photo.
+tiles(-8,19.08,8.5,6.5,cream);tiles(-5,27,29,10,mat(0x9c907f));
 slab(-12.1,1.55,19,.2,3.1,6.3,coral);slab(-4,1.55,19,.2,3.1,6.3,coral);
 box(litFace(0xcdb6a8),-8,3.15,19,8.35,.16,6.43);
 for(let k=0;k<8;k++)box(steel,-8,.008,16+k*.8,8,.012,.014);
@@ -225,11 +228,11 @@ for(let k=0;k<10;k++)box(steel,-12+.8*k,.008,19,.014,.012,6.1);
 for(let z of [17.5,20.6]){strip(-9.4,3,z,1.7);fillLamp(-9.1,2.66,z,0xffdbb8,10,4.8)}
 slab(-11.48,1.54,22,1.22,3.08,.29,coral);slab(-9.43,2.76,22,2.94,.64,.29,coral);
 
+const render=litFace(0xd9d7cf),timber=mat(0x7a4a2a,.7),pane=new THREE.MeshBasicMaterial({color:0x10141c}),frameBlue=mat(0x6f8296,.45,.5);
 for(let x of [-10.86,-8.04]){
  box(tileRed,x,1.22,22,.16,2.44,.34);box(cream,x,1.2,22.2,.055,2.4,.09);
- box(coral,x,.4,22.67,.098,.8,1.26);box(cream,x,2.36,22.67,.1,.08,1.26);
+ box(timber,x,1.22,22.67,.098,2.42,1.26);
  box(cream,x,1.22,23.29,.11,2.43,.063);box(brass,x+(x<-9?.12:-.12),1.19,23.16,.052,.51,.055);
- box(new THREE.MeshBasicMaterial({color:0x90acbb,transparent:true,opacity:.15}),x,1.56,22.7,.04,1.53,1.1)
 }
 box(coral,-6,1.5,18.19,4,3,.21);box(coral,-7.96,1.5,20,.15,3,3.6);
 box(coral,-6,2.76,21.1,4,.58,.23);box(tileRed,-6,.58,21.1,4,1.17,.25);
@@ -239,15 +242,43 @@ strip(-6,2.71,19.96,2.48);fillLamp(-6,2.32,20,0xfff5dd,9,4);
 for(let j=0;j<3;j++)box(chalk,-5.22-j*.63,1.85,18.34,.45,.61,.04);
 box(steel,-7.1,1.31,21,.58,.23,.36);box(black,-7.12,1.52,20.96,.45,.24,.18);
 placard(-6,2.76,21.23,2.6,.43,'T I C K E T S','#902e37','#ffefe0');
-for(let x of [-15.4,0,8])slab(x,1.92,21.95,x===-15.4?6.6:8,3.84,.4,tileRed);
-slab(-8,3.52,22,8.2,.91,.41,tileRed);box(cream,-8,3.17,23.22,9,.17,2.51);
-box(tileRed,-8,3.66,24.42,9,.93,.19);box(brass,-8,3.25,24.53,9,.055,.033);
-placard(-8,3.68,24.53,6.4,.65,'E M B A S S Y   •   B A L L R O O M');
-for(let x of [-11,-8,-5]){strip(x,3.02,23.51,1.35);fillLamp(x,2.83,23.46,0xffcca0,9,6.5)}
+for(let x of [-15.4,0,8])slab(x,1.92,21.95,x===-15.4?6.6:8,3.84,.4,render);
+slab(-.75,4.74,21.95,36.5,1.8,.4,render);box(chalk,-.75,5.68,21.95,36.7,.09,.52);
+for(let sx of [-19,17.5]){slab(sx,2.82,19,.4,5.64,6.3,render);slab(sx,2.7,-.5,.4,5.4,32.7,mat(0x868b93))}
+// Dark glazed surround: panes beside and above the doors, in black mullions.
+box(pane,-11.48,1.5,22.19,1.2,2.9,.06);box(pane,-8.05,3.3,22.19,8.1,1.55,.06);box(pane,-6,2.75,22.19,4,.5,.06);
+for(let x of [-11,-8,-5])fillLamp(x,4.6,24.6,0xffe2c0,9,8);
+for(let x of [-12.1,-10.86,-9.45,-8.04,-6,-4])box(black,x,2.05,22.24,.09,4.1,.08);
+for(let y of [2.5,3.3,4.1])box(black,-8.05,y,22.24,8.1,.09,.08);
+// Stepped slit windows and wall lights either side of the entry.
+for(let [x0,dir] of [[-14.6,1],[-1.6,-1]]){
+ for(let r=0;r<5;r++)for(let c=0;c<(r<3?2:1);c++)box(pane,x0+dir*(c*.3+(r<3?0:.3)),3.55-r*.34,22.17,.24,.28,.04);
+ box(softWhite,x0+dir*1.6,3.35,22.2,.16,.26,.12);glow(x0+dir*1.6,3.3,22.34,0xffe2b0,1.3,.45)}
+// Space-frame canopy over the forecourt on four tall columns.
+{const tubeMat=frameBlue,inst=[],A=new THREE.Vector3(),B=new THREE.Vector3(),up=new THREE.Vector3(0,1,0),q=new THREE.Quaternion(),d=new THREE.Vector3(),m4=new THREE.Matrix4();
+ const tube=(a,b)=>inst.push([a,b]),x0=-19.05,z0=22.6,mod=2.2,nx=11,nz=3,yb=5.75,yt=7.05;
+ for(let i=0;i<=nx;i++)for(let k=0;k<=nz;k++){let x=x0+i*mod,z=z0+k*mod;
+  if(i<nx)tube([x,yb,z],[x+mod,yb,z]);if(k<nz)tube([x,yb,z],[x,yb,z+mod]);
+  if(i<nx&&k<nz){let c=[x+mod/2,yt,z+mod/2];for(let [ax,az] of [[0,0],[1,0],[0,1],[1,1]])tube([x+ax*mod,yb,z+az*mod],c);
+   if(i<nx-1)tube(c,[c[0]+mod,yt,c[2]]);if(k<nz-1)tube(c,[c[0],yt,c[2]+mod])}}
+ const im=new THREE.InstancedMesh(cylGeo,tubeMat,inst.length);
+ inst.forEach(([a,b],n)=>{A.fromArray(a);B.fromArray(b);d.subVectors(B,A);const len=d.length();q.setFromUnitVectors(up,d.normalize());m4.compose(A.clone().add(B).multiplyScalar(.5),q,new THREE.Vector3(.035,len,.035));im.setMatrixAt(n,m4)});
+ scene.add(im);
+ for(let x of [-14.65,-3.65])for(let z of [24.8,29.2])cylinder(frameBlue,x,2.875,z,.13,5.75,.13)}
+// Globe lamps, palms, garden bed, lawn and the plinth sign.
+for(let x of [-13.6,-2.4]){cylinder(frameBlue,x,1.2,30.2,.045,2.4,.045);sphere(softWhite,x,2.52,30.2,.19,.19,.19);glow(x,2.52,30.2,0xfff1d0,2.2,.6);fillLamp(x,2.4,30,0xffe6c0,7,7)}
+{const trunk=mat(0x6b5a48,.9),frond=mat(0x3f6b34,.8);
+ for(let [px,pz,h,lean] of [[-16.2,28.6,5.2,.5],[3.2,27.8,4.6,-.4]]){
+  for(let k=0;k<6;k++)cylinder(trunk,px+lean*(k/5)**2,h*(k+.5)/6,pz,.17-.012*k,h/6+.03,.17-.012*k);
+  for(let f=0;f<11;f++){const a=f/11*Math.PI*2,g=new THREE.Group();g.position.set(px+lean,h,pz);g.rotation.y=a;scene.add(g);
+   const b1=box(frond,.75,.12,0,1.5,.04,.34,g);b1.rotation.z=.2;const b2=box(frond,1.9,-.22,0,1.2,.035,.26,g);b2.rotation.z=-.55}}}
+tiles(-1,37.5,48,11,mat(0x3f6a35));tiles(-5,31.5,29,1,mat(0x5a4a3a));
+for(let k=0;k<14;k++){let x=-18+k*2.05+(k%3)*.3;if(Math.abs(x+9.3)<2.2)continue;k%2?box(mat(0x6d6258,.95),x,.14,31.5,.5,.3,.42):sphere(mat(0x2e5a2c,.9),x,.25,31.45,.36,.3,.36)}
+{const pl=box(render,-.2,.6,30.6,2.3,1.2,.9);pl.rotation.x=-.12;for(let j=0;j<2;j++)box(pane,-.75+j*.5,.82,31.07,.34,.2,.03)}
 for(let z of [25,27,29,31])box(steel,-5,.012,z,28,.015,.033);
 for(let z of [24,26,28,30]){box(steel,-8.16,.48,z,.057,.96,.057);box(steel,-8.16,.044,z,.33,.065,.33)}
 box(rail,-8.16,.91,27,.045,.068,6.06);
-for(let x of [-16,-1,7]){box(steel,x,2.3,28,.08,4.6,.08);box(softWhite,x,4.5,28,.63,.155,.37);glow(x,4.44,28,0xffac55,3,.7)}
+
 // Passage to the left of the DJ box and dressing room from Tape 1.
 for(let k=0;k<6;k++)slab(-12,2.7,-4.58+k*3.77,.35,5.4,3.77,mat(0x7d3e43));slab(-12,4.22,-11.25,.35,2.36,9.5,wallMat);
 tiles(-12.7,-11.28,1.96,9.56,tileRed);slab(-13.64,1.5,-11.28,.17,3,9.56,coral);
