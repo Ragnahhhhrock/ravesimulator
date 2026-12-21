@@ -26,7 +26,9 @@ Comments are stored in the `ravesim-comments` D1 database (see `wrangler.toml` a
 
 ## Playlist
 
-Every comment is treated as a track ID. Playlist (top right) lists them in time order with the tracks already named in `dist/tracklist.js`; select one to jump there. While a named track plays, its title shows on screen under Now playing until the next ID starts, for up to 7 minutes.
+Comments float up on screen as the tape reaches them and stay for 10 seconds. A comment posted with Track ID ticked (the default) is a track ID. Playlist (top right) lists them in time order with the tracks already named in `dist/tracklist.js`; select one to jump there. While a named track plays, its title shows on screen under Now playing until the next ID starts, for up to 7 minutes.
+
+Each ID links to Discogs. A release found by hand is stored in the comment's `discogs` column (`UPDATE comments SET discogs = 'https://www.discogs.com/master/…' WHERE id = ?;`); otherwise the link searches Discogs for the comment text.
 
 ## People on the night
 

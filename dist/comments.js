@@ -20,9 +20,9 @@ async function load(){
  render();
 }
 async function post(body,name,at){
- const c={tape:at.tape,sec:Math.round(at.sec*10)/10,name,body};
+ const c={tape:at.tape,sec:Math.round(at.sec*10)/10,name,body,is_id:$('commentIsId').checked?1:0};
  if(shared){
-  const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...c,website:$('commentSite').value})});
+  const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...c,isId:!!c.is_id,website:$('commentSite').value})});
   const data=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(data.error||'The comment could not be posted. Try again.');
   comments.push(data.comment);
@@ -33,6 +33,19 @@ async function post(body,name,at){
  render();
 }
 
+// Discogs: a release found for the ID, stored with the comment, or else a Discogs
+// search for the comment text with notes like "(original video)" or a year removed.
+const isId=c=>c.is_id!==0&&c.is_id!==false;
+export function discogsLink(e){
+ if(e.discogs&&/^https:\/\/(www\.)?discogs\.com\//.test(e.discogs))return {href:e.discogs,label:'Discogs ↗',exact:true};
+ const q=String(e.title??e.body??'').replace(/\([^)]*\)|\[[^\]]*\]/g,' ').replace(/\b(19|20)\d\d\b/g,' ').replace(/[–—-]+/g,' ').replace(/\s+/g,' ').trim();
+ return q?{href:'https://www.discogs.com/search/?type=all&q='+encodeURIComponent(q),label:'Search Discogs ↗',exact:false}:null;
+}
+function discogsAnchor(e){
+ const d=discogsLink(e);if(!d)return null;
+ const a=document.createElement('a');a.href=d.href;a.target='_blank';a.rel='noopener noreferrer';a.className='discogs'+(d.exact?'':' search');a.textContent=d.label;
+ a.title=d.exact?'Open this release on Discogs':'Search Discogs for this track';return a;
+}
 function sorted(){return [...comments].sort((a,b)=>a.tape-b.tape||a.sec-b.sec)}
 function line(c,withWhen=true){
  const b=document.createElement('button');b.type='button';b.className='comment-item';
@@ -45,11 +58,11 @@ function line(c,withWhen=true){
 // The playlist: every timestamped comment is treated as a track ID, joined by the
 // tracks already named in tracklist.js. A track stays "now playing" until the next
 // ID starts, for at most TRACK_MAX seconds, on the same tape.
-const TRACK_MAX=420;
+const TRACK_MAX=420,FEED_SECONDS=10;
 let list=[],lastNow;
 function buildPlaylist(){
  const named=tracks.flatMap((tape,k)=>tape.filter(t=>(t.artist||t.title)&&!/ID needed/i.test(t.title||'')).map(t=>({tape:k,sec:t.sec,title:trackName(t),by:'tracklist'})));
- const ids=comments.map(c=>({tape:c.tape,sec:c.sec,title:c.body,by:c.name}));
+ const ids=comments.filter(isId).map(c=>({tape:c.tape,sec:c.sec,title:c.body,by:c.name,discogs:c.discogs}));
  list=[...ids,...named].sort((a,b)=>a.tape-b.tape||a.sec-b.sec);
 }
 export function playlistAt(t,s){
@@ -61,11 +74,13 @@ function renderPlaylist(){
  const box=$('playlist');if(!box)return;
  $('playlistEmpty').hidden=!!list.length;
  box.replaceChildren(...list.map((e,k)=>{
+  const row=document.createElement('div');row.className='playlist-row';
   const b=document.createElement('button');b.type='button';b.className='playlist-item';
   const n=document.createElement('b'),when=document.createElement('time'),title=document.createElement('strong'),by=document.createElement('small');
   n.textContent=String(k+1).padStart(2,'0');when.textContent=starts.length?format(starts[e.tape]+e.sec):where(e);
   title.textContent=e.title;by.textContent='Tape '+(e.tape+1)+' '+format(e.sec)+' · ID by '+e.by;
-  b.append(n,when,title,by);b.onclick=()=>{opts.jump?.(e.tape,e.sec);if(innerWidth<=800)$('closePlaylist').click()};e.button=b;return b;
+  b.append(n,when,title,by);b.onclick=()=>{opts.jump?.(e.tape,e.sec);if(innerWidth<=800)$('closePlaylist').click()};e.button=b;
+  row.append(b);const a=discogsAnchor(e);if(a)row.append(a);return row;
  }));
  lastNow=undefined;
 }
@@ -98,6 +113,8 @@ export function initComments(options){
  $('playlistBtn').onclick=()=>{const p=$('playlistPanel');p.hidden=!p.hidden;$('playlistBtn').setAttribute('aria-pressed',String(!p.hidden))};
  $('closePlaylist').onclick=()=>{$('playlistPanel').hidden=true;$('playlistBtn').setAttribute('aria-pressed','false')};
  $('commentName').value=localStorage.getItem(NAME)||'';
+ $('commentIsId').checked=localStorage.getItem(NAME+'-id')!=='0';
+ $('commentIsId').onchange=()=>localStorage.setItem(NAME+'-id',$('commentIsId').checked?'1':'0');
  $('commentText').addEventListener('focus',hold);
  $('commentText').addEventListener('input',hold);
  $('commentText').addEventListener('blur',()=>{if(!$('commentText').value.trim())release()});
@@ -127,10 +144,16 @@ export function commentsTick(t,s,timeline){
   lastNow=playing;
   for(const e of list)e.button?.toggleAttribute('aria-current',e===playing);
   $('nowTrack').hidden=!playing;
-  if(playing){$('nowTrackTitle').textContent=playing.title;$('nowTrackBy').textContent='ID by '+playing.by;playing.button?.scrollIntoView({block:'nearest'})}
+  if(playing){$('nowTrackTitle').textContent=playing.title;const a=discogsAnchor(playing);$('nowTrackBy').replaceChildren('ID by '+playing.by,...(a?[' · ',a]:[]));playing.button?.scrollIntoView({block:'nearest'})}
  }
- const now=comments.filter(c=>c.tape===t&&s>=c.sec-1&&s-c.sec<6).sort((a,b)=>b.sec-a.sec)[0]||null;
- if(now===lastShown)return;lastShown=now;
- const pop=$('commentNow');pop.hidden=!now;
- if(now){pop.replaceChildren();const who=document.createElement('strong');who.textContent=now.name+' ';pop.append(who,now.body)}
+ // Comments float up on screen as the tape reaches them and stay for FEED_SECONDS.
+ const due=timeline.live?comments.filter(c=>c.tape===t&&s>=c.sec-.5&&s-c.sec<FEED_SECONDS).sort((a,b)=>a.sec-b.sec).slice(-3):[];
+ const key=due.map(c=>c.id).join();
+ if(key===lastShown)return;lastShown=key;
+ const feed=$('commentFeed');feed.hidden=!due.length;
+ feed.replaceChildren(...due.map(c=>{
+  const d=document.createElement('div'),who=document.createElement('strong'),text=document.createElement('span'),when=document.createElement('time');
+  d.className='feed-item';who.textContent=c.name;text.textContent=c.body;when.textContent=format(starts.length?starts[c.tape]+c.sec:c.sec);
+  d.append(when,who,text);d.classList.toggle('chat',!isId(c));if(isId(c)){const a=discogsAnchor({...c,title:c.body});if(a)d.append(a)}return d;
+ }));
 }
