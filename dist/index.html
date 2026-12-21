@@ -51,13 +51,16 @@
 </div>
 <div id="crosshair">+</div>
 <aside class="view-tools">
- <div class="tool-label">VIEWPOINT</div>
+ <div class="tool-label">LINEUP <span>select to jump</span></div>
+ <div id="lineupMini"></div>
+ <details id="viewsBox" open><summary class="tool-label">VIEWPOINT</summary><div class="view-grid">
  <button id="roamBtn" class="view roam" aria-pressed="true" title="Move to a new viewpoint every 15 seconds">Roam camera · on</button>
  <button class="view" id="strobeBtn" title="Turns the flashing strobe on or off." aria-pressed="false">⚡ Strobe effect · off</button>
- <button data-view="floor" class="view active">Dancefloor</button><button data-view="front" class="view">Front row</button><button class="view" data-view="audience">Stage → crowd</button><button class="view" data-view="wall">On the wall</button>
+ <button data-view="floor" class="view active">Dancefloor</button><button data-view="front" class="view">Front row</button><button class="view" data-view="audience">From stage</button><button class="view" data-view="wall">On the wall</button>
 <button data-view="booth" class="view">DJ box</button>
 <button data-view="street" class="view">Entrance</button>
-<button data-view="side" class="view">Stage side</button><button data-view="back" class="view">Back centre · whole floor</button><button data-view="high" class="view">Free camera</button>
+<button data-view="side" class="view">Stage side</button><button data-view="back" class="view">Back of room</button><button data-view="high" class="view">Free camera</button>
+ </div></details>
 </aside>
 <div class="map-wrap"><div class="map-title">BALLROOM PLAN <span>EST.</span></div><canvas id="minimap" width="180" height="145" aria-label="Click to move around the ballroom"></canvas><div class="map-key"><span class="you-dot"></span> Your position</div></div>
 <div id="toast" role="status"></div>
@@ -70,7 +73,7 @@
 <div id="touchControls"><div class="dpad"><button data-key="KeyW">▲</button><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div></div>
 <aside id="archivePanel" class="drawer" aria-label="Event archive" hidden>
  <div class="drawer-head"><div><div class="tool-label">ENTROPY III</div><h2>The night</h2></div><button id="closeArchive" class="square" aria-label="Close archive">×</button></div>
- <button id="mainSets" class="primary">Start three-hour recording</button><button id="nightBtn" class="primary">Start from the first tape</button><p class="archive-caption">Recorded time · 2 h 39 min. On the wall puts you between the rails during UltraSonic when selected from the opening screen. Stage → crowd looks back across the floor. The camera stopped between shots. Set changes and mic handovers are estimates.</p>
+ <p class="archive-caption">Recorded time · 2 h 39 min. The camera stopped between shots. Set changes and mic handovers are estimates.</p>
  <section class="drawer-section" id="runningOrder">
  <h3>Lineup <span id="setClock">Camera tapes</span></h3>
  <p id="setHelp">The advertised start was 8 pm. Select an act to jump to an estimated point in the replay. The camera stopped between shots, so these times don’t show actual set lengths.</p>
