@@ -4,8 +4,9 @@
 // Comments are shared through /api/comments (media.mjs, stored in D1). Where that is
 // unavailable, such as a local server or the preview, they are kept on this device.
 import {tracks,trackName} from './tracklist.js';
+import {sets} from './lineup.js';
 const API='/api/comments',LOCAL='ravesim-comments',NAME='ravesim-comment-name';
-let comments=[],shared=true,starts=[],total=0,nightAxis=false,tape=0,sec=0,lastShown=null,opts={};
+let comments=[],shared=true,starts=[],total=0,axis=()=>null,axisMax=0,axisKey='',tape=0,sec=0,lastShown=null,opts={};
 const $=id=>document.getElementById(id);
 const format=t=>{let s=Math.max(0,Math.floor(t)),h=Math.floor(s/3600);return (h?h+':':'')+String(Math.floor(s/60)%60).padStart(h?2:1,'0')+':'+String(s%60).padStart(2,'0')};
 const where=c=>'Tape '+(c.tape+1)+' '+format(c.sec);
@@ -55,50 +56,101 @@ function line(c,withWhen=true){
  b.append(when,who,text);b.onclick=()=>opts.jump?.(c.tape,c.sec);
  return b;
 }
-// The playlist: every timestamped comment is treated as a track ID, joined by the
-// tracks already named in tracklist.js. A track stays "now playing" until the next
-// ID starts, for at most TRACK_MAX seconds, on the same tape.
-const TRACK_MAX=420,FEED_SECONDS=10;
+// The playlist: comments ticked as track IDs, joined by the tracks already named in
+// tracklist.js. Comments mark only where a track starts, so each track is given a span
+// like a YouTube chapter: it runs until the next ID, or until the next estimated track
+// change in tracklist.js (at least a minute in), the next DJ's set or the end of the tape. Ends that are
+// not set by a following ID are marked as estimates.
+const FEED_SECONDS=10;
 let list=[],lastNow;
+const tapeLength=k=>starts.length?(k<starts.length-1?starts[k+1]:total)-starts[k]:Infinity;
 function buildPlaylist(){
  const named=tracks.flatMap((tape,k)=>tape.filter(t=>(t.artist||t.title)&&!/ID needed/i.test(t.title||'')).map(t=>({tape:k,sec:t.sec,title:trackName(t),by:'tracklist'})));
  const ids=comments.filter(isId).map(c=>({tape:c.tape,sec:c.sec,title:c.body,by:c.name,discogs:c.discogs}));
- list=[...ids,...named].sort((a,b)=>a.tape-b.tape||a.sec-b.sec);
+ // A track someone has named in a comment replaces the same title from tracklist.js.
+ const norm=x=>String(x).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const said=ids.map(e=>norm(e.title)).join('|');
+ list=[...ids,...named.filter(e=>!tracks[e.tape].some(t=>t.sec===e.sec&&t.title&&said.includes(norm(t.title))))].sort((a,b)=>a.tape-b.tape||a.sec-b.sec);
+ list.forEach((e,k)=>{
+  const next=list[k+1]?.tape===e.tape?list[k+1].sec:Infinity;
+  const change=tracks[e.tape]?.find(t=>t.sec>=e.sec+60)?.sec??Infinity;
+  e.set=setOf(e.tape,e.sec);
+  const after=sets[sets.indexOf(e.set)+1],setEnd=after?.tape===e.tape?after.sec:Infinity;
+  e.end=Math.min(next,change,setEnd,tapeLength(e.tape));e.estimated=e.end!==next;
+ });
 }
+function setOf(t,s){return sets.findLast(x=>t>x.tape||(t===x.tape&&s>=x.sec))??sets[0]}
 export function playlistAt(t,s){
- let now=null;
- for(const e of list){if(e.tape===t&&e.sec<=s+1)now=e;else if(e.tape>t||(e.tape===t&&e.sec>s+1))break}
- return now&&s-now.sec<TRACK_MAX?now:null;
+ return list.find(e=>e.tape===t&&s>=e.sec-1&&s<e.end)??null;
 }
+const span=e=>{const a=starts.length?starts[e.tape]:0;return format(a+e.sec)+' – '+(e.estimated?'~':'')+(Number.isFinite(e.end)?format(a+e.end):'')};
+// Tracks grouped under each DJ's set, as collapsible lists. The set heading jumps to
+// the set; each track jumps to its start.
 function renderPlaylist(){
  const box=$('playlist');if(!box)return;
  $('playlistEmpty').hidden=!!list.length;
- box.replaceChildren(...list.map((e,k)=>{
-  const row=document.createElement('div');row.className='playlist-row';
-  const b=document.createElement('button');b.type='button';b.className='playlist-item';
-  const n=document.createElement('b'),when=document.createElement('time'),title=document.createElement('strong'),by=document.createElement('small');
-  n.textContent=String(k+1).padStart(2,'0');when.textContent=starts.length?format(starts[e.tape]+e.sec):where(e);
-  title.textContent=e.title;by.textContent='Tape '+(e.tape+1)+' '+format(e.sec)+' · ID by '+e.by;
-  b.append(n,when,title,by);b.onclick=()=>{opts.jump?.(e.tape,e.sec);if(innerWidth<=800)$('closePlaylist').click()};e.button=b;
-  row.append(b);const a=discogsAnchor(e);if(a)row.append(a);return row;
+ let n=0;
+ box.replaceChildren(...sets.map((set,k)=>{
+  const items=list.filter(e=>e.set===set),next=sets[k+1];
+  const group=document.createElement('details');group.className='set-group';group.open=items.length>0;set.group=group;
+  const head=document.createElement('summary'),when=document.createElement('time'),name=document.createElement('strong'),info=document.createElement('small'),go=document.createElement('button');
+  when.textContent=starts.length?format(starts[set.tape]+set.sec)+(next?' – '+format(starts[next.tape]+next.sec):''):'';
+  name.textContent=set.name;info.textContent=set.detail+' · '+(items.length?items.length+' track'+(items.length>1?'s':'')+' named':'no tracks named yet');
+  go.type='button';go.className='set-jump';go.textContent='▶ Play set';go.title='Jump to the start of '+set.name+'’s set';
+  go.onclick=ev=>{ev.preventDefault();ev.stopPropagation();opts.jump?.(set.tape,set.sec);if(innerWidth<=800)$('closePlaylist').click()};
+  head.append(when,name,go,info);group.append(head);
+  for(const e of items){
+   const row=document.createElement('div');row.className='playlist-row';
+   const b=document.createElement('button');b.type='button';b.className='playlist-item';
+   const num=document.createElement('b'),t=document.createElement('time'),title=document.createElement('strong'),by=document.createElement('small');
+   num.textContent=String(++n).padStart(2,'0');t.textContent=span(e);
+   t.title=e.estimated?'The end of this track is an estimate':'Ends where the next track was named';
+   title.textContent=e.title;by.textContent='Tape '+(e.tape+1)+' '+format(e.sec)+' · ID by '+e.by;
+   b.append(num,t,title,by);b.onclick=()=>{opts.jump?.(e.tape,e.sec);if(innerWidth<=800)$('closePlaylist').click()};e.button=b;
+   row.append(b);const a=discogsAnchor(e);if(a)row.append(a);group.append(row);
+  }
+  return group;
  }));
  lastNow=undefined;
 }
+// The timeline split into tracks, like chapters on a YouTube concert video. Named
+// tracks are bright; stretches with no ID are left dim.
+function renderSegments(){
+ const bar=$('trackSegments');if(!bar)return;
+ bar.replaceChildren();bar.hidden=!axisMax;if(!axisMax)return;
+ for(const e of list){
+  const a=axis(e.tape,e.sec),b=axis(e.tape,Number.isFinite(e.end)?e.end:e.sec+60);
+  if(a===null||b===null)continue;
+  const seg=document.createElement('span');seg.className='track-seg';
+  seg.style.left=(100*a/axisMax)+'%';seg.style.width=Math.max(.15,100*(b-a)/axisMax)+'%';
+  e.seg=seg;bar.append(seg);
+ }
+}
+// The track under the pointer, allowing a few pixels either side for short tracks.
+function segmentAt(x,slack){
+ let best=null,gap=Infinity;
+ for(const e of list){
+  const a=axis(e.tape,e.sec),b=axis(e.tape,Number.isFinite(e.end)?e.end:e.sec+60);if(a===null||b===null)continue;
+  const d=x<a?a-x:x>b?x-b:0;if(d<gap){gap=d;best=e}
+ }
+ return gap<=slack?best:null;
+}
 function render(){
- buildPlaylist();renderPlaylist();
+ buildPlaylist();renderPlaylist();renderSegments();
  const list=$('commentList'),marks=$('commentMarks');if(!list||!marks)return;
  list.replaceChildren(...sorted().map(c=>line(c)));
  $('commentTotal').textContent=comments.length?String(comments.length):'';
  $('commentEmpty').hidden=!!comments.length;
  $('commentNote').textContent=shared?'Comments are public. Anyone visiting the site can read them.':'Shared comments are unavailable here, so comments are saved on this device only.';
  marks.replaceChildren();
- if(nightAxis&&total)for(const c of comments){
+ if(axisMax)for(const c of comments){
+  const at=axis(c.tape,c.sec);if(at===null)continue;
   const m=document.createElement('button');m.type='button';m.className='comment-mark';
-  m.style.left=(100*(starts[c.tape]+c.sec)/total)+'%';
+  m.style.left=(100*at/axisMax)+'%';
   m.title=format(starts[c.tape]+c.sec)+' · '+c.name+': '+c.body;m.setAttribute('aria-label','Comment at '+m.title);
   m.onclick=()=>opts.jump?.(c.tape,c.sec);marks.append(m);
  }
- marks.hidden=!nightAxis;
+ marks.hidden=!axisMax;
 }
 
 // The comment bar sits under the timeline and always shows the current moment. Once
@@ -112,6 +164,15 @@ export function initComments(options){
  opts=options;
  $('playlistBtn').onclick=()=>{const p=$('playlistPanel');p.hidden=!p.hidden;$('playlistBtn').setAttribute('aria-pressed',String(!p.hidden))};
  $('closePlaylist').onclick=()=>{$('playlistPanel').hidden=true;$('playlistBtn').setAttribute('aria-pressed','false')};
+ const wrap=$('scrub').parentElement,tip=$('segmentTip');
+ wrap.addEventListener('pointermove',ev=>{
+  if(!axisMax){tip.hidden=true;return}
+  const r=$('trackSegments').getBoundingClientRect(),w=$('scrub').getBoundingClientRect();
+  const e=segmentAt((ev.clientX-r.left)/r.width*axisMax,4/r.width*axisMax);
+  tip.hidden=!e;if(!e)return;
+  tip.textContent=e.title+' · '+span(e);tip.style.left=Math.min(Math.max(ev.clientX-w.left,90),w.width-90)+'px';
+ });
+ wrap.addEventListener('pointerleave',()=>{tip.hidden=true});
  $('commentName').value=localStorage.getItem(NAME)||'';
  $('commentIsId').checked=localStorage.getItem(NAME+'-id')!=='0';
  $('commentIsId').onchange=()=>localStorage.setItem(NAME+'-id',$('commentIsId').checked?'1':'0');
@@ -135,14 +196,17 @@ export function initComments(options){
 // Called with the playback clock. Shows the newest comment from the last few seconds of
 // the tape, the way comments pop up above a SoundCloud waveform.
 export function commentsTick(t,s,timeline){
- const axis=timeline.nightAxis&&!!timeline.total;
- if(axis!==nightAxis||timeline.total!==total||timeline.starts!==starts){nightAxis=axis;total=timeline.total;starts=timeline.starts;render()}
+ if(timeline.axisKey!==axisKey||timeline.starts!==starts){
+  axisKey=timeline.axisKey;starts=timeline.starts;total=timeline.total;axis=timeline.axis;
+  axisMax=axis(0,0)===null?0:timeline.axisMax;render();
+ }
  tape=t;sec=s;
  if(!held)stamp();
  const playing=timeline.live?playlistAt(t,s):null;
  if(playing!==lastNow){
   lastNow=playing;
-  for(const e of list)e.button?.toggleAttribute('aria-current',e===playing);
+  for(const e of list){e.button?.toggleAttribute('aria-current',e===playing);e.seg?.classList.toggle('current',e===playing)}
+  if(playing?.set.group&&!playing.set.group.open)playing.set.group.open=true;
   $('nowTrack').hidden=!playing;
   if(playing){$('nowTrackTitle').textContent=playing.title;const a=discogsAnchor(playing);$('nowTrackBy').replaceChildren('ID by '+playing.by,...(a?[' · ',a]:[]));playing.button?.scrollIntoView({block:'nearest'})}
  }

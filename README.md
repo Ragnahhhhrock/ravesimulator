@@ -26,6 +26,8 @@ Comments are stored in the `ravesim-comments` D1 database (see `wrangler.toml` a
 
 ## Playlist
 
+Playlist groups the named tracks under each DJ's set (from `dist/lineup.js`) as collapsible lists; Play set jumps to the set and each track jumps to its start. The timeline is split into track segments like chapters on a YouTube concert video; hover a segment to see the track and its span. A comment marks only where a track starts, so a track runs until the next ID, the next estimated change in `dist/tracklist.js` (at least a minute in), the next set or the end of the tape. Ends marked ~ are estimates. Times are camera tape time; in the extended replay, segments show only outside the direct recording.
+
 Comments float up on screen as the tape reaches them and stay for 10 seconds. A comment posted with Track ID ticked (the default) is a track ID. Playlist (top right) lists them in time order with the tracks already named in `dist/tracklist.js`; select one to jump there. While a named track plays, its title shows on screen under Now playing until the next ID starts, for up to 7 minutes.
 
 Each ID links to Discogs. A release found by hand is stored in the comment's `discogs` column (`UPDATE comments SET discogs = 'https://www.discogs.com/master/…' WHERE id = ?;`); otherwise the link searches Discogs for the comment text.
