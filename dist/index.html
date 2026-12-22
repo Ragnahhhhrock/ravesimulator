@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="camera.css">
 <link rel="stylesheet" href="launch.css">
+<link rel="stylesheet" href="mobile.css">
 </head>
 <body>
 <main id="experience">
@@ -51,6 +52,7 @@
 </div>
 <div id="crosshair">+</div>
 <aside class="view-tools">
+ <button id="sheetClose" class="square" aria-label="Close">×</button>
  <div class="tool-label">LINEUP <span>select to jump</span></div>
  <div id="lineupMini"></div>
  <details id="viewsBox" open><summary class="tool-label">VIEWPOINT</summary><div class="view-grid">
@@ -69,6 +71,7 @@
  <button id="setInfo" class="track-info" title="Open the lineup" aria-controls="archivePanel"><div class="artwork"><img src="flyer.webp" alt="Original Entropy III event flyer"></div><div class="track-text"><div class="track-overline"><span id="playingLabel">ORIGINAL RECORDING</span> <span id="clipCount">08 / 15</span></div><strong id="trackTitle" aria-live="polite" aria-atomic="true">UltraSonic · dancers</strong><small id="trackRef">Disc 1 · Tape 2 excerpt</small><small id="trackNow" hidden></small></div></button>
  <div class="player"><div class="player-controls"><button id="prevBtn" title="Previous tape">|◀</button><button id="back30" class="skip30" title="Back 30 seconds" aria-label="Back 30 seconds">−30</button><button id="playBtn" class="play" title="Play or pause">▶</button><button id="fwd30" class="skip30" title="Forward 30 seconds" aria-label="Forward 30 seconds">+30</button><button id="nextBtn" title="Next tape">▶|</button><span id="currentTime">0:00</span><span class="scrub-wrap"><input type="range" id="scrub" min="0" max="60" step=".1" value="0" aria-label="Playback position"><span id="trackSegments" hidden></span><span id="commentMarks" hidden></span><span id="segmentTip" hidden></span></span><span id="duration">1:00</span></div><form id="commentForm" class="comment-bar" autocomplete="off"><label for="commentText" class="comment-at" title="Your comment is pinned to this moment">💬 at <span id="commentAt">0:00</span></label><input id="commentName" maxlength="40" placeholder="Your name" autocomplete="nickname" aria-label="Your name"><input id="commentText" maxlength="280" placeholder="Add a track ID or comment at this moment…" aria-label="Comment at this moment"><input id="commentSite" name="website" tabindex="-1" class="hp" aria-hidden="true"><label class="comment-kind" title="Track IDs go in the playlist and get a Discogs link"><input type="checkbox" id="commentIsId" checked> Track ID</label><button id="commentSend" class="primary">Post</button><p id="commentError" role="alert"></p></form><div class="player-note"><span id="playStatus">Ready to play</span><span id="reconstructionNote">Camera time · gaps between shots</span></div></div>
  <div class="volume"><button id="soundBtn" class="mute" title="Mute sound" aria-pressed="false">Mute</button><label for="vol">VOL</label><input id="vol" type="range" min="0" max="1" step=".01" value=".8"></div>
+ <nav id="mobileBar" aria-label="Lineup, playlist and view"><button id="lineupTab" class="main">Lineup</button><button id="playlistTab">Playlist</button><button id="viewTab">View</button></nav>
 </section>
 <div class="controls-hint"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span><span>Drag to look</span><span><kbd>Shift</kbd> Walk faster</span><span><kbd>Space</kbd> Pause</span><span><kbd>+</kbd><kbd>−</kbd> or scroll to zoom</span><span class="free-hint"><kbd>Q</kbd><kbd>E</kbd> Change height (free camera)</span></div>
 <div id="touchControls"><div class="dpad"><button data-key="KeyW">▲</button><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div></div>
@@ -102,6 +105,7 @@
  <div class="drawer-section"><h3>Chupa Chups throw <span class="recon-tag">Reconstructed</span></h3><p>Chris came out on stage holding a tin of Chupa Chups, reached in and threw them into the crowd, who caught them in their hands. Mal filmed it from the stage. The likely shot is tape 2 at 06:18, where the crowd is seen from the stage holding small bright objects, but that match is not confirmed. Chris’s clothing and the lollipop paths are an illustration, not a record.</p><button id="lolliBtn" class="pill archive-mode">Play the reconstructed throw</button></div>
  <div class="drawer-section"><h3>Reconstruction notes</h3><p>Timber floor, warm wall lighting, low ceiling, speakers, UV-lit stage and projected visuals are based on the archival footage. Dimensions, detailed placement, faces and choreography are estimated. The peak crowd of about 1,500 and the DJ box on the left follow an attendee’s recollection. Crowd changes, lighting positions and the boundaries of the live set are estimates.</p></div>
 </aside>
+<div id="rotatePrompt" role="status"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="15" y="8" width="18" height="32" rx="3"/><path d="M22 35h4M5 20a20 20 0 0 1 7-11M12 15V9H6M43 28a20 20 0 0 1-7 11M36 33v6h6"/></svg><strong>Turn your phone upright</strong><span>The rave is made for portrait.</span></div>
 <div id="error" hidden class="error">WebGL could not start. Try a desktop browser with hardware acceleration enabled.</div>
-</main><script type="module" src="main.js"></script>
+</main><script type="module" src="main.js"></script><script type="module" src="mobile.js"></script>
 </body></html>
