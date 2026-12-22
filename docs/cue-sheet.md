@@ -9,6 +9,7 @@ Times are camera-tape time (minutes:seconds into each tape), not Perth clock tim
 | 1 | 01:10 | Two men talking over a small mixer, one bald, one in a dark shirt | Checked, high. Speaker not identified | Technician figure only |
 | 1 | 05:11 | Massage: hands working on a bare back on a white table | Checked, high | Chapter "Massage table" |
 | 1 | 05:13 | Person in a pale patterned short-sleeve shirt leaning over a seated person | Checked. Shirt looks pale here, not dark | Chapter "Temporary tattoos" |
+| 2 | 02:27 | Man in a white shirt at the decks, seen from behind in the DJ box | Checked. Identified by Mal as DJ Paul Holden | DJ figure wears a white shirt during Paul Holden's set |
 | 2 | 13:44 | Pale housing with two dark apertures on a silver-edged flight case, beam leaving to the left | Checked, high | Striped scanner housing at stage right |
 | 2 | 17:10 | Estimated start of the UltraSonic live PA | Estimate | Lineup cue |
 | 2 | 21:36 | UltraSonic dancers, blue wash, vertical light tubes on stage | Checked, high | Chapter "UltraSonic · dancers" |

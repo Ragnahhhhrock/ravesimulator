@@ -562,7 +562,9 @@ const makePerson=(x,z,role='crowd',opts={})=>withGloves({x,z,role,y:role==='crow
 function withGloves(p){if(p.role==='crowd'&&(p.phase*997)%1<.08)p.gloves=true;return p}
 const hostNames=['MC Preecha','DJ Kev',,,'Rob Fender'];
 // DJ looks from attendee descriptions. Others keep the booth default.
-const djLooks={'DJ Hutcho':{cap:true,beard:true,glasses:true,shirt:0x1d1d24,pants:0x2b2e38},'DJ Kev':{shirt:0xf2efe8,pants:0x141418}};let djBase=null;
+const djLooks={'DJ Hutcho':{cap:true,beard:true,glasses:true,shirt:0x1d1d24,pants:0x2b2e38},'DJ Kev':{shirt:0xf2efe8,pants:0x141418},
+ // Paul Holden: white shirt, seen from behind in the DJ box on tape 2 at 02:27 (identified by Mal).
+ 'DJ Paul Holden':{shirt:0xf4f2ec,cap:false}};let djBase=null;
 for(let i=count-1;i>0;i--){let k=Math.floor(rand()*(i+1));[positions[i],positions[k]]=[positions[k],positions[i]]}
 positions.forEach(p=>allGuests.push(makePerson(p.x,p.z,'crowd',p.z>9?{ang:Math.PI+range(-.65,.65),amp:.16,style:4}:{})));
 // Keep the original seeded guest positions and give repeatable cues to a minority.
