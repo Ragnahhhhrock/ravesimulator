@@ -1127,10 +1127,13 @@ function skipExtended(dir){
 }
 // Where a camera tape moment sits on the scrub bar: night time in full mode, or the
 // extended replay's clock, where tapes two and three are replaced by the direct recording.
+// In the extended replay this holds while the direct recording plays too, so the track
+// bars and comment dots for the camera parts stay put instead of vanishing.
 function tapeOnAxis(k,sec){
- if(vimeo||!clips.length)return null;
- if(!extended)return mode==='full'?starts[k]+sec:null;
- return k===0?sec:k>=3?starts[1]+vDuration+starts[k]-starts[3]+sec:null;
+ if(!clips.length)return null;
+ if(extended)return k===0?sec:k>=3?starts[1]+vDuration+starts[k]-starts[3]+sec:null;
+ if(vimeo)return null;
+ return mode==='full'?starts[k]+sec:null;
 }
 function longDuration(){return starts[1]+vDuration+total-starts[3]}
 function extendedPosition(){return current===0?video.currentTime:starts[1]+vDuration+starts[current]-starts[3]+video.currentTime}
@@ -1172,7 +1175,7 @@ function positionClock(){
  $('clipCount').textContent='EXTENDED';$('reconstructionNote').textContent=vimeo?'Estimated sets':'Extended replay · approximate joins';
  }
  updateLineup(i,sourceSec,ch);
- commentsTick(i,sourceSec,{axis:tapeOnAxis,axisKey:(vimeo?'v':extended?'x':mode)+Math.round(extended?longDuration():total),axisMax:extended?longDuration():total,live:entered&&!vimeo,starts,total});
+ commentsTick(i,sourceSec,{axis:tapeOnAxis,axisKey:(extended?'x':vimeo?'v':mode)+Math.round(extended?longDuration():total),axisMax:extended?longDuration():total,live:entered&&!vimeo,starts,total});
 }
 let lastAct=null,lastClock='',lastSetContext='';
 const setButtons=[];
@@ -1286,7 +1289,7 @@ function setTimeline(){
  clips[6].fullDuration=Math.min(clips[6].fullDuration,nightEnd);
  starts=[];total=0;for(let c of clips.slice(0,7)){starts.push(total);total+=c.fullDuration}
  buildLineup();buildTracklist();
- initComments({jump:(k,sec)=>{entered=true;$('intro').hidden=true;$('archivePanel').hidden=true;const ext=extended&&tapeOnAxis(k,sec);if(ext!==false&&ext!==null)jumpExtended(ext);else jumpTime(starts[k]+sec)},pause:()=>{if(!vimeo&&!video.paused)video.pause()},toast});
+ initComments({jump:(k,sec)=>{entered=true;$('intro').hidden=true;$('archivePanel').hidden=true;const ext=extended&&tapeOnAxis(k,sec);if(ext!==false&&ext!==null)jumpExtended(ext);else{if(extended)toast('Switched to the camera tapes to play this moment. Their timeline runs '+format(total)+'.');jumpTime(starts[k]+sec)}},pause:()=>{if(!vimeo&&!video.paused)video.pause()},toast});
  for(let [i,t,label,view] of chapters){
  let btn=document.createElement('button');btn.textContent=label;let sm=document.createElement('span');sm.textContent=format(starts[i]+t);btn.prepend(sm);btn.onclick=()=>{jumpTime(starts[i]+t);$('archivePanel').hidden=true;if(view)chooseView(view);else if(label.includes('dancers'))chooseView('duo')};$('chapters').append(btn)}
 }
