@@ -216,7 +216,7 @@ export function initComments(options){
   if(!body){$('commentError').textContent='Write a comment first.';$('commentText').focus();return}
   if(!name){$('commentError').textContent='Add your name so others know who named it.';$('commentName').focus();return}
   const at=held||{tape,sec};btn.disabled=true;$('commentError').textContent='';
-  try{await post(body,name,at);localStorage.setItem(NAME,name);$('commentText').value='';$('commentText').blur();release();opts.toast?.('Comment added at '+where(at))}
+  try{await post(body,name,at);localStorage.setItem(NAME,name);$('commentText').value='';$('commentText').blur();release();$('commentForm').dispatchEvent(new Event('posted'));opts.toast?.('Comment added at '+where(at))}
   catch(err){$('commentError').textContent=err.message}
   btn.disabled=false;
  };

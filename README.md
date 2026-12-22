@@ -8,6 +8,10 @@ Explore a 3D reconstruction of the Embassy Ballroom in Perth, Western Australia,
 
 From the repository root, run `python3 -m http.server 8000 --directory dist` and open [localhost:8000](http://localhost:8000). Use a WebGL-capable browser. No build step is needed. Serve `dist/` as the static web root with byte-range support for media seeking.
 
+## Phones
+
+Windows up to 800px wide get one simplified portrait layout from `dist/mobile.css` and `dist/mobile.js`: drag to look around, pinch to zoom, and Lineup, Playlist and View open as sheets from the bottom. Phones held sideways are asked to turn upright. Walking and the tape-by-tape archive tools are on larger screens only.
+
 ## Recordings
 
 Camera tapes follow the recorded timeline, including cuts. The extended replay uses an external [Vimeo recording](https://vimeo.com/71414338) and estimates the camera position in the set. Venue dimensions, lighting, crowd movement and set changes are reconstructed.
