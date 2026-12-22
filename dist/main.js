@@ -1,6 +1,6 @@
 import {performerLabels} from './labels.js';
 import {sets,currentSet,cueTime,paIn,paOut,packerIn} from './lineup.js';
-import {tracks,trackCount,trackName,currentTrack,remembered} from './tracklist.js';
+import {tracks,trackCount,trackName,currentTrack} from './tracklist.js';
 import {initComments,commentsTick,playlistAt} from './comments.js';
 import {cameraMonitor} from './camera.js';
 import * as THREE from './vendor/three.module.js';
@@ -1002,7 +1002,7 @@ function toggleMode(){if(!clips.length)return;if(extended){let at=vimeo?directSc
  selectClip(mode==='full'?(c.tape??(current===7?1:current)):excerpt>=0?excerpt:current,play,mode==='full'?c.offset+pt:excerpt>=0?pt-clips[excerpt].offset:0);toast(mode==='full'?'Playing the complete original tape':'Showing the original video excerpt')}
 
 fetch('archive/clips.json').then(r=>r.json()).then(c=>{clips=c;let par=$('clipList');c.forEach((item,i)=>{let btn=document.createElement('button');btn.className='clip-row';let im=new Image();im.src=item.poster;im.alt='';let info=document.createElement('div'),strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=item.title;small.textContent=tapeLabel(item)+' · '+format(item.offset);info.append(strong,small);btn.append(im,info);btn.onclick=()=>{const tape=+(item.fullPath||'').replace(/\D/g,'')-1;if(!(tape>=0)){toast('This moment is not on the tapes yet.');return}if(i===7)chooseView('duo');else if(item.view)chooseView(item.view);jumpTime(starts[tape]+Math.min(item.offset,clips[tape].fullDuration-60),true);$('archivePanel').hidden=true};par.append(btn)});setTimeline();if(entered)jumpTime(0,true);else selectClip(0,false)}).catch(e=>toast('Archive clips unavailable.'));
-function begin(){entered=true;$('intro').hidden=true;audioSetup();chooseView('floor');roamAt=performance.now();if(clips.length)jumpTime(0,true);else toast('Loading the original recordings…')}
+function begin(){entered=true;$('intro').hidden=true;audioSetup();chooseView('floor');roamAt=performance.now();if(clips.length){jumpTime(0,true);if(matchMedia('(pointer:coarse)').matches)toast('Tap the scene to change view')}else toast('Loading the original recordings…')}
 function togglePlay(){if(vimeo){vSend(vRun?'pause':'play');return}if(nightOver){if(extended)jumpExtended(0);else jumpTime(0);return}if(!entered){begin();return}audioSetup();if(video.paused){video.play().catch(()=>toast('Press play to start the tape.'))}else video.pause()}
 $('playBtn').onclick=togglePlay;$('prevBtn').onclick=()=>extended?skipExtended(-1):vimeo?vSend('setCurrentTime',Math.max(0,vTime-60)):selectClip(current-1,true);$('nextBtn').onclick=()=>extended?skipExtended(1):vimeo?vSend('setCurrentTime',Math.min(vDuration,vTime+60)):selectClip(current+1,true);
 video.addEventListener('play',()=>{entered=true;paused=false;$('intro').hidden=true;$('playBtn').textContent='Ⅱ';$('playStatus').textContent='Playing original tape';audioSetup()});
@@ -1132,7 +1132,6 @@ const setButtons=[];
 const trackButtons=[];let lastTrack,lastId;
 function buildTracklist(){
  $('trackTotal').textContent=trackCount+' tracks';
- for(const t of remembered){const li=document.createElement('li');li.textContent=trackName(t)+(t.note?' · '+t.note:'');$('trackRemembered').append(li)}
  tracks.forEach((tape,k)=>tape.forEach(track=>{
   const button=document.createElement('button'),num=document.createElement('b'),when=document.createElement('time'),name=document.createElement('strong'),info=document.createElement('small');
   const at=starts[k]+track.sec,act=currentSet(k,track.sec);
@@ -1252,6 +1251,30 @@ $('roamBtn').onclick=()=>setRoam(!roam,true);
 setInterval(()=>{if(!roam||!entered||document.hidden||!$('archivePanel').hidden||performance.now()-roamAt<25000)return;roamAt=performance.now();roamIndex=(roamViews.indexOf(activeView)+1||roamIndex+1)%roamViews.length;chooseView(roamViews[roamIndex])},500);
 const viewNames={massage:'Massage table',tattoo:'Temporary tattoos',tech:'Stage equipment',rail:'Bar railing',room:'Dressing room',after:'After the PA',rig:'Scanners',synth:'Keyboard',duo:'Dancers',bar:'Rear bar',tickets:'Ticket office'};
 function chooseView(k){roamAt=performance.now();setView(k);$('zone').textContent=(document.querySelector('[data-view="'+k+'"]')?.textContent??viewNames[k]??k).toUpperCase()}
+// Stepping through the views by hand (Mal): a tap on the scene on a touch screen, or N on a keyboard, goes to the
+// next view; P goes back. Taking over like this turns the roam camera off, as the view buttons do.
+function stepView(d){
+ if(!entered)return;const i=roamViews.indexOf(activeView),n=roamViews.length;roamIndex=((i<0?roamIndex:i)+d+n)%n;
+ setRoam(false,true);chooseView(roamViews[roamIndex]);toast($('zone').textContent+' · '+(roamIndex+1)+' of '+n)
+}
+window.addEventListener('keydown',e=>{
+ const el=document.activeElement;if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||el&&(['INPUT','TEXTAREA','SELECT'].includes(el.tagName)||el.isContentEditable))return;
+ if(e.code==='KeyN')stepView(1);else if(e.code==='KeyP')stepView(-1)
+});
+// A tap is one finger down and up in the same place, quickly. Drags, pinches, the tap that starts the night and
+// a tap that only closes an open sheet or panel do not count.
+let tap=null;
+window.addEventListener('pointerdown',e=>{
+ if(e.target!==can){return}
+ if(tap){tap=null;return}
+ const open=document.body.dataset.sheet||!$('playlistPanel').hidden||!$('archivePanel').hidden;
+ tap=entered&&!open&&e.pointerType!=='mouse'?{id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()}:null
+},true);
+can.addEventListener('pointerup',e=>{
+ const a=tap;tap=null;if(!a||a.id!==e.pointerId||performance.now()-a.t>400||Math.hypot(e.clientX-a.x,e.clientY-a.y)>10)return;
+ stepView(1)
+});
+can.addEventListener('pointercancel',()=>tap=null);
 // The opening screen's UltraSonic button starts at the beginning of their part, 32:30 (Mal).
 function jumpDuo(){if(!clips.length)return;chooseView('floor');jumpTime(starts[sets[5].tape]+sets[5].sec);$('archivePanel').hidden=true}
 function previewMoment(key,i,t){
