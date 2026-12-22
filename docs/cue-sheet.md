@@ -52,3 +52,5 @@ Tape 7 06:48 to 06:58 shows the same left side with the lights on: grey carpet, 
 UltraSonic start: Mal places the start of UltraSonic's part at 32:30 overall, tape 2 04:32, where the camera moves from the floor to the stage. The lineup, playlist and the opening screen's UltraSonic button all use that point.
 
 UltraSonic end: Mal places the end of UltraSonic's set at 1:01:56 overall, tape 3 05:56, a cut from the applauding crowd to a new shot of the stage. Greg Packer's set is taken to start there; the DJ box is first seen at tape 3 07:06.
+
+UltraSonic entrance: Mal says that at 32:40 overall (tape 2 04:42) Mallorca Lee, the other male member and the two dancers emerge onto the stage while Kev introduces them, and that nobody from the group is on stage before that. Tape 2 04:41 to 04:43 shows people filing past the banner at the rear of the stage towards the equipment. The simulator has Kev alone on the stage mic from 32:30, the group walking on from the rear corner at 32:40, and Kev leaving at 32:58. The entry side and Kev's exit time are estimates.

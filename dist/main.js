@@ -461,7 +461,7 @@ for(let s of [-1,1]){
   }
  }
 }
-let strobeOn=!matchMedia('(prefers-reduced-motion: reduce)').matches,flash=0,showColor=0x4288ff,attendance=1500,livePA=true,beatTime=0,closing=false;
+let strobeOn=!matchMedia('(prefers-reduced-motion: reduce)').matches,flash=0,showColor=0x4288ff,attendance=1500,livePA=true,paT=99,beatTime=0,closing=false;
 const dimLight=new THREE.Color(),hueColor=new THREE.Color(),scanDir=new THREE.Vector3();
 // Tape 4, 19:54–20:02. Four samples a second of the colour changes at the stack.
 const colours={w:0xffefc0,p:0xff2273,r:0xff4727,o:0xff8e27,b:0x306aff,v:0x9a3bff,y:0xffdf26,c:0x28dfff,g:0x18fa92};
@@ -723,11 +723,11 @@ for(let i=0;i<2;i++){
  function blob(p,w,h,d,color){let obj=piece('blob',color);obj.position.copy(p);obj.scale.set(w,h,d)}
  function bar(a,b,w,d,color){let obj=piece('bar',color),diff=b.clone().sub(a);obj.position.copy(a).lerp(b,.5);obj.scale.set(w,diff.length(),d);obj.quaternion.setFromUnitVectors(unitY,diff.normalize())}
  function update(b,t){
- root.visible=livePA&&!closing;if(!root.visible)return;
+ root.visible=livePA&&!closing&&paT>=paEnter;if(!root.visible)return;
  const V=(x,y,z)=>new THREE.Vector3(x,y,z),sin=Math.sin,cos=Math.cos,ph=Math.PI*b+mirror*.11,step=sin(ph*.5),wave=sin(ph*.25),bounce=.032*cos(2*ph),section=(Math.floor(b/8)%6+6)%6;
  let dip=section===3?.55+.45*Math.pow((1-cos(ph*.5))*.5,1.7):0;
  if(t>1346&&t<1354)dip=Math.sin((t-1346)*Math.PI/8)**2;
- index=0;root.position.set(mirror*(1.92+.33*wave),.902,-10.66-.12*step);root.rotation.y=mirror*(.32*wave-.14)+(section===5?Math.PI*(1-cos(ph*.25)):0);
+ index=0;root.position.set(mirror*(1.92+.33*wave),.902,-10.66-.12*step);if(paT<paEnter+11){const w=paWalk(3.1+(mirror>0?0:.9));root.position.x=paDoor[0]+(root.position.x-paDoor[0])*w;root.position.z=paDoor[1]+(root.position.z-paDoor[1])*w}root.rotation.y=mirror*(.32*wave-.14)+(section===5?Math.PI*(1-cos(ph*.25)):0);
  const hip=V(step*.096,.893+bounce-.197*dip,.02-.12*dip),chest=hip.clone().add(V(-step*.12,.406-.14*dip,.043+.306*dip)),neck=chest.clone().add(V(-.017*step,.119-.053*dip,.062*dip)),head=neck.clone().add(V(.012*wave,.145-.045*dip,.026+.051*dip));
  const waist=hip.clone().lerp(chest,.34),rib=hip.clone().lerp(chest,.62);
  bar(hip,waist,.142,.118,skin);bar(rib,waist,.16,.122,skin);bar(chest,rib,.183,.13,kit);blob(chest,.192,.093,.119,kit);blob(hip,.177,.124,.134,kit);bar(waist,waist.clone().add(V(0,.034,0)),.144,.12,trim);
@@ -807,11 +807,17 @@ function cast(tape,sec,t){
  let slots=[[[690,2],[1020,1],[1450,0],[1642,4]],[[0,2],[380,1],[706,0]],[[356,0],[696,3],[812,2],[931,0],[1221,1],[1530,2]],[[0,2],[169,3],[355,1],[596,2],[943,1],[1370,2]],[[0,2],[169,3],[237,1],[330,2],[477,1]],[[0,1],[132,2],[505,0],[889,2],[1122,3],[1465,0]],[[0,2]]][tape]||[];
  let k=slots.findLastIndex(a=>sec>=a[0]);host=closing||livePA||k<0||vimeo&&t>=paOut&&t<packerIn?-1:slots[k][1];
  prior=host<0||k<=0?-1:slots[k-1][1];change=prior<0?1:clamp((sec-slots[k][0])/4,0,1);
+ if(livePA&&!closing&&paT<paIntroEnd+4){host=paT<paIntroEnd?1:-1;prior=paT<paIntroEnd?-1:1;change=paT<paIntroEnd?1:(paT-paIntroEnd)/4}
  // DJ Kev also MCed, but he cannot be on stage while he is playing: during his own set he is in
  // the DJ box, with the mic there, and the stage has no MC until someone else takes it (Mal).
  kevPlaying=currentSet(tape,sec,vimeo?t:null).name==='DJ Kev';
  if(kevPlaying){if(host===1){host=-1;prior=-1;change=1}else if(prior===1){prior=-1;change=1}}
 }
+// UltraSonic's entrance: nobody from the group is on stage for the first ten seconds, then Mallorca Lee, the other
+// member and the two dancers file on from the rear of the stage beside the banner and walk to their places.
+// The side they enter from is read from the footage (banner on the camera's left) and is an estimate.
+const paEnter=9.5,paIntroEnd=27.5,paDoor=[7.7,-14.3];
+function paWalk(delay){const w=clamp((paT-paEnter-delay)/6.5,0,1);return w*w*(3-2*w)}
 function onStage(p){
  switch(p.role){
  case 'line':return p.number<waiting;
@@ -823,7 +829,7 @@ function onStage(p){
  case 'guestStage':return p.mal?malOn:p.number<crewCount;
  case 'host':return p.number===host||change<1&&p.number===prior;
  case 'dj':return !closing;
- case 'mc':case 'keys':return livePA;
+ case 'mc':case 'keys':return livePA&&paT>=paEnter;
  default:return true;
  }
 }
@@ -876,6 +882,7 @@ function animatePeople(t,energy){
  let prone=p.role==='client',press=p.role==='therapist',knead=.5+.5*Math.sin(t*3.32);
  const dip=p.artist?.5+.5*Math.cos(2.8*(t-316.75)):0;
  if(p.sit||p.engineer){px=p.x;pz=p.z;co=Math.cos(p.ang);si=Math.sin(p.ang);bodyQ.setFromAxisAngle(Y,p.ang);sway*=.23;bob*=.15}
+ if((p.role==='mc'||p.role==='keys')&&paT<paEnter+10){const w=paWalk(p.role==='mc'?0:p.x>0?1.1:2.2);px=paDoor[0]+(px-paDoor[0])*w;pz=paDoor[1]+(pz-paDoor[1])*w;if(w<1)bob+=.03*Math.sin(t*9)}
  if(press){px=14.68+.07*Math.sin(t*1.65);pz=10.075;bob=-.088-.051*knead;co=-1;si=0}
  if(prone){bob=.005*Math.sin(t*2);sway=0;bodyQ.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,0,1),new THREE.Vector3(-1,0,0),new THREE.Vector3(0,1,0)))}
  const pt=(x,y,z)=>prone?new THREE.Vector3(p.x-y*scale,p.y+z*scale,p.z+x*scale):new THREE.Vector3(px+(x*co+z*si)*scale,rootY+y*scale,pz+(-x*si+z*co)*scale+(press?.31*clamp((y-.76)/.75,0,1):0));
@@ -1248,6 +1255,8 @@ function updateStory(t){
  i=mapped<starts[2]?1:2;sec=mapped-starts[i];
  }
  livePA=vimeo?t>=paIn&&t<paOut:(i===1&&sec>=sets[5].sec)||(i===2&&sec<sets[6].sec);
+ // Seconds since UltraSonic's part began. Kev introduces them from the stage mic, and the group walks on ten seconds in (Mal; tape 2 04:41).
+ paT=vimeo?t-paIn:i===1?sec-sets[5].sec:99;
  if(entered&&clips.length){
   // Use the same tape and seconds as the scene, including the estimated Vimeo mapping.
   const rate=vimeo?Math.round(clamp((directScene(t+.1)-directScene(t))*10,.25,2)*1000)/1000:video.playbackRate;
