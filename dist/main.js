@@ -41,7 +41,13 @@ const floorMat=mat(0xffffff,.63,.04,{map:wood}), carpetMat=mat(0xffffff,.96,0,{m
 box(floorMat,0,-.12,0,23.8,.2,32);
 box(carpetMat,-10.5,0,.1,3.2,.03,32);box(carpetMat,10.5,0,.1,3.2,.03,32);box(carpetMat,0,.01,12.61,23.65,.035,6.76);
 slab(12,2.7,-3.845,.35,5.4,24.63,wallMat);slab(12,2.7,15.66,.35,5.4,.9,wallMat);slab(12,4.3,11.845,.35,2.2,6.75,wallMat);box(darkWall,0,2.7,-16,24,5.4,.35);box(ceilingMat,0,5.42,0,24.3,.28,32.3);
-for(const x of [-11.75,11.75]){box(darkWall,x,.7,x<0?4.7:-2.96,.12,1.4,x<0?22.3:25.68);box(mat(0x776150,.67),x,1.45,x<0?4.7:-2.96,.15,.07,x<0?22.3:25.68);box(darkWall,x,4.8,0,.27,.65,31.6);for(let z=(x<0?-6:-12);z<12;z+=6){box(darkWall,x,2.75,z,.34,5.4,.48);box(steel,x,3.3,z+.65,.12,.24,.35)}}
+// Side walls as the lights-on footage shows them (tape 7 06:48 to 06:58, tape 1 01:36): a low dark red wall
+// about waist high with a deep dark ledge, grey carpet in front of it, and the red wall above washed by
+// downlights in bright patches under a dark bulkhead.
+const lowWall=mat(0x5e222c,.9),ledgeMat=mat(0x2a1a20,.6),washTex=canvasTexture(paint(64,128,(g,w,h)=>{let a=g.createLinearGradient(0,0,0,h);a.addColorStop(0,'rgba(255,120,120,.95)');a.addColorStop(.45,'rgba(255,90,96,.45)');a.addColorStop(1,'rgba(255,80,90,0)');g.fillStyle=a;g.fillRect(0,0,w,h);let e=g.createLinearGradient(0,0,w,0);e.addColorStop(0,'rgba(0,0,0,1)');e.addColorStop(.18,'rgba(0,0,0,0)');e.addColorStop(.82,'rgba(0,0,0,0)');e.addColorStop(1,'rgba(0,0,0,1)');g.globalCompositeOperation='destination-out';g.fillStyle=e;g.fillRect(0,0,w,h)})),washMat=new THREE.MeshBasicMaterial({map:washTex,transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});
+for(const x of [-11.75,11.75]){const zc=x<0?4.7:-2.96,len=x<0?22.3:25.68,side=Math.sign(x);box(lowWall,x-side*.1,.5,zc,.32,1,len);box(ledgeMat,x-side*.13,1.03,zc,.42,.06,len);
+ for(let z=(x<0?-3:-9);z<12;z+=6){const w=mesh(new THREE.PlaneGeometry(2.6,2.9),washMat,x-side*.1,3.02,z);w.rotation.y=-side*Math.PI/2}
+box(darkWall,x,4.8,0,.27,.65,31.6);for(let z=(x<0?-6:-12);z<12;z+=6){box(darkWall,x,2.75,z,.34,5.4,.48);box(steel,x,3.3,z+.65,.12,.24,.35)}}
 
 for(let z=-14;z<=14;z+=7){box(beamMat,0,5.13,z,23.6,.35,.68);for(let x=-9;x<=9;x+=6){box(beamMat,x,5.25,z+2.8,1.1,.13,4.9);}}
 const glowCanvas=paint(128,128,(g,w,h)=>{let a=g.createRadialGradient(64,64,0,64,64,64);a.addColorStop(0,'rgba(255,255,255,1)');a.addColorStop(.12,'rgba(255,255,255,.75)');a.addColorStop(.35,'rgba(255,255,255,.22)');a.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=a;g.fillRect(0,0,w,h)}),glowTex=canvasTexture(glowCanvas);
@@ -156,17 +162,17 @@ const hazeBanks=[];if(!software)for(let i=0;i<26;i++){let s=glow(range(-10,10),r
 // Individually posed low-poly human anatomy rendered using instanced geometry.
 // Audience-left booth. Dimensions are approximate, two decks, recessed operator well.
 const boothX=-9.54,boxZ=-10.15,vinyl=[],deckLamps=[],boothDiscs=[],litFace=c=>new THREE.MeshBasicMaterial({color:c,toneMapped:false});
-const walnut=mat(0x502936),lip=mat(0x72534b),silver=mat(0xa3a4b1,.31,.57),jade=litFace(0x83ff9b),neon=litFace(0x9670ff);
+const walnut=mat(0x502936),lip=mat(0xc27a62),terracotta=mat(0xb0604b,.8),silver=mat(0xa3a4b1,.31,.57),jade=litFace(0x83ff9b),neon=litFace(0x9670ff);
 function booth(x,y,z,w,h,d,m=black){return box(m,boothX+x,y,boxZ+z,w,h,d)}
 function disc(x,y,z,r,h,m){let d=cylinder(m,boothX+x,y,boxZ+z,r,h,r);boothDiscs.push(d);return d}
 booth(0,.43,-.6,3.65,.86,2.83,stageMat);
-booth(0,1.39,.71,3.66,1.14,.18,walnut);
-booth(0,1.81,.27,3.54,.12,1.02,steel);
+booth(0,1.39,.71,3.66,1.14,.18,terracotta);
+booth(0,1.81,.27,3.54,.12,1.02,terracotta);
 booth(0,1.99,.7,3.7,.09,.22,lip);
 booth(0,1.91,.813,3.45,.036,.035,jade);
 booth(0,.97,.81,3.45,.03,.03,neon);
 for(let s of [-1,1]){
- booth(1.745*s,1.36,-.24,.14,1.06,1.92,walnut);booth(1.745*s,1.93,-.24,.17,.1,1.92,lip);
+ booth(1.745*s,1.36,-.24,.14,1.06,1.92,terracotta);booth(1.745*s,1.93,-.24,.17,.1,1.92,lip);
  booth(1.77*s,1.38,.82,.08,1.09,.07,steel);
  booth(s*.88,1.435,.817,1.6,.74,.045,mat(0x201929));booth(s*.88,1.45,.848,1.47,.63,.025,grilleMat);
  for(let a of [-1,1])booth(s*.88+a*.76,1.45,.864,.025,.66,.025,silver);
@@ -184,6 +190,20 @@ for(let k=-2;k<=2;k++){let x=k*.12;for(let i=0;i<4;i++)disc(x,2.02,.4-i*.074,.02
  for(let j=0;j<5;j++)deckLamps.push(booth(x+.037,2.003,.17+j*.04,.015,.01,.025,litFace(j<4?0x50ff76:0xff763a)))}
 for(let i=0;i<17;i++)booth(-1.52+i*.032,1.6,-1.45,.025,.49,.54,mat([0x666262,0x392f51,0x973348,0xd0b883][i%4]));
 booth(-1.25,1.23,-1.45,.7,.63,.69,black);
+// DJ box details from the lights-on walk-through at the start of tape 1 (00:16 to 00:30, 03:36 to 03:44):
+// salmon-painted timber joinery, a red spiral slipmat, black clip lamps on the front ledge, a cream
+// telephone on the bench, an amplifier set into the back panel, a shelf with small pale boxes, a wedge
+// monitor, a blacklight tube above, and a UV-painted cloth hung over the front.
+{const red=mat(0xc23a4a,.7),blue=mat(0x4a5fb8,.7),creamP=mat(0xe6dcc0,.6);
+ disc(-.83,2.024,.18,.262,.006,red);for(const r of [.2,.12])disc(-.83,2.028,.18,r,.004,r>.15?blue:red);disc(-.83,2.03,.18,.06,.004,blue);
+ for(const x of [-1.25,-.2,.95]){booth(x,2.05,.6,.05,.13,.05,black);booth(x,2.13,.5,.07,.05,.2,black);booth(x,2.1,.4,.06,.02,.05,litFace(0xffd9a0))}
+ booth(1.42,1.89,-.05,.2,.05,.3,creamP);booth(1.37,1.93,-.05,.06,.045,.27,creamP);booth(1.47,1.92,-.02,.09,.012,.13,mat(0x6b6a58));
+ booth(.55,1.72,-1.52,1.0,.36,.3,terracotta);booth(.55,1.72,-1.36,.86,.24,.03,black);for(let k=0;k<6;k++)disc(.2+k*.14,1.72,-1.34,.022,.02,silver).rotation.x=Math.PI/2;booth(.55,1.8,-1.34,.5,.03,.012,litFace(0x9dffb0));
+ booth(.2,2.32,-1.6,2.4,.05,.34,terracotta);for(let k=0;k<4;k++)booth(-.6+k*.3,2.42,-1.6,.2,.15,.18,creamP);
+ const wedge=booth(1.2,2.5,-1.58,.42,.36,.3,black);wedge.rotation.x=-.3;booth(1.2,2.5,-1.42,.36,.3,.02,grilleMat).rotation.x=-.3;
+ const uvTube=booth(1.5,3.05,-1.3,.07,.07,1.1,uvMat);glow(boothX+1.5,3.05,boxZ-1.3,0x7737ff,1.5,.6);
+ const cloth=canvasTexture(paint(256,128,(g,w,h)=>{const r=rng(1997);g.fillStyle='#0a1c33';g.fillRect(0,0,w,h);g.globalAlpha=.5;for(let i=0;i<70;i++){g.strokeStyle=['#2aa9c9','#2456b8','#2fb98a','#6f9a3a','#1a7f99','#3b3f9a'][i%6];g.lineWidth=5+r()*12;g.beginPath();const x=r()*w,y=r()*h,q=8+r()*26;g.arc(x,y,q,r()*6,r()*6+2.2+r()*3);g.stroke()}}));
+ const drape=mesh(new THREE.PlaneGeometry(2.3,.92),new THREE.MeshBasicMaterial({map:cloth,toneMapped:false}),boothX-.5,1.42,boxZ+.885);drape.userData.cloth=true}
 const boothGlow=new THREE.PointLight(0x94baff,4.4,4);boothGlow.position.set(boothX,3.05,-9.88);scene.add(boothGlow);
 // Rear service counter, a side passage to the street and the room behind the decks.
 // The gaps between camera shots are filled in with estimated dimensions.
@@ -197,7 +217,8 @@ function slab(x,y,z,w,h,d,m){let b=box(m,x,y,z,w,h,d);b.userData.structure=true;
 function tiles(x,z,w,d,m){const b=box(m,x,-.05,z,w,.10,d);b.userData.ground=true;meshes.push(b)}
 function strip(x,y,z,w){box(steel,x,y+.05,z,w+.09,.11,.24);box(softWhite,x,y-.03,z,w,.05,.18);glow(x,y-.065,z,0xffedc0,1.5,.2)}
 function fillLamp(x,y,z,co,p,d){const l=new THREE.PointLight(co,p,d,2);l.position.set(x,y,z);scene.add(l)}
-// Long luminous front broken up by metal mullions, service shelf, fridge doors.
+// Long luminous front broken up by metal mullions, service shelf, and backlit glass-door fridges behind
+// the bar, which read as a row of bright white upright panels in the lights-on pan (tape 7 06:40, Mal).
 slab(-11.38,2.7,16,1.24,5.4,.32,wallMat);slab(-9.47,4.02,16,2.6,2.76,.32,darkWall);
 for(let i=0;i<5;i++)slab(-6.16+i*4.04,2.7,16,4.04,5.4,.32,wallMat);
 placard(-9.46,2.92,15.78,1.16,.29,'EXIT','#164130','#d7ffd4',true);
@@ -209,7 +230,7 @@ for(let i=0;i<6;i++){
  strip(x,2.85,14.42,1.43);
  if(i%2===0){
  box(rail,x,1.1,15.37,2.36,2.2,.56);
- for(let j of [-1,1]){let a=x+j*.56;box(litFace(0x779695),a,1.1,15.07,1.04,1.97,.05);box(softWhite,a+.46*j,1.15,15.016,.046,1.86,.03);
+ for(let j of [-1,1]){let a=x+j*.56;box(litFace(0xeef6f1),a,1.1,15.07,1.04,1.97,.05);glow(a,1.3,14.95,0xe8fff4,2.6,.28);box(softWhite,a+.46*j,1.15,15.016,.046,1.86,.03);
  for(let h=0;h<4;h++){let y=.55+.40*h;box(steel,a,y,14.974,.94,.043,.16);for(let k=0;k<5;k++){let u=a-.36+.17*k;box([jade,redLed,amberLed,chalk][(h+k)%4],u,y+.13,14.99,.103,.21,.09)}}box(black,a-j*.41,1.21,14.91,.04,.52,.05)}
  }else{
  box(walnut,x,.54,15.4,3.09,1.09,.58);for(let y of [1.1,1.63]){box(rail,x,y,15.44,3.04,.06,.43);for(let j=0;j<10;j++){let u=x-1.2+j*.27;box([shadeBlue,walnut,steel][j%3],u,y+.16,15.33,.13,.25,.13);box(chalk,u,y+.18,15.25,.115,.085,.01)}}
@@ -300,6 +321,13 @@ box(rail,-9.04,.78,-13.34,.72,.09,1.7);for(let z of [-14,-12.66])box(steel,-9.04
 for(let j=0;j<4;j++){box(shadeBlue,-9,.97,-13.71+j*.21,.091,.26,.09);box(chalk,-9,1.124,-13.71+j*.21,.05,.05,.05)}
 box(black,-9.09,.31,-14.56,.76,.57,.54);box(silver,-9.09,.48,-14.56,.78,.035,.55);
 
+// White timber balustrade seen right after the DJ box shot at the start of tape 1 (00:42 to 00:47): white
+// balusters under a handrail with a pale ledge. Mal places it at the edge of the left section, so it runs
+// along the line where the carpet meets the parquet, starting at the DJ box. Its length is an estimate.
+{const white=mat(0xe9e6df,.7),railT=mat(0x5a4038,.6),ledge=mat(0x8d8b8a,.7),X=-8.88,Z0=-7.6,N=26,L=(N-1)*.16;
+ for(let k=0;k<N;k++)box(white,X,.5,Z0+k*.16,.045,1,.045);
+ for(const z of [Z0-.06,Z0+L+.06])box(white,X,.54,z,.09,1.08,.09);
+ box(railT,X,1.03,Z0+L/2,.09,.07,L+.2);box(ledge,X-.14,1.08,Z0+L/2,.3,.05,L+.2);box(uvMat,X+.06,.98,Z0+L/2,.03,.03,L)}
 // A low brick wall, about one brick wide.
 const brickCanvas=paint(1024,256,(g,w,h)=>{
  let r=rng(171);g.fillStyle='#b99984';g.fillRect(0,0,w,h);
