@@ -1052,7 +1052,7 @@ $('scrub').oninput=()=>{seeking=true;$('currentTime').textContent=format(+$('scr
 $('scrub').onchange=()=>{let at=Number($('scrub').value);seeking=false;if(extended)jumpExtended(at,resumeSeek||vRun||!video.paused);else if(vimeo)vSend('setCurrentTime',at);else if(mode==='full'){if(at>=starts[current]&&at<starts[current]+clips[current].fullDuration){nightOver=false;video.currentTime=at-starts[current]}else jumpTime(at,resumeSeek||!video.paused)}else video.currentTime=at;resumeSeek=false};
 window.addEventListener('pointerup',()=>seeking=false);
 $('vol').oninput=()=>{if(vimeo)vSend('setVolume',muted?0:Number($('vol').value));if(gain)gain.gain.value=muted?0:Number($('vol').value);else video.volume=muted?0:Number($('vol').value)};
-$('soundBtn').onclick=()=>{muted=!muted;if(vimeo)vSend('setVolume',muted?0:Number($('vol').value));if(gain)gain.gain.value=muted?0:Number($('vol').value);else video.muted=muted;const b=$('soundBtn');b.textContent=muted?'Muted':'Mute';b.title=muted?'Turn sound back on':'Mute sound';b.setAttribute('aria-pressed',String(muted));toast(muted?'Sound muted':'Sound restored')};
+$('soundBtn').onclick=()=>{muted=!muted;if(vimeo)vSend('setVolume',muted?0:Number($('vol').value));if(gain)gain.gain.value=muted?0:Number($('vol').value);else video.muted=muted;const b=$('soundBtn');b.title=muted?'Turn sound back on':'Mute sound';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(muted));toast(muted?'Sound muted':'Sound restored')};
 $('archiveBtn').onclick=()=>{$('archivePanel').hidden=!$('archivePanel').hidden;};$('closeArchive').onclick=()=>{$('archivePanel').hidden=true};
 ;
 ;
@@ -1120,7 +1120,7 @@ function directScene(t){
 }
 let vimeo=false,vReady=false,vTime=0,vDuration=10898,vRun=false,vRef=null,vOffset=0;
 const sourceLabel=['Doors open','Main room','Live PA & later sets','Late night','Stage side','Final sets','Closing'];
-function endExtended(){extended=false;autoDirect=false;$('vHost').classList.remove('floating');$('vHost').hidden=!vimeo;$('reconstructionNote').textContent='Camera time · gaps between shots'}
+function endExtended(){extended=false}
 function skipExtended(dir){
  let at=vimeo?starts[1]+vTime:extendedPosition(),marks=[0,starts[1],starts[1]+paIn,starts[1]+packerIn,...starts.slice(3).map(x=>starts[1]+vDuration+x-starts[3])];
  let next=dir>0?marks.find(v=>v>at+.6):marks.findLast(v=>v<at-2);jumpExtended(next??0)
@@ -1137,24 +1137,7 @@ function tapeOnAxis(k,sec){
 }
 function longDuration(){return starts[1]+vDuration+total-starts[3]}
 function extendedPosition(){return current===0?video.currentTime:starts[1]+vDuration+starts[current]-starts[3]+video.currentTime}
-function jumpExtended(at,play=true){
- if(!clips.length)return;
- nightOver=false;extended=true;entered=true;$('intro').hidden=true;$('archivePanel').hidden=true;
- if(at>=starts[1]&&at<starts[1]+vDuration){
- let point=at-starts[1];if(vimeo){
- if(!autoDirect){exitDirect()}else{
- vTime=point;vSample=performance.now();
- if(!vReady){vSeek=point;autoPlayV=play;return}
- vSend('setCurrentTime',point);vSend(play?'play':'pause');return
- }}
- vSeek=point;autoDirect=true;autoPlayV=play;$('directBtn').click();return
- }
- if(vimeo)exitDirect();
- mode='full';
- let x=at<starts[1]?at:starts[3]+at-starts[1]-vDuration;
- let i=starts.findLastIndex(v=>v<=x+.0001);i=Math.max(0,i);
- selectClip(i,play,clamp(x-starts[i],0,clips[i].fullDuration-.1))
-}
+function jumpExtended(at,play=true){jumpTime(at,play)}
 function jumpTime(at,play=true){
  endExtended();
  if(!clips.length)return;
@@ -1212,7 +1195,7 @@ function buildLineup(){
   name.textContent=act.name;detail.textContent=act.detail;
   button.append(when,name,detail);
   button.onclick=()=>{
-   const long=extended||vimeo,at=cueTime(act,starts,long,vDuration);
+   const long=false,at=cueTime(act,starts,long,vDuration);
    $('archivePanel').hidden=true;entered=true;$('intro').hidden=true;
    if(long)jumpExtended(at);else jumpTime(at);
    if(act===sets[5])chooseView('duo');else if(['tech','tattoo','room','street','tickets','massage','after'].includes(activeView))chooseView('floor');
@@ -1228,7 +1211,7 @@ $('setInfo').onclick=()=>{
  $('archivePanel').scrollTop=$('runningOrder').offsetTop-12;
 };
 function updateLineup(i,sec,ch){
- const long=extended||vimeo,clock=long?'Extended replay':'Camera tapes';
+ const long=false,clock='Camera tapes';
  const clockKey=clock+' '+vDuration;
  if(lastClock!==clockKey){
   lastClock=clockKey;$('setClock').textContent=clock;
@@ -1312,32 +1295,12 @@ $('ultraBtn').onclick=jumpDuo;
 if(safe){$('strobeBtn').disabled=true;$('strobeBtn').title='Off because this device asks for reduced motion'}
 if(strobeOn){$('strobeBtn').classList.add('active');$('strobeBtn').setAttribute('aria-pressed','true');$('strobeBtn').textContent='⚡ Strobe effect · on'}
 $('strobeBtn').onclick=()=>{strobeOn=!strobeOn;$('strobeBtn').classList.toggle('active',strobeOn);$('strobeBtn').setAttribute('aria-pressed',String(strobeOn));$('strobeBtn').textContent='⚡ Strobe effect · '+(strobeOn?'on':'off');if(strobeOn)toast('Strobe effect on · flashing lights')};
-$('extendedBtn').onclick=()=>{chooseView('floor');jumpExtended(0)};
-$('liveSet').onclick=()=>{chooseView('duo');jumpExtended(starts[1]+paIn)};
-$('packerSet').onclick=()=>{chooseView('booth');jumpExtended(starts[1]+packerIn)};
-
-function vSend(method,value){vRef?.contentWindow?.postMessage(JSON.stringify({method,value}),'https://player.vimeo.com')}
-function exitDirect(){
- video.hidden=false;vimeo=false;vRun=false;vReady=false;vSeek=null;autoDirect=false;$('vHost').classList.remove('floating');$('vMount').append($('vHost'));vRef?.remove();vRef=null;$('vHost').hidden=true;$('directBtn').textContent='Play direct recording';$('playBtn').textContent='▶';$('playStatus').textContent='Paused';$('reconstructionNote').textContent='Camera time · gaps between shots';paused=true;selectedChapter=-1
-}
-$('directBtn').onclick=()=>{
- if(vimeo){endExtended();exitDirect();selectClip(current,false,video.currentTime);return}
- if(!autoDirect)endExtended();
- video.pause();video.hidden=true;vimeo=true;paused=true;vReady=false;vRun=false;vTime=vSeek??0;vDuration=10898;
- $('vHost').hidden=false;$('directBtn').textContent='Return to camera tapes';$('playStatus').textContent='Start the Vimeo player';$('reconstructionNote').textContent='Estimated sets';
- if(autoDirect){$('experience').append($('vHost'));$('vHost').classList.add('floating')}
- vRef=document.createElement('iframe');vRef.title='Entropy III · direct recording';vRef.allow='autoplay; fullscreen';vRef.src='https://player.vimeo.com/video/71414338?api=1&dnt=1&playsinline=1';$('vHost').prepend(vRef);vRef.addEventListener('load',()=>vSend('ping'));if(!autoDirect)$('vHost').scrollIntoView({block:'nearest'})
-};
-window.addEventListener('message',ev=>{
- if(!vimeo||ev.source!==vRef?.contentWindow||ev.origin!=='https://player.vimeo.com')return;
- let m;try{m=typeof ev.data==='string'?JSON.parse(ev.data):ev.data}catch{return}
- if((m.event==='ready'||m.method==='ping')&&!vReady){vReady=true;for(let evt of ['timeupdate','play','pause','ended','seeked'])vSend('addEventListener',evt);vSend('getDuration');vSend('setVolume',muted?0:Number($('vol').value));if(vSeek!==null){vSend('setCurrentTime',vSeek);vTime=vSeek;vSeek=null;if(autoPlayV)vSend('play')}}
- if(m.method==='getDuration'&&m.value>0)vDuration=m.value;
- if(m.data?.duration>0)vDuration=m.data.duration;
- if(Number.isFinite(m.data?.seconds)){vTime=m.data.seconds;vSample=performance.now()}
- if(m.event==='ended'&&extended){exitDirect();jumpExtended(starts[1]+vDuration+.001);return}
- if(m.event==='play'||m.event==='pause'||m.event==='ended'){vRun=m.event==='play';paused=!vRun;if(vRun){entered=true;$('intro').hidden=true}$('playBtn').textContent=vRun?'Ⅱ':'▶';$('playStatus').textContent=vRun?'Playing Vimeo':'Vimeo paused'}
-});
+// One timeline (Mal, 2026-12-22): the start button plays the seven camera tapes, 2:33:57.
+$('extendedBtn').onclick=()=>{chooseView('floor');jumpTime(0)};
+// Camera tapes only (Mal, 2026-12-22): the Vimeo direct recording and the extended
+// replay were removed, so `vimeo` and `extended` stay false and their branches are idle.
+function vSend(){}
+function exitDirect(){}
 
 fetch('archive/cues.json').then(r=>r.json()).then(d=>cues=d).catch(()=>{});
 const clock=new THREE.Clock();let time=0,lastMap=0,lastProjection=-1,animT=0;const down=new THREE.Vector3(0,-1,0),target=new THREE.Vector3();function animate(){
