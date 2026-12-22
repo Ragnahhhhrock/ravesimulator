@@ -11,7 +11,8 @@ export const sets = [
  // The MC introduces "the one and only Ultra-Sonic" on tape 2 at 04:40 to 05:00.
  // UltraSonic's part starts at 32:30 overall (tape 2 04:32), where the camera moves to the stage (Mal).
  {name:'UltraSonic',detail:'Live PA · hardcore / happy hardcore',tape:1,sec:272.5,direct:3859},
- {name:'Greg Packer',detail:'Jungle / hardcore',tape:2,sec:425,direct:7205},
+ // UltraSonic's set ends at 1:01:56 overall (tape 3 05:56), and Greg Packer follows from there (Mal).
+ {name:'Greg Packer',detail:'Jungle / hardcore',tape:2,sec:356,direct:7205},
  {name:'Daz Willott',detail:'Tek house',tape:2,sec:1640},
  {name:'Greg Packer',detail:'Old school breakbeat rave',tape:4,sec:130},
  {name:'Mr.T',detail:'Closing mix · style unknown',tape:5,sec:800},
