@@ -1244,12 +1244,12 @@ function setTimeline(){
  let btn=document.createElement('button');btn.textContent=label;let sm=document.createElement('span');sm.textContent=format(starts[i]+t);btn.prepend(sm);btn.onclick=()=>{jumpTime(starts[i]+t);$('archivePanel').hidden=true;if(view)chooseView(view);else if(label.includes('dancers'))chooseView('duo')};$('chapters').append(btn)}
 }
 // Roaming camera: on by default, it moves to the next viewpoint inside the ballroom every
-// 15 seconds until the visitor picks a view, looks around or walks.
+// 25 seconds until the visitor picks a view, looks around or walks.
 const roamViews=['floor','front','audience','booth','high','back','rig'];
 let roam=true,roamAt=performance.now(),roamIndex=0;
 function setRoam(on,quiet){if(roam===on)return;roam=on;roamAt=performance.now();const b=$('roamBtn');b.setAttribute('aria-pressed',String(on));b.textContent='Roam camera · '+(on?'on':'off');if(!on&&!quiet)toast('Roaming camera off · select Roam camera to resume')}
 $('roamBtn').onclick=()=>setRoam(!roam,true);
-setInterval(()=>{if(!roam||!entered||document.hidden||!$('archivePanel').hidden||performance.now()-roamAt<15000)return;roamAt=performance.now();roamIndex=(roamViews.indexOf(activeView)+1||roamIndex+1)%roamViews.length;chooseView(roamViews[roamIndex])},500);
+setInterval(()=>{if(!roam||!entered||document.hidden||!$('archivePanel').hidden||performance.now()-roamAt<25000)return;roamAt=performance.now();roamIndex=(roamViews.indexOf(activeView)+1||roamIndex+1)%roamViews.length;chooseView(roamViews[roamIndex])},500);
 const viewNames={massage:'Massage table',tattoo:'Temporary tattoos',tech:'Stage equipment',rail:'Bar railing',room:'Dressing room',after:'After the PA',rig:'Scanners',synth:'Keyboard',duo:'Dancers',bar:'Rear bar',tickets:'Ticket office'};
 function chooseView(k){roamAt=performance.now();setView(k);$('zone').textContent=(document.querySelector('[data-view="'+k+'"]')?.textContent??viewNames[k]??k).toUpperCase()}
 // The opening screen's UltraSonic button starts at the beginning of their part, 32:30 (Mal).
