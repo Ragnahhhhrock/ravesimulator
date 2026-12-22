@@ -35,3 +35,15 @@ Times are camera-tape time (minutes:seconds into each tape), not Perth clock tim
 | 06:40 to 07:00 | Black PA stacks and road cases by the stage | PA stacks modelled; road cases not yet |
 
 Stage banner: tape 2 05:00 and tape 4 27:45 show a fluoro mandala cloth. No lettering is readable.
+
+## Lights-on walk-through (tape 1, before doors)
+
+| Tape time | Seen | In the scene |
+| --- | --- | --- |
+| 00:16 to 00:18 | DJ box from the floor: raised box, UV-painted cloth over the front, shelf with small pale boxes, wedge monitor, blacklight tube above, red wall behind | Cloth, shelf, monitor and tube added |
+| 00:20 to 00:30 | Inside the DJ box: salmon-painted timber bench, turntable with a red spiral slipmat, amplifier set into the back panel, cream telephone, black clip lamps on the front ledge | Joinery recoloured; slipmat, amplifier, telephone and lamps added |
+| 00:42 to 00:47 | White timber balustrade with a handrail and pale ledge, a second run above and behind, right after the DJ box shot | Runs along the edge of the left section, where carpet meets parquet, from the DJ box (location from Mal); length estimated |
+| 01:36 | Left side: long dark ledge with the wall above lit in orange-red patches | Low wall with ledge and wall-wash patches |
+| 01:32, 02:04 | Rear bar with a long white lit front | Already modelled |
+
+Tape 7 06:48 to 06:58 shows the same left side with the lights on: grey carpet, then a low dark red wall about waist high with a dark ledge, then the red wall washed in bright patches under a dark bulkhead. The row of white lit panels at the back of the room in the same pan (06:40) is the backlit fridges behind the bar (Mal).
