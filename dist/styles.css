@@ -163,3 +163,16 @@ a.discogs{font-size:11px;color:#9fd4ff;text-decoration:none;white-space:nowrap}a
 #trackSegments{height:5px}
 #trackSegments{height:6px}.track-seg{background:#cdf64daa}.track-seg.current{background:#fff;box-shadow:0 0 6px var(--lime)}
 #segmentTip{max-width:440px}
+/* Every track as a bar in one of two lanes, so a mix shows as an overlap. Tracks with no ID are striped. */
+#trackSegments{height:8px}
+#trackSegments .track-seg{height:4px;border-radius:2px;box-shadow:none}
+#trackSegments .track-seg.lane0{top:0}#trackSegments .track-seg.lane1{top:4px}
+#trackSegments .track-seg.unknown{background:repeating-linear-gradient(135deg,#ffffff55 0 3px,#ffffff1a 3px 6px)}
+#trackSegments .track-seg.current{background:#fff;box-shadow:0 0 6px var(--lime)}
+#trackSegments .track-seg.unknown.current{background:repeating-linear-gradient(135deg,#fff 0 3px,#ffffff80 3px 6px)}
+.now-track.unknown strong{color:var(--muted)}
+.now-track button.name-it{pointer-events:auto}
+button.name-it{font:inherit;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid #cdf64d99;background:transparent;color:var(--lime);cursor:pointer;white-space:nowrap}
+button.name-it:hover,button.name-it:focus-visible{background:#cdf64d22}
+.playlist-row.unknown .playlist-item strong{color:var(--muted);font-weight:500}
+.set-group .playlist-row.unknown button.name-it{justify-self:start;margin:0 0 6px 40px}

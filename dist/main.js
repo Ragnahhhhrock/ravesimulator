@@ -1178,7 +1178,7 @@ let lastAct=null,lastClock='',lastSetContext='';
 const setButtons=[];
 const trackButtons=[];let lastTrack,lastId;
 function buildTracklist(){
- $('trackTotal').textContent=trackCount+' tracks · '+tracks.flat().filter(t=>t.artist||t.title).length+' named';
+ $('trackTotal').textContent=trackCount+' tracks';
  for(const t of remembered){const li=document.createElement('li');li.textContent=trackName(t)+(t.note?' · '+t.note:'');$('trackRemembered').append(li)}
  tracks.forEach((tape,k)=>tape.forEach(track=>{
   const button=document.createElement('button'),num=document.createElement('b'),when=document.createElement('time'),name=document.createElement('strong'),info=document.createElement('small');
@@ -1200,7 +1200,7 @@ function updateTrack(i,sec){
  }
  $('trackNow').hidden=!track;
  if(track){const set=currentSet(i,sec),style=set.break?'':set.detail.replace(/^Likely /,'');$('trackNow').textContent='♪ Track '+track.number+' · '+trackName(track)+(track.artist||track.title?'':style?' · '+style.toLowerCase():' · est. start')}
- if(id){$('trackNow').hidden=false;$('trackNow').textContent='♪ '+id.title}
+ if(id?.known){$('trackNow').hidden=false;$('trackNow').textContent='♪ '+id.title}
 }
 if(innerHeight<840||innerWidth<=800)$('viewsBox').open=false;
 function buildLineup(){
