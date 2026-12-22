@@ -95,8 +95,8 @@ function renderPlaylist(){
   const group=document.createElement('details');group.className='set-group';group.open=items.length>0;set.group=group;
   const head=document.createElement('summary'),when=document.createElement('time'),name=document.createElement('strong'),info=document.createElement('small'),go=document.createElement('button');
   when.textContent=starts.length?format(starts[set.tape]+set.sec)+(next?' – '+format(starts[next.tape]+next.sec):''):'';
-  name.textContent=set.name;info.textContent=set.detail+' · '+(items.length?items.length+' track'+(items.length>1?'s':'')+' named':'no tracks named yet');
-  go.type='button';go.className='set-jump';go.textContent='▶ Play set';go.title='Jump to the start of '+set.name+'’s set';
+  name.textContent=set.name;info.textContent=set.intro?set.detail:set.detail+' · '+(items.length?items.length+' track'+(items.length>1?'s':'')+' named':'no tracks named yet');
+  go.type='button';go.className='set-jump';go.textContent=set.intro?'▶ Play':'▶ Play set';go.title=set.intro?'Jump to the intro':'Jump to the start of '+set.name+'’s set';
   go.onclick=ev=>{ev.preventDefault();ev.stopPropagation();opts.jump?.(set.tape,set.sec);if(innerWidth<=800)$('closePlaylist').click()};
   head.append(when,name,go,info);group.append(head);
   for(const e of items){

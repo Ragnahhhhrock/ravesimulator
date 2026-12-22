@@ -608,17 +608,12 @@ if(!software)for(const halo of [false,true]){
  }),count);
  m.frustumCulled=false;scene.add(m);sticks.push(m)
 }
-let whistleSound=true,whistleHold=false,lastCall=-Infinity;
-$('whistleToggle').onclick=()=>{
- whistleSound=!whistleSound;
- $('whistleToggle').textContent='Whistle effects '+(whistleSound?'on':'off');
- $('whistleToggle').setAttribute('aria-pressed',String(whistleSound));
-};
+let whistleHold=false,lastCall=-Infinity;
 function whistleCue(p,t,dx,dz,d2){
  const age=(t+p.offset)%9;
  p.lift=closing?0:whistleHold?1:clamp(Math.min(age/.34,(2.3-age)/.31),0,1);
  const note=age<.72?age-.38:age<1.3?age-.78:age-1.4;
- if(note<0||note>.125||d2>30||!whistleSound||safe||muted||!entered||closing||!ac||!gain||
+ if(note<0||note>.125||d2>30||safe||muted||!entered||closing||!ac||!gain||
     (vimeo?!vRun:video.paused||video.seeking)||document.hidden||ac.currentTime-lastCall<.55||
     cam.position.x>11.9||cam.position.z>15.9||cam.position.x< -11.7)return;
  lastCall=ac.currentTime;
@@ -1123,7 +1118,7 @@ function move(dx,dz){
 }
 
 const chapters=[
- [0,0,'Doors open','street'],[0,64,'Stage equipment','tech'],[0,145,'Ticket office','tickets'],[0,237,'Rear bar','bar'],[0,311,'Massage table','massage'],[0,313,'Temporary tattoos','tattoo'],[0,324,'Behind the bar','bar'],[0,370,'Early dancefloor','floor'],[0,880,'Floor fills'],[1,0,'Main room','floor'],[1,378,'Chupa Chups throw · likely','audience'],[1,435,'Projection & scans'],[1,1030,'Live PA · estimated start'],[1,1296,'UltraSonic · dancers'],[1,1420,'From the brick wall','wall'],[1,1530,'From the stage','audience'],[1,1655,'Green wash'],[2,25,'Live PA · crowd'],[2,425,'Greg Packer · estimated','after'],[2,488,'MC Preecha','after'],[2,1640,'Daz Willott · estimated','after'],[3,0,'Late night','floor'],[3,400,'On stage · grey shirt','after'],[3,1194,'Scanner fans','rig'],[4,130,'Greg Packer · old school','after'],[5,0,'Final sets'],[6,0,'Last tracks']
+ [0,0,'Intro · venue setup','street'],[0,64,'Stage equipment','tech'],[0,145,'Ticket office','tickets'],[0,237,'Rear bar','bar'],[0,311,'Massage table','massage'],[0,313,'Temporary tattoos','tattoo'],[0,324,'Behind the bar','bar'],[0,370,'Early dancefloor','floor'],[0,880,'Floor fills'],[1,0,'Main room','floor'],[1,378,'Chupa Chups throw · likely','audience'],[1,435,'Projection & scans'],[1,1030,'Live PA · estimated start'],[1,1296,'UltraSonic · dancers'],[1,1420,'From the brick wall','wall'],[1,1530,'From the stage','audience'],[1,1655,'Green wash'],[2,25,'Live PA · crowd'],[2,425,'Greg Packer · estimated','after'],[2,488,'MC Preecha','after'],[2,1640,'Daz Willott · estimated','after'],[3,0,'Late night','floor'],[3,400,'On stage · grey shirt','after'],[3,1194,'Scanner fans','rig'],[4,130,'Greg Packer · old school','after'],[5,0,'Final sets'],[6,0,'Last tracks']
 ];
 let cues=[],total=0,starts=[],manualHouse=false,autoHouse=false,nightOver=false,selectedChapter=-1,sourceSec=0;
 let extended=false,vSeek=null,autoDirect=false,autoPlayV=false;
@@ -1230,7 +1225,7 @@ function buildLineup(){
    const long=extended||vimeo,at=cueTime(act,starts,long,vDuration);
    $('archivePanel').hidden=true;entered=true;$('intro').hidden=true;
    if(long)jumpExtended(at);else jumpTime(at);
-   if(act===sets[4])chooseView('duo');else if(['tech','tattoo','room','street','tickets','massage','after'].includes(activeView))chooseView('floor');
+   if(act===sets[5])chooseView('duo');else if(['tech','tattoo','room','street','tickets','massage','after'].includes(activeView))chooseView('floor');
   };
   $('setList').append(button);setButtons.push({button,when,act});
   const mini=document.createElement('button'),miniWhen=document.createElement('time'),miniName=document.createElement('strong');
@@ -1258,11 +1253,11 @@ function updateLineup(i,sec,ch){
   if(item===act)button.setAttribute('aria-current','true');else button.removeAttribute('aria-current');
  }
  $('setInfo').classList.toggle('onAir',!!act);
- $('playingLabel').textContent=!act?'ORIGINAL RECORDING':act.break?'SET UPDATE':'NOW PLAYING · EST.';
+ $('playingLabel').textContent=!act?'ORIGINAL RECORDING':act.intro?'BEFORE THE EVENT':act.break?'SET UPDATE':'NOW PLAYING · EST.';
  const name=act?.name;
- $('trackTitle').textContent=!act?clips[current].title:act===sets[4]?'UltraSonic · Live PA':act===sets[7]?'Greg Packer · Old school':act===sets[8]?'Mr.T · Closing mix':name;
+ $('trackTitle').textContent=!act?clips[current].title:act===sets[5]?'UltraSonic · Live PA':act===sets[8]?'Greg Packer · Old school':act===sets[9]?'Mr.T · Closing mix':name;
  const detail=act?.detail;
- $('trackRef').textContent=!act?tapeLabel(clips[current])+' excerpt':act.break?detail:act===sets[8]?'Brian Gee unconfirmed':(act===sets[4]?'Main stage · ':'DJ box · ')+context;
+ $('trackRef').textContent=!act?tapeLabel(clips[current])+' excerpt':act.break?detail:act===sets[9]?'Brian Gee unconfirmed':(act===sets[5]?'Main stage · ':'DJ box · ')+context;
  $('setInfo').title=($('trackRef').textContent||'')+' — Open lineup';
 }
 function updateStory(t){
@@ -1282,7 +1277,7 @@ function updateStory(t){
   monitor.update(i,sec,clips[i],!vimeo&&mode==='excerpt',vimeo,moving,rate,hasCoverage);
  }
  closing=i===6&&sec>=157;cast(i,sec,t);tapeNow=i;localSec=sec;
- let crowd=i===0?72+1428*clamp(sec/1240,0,1):i<3?1500:i===3?1410:i===4?1220:i===5?1190-425*sec/1688:Math.max(6,750-290*clamp(sec/145,0,1)-250*clamp((sec-145)/27,0,1)-205*clamp((sec-172)/265,0,1));
+ let crowd=i===0?(sec<60?6:72+1428*clamp((sec-60)/1180,0,1)):i<3?1500:i===3?1410:i===4?1220:i===5?1190-425*sec/1688:Math.max(6,750-290*clamp(sec/145,0,1)-250*clamp((sec-145)/27,0,1)-205*clamp((sec-172)/265,0,1));
  attendance=clamp(Math.round(crowd),0,1500);
  if(closing!==autoHouse){autoHouse=closing;manualHouse=false}
  house=manualHouse?!autoHouse:autoHouse;

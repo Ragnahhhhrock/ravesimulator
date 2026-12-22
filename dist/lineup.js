@@ -2,7 +2,9 @@
 // The running order follows DJ Hutcho's review of Entropy III.
 // Tempo breaks suggest the early and late joins, but cannot identify a DJ.
 export const sets = [
- {name:'Mr.T',detail:'Opening jungle set',tape:0,sec:0},
+ // The first minute of tape 1 is the venue being set up before the event, with no music (Mal).
+ {name:'Intro',detail:'Before doors · venue setup, no music',tape:0,sec:0,break:true,intro:true},
+ {name:'Mr.T',detail:'Opening jungle set',tape:0,sec:60},
  {name:'DJ Hutcho',detail:'Techno / trancecore',tape:0,sec:460},
  {name:'DJ Kev',detail:'Jump-up, happy hardcore, trancecore · 2 hr set',tape:0,sec:1030},
  {name:'DJ Paul Holden',detail:'Likely hard house / hardcore',tape:1,sec:0,direct:0},
@@ -13,13 +15,13 @@ export const sets = [
  {name:'Greg Packer',detail:'Old school breakbeat rave',tape:4,sec:130},
  {name:'Mr.T',detail:'Closing mix · style unknown',tape:5,sec:800},
 ];
-export const paIn=sets[4].direct, paOut=7168, packerIn=sets[5].direct;
+export const paIn=sets[5].direct, paOut=7168, packerIn=sets[6].direct;
 const change={name:'Stage change',detail:'After UltraSonic',break:true};
 const close={name:'House lights',detail:'End of the night',break:true};
 export function currentSet(tape,sec,directTime=null){
  if(directTime!==null){
   if(directTime>=paOut&&directTime<packerIn)return change;
-  return sets.findLast(s=>s.direct!==undefined&&directTime>=s.direct)??sets[3];
+  return sets.findLast(s=>s.direct!==undefined&&directTime>=s.direct)??sets[4];
  }
  if(tape===6&&sec>=157)return close;
  return sets.findLast(s=>tape>s.tape||(tape===s.tape&&sec>=s.sec))??sets[0];
