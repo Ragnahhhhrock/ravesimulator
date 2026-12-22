@@ -30,7 +30,7 @@ Comments are stored in the `ravesim-comments` D1 database (see `wrangler.toml` a
 
 ## Ravers counter
 
-The Ravers box beside the logo shows how many people have visited. Each browser is counted once, by a random ID it keeps in local storage, so coming back or reloading doesn't add to it; another device or cleared browser data does. Search engine bots are not counted. `ravers-api.mjs` stores the ID and first visit time in the `ravers` table of the same D1 database, which it creates on the first visit. Without the API the box stays hidden.
+The Ravers through the door counter by the logo shows how many people have visited. Each browser is counted once, by a random ID it keeps in local storage, so coming back or reloading doesn't add to it; another device or cleared browser data does. Search engine bots are not counted. `ravers-api.mjs` stores the ID and first visit time in the `ravers` table of the same D1 database, which it creates on the first visit. Without the API the box stays hidden.
 
 ## Playlist
 
