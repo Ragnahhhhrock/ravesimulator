@@ -12,7 +12,7 @@ directory = "./dist"
 binding = "ASSETS"
 run_worker_first = ["/audio/*", "/camera/*", "/archive/*", "/api/*"]
 
-# Timestamped listener comments. Hide one with:
+# Timestamped listener comments, and the Ravers visitor counter. Hide a comment with:
 #   UPDATE comments SET hidden = 1 WHERE id = <id>;
 [[d1_databases]]
 binding = "DB"

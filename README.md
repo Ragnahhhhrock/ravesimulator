@@ -28,6 +28,10 @@ Type in the comment bar under the timeline to leave a comment at that moment of 
 
 Comments are stored in the `ravesim-comments` D1 database (see `wrangler.toml` and `comments-api.mjs`). To hide one, run `UPDATE comments SET hidden = 1 WHERE id = <id>;` in the D1 console. Each row keeps a one-way hash of the poster's IP address, so comments from the same person can be grouped. Without the API, such as on a local `http.server`, comments are saved in the browser only.
 
+## Ravers counter
+
+The Ravers box beside the logo shows how many people have visited. Each browser is counted once, by a random ID it keeps in local storage, so coming back or reloading doesn't add to it; another device or cleared browser data does. Search engine bots are not counted. `ravers-api.mjs` stores the ID and first visit time in the `ravers` table of the same D1 database, which it creates on the first visit. Without the API the box stays hidden.
+
 ## Playlist
 
 Playlist lists every track under each DJ's set (from `dist/lineup.js`) as collapsible lists, with its start, end and length; Play set jumps to the set and each track jumps to its start. A track ID comment names the track it falls in; a second ID well inside an already named track splits it there. Tracks with no ID show as Unknown track with a Name it button, which jumps there and pins the comment bar to that track. The timeline shows every track as a bar across its whole length, in two alternating lanes so mixes show as overlaps; named tracks are bright, unknown ones striped, and clicking a striped bar starts naming it. Times marked ~ are estimates. The player has one timeline, the seven camera tapes (2:33:57); the Vimeo direct recording and the extended replay were removed at Mal's request.

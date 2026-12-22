@@ -181,3 +181,10 @@ button.name-it:hover,button.name-it:focus-visible{background:#cdf64d22}
 .volume .mute .cross{display:none}
 .volume .mute[aria-pressed=true] .waves{display:none}
 .volume .mute[aria-pressed=true] .cross{display:inline}
+
+/* Visitor counter beside the logo. */
+.mark-row{display:flex;align-items:center;gap:16px}
+.ravers{display:grid;justify-items:center;gap:3px;padding:5px 9px 6px;border:1px solid #cdf64d66;border-radius:6px;background:#100c19dc;line-height:1}
+.ravers[hidden]{display:none}
+.ravers span{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#ddd5d5}
+.ravers strong{font:700 17px/1 ui-monospace,monospace;color:var(--lime)}
