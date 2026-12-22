@@ -21,7 +21,6 @@ Times are camera-tape time (minutes:seconds into each tape), not Perth clock tim
 
 ## Not found or not verified
 
-- The Chupa Chups throw has not been located. It plays only as a labelled reconstruction.
 - No published tracklist exists. Track starts in `dist/tracklist.js` are estimates from audio analysis.
 - The technician conversation speaker, Rob Fender's appearance and the grey-shirt dancer at tape 4 06:40 need a firsthand check.
 - The direct Vimeo recording and the YouTube camera reference could not be opened from the build environment, so the camera-to-direct-audio drift has not been measured.

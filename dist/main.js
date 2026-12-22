@@ -560,7 +560,8 @@ for(let row=0;row<45;row++)for(let k=0;k<39;k++){
 if(positions.length<count)throw Error('Crowd layout capacity');positions.sort((a,b)=>a.rank-b.rank);positions.length=count;
 const makePerson=(x,z,role='crowd',opts={})=>withGloves({x,z,role,y:role==='crowd'?0:.89,scale:role==='crowd'?range(.86,1.045):1.03,skin:pick(skins),shirt:pick(clothes),pants:pick(trousers),hair:pick(hairColors),phase:rand()*TAU,ang:role==='crowd'?range(-.43,.43)+Math.atan2(x,z+12):Math.PI,amp:range(.45,1.1),style:Math.floor(rand()*5),glow:rand()<.095,glowColor:pick([0x91ff1f,0x27c8ff,0xff397e,0xffd438]),...opts});
 function withGloves(p){if(p.role==='crowd'&&(p.phase*997)%1<.08)p.gloves=true;return p}
-const hostNames=['MC Preecha','DJ Kev',,,'Rob Fender'];
+// Stage MCs by host number: 0 MC Preecha, 1 DJ Kev, 4 Rob Fender. MCs carry no name label; only the DJ
+// playing in the DJ box and UltraSonic on stage are labelled (Mal).
 // DJ looks from attendee descriptions. Others keep the booth default.
 const djLooks={'DJ Hutcho':{cap:true,beard:true,glasses:true,shirt:0x1d1d24,pants:0x2b2e38},'DJ Kev':{shirt:0xf2efe8,pants:0x141418},
  // Paul Holden: white shirt, seen from behind in the DJ box on tape 2 at 02:27 (identified by Mal).
@@ -779,7 +780,6 @@ for(let [i,x] of [-4.25,-2.64,-1.04,1.03,2.48,4.21,-3.3,-1.82,.35,1.83,3.59].ent
 }
 // 0 MC Preecha: red shirt, jeans. 1 DJ Kev: white shirt, black jeans. 4 Rob Fender: look unknown.
 for(let [k,[x,z]] of danceBoxes.entries())for(let j=0;j<2;j++)add(x+(j?.3:-.3),z+(j?.18:-.18),'podium',{y:1.23,shirt:[0xf3f1ea,0xd85a9a,0x39a7e0,0x15161b,0xe9c02a,0x8fd32a][k*2+j],pants:pick(trousers),ang:range(-.7,.7),style:j,scale:.93+j*.06,number:k*2+j});
-add(1.6,-10.42,'chris',{shirt:0x2a2d3a,pants:0x3a4660,hair:0x2a1d18});
 for(let [number,shirt] of [0xf12c26,0xf6f3e8,0x1c2133,0xa6a6b3,0x3b3f4c].entries())add(0,-10.45,'host',{number,shirt,pants:[0x91b7db,0x141418][number]??0x344052,hair:0x211d1e,scale:.995+number*.016});
 for(let j=0;j<17;j++)add(-9.97+(j%2)*.84+Math.sin(j*4)*.09,21.57+j*.55,'line',{number:j,y:0,scale:range(.88,1.02),ang:j%2?.47:-.38});
 // Bar service all night: each bartender serves the customer opposite on a nine second loop.
@@ -823,7 +823,6 @@ function onStage(p){
  case 'line':return p.number<waiting;
  case 'crew':return prep;
  case 'client':case 'seated':case 'therapist':case 'staff':return !closing;
- case 'chris':return lolliLive;
  case 'patron':return !closing&&(p.bar||attendance>200);
  case 'podium':return !closing&&attendance>120;
  case 'guestStage':return p.mal?malOn:p.number<crewCount;
@@ -842,31 +841,11 @@ const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),
 function place(name,i,x,y,z,sx,sy,sz,rot,color,sub=0){let {ob,qty}=parts[name];let idx=i*qty+sub;V.set(x,y,z);S.set(sx,sy,sz);M.compose(V,rot,S);ob.setMatrixAt(idx,M);if(color!==undefined){col.set(color);ob.setColorAt(idx,col)}}
 const hiddenQ=new THREE.Quaternion();function hide(name,i,sub=0){place(name,i,0,-100,0,0,0,0,hiddenQ,undefined,sub)}
 const labels=performerLabels($('venue'),cam);
-$('lolliBtn').onclick=()=>{entered=true;$('intro').hidden=true;$('archivePanel').hidden=true;chooseView('high');cam.position.set(3.4,2.75,-4.6);yaw=.42;pitch=-.02;lolliStart=animT+.6;toast('Reconstructed from Mal’s recollection · Chris throws from a tin')};
 $('labelToggle').onclick=()=>{
  const on=labels.toggle();
  $('labelToggle').setAttribute('aria-pressed',String(on));
  $('labelToggle').textContent=on?'Name labels on':'Name labels off';
 };
-// Reconstructed Chupa Chups throw. The time and thrower are unverified, so it only
-// plays when asked. Paths are closed-form from the replay clock, so pausing and
-// seeking back show the same throw again.
-const lolliN=54,lolliRand=rng(1220),lolliCols=[0xff3b5c,0xffd23a,0x3fd0ff,0x7dff5a,0xff8a2a,0xc95bff];
-const lolliHeads=new THREE.InstancedMesh(sphereGeo,new THREE.MeshStandardMaterial({roughness:.35,emissive:0x1c1c1c}),lolliN),lolliSticks=new THREE.InstancedMesh(cylGeo,new THREE.MeshStandardMaterial({color:0xf6f3ea,roughness:.6}),lolliN);
-const lollies=[];for(let i=0;i<lolliN;i++){lollies.push({delay:Math.floor(i/11)*1.1+.66+lolliRand()*.12,x0:1.6+(lolliRand()-.5)*.5,vx:(lolliRand()-.5)*7.5,vy:2.4+lolliRand()*2.2,vz:3.5+lolliRand()*6,spin:5+lolliRand()*9,axis:new THREE.Vector3(lolliRand()-.5,lolliRand()-.5,lolliRand()-.5).normalize(),catchY:1.5+lolliRand()*.5});lolliHeads.setColorAt(i,new THREE.Color(lolliCols[i%lolliCols.length]))}
-for(const m of [lolliHeads,lolliSticks]){m.frustumCulled=false;m.visible=false;scene.add(m)}
-let lolliStart=null,lolliLive=false;const lolliObj=new THREE.Object3D();
-function throwLollies(t){
- const u0=lolliStart===null?-1:t-lolliStart;lolliLive=u0>=0&&u0<8;
- lolliHeads.visible=lolliSticks.visible=lolliLive;if(!lolliLive)return;
- lollies.forEach((l,i)=>{
-  const u=u0-l.delay,y=2.3+l.vy*u-4.9*u*u,gone=u<0||(u>.4&&y<l.catchY);
-  lolliObj.position.set(l.x0+l.vx*u,y,-10.2+l.vz*u);lolliObj.quaternion.setFromAxisAngle(l.axis,l.spin*u);
-  lolliObj.scale.setScalar(gone?0:.046);lolliObj.updateMatrix();lolliHeads.setMatrixAt(i,lolliObj.matrix);
-  lolliObj.translateY(-.09);lolliObj.scale.set(gone?0:.008,gone?0:.12,gone?0:.008);lolliObj.updateMatrix();lolliSticks.setMatrixAt(i,lolliObj.matrix)
- });
- lolliHeads.instanceMatrix.needsUpdate=lolliSticks.instanceMatrix.needsUpdate=true
-}
 function animatePeople(t,energy){
  labels.begin();
  const act=entered?currentSet(tapeNow,localSec,vimeo?t:null):null;
@@ -897,7 +876,6 @@ function animatePeople(t,energy){
    const keys=p.x<0;
    labels.add(keys?'keyboard':'console',keys?'KEYS':'DESK','UltraSonic',head,keys?1:2);
   }
-  if(talk&&mic)labels.add('host','MIC',hostNames[p.number]??'MC',head,1);
  }
  if(p.beard)object('beard',sway*.035,hd-.088,-.07,.112,.075,.095,p.hair);else hide('beard',i);
  if(p.glasses)for(let j=0;j<2;j++)object('glasses',sway*.035+(j?1:-1)*.05,hd+.02,-.128,.04,.03,.012,0x0b0b0e,j);else{hide('glasses',i,0);hide('glasses',i,1)}
@@ -906,7 +884,7 @@ function animatePeople(t,energy){
   segment('whistle',[tip[0],tip[1]-.092+.092*u,tip[2]+.024+.085*u],tip,.036,p.whistleColor??0xffd02a);
   for(let j=0;j<2;j++)segment('cord',[(j?1:-1)*.119,sh+.068,-.086],tip,.009,0xd96621,j)
  }else if(!p.mal){hide('whistle',i);hide('cord',i,0);hide('cord',i,1)}else hide('whistle',i);
- if(!p.artist){hide('brush',i);if(p.role!=='chris')hide('cup',i)}
+ if(!p.artist){hide('brush',i);hide('cup',i)}
  for(let v=0;v<3;v++){
   if(p.sit&&!p.artist){
    // The design goes on the inner forearm, held out face up.
@@ -914,7 +892,6 @@ function animatePeople(t,energy){
    segment('ink',[.168+v*.006,.992,z],[.182-v*.004,.994,z-.03],.012,0x23223c,v)
   }else hide('ink',i,v)
  }
- if(p.role==='chris'&&!tooClose)labels.add('chris','ON STAGE','Chris · Chupa Chups',pt(sway*.035,hd+.21,-.012),1);
  if(p.mal){
   object('trim',0,1.425+bob,-.03,.1,.03,.1,0xf6f5f0);object('pom',0,1.36+bob,-.165,.022,.022,.012,0xd9dde4);
   for(let j=0;j<2;j++)segment('cord',[(j?1:-1)*.085,1.44+bob,-.04],[0,1.365+bob,-.162],.007,0xcfd4dc,j);
@@ -961,16 +938,6 @@ function animatePeople(t,energy){
  if(p.whistle&&j){
   let u=p.lift;elbow=[.304,sh-.24+.094*u,-.16-.092*u];hand=[.284-.216*u,1.012+bob+.539*u,-.242]
  }
- else if(p.role==='chris'){
-  // Chris holds the tin against his chest, reaches in, winds up and throws. Mal's recollection.
-  if(!j){elbow=[-.3,sh-.27,-.1];hand=[-.15,sh-.3,-.28];segment('cup',[-.13,sh-.4,-.36],[-.13,sh-.22,-.36],.09,0xc9302c)}
-  else{
-   let q=((t-(lolliStart??0))%1.1+1.1)%1.1/1.1,a=q<.3?q/.3:q<.6?(q-.3)/.3:(q-.6)/.4;
-   if(q<.3){elbow=[.3,sh-.25,-.12];hand=[.3-.4*a,sh-.3+.1*a,-.3-.05*a]}
-   else if(q<.6){elbow=[.34,sh+.05*a,-.05+.15*a];hand=[-.1+.45*a,sh-.2+.55*a,-.35+.6*a]}
-   else{elbow=[.33,sh+.05+.2*a,.1-.4*a];hand=[.35,sh+.35+.2*Math.sin(a*Math.PI),.25-.95*a]}
-  }
- }
  else if(p.artist){
   if(!j){
    let touch=1-dip;
@@ -1011,7 +978,7 @@ function animatePeople(t,energy){
  let up=.5+.5*Math.sin(ph*.5+j*1.7),reach=(p.style===1&&j===1||p.style===0||p.style===2&&j===0)?.76:.29;
  elbow=[side*(.34+.12*up),sh-.28+up*reach*.6,-.14+.07*beat];
  hand=[side*(.35+.20*Math.sin(ph*.48+j)),sh-.23+up*reach,-.28+.13*Math.sin(ph+j)]
- }else if(!closing&&(mic||(!st&&p.glow&&j===1)||p.style===0||(p.style===1&&j===1)||(lolliLive&&!st&&p.z<-1.5&&Math.abs(p.x)<6.5))){let up=.50+.50*Math.sin(ph*.5+j*1.7),raise=(dance||mic)? .24+up*.53:up*.62;elbow=[side*(.34+.13*up),sh-.23+raise,-.10+Math.cos(ph)*.11];hand=[side*(.47+.14*Math.sin(ph*.55)),sh-.12+raise+.24,-.13+Math.sin(ph+j)*.15]}else{elbow=[side*(.32+.065*Math.sin(ph+j)),sh-.24,-.01+Math.cos(ph+j)*.13];hand=[side*(.31+.14*Math.cos(ph*.7+j)),sh-.43+.14*Math.sin(ph+j),-.25+Math.sin(ph*.61+j)*.16]}
+ }else if(!closing&&(mic||(!st&&p.glow&&j===1)||p.style===0||(p.style===1&&j===1))){let up=.50+.50*Math.sin(ph*.5+j*1.7),raise=(dance||mic)? .24+up*.53:up*.62;elbow=[side*(.34+.13*up),sh-.23+raise,-.10+Math.cos(ph)*.11];hand=[side*(.47+.14*Math.sin(ph*.55)),sh-.12+raise+.24,-.13+Math.sin(ph+j)*.15]}else{elbow=[side*(.32+.065*Math.sin(ph+j)),sh-.24,-.01+Math.cos(ph+j)*.13];hand=[side*(.31+.14*Math.cos(ph*.7+j)),sh-.43+.14*Math.sin(ph+j),-.25+Math.sin(ph*.61+j)*.16]}
  const sleeveCol=bareArms?p.skin:p.shirt;object('shoulder',...shoulder,bareArms?.09:.105,bareArms?.1:.116,.095,sleeveCol,j);let sleeve=[shoulder[0]+(elbow[0]-shoulder[0])*.44,shoulder[1]+(elbow[1]-shoulder[1])*.44,shoulder[2]+(elbow[2]-shoulder[2])*.44];segment('upperArm',shoulder,sleeve,.083,sleeveCol,j);segment('forearm',sleeve,elbow,.068,p.skin,j); // elbow to hand via extended tapered skin segment in place of sleeve cuff
  // Forearm length has a bent elbow: use the existing segment from elbow to wrist, upper arm sleeve covers shoulder.
  segment('forearm',elbow,hand,p.top==='long'?.062:.055,p.top==='long'?p.shirt:p.skin,j);
@@ -1105,7 +1072,7 @@ function move(dx,dz){
 }
 
 const chapters=[
- [0,0,'Intro · venue setup','street'],[0,64,'Stage equipment','tech'],[0,145,'Ticket office','tickets'],[0,237,'Rear bar','bar'],[0,311,'Massage table','massage'],[0,313,'Temporary tattoos','tattoo'],[0,324,'Behind the bar','bar'],[0,370,'Early dancefloor','floor'],[0,880,'Floor fills'],[1,0,'Main room','floor'],[1,378,'Chupa Chups throw · likely','audience'],[1,435,'Projection & scans'],[1,1030,'Live PA · estimated start'],[1,1296,'UltraSonic · dancers'],[1,1420,'From the brick wall','wall'],[1,1530,'From the stage','audience'],[1,1655,'Green wash'],[2,25,'Live PA · crowd'],[2,356,'Greg Packer · estimated','after'],[2,488,'MC Preecha','after'],[2,1640,'Daz Willott · estimated','after'],[3,0,'Late night','floor'],[3,400,'On stage · grey shirt','after'],[3,1194,'Scanner fans','rig'],[4,130,'Greg Packer · old school','after'],[5,0,'Final sets'],[6,0,'Last tracks']
+ [0,0,'Intro · venue setup','street'],[0,64,'Stage equipment','tech'],[0,145,'Ticket office','tickets'],[0,237,'Rear bar','bar'],[0,311,'Massage table','massage'],[0,313,'Temporary tattoos','tattoo'],[0,324,'Behind the bar','bar'],[0,370,'Early dancefloor','floor'],[0,880,'Floor fills'],[1,0,'Main room','floor'],[1,435,'Projection & scans'],[1,1030,'Live PA · estimated start'],[1,1296,'UltraSonic · dancers'],[1,1420,'From the brick wall','wall'],[1,1530,'From the stage','audience'],[1,1655,'Green wash'],[2,25,'Live PA · crowd'],[2,356,'Greg Packer · estimated','after'],[2,488,'MC Preecha','after'],[2,1640,'Daz Willott · estimated','after'],[3,0,'Late night','floor'],[3,400,'On stage · grey shirt','after'],[3,1194,'Scanner fans','rig'],[4,130,'Greg Packer · old school','after'],[5,0,'Final sets'],[6,0,'Last tracks']
 ];
 let cues=[],total=0,starts=[],manualHouse=false,autoHouse=false,nightOver=false,selectedChapter=-1,sourceSec=0;
 let extended=false,vSeek=null,autoDirect=false,autoPlayV=false;
@@ -1321,12 +1288,12 @@ const clock=new THREE.Clock();let time=0,lastMap=0,lastProjection=-1,animT=0;con
  let colors=[0x477aff,0x9666ff,0x8cffe5,0x36ff91,0xffdc98,0xd153ff,0x91bcff,0xe5dfed];let colorIndex=Math.floor(t/(safe?18:12)+i*.9)%colors.length;let co=colors[colorIndex];st.lens.material.color.set(co);st.cone.material.color.set(co);st.tight.material.color.set(co);st.glowSprite.material.color.set(co);let strength=house?0:safe?.065:.07+pulse*.075;st.cone.material.opacity=strength;st.tight.material.opacity=strength*.56;st.glowSprite.material.opacity=house?.07:.32+pulse*.7;let L=17+Math.sin(t*.17*slow+i)*5;st.cone.scale.set(1.29,L,1.29);st.tight.scale.set(.285,L,.285);}
  for(let k=0;k<movingLights.length;k++){let ss=spots[k*4],l=movingLights[k];l.color.copy(ss.lens.material.color);l.target.position.copy(ss.origin).addScaledVector(down.clone().applyQuaternion(ss.group.quaternion),16);l.intensity=house?0:19+pulse*22;}
  projectionMat.color.set(house?0x8b8a9c:0xe2c8ff);downMat.color.set(house?0xfff1d8:0x2c2a30);for(const o of houseOnly)o.visible=house;if(Math.floor(t*12)!==lastProjection){project(safe?t*.15:t);lastProjection=Math.floor(t*12)}uvMat.color.set(house?0x68528b:0x7c39ff);
- rig(t,pulse);fillFloor(t);throwLollies(t);animatePeople(t,energy);dustPts.rotation.y=Math.sin(t*.03)*.02;dustPts.visible=!house;
+ rig(t,pulse);fillFloor(t);animatePeople(t,energy);dustPts.rotation.y=Math.sin(t*.03)*.02;dustPts.visible=!house;
  if(time-lastMap>.055){positionClock();lastMap=time}renderer.render(scene,cam);labels.draw();
 }
 window.addEventListener('resize',()=>{renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
 // Test hook for automated playtests.
-window.raveDebug={cam(x,y,z,a=0,b=0,f=72){setRoam(false,true);free=true;cam.position.set(x,y,z);yaw=a;pitch=b;cam.fov=f;cam.updateProjectionMatrix()},get zoom(){return zoom},get fov(){return cam.fov},get time(){return animT},get people(){return people.length},set whistleHold(v){whistleHold=!!v},get whistlers(){return allGuests.filter(p=>p.whistle&&p.lift>0).map(p=>[p.x,p.z,p.lift])},lolli(u=0){lolliStart=animT-u},fps:()=>new Promise(r=>{let n=0,t0=performance.now();(function f(){n++;performance.now()-t0<3000?requestAnimationFrame(f):r(n/3)})()})};
+window.raveDebug={cam(x,y,z,a=0,b=0,f=72){setRoam(false,true);free=true;cam.position.set(x,y,z);yaw=a;pitch=b;cam.fov=f;cam.updateProjectionMatrix()},get zoom(){return zoom},get fov(){return cam.fov},get time(){return animT},get people(){return people.length},set whistleHold(v){whistleHold=!!v},get whistlers(){return allGuests.filter(p=>p.whistle&&p.lift>0).map(p=>[p.x,p.z,p.lift])},fps:()=>new Promise(r=>{let n=0,t0=performance.now();(function f(){n++;performance.now()-t0<3000?requestAnimationFrame(f):r(n/3)})()})};
 animate();
 // Canvas software 3D view: perspective-project the same world coordinates, useful in
 // browser/VM environments without hardware acceleration. No pre-rendered viewpoints.
