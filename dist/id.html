@@ -16,9 +16,9 @@
 
 <main id="form" hidden>
  <h1>Name the tracks</h1>
- <p class="lead">The camera tapes from the night hold 61 tracks that nobody has named yet. Press ▶ to hear each one from where it starts on the tape, then type the artist and title if you know it. Fill in as many or as few as you can, then press <b>Send my IDs</b>.</p>
- <p class="note">Start times come from an audio analysis, so a track can begin up to 30 seconds either side. Nothing is published until it has been checked. Your answers are saved in this browser as you type.</p>
- <label class="who">Your name <input id="who" autocomplete="name" placeholder="e.g. DJ Kev" maxlength="60"></label>
+ <p class="lead">Most of the tracks on the camera tapes from the night still have no name. Press ▶ to hear each one from where it starts on the tape, then type the artist and title if you know it. Fill in as many or as few as you can, then press <b>Post my IDs</b>.</p>
+ <p class="note">Start times come from an audio analysis, so a track can begin up to 30 seconds either side. Your answers are saved in this browser as you type. Posted IDs appear in the site’s playlist and comments under your name.</p>
+ <label class="who">Your name <input id="who" autocomplete="name" placeholder="e.g. DJ Kev" maxlength="40"></label>
  <div class="filters" role="group" aria-label="Show">
   <button type="button" data-filter="all" aria-pressed="true">All tracks</button>
   <button type="button" data-filter="open" aria-pressed="false">Still unnamed</button>
@@ -31,21 +31,19 @@
  <h1>Track IDs from <span id="from"></span></h1>
  <p class="lead" id="reviewLead"></p>
  <div id="reviewList"></div>
- <h2>For tracklist.js</h2>
- <p class="note">Check each ID, then paste these lines over the matching slots in <code>dist/tracklist.js</code>. Only IDs added there appear on the site.</p>
- <pre id="code"></pre>
- <div class="actions"><button type="button" id="copyCode" class="primary">Copy lines</button><button type="button" id="mergeBtn">Add to my own answers</button></div>
+ <p class="note">Check each ID, then post them as track ID comments under this person’s name. They then appear in the playlist. Posting only works on the live site.</p>
+ <div class="actions"><button type="button" id="copyCode" class="primary">Post as track ID comments</button><button type="button" id="mergeBtn">Add to my own answers</button></div>
 </main>
 
 <footer class="bar" id="bar" hidden>
  <span id="count">0 tracks named</span>
- <button type="button" id="sendBtn" class="primary" disabled>Send my IDs</button>
+ <button type="button" id="sendBtn" class="primary" disabled>Post my IDs</button>
 </footer>
 
 <dialog id="sendDialog">
  <form method="dialog">
   <h2>Send your IDs</h2>
-  <p>Your answers are packed into one link. Send it to whoever shared this page with you, by message or email.</p>
+  <p>Posting isn’t available here, so your answers are packed into one link. Send it to whoever shared this page with you, by message or email.</p>
   <div class="actions">
    <button type="button" id="shareBtn" class="primary" hidden>Share…</button>
    <button type="button" id="copyBtn">Copy link</button>

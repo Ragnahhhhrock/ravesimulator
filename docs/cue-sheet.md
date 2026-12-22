@@ -9,6 +9,7 @@ Times are camera-tape time (minutes:seconds into each tape), not Perth clock tim
 | 1 | 01:10 | Two men talking over a small mixer, one bald, one in a dark shirt | Checked, high. Speaker not identified | Technician figure only |
 | 1 | 05:11 | Massage: hands working on a bare back on a white table | Checked, high | Chapter "Massage table" |
 | 1 | 05:13 | Person in a pale patterned short-sleeve shirt leaning over a seated person | Checked. Shirt looks pale here, not dark | Chapter "Temporary tattoos" |
+| 2 | 02:27 | Man in a white shirt at the decks, seen from behind in the DJ box | Checked. Identified by Mal as DJ Paul Holden | DJ figure wears a white shirt during Paul Holden's set |
 | 2 | 13:44 | Pale housing with two dark apertures on a silver-edged flight case, beam leaving to the left | Checked, high | Striped scanner housing at stage right |
 | 2 | 17:10 | Estimated start of the UltraSonic live PA | Estimate | Lineup cue |
 | 2 | 21:36 | UltraSonic dancers, blue wash, vertical light tubes on stage | Checked, high | Chapter "UltraSonic · dancers" |
@@ -20,7 +21,6 @@ Times are camera-tape time (minutes:seconds into each tape), not Perth clock tim
 
 ## Not found or not verified
 
-- The Chupa Chups throw has not been located. It plays only as a labelled reconstruction.
 - No published tracklist exists. Track starts in `dist/tracklist.js` are estimates from audio analysis.
 - The technician conversation speaker, Rob Fender's appearance and the grey-shirt dancer at tape 4 06:40 need a firsthand check.
 - The direct Vimeo recording and the YouTube camera reference could not be opened from the build environment, so the camera-to-direct-audio drift has not been measured.
@@ -35,3 +35,21 @@ Times are camera-tape time (minutes:seconds into each tape), not Perth clock tim
 | 06:40 to 07:00 | Black PA stacks and road cases by the stage | PA stacks modelled; road cases not yet |
 
 Stage banner: tape 2 05:00 and tape 4 27:45 show a fluoro mandala cloth. No lettering is readable.
+
+## Lights-on walk-through (tape 1, before doors)
+
+| Tape time | Seen | In the scene |
+| --- | --- | --- |
+| 00:16 to 00:18 | DJ box from the floor: raised box, UV-painted cloth over the front, shelf with small pale boxes, wedge monitor, blacklight tube above, red wall behind | Cloth, shelf, monitor and tube added |
+| 00:20 to 00:30 | Inside the DJ box: salmon-painted timber bench, turntable with a red spiral slipmat, amplifier set into the back panel, cream telephone, black clip lamps on the front ledge | Joinery recoloured; slipmat, amplifier, telephone and lamps added |
+| 00:42 to 00:47 | White timber balustrade with a handrail and pale ledge, a second run above and behind, right after the DJ box shot | Runs along the edge of the left section, where carpet meets parquet, from the DJ box (location from Mal); length estimated |
+| 01:36 | Left side: long dark ledge with the wall above lit in orange-red patches | Low wall with ledge and wall-wash patches |
+| 01:32, 02:04 | Rear bar with a long white lit front | Already modelled |
+
+Tape 7 06:48 to 06:58 shows the same left side with the lights on: grey carpet, then a low dark red wall about waist high with a dark ledge, then the red wall washed in bright patches under a dark bulkhead. The row of white lit panels at the back of the room in the same pan (06:40) is the backlit fridges behind the bar (Mal).
+
+UltraSonic start: Mal places the start of UltraSonic's part at 32:30 overall, tape 2 04:32, where the camera moves from the floor to the stage. The lineup, playlist and the opening screen's UltraSonic button all use that point.
+
+UltraSonic end: Mal places the end of UltraSonic's set at 1:01:56 overall, tape 3 05:56, a cut from the applauding crowd to a new shot of the stage. Greg Packer's set is taken to start there; the DJ box is first seen at tape 3 07:06.
+
+UltraSonic entrance: Mal says that at 32:40 overall (tape 2 04:42) Mallorca Lee, the other male member and the two dancers emerge onto the stage while Kev introduces them, and that nobody from the group is on stage before that. Tape 2 04:41 to 04:43 shows people filing past the banner at the rear of the stage towards the equipment. The simulator has Kev alone on the stage mic from 32:30, the group walking on from the rear corner at 32:40, and Kev leaving at 32:58. The entry side and Kev's exit time are estimates.
