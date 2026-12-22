@@ -798,13 +798,13 @@ add(15.88,13.96,'seated',{ang:Math.PI/2,shirt:0xe9ac86,pants:0x506890,y:0,sit:1,
 add(14.67,13.96,'seated',{ang:-Math.PI/2,shirt:0x141419,pants:0x292733,y:0,sit:1,artist:true,skin:0xe2ac87,hair:0xe2ac87,scale:1,style:4});
 add(9.82,-13.37,'staff',{ang:Math.PI,shirt:0x16171d,pants:0x242430,y:0,scale:1,engineer:true});
 function cast(tape,sec,t){
- afterPA=!closing&&(vimeo?t>=packerIn:tape===2&&sec>=425||tape>2);
- crewCount=afterPA?clamp(5+Math.floor((vimeo?t-packerIn:tape===2?sec-425:600)/32),5,tape>=5?7:11):0;
+ afterPA=!closing&&(vimeo?t>=packerIn:tape===2&&sec>=sets[6].sec||tape>2);
+ crewCount=afterPA?clamp(5+Math.floor((vimeo?t-packerIn:tape===2?sec-sets[6].sec:600)/32),5,tape>=5?7:11):0;
  prep=!livePA&&!closing&&(tape<2||tape===2&&sec<780);
  malOn=!closing&&!livePA&&tape>=1;malFigure??=people.find(p=>p.mal);if(malFigure)malFigure.x=Math.floor(t/300)%2?-5.5:5.5;
  waiting=tape===0?Math.round(17*clamp(1-(sec-225)/900,0,1)):0;
  // Clothing and positions follow the tape cuts. The intervening changes are estimated.
- let slots=[[[690,2],[1020,1],[1450,0],[1642,4]],[[0,2],[380,1],[706,0]],[[425,0],[696,3],[812,2],[931,0],[1221,1],[1530,2]],[[0,2],[169,3],[355,1],[596,2],[943,1],[1370,2]],[[0,2],[169,3],[237,1],[330,2],[477,1]],[[0,1],[132,2],[505,0],[889,2],[1122,3],[1465,0]],[[0,2]]][tape]||[];
+ let slots=[[[690,2],[1020,1],[1450,0],[1642,4]],[[0,2],[380,1],[706,0]],[[356,0],[696,3],[812,2],[931,0],[1221,1],[1530,2]],[[0,2],[169,3],[355,1],[596,2],[943,1],[1370,2]],[[0,2],[169,3],[237,1],[330,2],[477,1]],[[0,1],[132,2],[505,0],[889,2],[1122,3],[1465,0]],[[0,2]]][tape]||[];
  let k=slots.findLastIndex(a=>sec>=a[0]);host=closing||livePA||k<0||vimeo&&t>=paOut&&t<packerIn?-1:slots[k][1];
  prior=host<0||k<=0?-1:slots[k-1][1];change=prior<0?1:clamp((sec-slots[k][0])/4,0,1);
  // DJ Kev also MCed, but he cannot be on stage while he is playing: during his own set he is in
@@ -1045,7 +1045,7 @@ $('scrub').oninput=()=>{seeking=true;$('currentTime').textContent=format(+$('scr
 $('scrub').onchange=()=>{let at=Number($('scrub').value);seeking=false;if(extended)jumpExtended(at,resumeSeek||vRun||!video.paused);else if(vimeo)vSend('setCurrentTime',at);else if(mode==='full'){if(at>=starts[current]&&at<starts[current]+clips[current].fullDuration){nightOver=false;video.currentTime=at-starts[current]}else jumpTime(at,resumeSeek||!video.paused)}else video.currentTime=at;resumeSeek=false};
 window.addEventListener('pointerup',()=>seeking=false);
 $('vol').oninput=()=>{if(vimeo)vSend('setVolume',muted?0:Number($('vol').value));if(gain)gain.gain.value=muted?0:Number($('vol').value);else video.volume=muted?0:Number($('vol').value)};
-$('soundBtn').onclick=()=>{muted=!muted;if(vimeo)vSend('setVolume',muted?0:Number($('vol').value));if(gain)gain.gain.value=muted?0:Number($('vol').value);else video.muted=muted;$('soundBtn').innerHTML=muted?'♪ <span>Muted</span>':'♪ <span>Sound on</span>';toast(muted?'Sound muted':'Sound restored')};
+$('soundBtn').onclick=()=>{muted=!muted;if(vimeo)vSend('setVolume',muted?0:Number($('vol').value));if(gain)gain.gain.value=muted?0:Number($('vol').value);else video.muted=muted;const b=$('soundBtn');b.textContent=muted?'Muted':'Mute';b.title=muted?'Turn sound back on':'Mute sound';b.setAttribute('aria-pressed',String(muted));toast(muted?'Sound muted':'Sound restored')};
 $('archiveBtn').onclick=()=>{$('archivePanel').hidden=!$('archivePanel').hidden;};$('closeArchive').onclick=()=>{$('archivePanel').hidden=true};
 ;
 ;
@@ -1065,26 +1065,6 @@ $('zoomIn').onclick=()=>setZoom(zoom*1.25);$('zoomOut').onclick=()=>setZoom(zoom
 window.addEventListener('keydown',e=>{if(document.activeElement.tagName==='INPUT'||e.ctrlKey||e.metaKey)return;if(e.code==='Equal'||e.code==='NumpadAdd')setZoom(zoom*1.25);else if(e.code==='Minus'||e.code==='NumpadSubtract')setZoom(zoom/1.25);else if(e.code==='Digit0')setZoom(1)});
 can.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;can.setPointerCapture(e.pointerId);if(!entered){entered=true;$('intro').hidden=true;audioSetup();if(!vimeo)video.play().catch(()=>{})}});can.addEventListener('pointermove',e=>{if(!drag)return;if(touches.size>1)return;if(entered&&Math.abs(e.clientX-lastX)+Math.abs(e.clientY-lastY)>2)setRoam(false);yaw-=(e.clientX-lastX)*.0045/zoom;pitch-= (e.clientY-lastY)*.0045/zoom;pitch=clamp(pitch,-1.25,1.25);lastX=e.clientX;lastY=e.clientY});can.addEventListener('pointerup',()=>drag=false);can.addEventListener('pointercancel',()=>drag=false);
 for(const b of document.querySelectorAll('[data-key]')){b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(b.dataset.key);setRoam(false);if(!entered){entered=true;$('intro').hidden=true;audioSetup();if(!vimeo)video.play().catch(()=>{})}});b.addEventListener('pointerup',()=>keys.delete(b.dataset.key));b.addEventListener('pointercancel',()=>keys.delete(b.dataset.key))}
-const map=$('minimap'),mg=map.getContext('2d'),mx=x=>82+x*5.54,mz=z=>49+z*2.85;
-function drawMap(){
- mg.clearRect(0,0,180,145);
- const rect=(x,z,w,h,c)=>{mg.fillStyle=c;mg.fillRect(mx(x),mz(z),w*5.54,h*2.85)};
- function label(x,z,s,c='#efe4ff'){mg.fillStyle=c;mg.font='bold 8px Arial';mg.textAlign='center';mg.fillText(s,mx(x),mz(z)+3)}
- rect(-12,-16,24,32,'#3e324d');rect(-8.35,-16,16.75,6,'#7251a3');label(0,-13,'STAGE');
- rect(-13.65,-16,5.25,4,'#c6ae98');label(-11,-14,'RM','#2e1e1c');rect(-13.65,-12,1.9,5.6,'#a45c60');
- rect(-11.5,-12,3.6,3.2,'#cdf64d');label(-9.65,-10.37,'DJ','#272230');
- rect(-9.06,8.95,18.12,.8,'#df9871');rect(12,8.5,5.4,6.8,'#9a6354');label(14.6,11.85,'M');
- rect(-7.8,12.6,18.75,3.4,'#a2d7bd');label(1.5,14.19,'BAR','#1f312a');rect(-12,16,8,6,'#8e4246');rect(-12,22,8,9,'#453441');label(-7.9,19,'TICKETS');label(-7.9,27,'ENTRY');
- mg.fillStyle='#d0b5ff63';for(let i=0;i<attendance;i++){const p=allGuests[i];mg.fillRect(mx(p.x),mz(p.z),1.35,1.1)}
- let x=mx(cam.position.x),z=mz(cam.position.z);mg.fillStyle='#cdf64d';mg.beginPath();mg.arc(x,z,3.5,0,TAU);mg.fill();mg.strokeStyle='#cdf64d';mg.beginPath();mg.moveTo(x,z);mg.lineTo(x-Math.sin(yaw)*10,z-Math.cos(yaw)*10);mg.stroke()
-}
-map.addEventListener('click',e=>{
- let r=map.getBoundingClientRect(),x=((e.clientX-r.left)/r.width*180-82)/5.54,z=((e.clientY-r.top)/r.height*145-49)/2.85;
- let key=x>12&&z>8?'massage':Math.abs(z-9.26)<.85?'wall':z>22?'street':z>15.92?'tickets':z>12?'bar':z< -11.95&&x< -8.2?'room':z< -9&&x< -7.5?'booth':z< -9?'side':'floor';
- chooseView(key);
- if(key==='floor'){cam.position.x=clamp(x,-11,11);cam.position.z=clamp(z,-8.7,12);yaw=Math.atan2(cam.position.x,cam.position.z+12.8)}
- if(!entered){entered=true;$('intro').hidden=true;audioSetup();if(!vimeo)video.play().catch(()=>{})}
-});
 function walkable(x,z){
  if(x>11.35){
   if(x<12.42)return z>8.98&&z<14.73;
@@ -1118,7 +1098,7 @@ function move(dx,dz){
 }
 
 const chapters=[
- [0,0,'Intro · venue setup','street'],[0,64,'Stage equipment','tech'],[0,145,'Ticket office','tickets'],[0,237,'Rear bar','bar'],[0,311,'Massage table','massage'],[0,313,'Temporary tattoos','tattoo'],[0,324,'Behind the bar','bar'],[0,370,'Early dancefloor','floor'],[0,880,'Floor fills'],[1,0,'Main room','floor'],[1,378,'Chupa Chups throw · likely','audience'],[1,435,'Projection & scans'],[1,1030,'Live PA · estimated start'],[1,1296,'UltraSonic · dancers'],[1,1420,'From the brick wall','wall'],[1,1530,'From the stage','audience'],[1,1655,'Green wash'],[2,25,'Live PA · crowd'],[2,425,'Greg Packer · estimated','after'],[2,488,'MC Preecha','after'],[2,1640,'Daz Willott · estimated','after'],[3,0,'Late night','floor'],[3,400,'On stage · grey shirt','after'],[3,1194,'Scanner fans','rig'],[4,130,'Greg Packer · old school','after'],[5,0,'Final sets'],[6,0,'Last tracks']
+ [0,0,'Intro · venue setup','street'],[0,64,'Stage equipment','tech'],[0,145,'Ticket office','tickets'],[0,237,'Rear bar','bar'],[0,311,'Massage table','massage'],[0,313,'Temporary tattoos','tattoo'],[0,324,'Behind the bar','bar'],[0,370,'Early dancefloor','floor'],[0,880,'Floor fills'],[1,0,'Main room','floor'],[1,378,'Chupa Chups throw · likely','audience'],[1,435,'Projection & scans'],[1,1030,'Live PA · estimated start'],[1,1296,'UltraSonic · dancers'],[1,1420,'From the brick wall','wall'],[1,1530,'From the stage','audience'],[1,1655,'Green wash'],[2,25,'Live PA · crowd'],[2,356,'Greg Packer · estimated','after'],[2,488,'MC Preecha','after'],[2,1640,'Daz Willott · estimated','after'],[3,0,'Late night','floor'],[3,400,'On stage · grey shirt','after'],[3,1194,'Scanner fans','rig'],[4,130,'Greg Packer · old school','after'],[5,0,'Final sets'],[6,0,'Last tracks']
 ];
 let cues=[],total=0,starts=[],manualHouse=false,autoHouse=false,nightOver=false,selectedChapter=-1,sourceSec=0;
 let extended=false,vSeek=null,autoDirect=false,autoPlayV=false;
@@ -1267,7 +1247,7 @@ function updateStory(t){
  const mapped=directScene(t);
  i=mapped<starts[2]?1:2;sec=mapped-starts[i];
  }
- livePA=vimeo?t>=paIn&&t<paOut:(i===1&&sec>=300)||(i===2&&sec<425);
+ livePA=vimeo?t>=paIn&&t<paOut:(i===1&&sec>=sets[5].sec)||(i===2&&sec<sets[6].sec);
  if(entered&&clips.length){
   // Use the same tape and seconds as the scene, including the estimated Vimeo mapping.
   const rate=vimeo?Math.round(clamp((directScene(t+.1)-directScene(t))*10,.25,2)*1000)/1000:video.playbackRate;
@@ -1303,14 +1283,15 @@ function setTimeline(){
 }
 // Roaming camera: on by default, it moves to the next viewpoint inside the ballroom every
 // 15 seconds until the visitor picks a view, looks around or walks.
-const roamViews=['floor','front','audience','wall','side','booth','high','back','rig'];
+const roamViews=['floor','front','audience','booth','high','back','rig'];
 let roam=true,roamAt=performance.now(),roamIndex=0;
 function setRoam(on,quiet){if(roam===on)return;roam=on;roamAt=performance.now();const b=$('roamBtn');b.setAttribute('aria-pressed',String(on));b.textContent='Roam camera · '+(on?'on':'off');if(!on&&!quiet)toast('Roaming camera off · select Roam camera to resume')}
 $('roamBtn').onclick=()=>setRoam(!roam,true);
 setInterval(()=>{if(!roam||!entered||document.hidden||!$('archivePanel').hidden||performance.now()-roamAt<15000)return;roamAt=performance.now();roamIndex=(roamViews.indexOf(activeView)+1||roamIndex+1)%roamViews.length;chooseView(roamViews[roamIndex])},500);
 const viewNames={massage:'Massage table',tattoo:'Temporary tattoos',tech:'Stage equipment',rail:'Bar railing',room:'Dressing room',after:'After the PA',rig:'Scanners',synth:'Keyboard',duo:'Dancers',bar:'Rear bar',tickets:'Ticket office'};
 function chooseView(k){roamAt=performance.now();setView(k);$('zone').textContent=(document.querySelector('[data-view="'+k+'"]')?.textContent??viewNames[k]??k).toUpperCase()}
-function jumpDuo(){if(!clips.length)return;chooseView('duo');jumpTime(starts[1]+1296);$('archivePanel').hidden=true}
+// The opening screen's UltraSonic button starts at the beginning of their part, 32:30 (Mal).
+function jumpDuo(){if(!clips.length)return;chooseView('floor');jumpTime(starts[sets[5].tape]+sets[5].sec);$('archivePanel').hidden=true}
 function previewMoment(key,i,t){
  if(!clips.length)return;entered=true;$('intro').hidden=true;$('archivePanel').hidden=true;chooseView(key);jumpTime(starts[i]+t)
 }
@@ -1366,7 +1347,7 @@ const clock=new THREE.Clock();let time=0,lastMap=0,lastProjection=-1,animT=0;con
  for(let k=0;k<movingLights.length;k++){let ss=spots[k*4],l=movingLights[k];l.color.copy(ss.lens.material.color);l.target.position.copy(ss.origin).addScaledVector(down.clone().applyQuaternion(ss.group.quaternion),16);l.intensity=house?0:19+pulse*22;}
  projectionMat.color.set(house?0x8b8a9c:0xe2c8ff);downMat.color.set(house?0xfff1d8:0x2c2a30);for(const o of houseOnly)o.visible=house;if(Math.floor(t*12)!==lastProjection){project(safe?t*.15:t);lastProjection=Math.floor(t*12)}uvMat.color.set(house?0x68528b:0x7c39ff);
  rig(t,pulse);fillFloor(t);throwLollies(t);animatePeople(t,energy);dustPts.rotation.y=Math.sin(t*.03)*.02;dustPts.visible=!house;
- if(time-lastMap>.055){drawMap();positionClock();lastMap=time}renderer.render(scene,cam);labels.draw();
+ if(time-lastMap>.055){positionClock();lastMap=time}renderer.render(scene,cam);labels.draw();
 }
 window.addEventListener('resize',()=>{renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
 // Test hook for automated playtests.
