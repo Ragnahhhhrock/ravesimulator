@@ -94,7 +94,7 @@ const how=e=>'Start: '+sure[e.start]+'. End: '+(e.stop==='tape'?'end of the came
 function nameTrack(e){
  opts.jump?.(e.tape,e.sec+(e.mix||0)+1);
  held={tape:e.tape,sec:e.sec+(e.mix||0)+1};stamp();
- $('commentIsId').checked=true;const t=$('commentText');t.placeholder='Name this track: Artist – Title';t.focus();
+ $('commentIsId').checked=true;const t=$('commentText');t.dataset.prompt??=t.placeholder;t.placeholder='Name this track: Artist – Title';t.focus();
  if(innerWidth<=800)$('closePlaylist').click();
 }
 // Tracks grouped under each DJ's set, as collapsible lists. The set heading jumps to
@@ -181,7 +181,7 @@ function render(){
 let held=null;
 function stamp(){const at=held||{tape,sec};$('commentAt').textContent=starts.length?format(starts[at.tape]+at.sec):where(at)}
 function hold(){if(!held)held={tape,sec};stamp()}
-function release(){held=null;$('commentText').placeholder='Add a track ID or comment at this moment…';stamp()}
+function release(){held=null;const t=$('commentText');if(t.dataset.prompt){t.placeholder=t.dataset.prompt;delete t.dataset.prompt}stamp()}
 
 export function initComments(options){
  opts=options;
