@@ -1,0 +1,118 @@
+/* The phone interface: one portrait layout for windows up to 800px wide. Loaded last, so
+   it replaces the narrow-window rules in the other stylesheets. The scene fills the
+   screen, the player sits at the bottom, and Lineup, Playlist and View open as sheets.
+   mobile.js sets --player-h, --keyboard, body[data-sheet] and body.commenting. */
+#mobileBar,#sheetClose,#rotatePrompt{display:none}
+@media(max-width:800px){
+ html,body{overscroll-behavior:none}
+ button,a,input,summary{touch-action:manipulation}
+ #experience{--edge:12px;--top:calc(env(safe-area-inset-top) + 72px);--above:calc(var(--player-h,230px) + 10px)}
+
+ /* Drag looks around and pinch zooms, so the arrows and zoom buttons are not needed. */
+ #touchControls,.scene-tag,.controls-hint,.zoom-tools,#playlistBtn,#fullBtn,.now-track{display:none}
+ .hud-top{padding:calc(env(safe-area-inset-top) + 14px) var(--edge) 0;align-items:flex-start}
+ .event-mark{font-size:30px}
+ .event-info{margin-top:6px;letter-spacing:.02em;white-space:nowrap;font-size:min(9px,2.6vw)}
+ .hud-top nav #archiveBtn{min-height:40px;padding:8px 12px;font-size:13px}
+ .hud-top nav #archiveBtn span{display:inline}
+
+ /* Opening screen on its own, with nothing behind it to press. */
+ body:has(#intro:not([hidden])) :is(.transport,.view-tools,.hud-top nav){display:none}
+ .intro{top:54%;padding:24px;max-height:calc(100dvh - 110px)}
+
+ /* Original footage, and the Vimeo player during the extended replay. */
+ #monitor,#cameraShow{top:var(--top);left:var(--edge)}
+ #monitor{width:min(40vw,220px)}
+ #camBar{height:36px}
+ #camBar button{width:36px;height:34px}
+ #monitor.large,#experience:has(#vHost.floating) #monitor.large{left:var(--edge);top:var(--top);min-width:min(40vw,220px);width:min(calc(100vw - 24px),calc((100dvh - var(--player-h,230px) - var(--spare,150px))*1.33))}
+ #experience:has(#vHost.floating){--spare:270px}
+ #experience #vHost.floating{left:auto;right:var(--edge);top:auto;bottom:var(--above);width:min(44vw,240px)}
+
+ /* Player: what is playing, the timeline, three buttons, then the comment line. */
+ .transport{left:0;right:0;bottom:var(--keyboard,0px);border-width:1px 0 0;border-radius:16px 16px 0 0;padding:12px 16px calc(env(safe-area-inset-bottom) + 12px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;z-index:5}
+ .track-info{padding:0;border:0;background:none;text-align:left}
+ .artwork,#clipCount,#trackRef,.player-note,#prevBtn,#nextBtn{display:none}
+ .track-text{width:100%}
+ .track-text strong{font-size:18px;margin:2px 0}
+ #trackNow{font-size:13px;margin:0}
+ .track-info,.volume{grid-row:1}
+ .volume{position:static;max-width:none}
+ .volume .mute{min-height:40px;padding:8px 14px;font-size:12px;background:#ffffff10}
+ .player,#mobileBar{grid-column:1/-1;min-width:0}
+ .player-controls{flex-wrap:wrap;justify-content:space-between;gap:2px 8px}
+ .player-controls #currentTime{order:-1}
+ .player-controls .scrub-wrap{order:-2;flex:1 0 100%;height:34px}
+ #scrub{height:34px}
+ .player-controls .skip30{min-width:52px;min-height:44px;font-size:14px}
+ .player-controls .play{width:48px;height:48px;font-size:18px}
+ .player-controls #currentTime,.player-controls #duration{min-width:52px}
+ #duration{text-align:right}
+
+ /* One line until it is tapped; then the name, the Track ID tick and Post appear. */
+ .comment-bar{gap:8px;margin-top:8px}
+ .comment-bar input:not([type=checkbox]){font-size:16px;min-height:44px}
+ .comment-at{font-size:13px}
+ #commentText{flex:1 1 150px}
+ #commentName,.comment-kind,#commentSend{display:none}
+ .commenting #commentText{order:1;flex-basis:100%}
+ .commenting .comment-at{order:0;flex:1}
+ .commenting .comment-kind{display:flex;order:0;font-size:14px;min-height:32px}
+ .commenting #commentName{display:block;order:2;flex:1 1 120px}
+ .commenting #commentSend{display:block;order:3;min-height:44px;padding:6px 26px;font-size:15px}
+ .commenting #commentError{order:4}
+ .commenting :is(#mobileBar,.player-controls,.volume){display:none}
+
+ #mobileBar{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
+ #mobileBar button{min-height:46px;font-size:15px;font-weight:700;border-radius:9px}
+ #mobileBar .main{background:var(--lime);border-color:var(--lime);color:#121905}
+
+ /* Sheets. They cover the player, so the whole lineup fits without scrolling. */
+ .view-tools,.playlist-panel{left:0;right:0;top:auto;bottom:0;width:auto;margin:0;padding:14px 16px calc(env(safe-area-inset-bottom) + 14px);border:1px solid #ffffff2b;border-width:1px 0 0;border-radius:16px 16px 0 0;background:#14111df5;box-shadow:0 -10px 50px #000a;z-index:8}
+ .view-tools{display:none;max-height:calc(100dvh - 20px);overflow:auto}
+ .playlist-panel{max-height:75dvh;overscroll-behavior:contain}
+ [data-sheet] .view-tools{display:block}
+ .view-tools .tool-label{font-size:13px;min-height:40px;display:flex;align-items:center;padding:0 48px 0 0}
+ .view-tools .tool-label span{display:inline;margin-left:8px}
+ #sheetClose{display:block;position:absolute;top:12px;right:14px}
+ #sheetClose,#closePlaylist,#closeArchive{width:44px;height:44px;padding:0}
+ [data-sheet=lineup] #viewsBox,[data-sheet=view] .view-tools>.tool-label,[data-sheet=view] #lineupMini{display:none}
+ .view-tools:has(#viewsBox[open]) #lineupMini{display:grid}
+ [data-sheet=view] .view-tools:has(#viewsBox[open]) #lineupMini{display:none}
+ #lineupMini{gap:4px;margin-top:6px}
+ #lineupMini button{grid-template-columns:62px minmax(0,1fr);gap:0 8px;padding:4px 12px;min-height:44px;font-size:15px}
+ #lineupMini time{display:block;font-size:13px;grid-row:1/3}
+ #lineupMini button:after{content:attr(title);grid-column:2;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #viewsBox{margin:0}
+ #viewsBox summary{pointer-events:none}
+ #viewsBox summary:after{content:none!important}
+ .view-grid{grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+ .view-tools .view-grid .view{min-height:46px;padding:8px 12px;font-size:14px;margin:0}
+ .view-tools .view-grid #strobeBtn{grid-column:auto;order:1;margin:0;white-space:normal;line-height:1.15}
+ .view-grid [data-view=high]{display:none}
+ .set-jump{min-height:36px;padding:5px 12px}
+
+ .comment-feed{left:var(--edge);right:var(--edge);top:auto;bottom:var(--above)}
+ #experience:has(#vHost.floating) .comment-feed{bottom:calc(var(--above) + min(24.75vw,135px) + 10px)}
+ :is([data-sheet],.commenting,:has(#playlistPanel:not([hidden])),:has(#archivePanel:not([hidden]))) #toast{display:none}
+ #toast{bottom:calc(var(--above) + 90px);width:max-content;max-width:calc(100vw - 32px);font-size:13px}
+
+ /* Archive: the lineup has its own sheet, and the tape-by-tape tools stay on larger screens. */
+ .drawer{padding-top:calc(env(safe-area-inset-top) + 14px);padding-bottom:calc(env(safe-area-inset-bottom) + 24px);overscroll-behavior:contain}
+ #runningOrder,#tracklistSection,#commentSection~:is(h3,#chapters,#recording,#archiveCaption,#clipList),.drawer-section:has(#vMount){display:none}
+}
+@media(max-width:800px) and (max-height:600px){
+ #lineupMini button{min-height:38px}
+ #lineupMini button:after{content:none}
+ #lineupMini time{grid-row:auto}
+ .intro{padding:16px 20px}.intro h1{font-size:32px;margin:10px 0}.intro p{margin:8px 0}.intro .primary{margin:10px 0}
+ .intro .launch-links{flex-wrap:nowrap;gap:8px;margin-top:8px;padding-top:10px}
+ .intro .launch-links a{width:auto;flex:1;font-size:11px;white-space:normal;padding:4px 8px}
+}
+/* Phones held sideways. The minimum width keeps an open keyboard from triggering this. */
+@media(orientation:landscape) and (min-width:480px) and (max-height:500px) and (pointer:coarse){
+ #rotatePrompt{display:grid;place-content:center;justify-items:center;gap:8px;position:absolute;inset:0;z-index:30;background:#100e18;text-align:center;padding:20px}
+ #rotatePrompt svg{width:52px;height:52px;fill:none;stroke:var(--lime);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ #rotatePrompt strong{font-size:20px}
+ #rotatePrompt span{font-size:14px;color:var(--muted)}
+}

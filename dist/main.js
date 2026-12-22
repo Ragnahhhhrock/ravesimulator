@@ -1,6 +1,7 @@
 import {performerLabels} from './labels.js';
 import {sets,currentSet,cueTime,paIn,paOut,packerIn} from './lineup.js';
-import {tracks,trackCount,trackName,currentTrack} from './tracklist.js';
+import {tracks,trackCount,trackName,currentTrack,remembered} from './tracklist.js';
+import {initComments,commentsTick,playlistAt} from './comments.js';
 import {cameraMonitor} from './camera.js';
 import * as THREE from './vendor/three.module.js';
 const launchLinks=document.querySelector('.launch-links');
@@ -15,9 +16,11 @@ if(gl){try{renderer=new THREE.WebGLRenderer({canvas:probe,context:gl,antialias:t
 if(software){const c=document.createElement('canvas');const g=c.getContext('2d');renderer={domElement:c,capabilities:{getMaxAnisotropy:()=>1},pixelRatio:1,setPixelRatio(v){this.pixelRatio=Math.min(v,1)},setSize(w,h){c.width=w;c.height=h},render(){drawSoftware(g,c.width,c.height)}};document.body.classList.add('software');}
 
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;$('venue').appendChild(renderer.domElement);
-const cam=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.07,68);cam.rotation.order='YXZ';let yaw=0,pitch=.045,free=false,house=false,safe=false;
-const poses={floor:[0,1.89,4,0,.062],front:[0,1.82,-8.35,0,.09],side:[-6.05,2.52,-10.32,-1.34,-.13],booth:[-9.54,3.51,-7.94,0,-.56],duo:[0,2.45,-6.84,0,-.138],back:[0,1.82,11.85,0,.045],bar:[1.55,1.79,9.96,Math.PI,-.025],wall:[0,2.493,9.26,0,-.014],audience:[.45,2.65,-10.088,Math.PI,-.104],tattoo:[15.29,1.41,12.54,Math.PI,-.235],tech:[9.5,2.47,-10.51,.12,-.49],massage:[13.79,1.62,12.95,-.47,-.22],rail:[1.76,1.7,12.63,.205,-.249],street:[-9.48,1.75,30.85,0,.027],tickets:[-8.61,1.69,25.65,-.27,.025],room:[-12.8,1.72,-12.51,-.69,-.19],after:[1.54,2.31,-7.02,.09,-.115],rig:[.14,2.34,-5.66,-.88,.105],synth:[-3.64,3.41,-14.81,Math.PI,-.66],high:[-5,3.9,7.5,-.26,-.16]};
-let activeView='floor';function setView(key){const p=poses[key];if(!p)return;activeView=key;free=['tech','high','booth','side','synth','audience'].includes(key);document.body.classList.toggle('free',free);cam.position.set(...p.slice(0,3));yaw=p[3];pitch=p[4];document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===key));}
+const cam=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.07,68);cam.rotation.order='YXZ';let yaw=0,pitch=.045,free=false,house=false,safe=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const poses={floor:[0,1.89,4,0,.062],front:[0,1.82,-8.35,0,.09],side:[-6.05,2.52,-10.32,-1.34,-.13],booth:[-9.54,3.51,-7.94,0,-.56],duo:[0,2.45,-6.84,0,-.138],back:[0,3.35,10.9,0,-.19],bar:[1.55,1.79,9.96,Math.PI,-.025],wall:[0,2.39,9.26,0,-.014],audience:[.45,2.65,-10.088,Math.PI,-.104],tattoo:[15.29,1.41,12.54,Math.PI,-.235],tech:[9.5,2.47,-10.51,.12,-.49],massage:[13.79,1.62,12.95,-.47,-.22],rail:[1.76,1.7,12.63,.205,-.249],street:[-9.48,1.75,30.85,0,.027],tickets:[-8.61,1.69,25.65,-.27,.025],room:[-12.8,1.72,-12.51,-.69,-.19],after:[1.54,2.31,-7.02,.09,-.115],rig:[.14,2.34,-5.66,-.88,.105],synth:[-3.64,3.41,-14.81,Math.PI,-.66],high:[-5,3.9,7.5,-.26,-.16]};
+// Camcorder-style zoom: 1x is the normal 72 degree view.
+let zoom=1;function setZoom(z){zoom=clamp(z,.6,5);cam.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(Math.PI/5)/zoom));cam.updateProjectionMatrix();const l=document.getElementById('zoomLevel');if(l)l.textContent=(zoom<9.95?zoom.toFixed(1):zoom.toFixed(0))+'×'}
+let activeView='floor';function setView(key){const p=poses[key];if(!p)return;if(zoom!==1)setZoom(1);activeView=key;free=['tech','high','booth','side','synth','audience','back'].includes(key);document.body.classList.toggle('free',free);cam.position.set(...p.slice(0,3));yaw=p[3];pitch=p[4];document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===key));}
 setView('floor');
 const ambient=new THREE.HemisphereLight(0xc3b5ff,0x9c4424,.7);scene.add(ambient);
 const fill=new THREE.DirectionalLight(0x8876cd,1.15);fill.position.set(0,5,8);scene.add(fill);
@@ -37,8 +40,14 @@ const wallTex=canvasTexture(paint(128,128,(g,w,h)=>{g.fillStyle='#7a3e3e';g.fill
 const floorMat=mat(0xffffff,.63,.04,{map:wood}), carpetMat=mat(0xffffff,.96,0,{map:carpet}), wallMat=mat(0xa77a74,.85,0,{map:wallTex}), darkWall=mat(0x34262f), ceilingMat=mat(0x34303b), beamMat=mat(0x292630,.8), stageMat=mat(0x21202b,.74), steel=mat(0x4e5056,.4,.62), black=mat(0x171820,.8);
 box(floorMat,0,-.12,0,23.8,.2,32);
 box(carpetMat,-10.5,0,.1,3.2,.03,32);box(carpetMat,10.5,0,.1,3.2,.03,32);box(carpetMat,0,.01,12.61,23.65,.035,6.76);
-slab(12,2.7,-3.1,.35,5.4,26.12,wallMat);slab(12,2.7,14.52,.35,5.4,3.21,wallMat);slab(12,4.13,11.455,.35,2.54,2.95,wallMat);box(darkWall,0,2.7,-16,24,5.4,.35);box(ceilingMat,0,5.42,0,24.3,.28,32.3);
-for(const x of [-11.75,11.75]){box(darkWall,x,.7,x<0?4.7:-2.96,.12,1.4,x<0?22.3:25.68);box(mat(0x776150,.67),x,1.45,x<0?4.7:-2.96,.15,.07,x<0?22.3:25.68);box(darkWall,x,4.8,0,.27,.65,31.6);for(let z=(x<0?-6:-12);z<12;z+=6){box(darkWall,x,2.75,z,.34,5.4,.48);box(steel,x,3.3,z+.65,.12,.24,.35)}}
+slab(12,2.7,-3.845,.35,5.4,24.63,wallMat);slab(12,2.7,15.66,.35,5.4,.9,wallMat);slab(12,4.3,11.845,.35,2.2,6.75,wallMat);box(darkWall,0,2.7,-16,24,5.4,.35);box(ceilingMat,0,5.42,0,24.3,.28,32.3);
+// Side walls as the lights-on footage shows them (tape 7 06:48 to 06:58, tape 1 01:36): a low dark red wall
+// about waist high with a deep dark ledge, grey carpet in front of it, and the red wall above washed by
+// downlights in bright patches under a dark bulkhead.
+const lowWall=mat(0x5e222c,.9),ledgeMat=mat(0x2a1a20,.6),washTex=canvasTexture(paint(64,128,(g,w,h)=>{let a=g.createLinearGradient(0,0,0,h);a.addColorStop(0,'rgba(255,120,120,.95)');a.addColorStop(.45,'rgba(255,90,96,.45)');a.addColorStop(1,'rgba(255,80,90,0)');g.fillStyle=a;g.fillRect(0,0,w,h);let e=g.createLinearGradient(0,0,w,0);e.addColorStop(0,'rgba(0,0,0,1)');e.addColorStop(.18,'rgba(0,0,0,0)');e.addColorStop(.82,'rgba(0,0,0,0)');e.addColorStop(1,'rgba(0,0,0,1)');g.globalCompositeOperation='destination-out';g.fillStyle=e;g.fillRect(0,0,w,h)})),washMat=new THREE.MeshBasicMaterial({map:washTex,transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});
+for(const x of [-11.75,11.75]){const zc=x<0?4.7:-2.96,len=x<0?22.3:25.68,side=Math.sign(x);box(lowWall,x-side*.1,.5,zc,.32,1,len);box(ledgeMat,x-side*.13,1.03,zc,.42,.06,len);
+ for(let z=(x<0?-3:-9);z<12;z+=6){const w=mesh(new THREE.PlaneGeometry(2.6,2.9),washMat,x-side*.1,3.02,z);w.rotation.y=-side*Math.PI/2}
+box(darkWall,x,4.8,0,.27,.65,31.6);for(let z=(x<0?-6:-12);z<12;z+=6){box(darkWall,x,2.75,z,.34,5.4,.48);box(steel,x,3.3,z+.65,.12,.24,.35)}}
 
 for(let z=-14;z<=14;z+=7){box(beamMat,0,5.13,z,23.6,.35,.68);for(let x=-9;x<=9;x+=6){box(beamMat,x,5.25,z+2.8,1.1,.13,4.9);}}
 const glowCanvas=paint(128,128,(g,w,h)=>{let a=g.createRadialGradient(64,64,0,64,64,64);a.addColorStop(0,'rgba(255,255,255,1)');a.addColorStop(.12,'rgba(255,255,255,.75)');a.addColorStop(.35,'rgba(255,255,255,.22)');a.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=a;g.fillRect(0,0,w,h)}),glowTex=canvasTexture(glowCanvas);
@@ -76,11 +85,59 @@ for(const x of [-4.3,-3]){let b=box(steel,x,1.33,-13.05,.08,.88,.08);b.rotation.
  for(let a=0;a<4;a++)for(let b=0;b<4;b++)box(pad,sx-.05-a*.052,sy+.04,sz-.17+b*.052,.043,.012,.043);
  for(let k=0;k<5;k++)box(pad,sx+.19,sy+.04,sz-.16+k*.05,.03,.012,.025);
  box(redLed,sx+.13,sy+.04,sz-.17,.03,.012,.02);box(mat(0xe9e6da),sx-.02,sy+.045,sz+.25,.3,.004,.2).rotation.y=.2}
-// Fabric backdrop with an animated psychedelic projection.
+// Fabric backdrop.
 const backdrop=paint(1024,512,(g,w,h)=>{}), projectionTex=canvasTexture(backdrop);
 const projectionMat=new THREE.MeshBasicMaterial({map:projectionTex,color:0xc7b4ff});
 box(mat(0x11101c),0,3.1,-15.67,14.5,4.3,.10);const screen=mesh(new THREE.PlaneGeometry(11.9,3.9),projectionMat,0,3.08,-15.55);
-function project(t){let g=backdrop.getContext('2d'),w=backdrop.width,h=backdrop.height;g.fillStyle='#1b123c';g.fillRect(0,0,w,h);g.save();g.translate(w/2,h/2);g.scale(1.12,.83);for(let a=0;a<24;a++){g.save();g.rotate(a*TAU/24+t*.042);let gr=g.createLinearGradient(0,0,450,0);gr.addColorStop(0,'#ded2fe');gr.addColorStop(.22,'#7956ff');gr.addColorStop(.55,'#e41dac');gr.addColorStop(1,'#1122b4');g.strokeStyle=gr;g.lineWidth=18;g.beginPath();for(let i=0;i<=72;i++){let r=5+i*6,ang=i*.05+Math.sin(i*.1+t*.65)*.36;let x=r*Math.cos(ang),y=r*Math.sin(ang);i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();g.restore()}for(let k=0;k<5;k++){g.strokeStyle=['#fc59d3','#ab64ff','#b3e9ff','#392de5','#fb90ce'][k];g.lineWidth=6;g.beginPath();g.ellipse(0,0,65+k*39,57+k*39,t*.07,0,TAU);g.stroke()}g.restore();let v=g.createRadialGradient(w/2,h/2,10,w/2,h/2,w*.64);v.addColorStop(0,'#190c2b00');v.addColorStop(1,'#100b23da');g.fillStyle=v;g.fillRect(0,0,w,h);projectionTex.needsUpdate=true}
+// Painted fluoro banner behind the stage, after tape 2 at 05:00 and tape 4 at 27:45: a dark
+// cloth with a ringed mandala of blue crackle cells and red-orange flame shapes, and pale
+// mottled lobes either side. No lettering can be read on the tapes, so none is drawn.
+let bannerDone=false;
+function project(t){
+ if(bannerDone)return;bannerDone=true;
+ let g=backdrop.getContext('2d'),w=backdrop.width,h=backdrop.height,sd=7;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ g.fillStyle='#120d2e';g.fillRect(0,0,w,h);
+ // Pale mottled lobes, left and right.
+ for(let side of [-1,1])for(let k=0;k<2;k++){
+  g.save();g.translate(w/2+side*(330+k*105),h*(.5-.06*k));g.rotate(side*(.5+k*.16));
+  g.beginPath();g.ellipse(0,0,58,190-k*40,0,0,TAU);g.fillStyle='#3a3f9c';g.fill();g.lineWidth=5;g.strokeStyle='#9fb4ff';g.stroke();g.clip();
+  for(let i=0;i<150;i++){g.fillStyle=['#e9ecff','#f7b6df','#9fc4ff','#c9a2ff','#5a63d8'][Math.floor(r()*5)];g.globalAlpha=.55+r()*.4;g.beginPath();g.ellipse((r()-.5)*120,(r()-.5)*380,5+r()*11,4+r()*8,r()*3,0,TAU);g.fill()}
+  g.restore()
+ }
+ g.save();g.translate(w/2,h*.47);g.scale(1.5,1);
+ const ring=(r0,r1,n,fill,line)=>{for(let i=0;i<n;i++){let a0=i*TAU/n,a1=(i+1)*TAU/n,j0=(r()-.5)*.05,j1=(r()-.5)*.05;g.beginPath();g.arc(0,0,r1,a0+j0,a1+j1);g.arc(0,0,r0,a1+j1,a0+j0,true);g.closePath();g.fillStyle=fill[Math.floor(r()*fill.length)];g.fill();g.lineWidth=2.4;g.strokeStyle=line;g.stroke()}};
+ const flames=(rad,len,n,dir)=>{for(let i=0;i<n;i++){let a=(i+.5)*TAU/n,wd=TAU/n*.46,tip=rad+dir*len*(.75+r()*.4);g.beginPath();g.moveTo(Math.cos(a-wd)*rad,Math.sin(a-wd)*rad);
+  g.lineTo(Math.cos(a-wd*.35)*(rad+dir*len*.45),Math.sin(a-wd*.35)*(rad+dir*len*.45));g.lineTo(Math.cos(a-wd*.2)*(rad+dir*len*.2),Math.sin(a-wd*.2)*(rad+dir*len*.2));
+  g.lineTo(Math.cos(a)*tip,Math.sin(a)*tip);g.lineTo(Math.cos(a+wd*.2)*(rad+dir*len*.2),Math.sin(a+wd*.2)*(rad+dir*len*.2));g.lineTo(Math.cos(a+wd*.35)*(rad+dir*len*.45),Math.sin(a+wd*.35)*(rad+dir*len*.45));
+  g.lineTo(Math.cos(a+wd)*rad,Math.sin(a+wd)*rad);g.closePath();g.fillStyle=i%2?'#ff5a2c':'#f2362f';g.fill();g.lineWidth=2;g.strokeStyle='#ffb07a';g.stroke()}};
+ const blues=['#20286f','#2a2f86','#1b2160','#343aa0','#272a78'];
+ ring(196,232,34,blues,'#8fb2ff');ring(160,196,28,blues,'#a9c6ff');
+ g.beginPath();g.arc(0,0,160,0,TAU);g.fillStyle='#1a1648';g.fill();flames(158,-46,16,1);
+ ring(84,112,18,blues,'#8fb2ff');flames(84,34,12,1);
+ g.beginPath();g.arc(0,0,84,0,TAU);g.fillStyle='#241a5c';g.fill();g.lineWidth=4;g.strokeStyle='#c7b4ff';g.stroke();
+ flames(20,52,11,1);g.beginPath();g.arc(0,0,22,0,TAU);g.fillStyle='#ff7a3a';g.fill();g.beginPath();g.arc(0,0,10,0,TAU);g.fillStyle='#ffd9a0';g.fill();
+ g.lineWidth=5;g.strokeStyle='#b9a2ff';g.beginPath();g.arc(0,0,234,0,TAU);g.stroke();
+ g.restore();
+ let v=g.createRadialGradient(w/2,h/2,120,w/2,h/2,w*.62);v.addColorStop(0,'#0b082000');v.addColorStop(1,'#0b0820b0');g.fillStyle=v;g.fillRect(0,0,w,h);
+ // The banner reads ENTROPY (Mal). The logo follows the Entropy III flyer: a slanted white
+ // wordmark with a dark red edge across a tall Roman three in teal and lime.
+ g.fillStyle='#0d0a2599';g.fillRect(0,0,w,h);
+ g.save();g.translate(w/2,h*.52);
+ const pillar=(x0,x1,spread)=>{const top=-150,bot=170,mid=-28;
+  g.beginPath();g.moveTo(x0,top);g.lineTo(x1,top);g.lineTo(x1+spread*.45,mid);g.lineTo(x0+spread*.45-(spread?0:0),mid);g.closePath();g.fillStyle='#3fa3b4';g.fill();
+  g.beginPath();g.moveTo(x0+spread*.45,mid);g.lineTo(x1+spread*.45,mid);g.lineTo(x1+spread,bot);g.lineTo(x0+spread,bot);g.closePath();g.fillStyle='#cfe06a';g.fill();
+  g.beginPath();g.moveTo(x0,top);g.lineTo(x1,top);g.lineTo(x1+spread,bot);g.lineTo(x0+spread,bot);g.closePath();g.lineWidth=5;g.strokeStyle='#f6e9c8';g.stroke();g.lineWidth=2;g.strokeStyle='#5a1030';g.stroke()};
+ pillar(-118,-52,-120);pillar(-34,34,0);pillar(52,118,120);
+ g.fillStyle='#cfe06a';g.strokeStyle='#f6e9c8';g.lineWidth=5;
+ for(const [y,x0,x1] of [[-168,-150,150],[176,-262,262]]){g.beginPath();g.rect(x0,y,x1-x0,20);g.fillStyle=y<0?'#3fa3b4':'#cfe06a';g.fill();g.stroke()}
+ g.transform(1,0,-.32,1,0,0);
+ g.lineWidth=3;g.strokeStyle='#f6e9c8aa';for(const y of [-62,2])for(const sx of [-1,1]){g.beginPath();g.moveTo(sx*250,y);g.lineTo(sx*395,y);g.stroke()}
+ g.font='italic 900 118px Impact,"Arial Black","Helvetica Neue",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+ g.lineWidth=26;g.strokeStyle='#f6e9c8';g.strokeText('Entropy',0,-30);g.lineWidth=18;g.strokeStyle='#5a0f2a';g.strokeText('Entropy',0,-30);
+ g.fillStyle='#ffffff';g.fillText('Entropy',0,-30);
+ g.restore();
+ projectionTex.needsUpdate=true
+}
 project(0);
 const uvMat=new THREE.MeshBasicMaterial({color:0x7f37ff});box(uvMat,0,.98,-10.025,10.5,.045,.035);for(let x=-4;x<5;x+=2){box(uvMat,x,1.05,-10.03,1.3,.048,.035);glow(x,.98,-9.99,0x7737ff,.62,.6)}
 // Overhead truss and par cans rather than a modern LED rig.
@@ -105,17 +162,17 @@ const hazeBanks=[];if(!software)for(let i=0;i<26;i++){let s=glow(range(-10,10),r
 // Individually posed low-poly human anatomy rendered using instanced geometry.
 // Audience-left booth. Dimensions are approximate, two decks, recessed operator well.
 const boothX=-9.54,boxZ=-10.15,vinyl=[],deckLamps=[],boothDiscs=[],litFace=c=>new THREE.MeshBasicMaterial({color:c,toneMapped:false});
-const walnut=mat(0x502936),lip=mat(0x72534b),silver=mat(0xa3a4b1,.31,.57),jade=litFace(0x83ff9b),neon=litFace(0x9670ff);
+const walnut=mat(0x502936),lip=mat(0xc27a62),terracotta=mat(0xb0604b,.8),silver=mat(0xa3a4b1,.31,.57),jade=litFace(0x83ff9b),neon=litFace(0x9670ff);
 function booth(x,y,z,w,h,d,m=black){return box(m,boothX+x,y,boxZ+z,w,h,d)}
 function disc(x,y,z,r,h,m){let d=cylinder(m,boothX+x,y,boxZ+z,r,h,r);boothDiscs.push(d);return d}
 booth(0,.43,-.6,3.65,.86,2.83,stageMat);
-booth(0,1.39,.71,3.66,1.14,.18,walnut);
-booth(0,1.81,.27,3.54,.12,1.02,steel);
+booth(0,1.39,.71,3.66,1.14,.18,terracotta);
+booth(0,1.81,.27,3.54,.12,1.02,terracotta);
 booth(0,1.99,.7,3.7,.09,.22,lip);
 booth(0,1.91,.813,3.45,.036,.035,jade);
 booth(0,.97,.81,3.45,.03,.03,neon);
 for(let s of [-1,1]){
- booth(1.745*s,1.36,-.24,.14,1.06,1.92,walnut);booth(1.745*s,1.93,-.24,.17,.1,1.92,lip);
+ booth(1.745*s,1.36,-.24,.14,1.06,1.92,terracotta);booth(1.745*s,1.93,-.24,.17,.1,1.92,lip);
  booth(1.77*s,1.38,.82,.08,1.09,.07,steel);
  booth(s*.88,1.435,.817,1.6,.74,.045,mat(0x201929));booth(s*.88,1.45,.848,1.47,.63,.025,grilleMat);
  for(let a of [-1,1])booth(s*.88+a*.76,1.45,.864,.025,.66,.025,silver);
@@ -133,6 +190,20 @@ for(let k=-2;k<=2;k++){let x=k*.12;for(let i=0;i<4;i++)disc(x,2.02,.4-i*.074,.02
  for(let j=0;j<5;j++)deckLamps.push(booth(x+.037,2.003,.17+j*.04,.015,.01,.025,litFace(j<4?0x50ff76:0xff763a)))}
 for(let i=0;i<17;i++)booth(-1.52+i*.032,1.6,-1.45,.025,.49,.54,mat([0x666262,0x392f51,0x973348,0xd0b883][i%4]));
 booth(-1.25,1.23,-1.45,.7,.63,.69,black);
+// DJ box details from the lights-on walk-through at the start of tape 1 (00:16 to 00:30, 03:36 to 03:44):
+// salmon-painted timber joinery, a red spiral slipmat, black clip lamps on the front ledge, a cream
+// telephone on the bench, an amplifier set into the back panel, a shelf with small pale boxes, a wedge
+// monitor, a blacklight tube above, and a UV-painted cloth hung over the front.
+{const red=mat(0xc23a4a,.7),blue=mat(0x4a5fb8,.7),creamP=mat(0xe6dcc0,.6);
+ disc(-.83,2.024,.18,.262,.006,red);for(const r of [.2,.12])disc(-.83,2.028,.18,r,.004,r>.15?blue:red);disc(-.83,2.03,.18,.06,.004,blue);
+ for(const x of [-1.25,-.2,.95]){booth(x,2.05,.6,.05,.13,.05,black);booth(x,2.13,.5,.07,.05,.2,black);booth(x,2.1,.4,.06,.02,.05,litFace(0xffd9a0))}
+ booth(1.42,1.89,-.05,.2,.05,.3,creamP);booth(1.37,1.93,-.05,.06,.045,.27,creamP);booth(1.47,1.92,-.02,.09,.012,.13,mat(0x6b6a58));
+ booth(.55,1.72,-1.52,1.0,.36,.3,terracotta);booth(.55,1.72,-1.36,.86,.24,.03,black);for(let k=0;k<6;k++)disc(.2+k*.14,1.72,-1.34,.022,.02,silver).rotation.x=Math.PI/2;booth(.55,1.8,-1.34,.5,.03,.012,litFace(0x9dffb0));
+ booth(.2,2.32,-1.6,2.4,.05,.34,terracotta);for(let k=0;k<4;k++)booth(-.6+k*.3,2.42,-1.6,.2,.15,.18,creamP);
+ const wedge=booth(1.2,2.5,-1.58,.42,.36,.3,black);wedge.rotation.x=-.3;booth(1.2,2.5,-1.42,.36,.3,.02,grilleMat).rotation.x=-.3;
+ const uvTube=booth(1.5,3.05,-1.3,.07,.07,1.1,uvMat);glow(boothX+1.5,3.05,boxZ-1.3,0x7737ff,1.5,.6);
+ const cloth=canvasTexture(paint(256,128,(g,w,h)=>{const r=rng(1997);g.fillStyle='#0a1c33';g.fillRect(0,0,w,h);g.globalAlpha=.5;for(let i=0;i<70;i++){g.strokeStyle=['#2aa9c9','#2456b8','#2fb98a','#6f9a3a','#1a7f99','#3b3f9a'][i%6];g.lineWidth=5+r()*12;g.beginPath();const x=r()*w,y=r()*h,q=8+r()*26;g.arc(x,y,q,r()*6,r()*6+2.2+r()*3);g.stroke()}}));
+ const drape=mesh(new THREE.PlaneGeometry(2.3,.92),new THREE.MeshBasicMaterial({map:cloth,toneMapped:false}),boothX-.5,1.42,boxZ+.885);drape.userData.cloth=true}
 const boothGlow=new THREE.PointLight(0x94baff,4.4,4);boothGlow.position.set(boothX,3.05,-9.88);scene.add(boothGlow);
 // Rear service counter, a side passage to the street and the room behind the decks.
 // The gaps between camera shots are filled in with estimated dimensions.
@@ -146,7 +217,8 @@ function slab(x,y,z,w,h,d,m){let b=box(m,x,y,z,w,h,d);b.userData.structure=true;
 function tiles(x,z,w,d,m){const b=box(m,x,-.05,z,w,.10,d);b.userData.ground=true;meshes.push(b)}
 function strip(x,y,z,w){box(steel,x,y+.05,z,w+.09,.11,.24);box(softWhite,x,y-.03,z,w,.05,.18);glow(x,y-.065,z,0xffedc0,1.5,.2)}
 function fillLamp(x,y,z,co,p,d){const l=new THREE.PointLight(co,p,d,2);l.position.set(x,y,z);scene.add(l)}
-// Long luminous front broken up by metal mullions, service shelf, fridge doors.
+// Long luminous front broken up by metal mullions, service shelf, and backlit glass-door fridges behind
+// the bar, which read as a row of bright white upright panels in the lights-on pan (tape 7 06:40, Mal).
 slab(-11.38,2.7,16,1.24,5.4,.32,wallMat);slab(-9.47,4.02,16,2.6,2.76,.32,darkWall);
 for(let i=0;i<5;i++)slab(-6.16+i*4.04,2.7,16,4.04,5.4,.32,wallMat);
 placard(-9.46,2.92,15.78,1.16,.29,'EXIT','#164130','#d7ffd4',true);
@@ -158,7 +230,7 @@ for(let i=0;i<6;i++){
  strip(x,2.85,14.42,1.43);
  if(i%2===0){
  box(rail,x,1.1,15.37,2.36,2.2,.56);
- for(let j of [-1,1]){let a=x+j*.56;box(litFace(0x779695),a,1.1,15.07,1.04,1.97,.05);box(softWhite,a+.46*j,1.15,15.016,.046,1.86,.03);
+ for(let j of [-1,1]){let a=x+j*.56;box(litFace(0xeef6f1),a,1.1,15.07,1.04,1.97,.05);glow(a,1.3,14.95,0xe8fff4,2.6,.28);box(softWhite,a+.46*j,1.15,15.016,.046,1.86,.03);
  for(let h=0;h<4;h++){let y=.55+.40*h;box(steel,a,y,14.974,.94,.043,.16);for(let k=0;k<5;k++){let u=a-.36+.17*k;box([jade,redLed,amberLed,chalk][(h+k)%4],u,y+.13,14.99,.103,.21,.09)}}box(black,a-j*.41,1.21,14.91,.04,.52,.05)}
  }else{
  box(walnut,x,.54,15.4,3.09,1.09,.58);for(let y of [1.1,1.63]){box(rail,x,y,15.44,3.04,.06,.43);for(let j=0;j<10;j++){let u=x-1.2+j*.27;box([shadeBlue,walnut,steel][j%3],u,y+.16,15.33,.13,.25,.13);box(chalk,u,y+.18,15.25,.115,.085,.01)}}
@@ -166,8 +238,11 @@ for(let i=0;i<6;i++){
  }
 }
 placard(1.54,3.26,13.69,3.45,.47,'B A R   /   COLD DRINKS','#32212b','#ffe3ac',true);
-// Entry lobby and window. The exterior beyond the camera is an approximation.
-tiles(-8,19.08,8.5,6.5,cream);tiles(-5,27,29,10,mat(0x69585c));
+// Entry lobby and window. The frontage follows the photograph on the venue's own old website
+// (The Embassy Ballroom, 115 President Street): a white rendered wall, timber double doors in a
+// dark glazed surround, stepped slit windows either side, a steel space-frame canopy on tall
+// columns, palms, globe lamps, a lawn and a white plinth sign. Sizes are read off that one photo.
+tiles(-8,19.08,8.5,6.5,cream);tiles(-5,27,29,10,mat(0x9c907f));
 slab(-12.1,1.55,19,.2,3.1,6.3,coral);slab(-4,1.55,19,.2,3.1,6.3,coral);
 box(litFace(0xcdb6a8),-8,3.15,19,8.35,.16,6.43);
 for(let k=0;k<8;k++)box(steel,-8,.008,16+k*.8,8,.012,.014);
@@ -175,11 +250,11 @@ for(let k=0;k<10;k++)box(steel,-12+.8*k,.008,19,.014,.012,6.1);
 for(let z of [17.5,20.6]){strip(-9.4,3,z,1.7);fillLamp(-9.1,2.66,z,0xffdbb8,10,4.8)}
 slab(-11.48,1.54,22,1.22,3.08,.29,coral);slab(-9.43,2.76,22,2.94,.64,.29,coral);
 
+const render=litFace(0xd9d7cf),timber=mat(0x7a4a2a,.7),pane=new THREE.MeshBasicMaterial({color:0x10141c}),frameBlue=mat(0x6f8296,.45,.5);
 for(let x of [-10.86,-8.04]){
  box(tileRed,x,1.22,22,.16,2.44,.34);box(cream,x,1.2,22.2,.055,2.4,.09);
- box(coral,x,.4,22.67,.098,.8,1.26);box(cream,x,2.36,22.67,.1,.08,1.26);
+ box(timber,x,1.22,22.67,.098,2.42,1.26);
  box(cream,x,1.22,23.29,.11,2.43,.063);box(brass,x+(x<-9?.12:-.12),1.19,23.16,.052,.51,.055);
- box(new THREE.MeshBasicMaterial({color:0x90acbb,transparent:true,opacity:.15}),x,1.56,22.7,.04,1.53,1.1)
 }
 box(coral,-6,1.5,18.19,4,3,.21);box(coral,-7.96,1.5,20,.15,3,3.6);
 box(coral,-6,2.76,21.1,4,.58,.23);box(tileRed,-6,.58,21.1,4,1.17,.25);
@@ -189,15 +264,43 @@ strip(-6,2.71,19.96,2.48);fillLamp(-6,2.32,20,0xfff5dd,9,4);
 for(let j=0;j<3;j++)box(chalk,-5.22-j*.63,1.85,18.34,.45,.61,.04);
 box(steel,-7.1,1.31,21,.58,.23,.36);box(black,-7.12,1.52,20.96,.45,.24,.18);
 placard(-6,2.76,21.23,2.6,.43,'T I C K E T S','#902e37','#ffefe0');
-for(let x of [-15.4,0,8])slab(x,1.92,21.95,x===-15.4?6.6:8,3.84,.4,tileRed);
-slab(-8,3.52,22,8.2,.91,.41,tileRed);box(cream,-8,3.17,23.22,9,.17,2.51);
-box(tileRed,-8,3.66,24.42,9,.93,.19);box(brass,-8,3.25,24.53,9,.055,.033);
-placard(-8,3.68,24.53,6.4,.65,'E M B A S S Y   •   B A L L R O O M');
-for(let x of [-11,-8,-5]){strip(x,3.02,23.51,1.35);fillLamp(x,2.83,23.46,0xffcca0,9,6.5)}
+for(let x of [-15.4,0,8])slab(x,1.92,21.95,x===-15.4?6.6:8,3.84,.4,render);
+slab(-.75,4.74,21.95,36.5,1.8,.4,render);box(chalk,-.75,5.68,21.95,36.7,.09,.52);
+for(let sx of [-19,17.5]){slab(sx,2.82,19,.4,5.64,6.3,render);slab(sx,2.7,-.5,.4,5.4,32.7,mat(0x868b93))}
+// Dark glazed surround: panes beside and above the doors, in black mullions.
+box(pane,-11.48,1.5,22.19,1.2,2.9,.06);box(pane,-8.05,3.3,22.19,8.1,1.55,.06);box(pane,-6,2.75,22.19,4,.5,.06);
+for(let x of [-11,-8,-5])fillLamp(x,4.6,24.6,0xffe2c0,9,8);
+for(let x of [-12.1,-10.86,-9.45,-8.04,-6,-4])box(black,x,2.05,22.24,.09,4.1,.08);
+for(let y of [2.5,3.3,4.1])box(black,-8.05,y,22.24,8.1,.09,.08);
+// Stepped slit windows and wall lights either side of the entry.
+for(let [x0,dir] of [[-14.6,1],[-1.6,-1]]){
+ for(let r=0;r<5;r++)for(let c=0;c<(r<3?2:1);c++)box(pane,x0+dir*(c*.3+(r<3?0:.3)),3.55-r*.34,22.17,.24,.28,.04);
+ box(softWhite,x0+dir*1.6,3.35,22.2,.16,.26,.12);glow(x0+dir*1.6,3.3,22.34,0xffe2b0,1.3,.45)}
+// Space-frame canopy over the forecourt on four tall columns.
+{const tubeMat=frameBlue,inst=[],A=new THREE.Vector3(),B=new THREE.Vector3(),up=new THREE.Vector3(0,1,0),q=new THREE.Quaternion(),d=new THREE.Vector3(),m4=new THREE.Matrix4();
+ const tube=(a,b)=>inst.push([a,b]),x0=-19.05,z0=22.6,mod=2.2,nx=11,nz=3,yb=5.75,yt=7.05;
+ for(let i=0;i<=nx;i++)for(let k=0;k<=nz;k++){let x=x0+i*mod,z=z0+k*mod;
+  if(i<nx)tube([x,yb,z],[x+mod,yb,z]);if(k<nz)tube([x,yb,z],[x,yb,z+mod]);
+  if(i<nx&&k<nz){let c=[x+mod/2,yt,z+mod/2];for(let [ax,az] of [[0,0],[1,0],[0,1],[1,1]])tube([x+ax*mod,yb,z+az*mod],c);
+   if(i<nx-1)tube(c,[c[0]+mod,yt,c[2]]);if(k<nz-1)tube(c,[c[0],yt,c[2]+mod])}}
+ const im=new THREE.InstancedMesh(cylGeo,tubeMat,inst.length);
+ inst.forEach(([a,b],n)=>{A.fromArray(a);B.fromArray(b);d.subVectors(B,A);const len=d.length();q.setFromUnitVectors(up,d.normalize());m4.compose(A.clone().add(B).multiplyScalar(.5),q,new THREE.Vector3(.035,len,.035));im.setMatrixAt(n,m4)});
+ scene.add(im);
+ for(let x of [-14.65,-3.65])for(let z of [24.8,29.2])cylinder(frameBlue,x,2.875,z,.13,5.75,.13)}
+// Globe lamps, palms, garden bed, lawn and the plinth sign.
+for(let x of [-13.6,-2.4]){cylinder(frameBlue,x,1.2,30.2,.045,2.4,.045);sphere(softWhite,x,2.52,30.2,.19,.19,.19);glow(x,2.52,30.2,0xfff1d0,2.2,.6);fillLamp(x,2.4,30,0xffe6c0,7,7)}
+{const trunk=mat(0x6b5a48,.9),frond=mat(0x3f6b34,.8);
+ for(let [px,pz,h,lean] of [[-16.2,28.6,5.2,.5],[3.2,27.8,4.6,-.4]]){
+  for(let k=0;k<6;k++)cylinder(trunk,px+lean*(k/5)**2,h*(k+.5)/6,pz,.17-.012*k,h/6+.03,.17-.012*k);
+  for(let f=0;f<11;f++){const a=f/11*Math.PI*2,g=new THREE.Group();g.position.set(px+lean,h,pz);g.rotation.y=a;scene.add(g);
+   const b1=box(frond,.75,.12,0,1.5,.04,.34,g);b1.rotation.z=.2;const b2=box(frond,1.9,-.22,0,1.2,.035,.26,g);b2.rotation.z=-.55}}}
+tiles(-1,37.5,48,11,mat(0x3f6a35));tiles(-5,31.5,29,1,mat(0x5a4a3a));
+for(let k=0;k<14;k++){let x=-18+k*2.05+(k%3)*.3;if(Math.abs(x+9.3)<2.2)continue;k%2?box(mat(0x6d6258,.95),x,.14,31.5,.5,.3,.42):sphere(mat(0x2e5a2c,.9),x,.25,31.45,.36,.3,.36)}
+{const pl=box(render,-.2,.6,30.6,2.3,1.2,.9);pl.rotation.x=-.12;for(let j=0;j<2;j++)box(pane,-.75+j*.5,.82,31.07,.34,.2,.03)}
 for(let z of [25,27,29,31])box(steel,-5,.012,z,28,.015,.033);
 for(let z of [24,26,28,30]){box(steel,-8.16,.48,z,.057,.96,.057);box(steel,-8.16,.044,z,.33,.065,.33)}
 box(rail,-8.16,.91,27,.045,.068,6.06);
-for(let x of [-16,-1,7]){box(steel,x,2.3,28,.08,4.6,.08);box(softWhite,x,4.5,28,.63,.155,.37);glow(x,4.44,28,0xffac55,3,.7)}
+
 // Passage to the left of the DJ box and dressing room from Tape 1.
 for(let k=0;k<6;k++)slab(-12,2.7,-4.58+k*3.77,.35,5.4,3.77,mat(0x7d3e43));slab(-12,4.22,-11.25,.35,2.36,9.5,wallMat);
 tiles(-12.7,-11.28,1.96,9.56,tileRed);slab(-13.64,1.5,-11.28,.17,3,9.56,coral);
@@ -218,7 +321,14 @@ box(rail,-9.04,.78,-13.34,.72,.09,1.7);for(let z of [-14,-12.66])box(steel,-9.04
 for(let j=0;j<4;j++){box(shadeBlue,-9,.97,-13.71+j*.21,.091,.26,.09);box(chalk,-9,1.124,-13.71+j*.21,.05,.05,.05)}
 box(black,-9.09,.31,-14.56,.76,.57,.54);box(silver,-9.09,.48,-14.56,.78,.035,.55);
 
-// Seven courses, a coping wide enough for a pair of shoes, rails on either edge.
+// White timber balustrade seen right after the DJ box shot at the start of tape 1 (00:42 to 00:47): white
+// balusters under a handrail with a pale ledge. Mal places it at the edge of the left section, so it runs
+// along the line where the carpet meets the parquet, starting at the DJ box. Its length is an estimate.
+{const white=mat(0xe9e6df,.7),railT=mat(0x5a4038,.6),ledge=mat(0x8d8b8a,.7),X=-8.88,Z0=-7.6,N=26,L=(N-1)*.16;
+ for(let k=0;k<N;k++)box(white,X,.5,Z0+k*.16,.045,1,.045);
+ for(const z of [Z0-.06,Z0+L+.06])box(white,X,.54,z,.09,1.08,.09);
+ box(railT,X,1.03,Z0+L/2,.09,.07,L+.2);box(ledge,X-.14,1.08,Z0+L/2,.3,.05,L+.2);box(uvMat,X+.06,.98,Z0+L/2,.03,.03,L)}
+// A low brick wall, about one brick wide.
 const brickCanvas=paint(1024,256,(g,w,h)=>{
  let r=rng(171);g.fillStyle='#b99984';g.fillRect(0,0,w,h);
  for(let j=0;j<7;j++)for(let i=-1;i<12;i++){
@@ -236,15 +346,33 @@ function tube(x,y,z,h,r,horiz=false){
 }
 for(let i=0;i<6;i++){
  let x=(i-2.5)*3.02;
- box(brick,x,.354,9.26,3.02,.708,.432);box(coping,x,.736,9.26,3.02,.063,.465);
- for(let flip of [false,true])signage.push({panel:brickCanvas,x,y:.354,z:9.26+(flip?-.22:.22),w:3.02,h:.708,flip})
+ box(brick,x,.31,9.26,3.02,.62,.23);box(coping,x,.645,9.26,3.02,.05,.25);
+ for(let flip of [false,true])signage.push({panel:brickCanvas,x,y:.31,z:9.26+(flip?-.118:.118),w:3.02,h:.62,flip})
 }
-for(let z of [9.073,9.447]){
- tube(0,1.13,z,18.1,.032,true);
- for(let j=-6;j<6;j++){let x=1.51*(j+.5);tube(x,.942,z,.39,.025);tube(x,.79,z,.042,.052)}
- for(let x of [-9.016,9.016])tube(x,.945,z,.39,.032)
+// Raised dance boxes on the open floor (Mal). The lights-on footage on tape 7 from about
+// 03:15 shows two, one behind the other in line with the rear bar (06:34, 06:49): open steel frames about chest high with
+// a dark square deck and cross braces, and empty water bottles piled underneath by the end.
+// Their exact floor positions are estimates.
+const danceBoxes=[[.8,3.0],[1.4,6.0]],houseOnly=[];
+{const deck=mat(0x16201f,.7),steel2=mat(0x2c2c33,.45,.5),bottle=mat(0xa9c4dc,.35,.1),H=1.2;
+for(let [x,z] of danceBoxes){
+ box(deck,x,H,z,1.25,.06,1.25);
+ for(let sx of [-1,1])for(let sz of [-1,1])box(steel2,x+sx*.59,H/2-.015,z+sz*.59,.045,H-.03,.045);
+ for(let sgn of [-1,1]){box(steel2,x,H-.06,z+sgn*.59,1.2,.04,.04);box(steel2,x+sgn*.59,H-.06,z,.04,.04,1.2);box(steel2,x,.12,z+sgn*.59,1.2,.035,.035);box(steel2,x+sgn*.59,.12,z,.035,.035,1.2);
+  let a=box(steel2,x,H/2+.03,z+sgn*.59,1.52,.025,.025);a.rotation.z=sgn*.72;let b=box(steel2,x+sgn*.59,H/2+.03,z,.025,.025,1.52);b.rotation.x=sgn*.72}
+ for(let k=0;k<26;k++){let a=k*2.4,r=.12+.42*((k*37)%10)/10,o=box(bottle,x+Math.cos(a)*r,.04+(k%3)*.03,z+Math.sin(a)*r,.07,.07,.21);o.rotation.y=k*1.7;houseOnly.push(o)}
+}}
+// Rows of ceiling downlights, seen once the house lights come up on tape 7.
+const downMat=new THREE.MeshBasicMaterial({color:0x2c2a30});
+for(let x=-7.5;x<8;x+=3)for(let z=-7;z<12;z+=3){box(downMat,x,5.27,z,.24,.03,.24);houseOnly.push(glow(x,5.2,z,0xffe9cf,1.5,.55))}
+// One brick wide, with a single rail along the top (Mal, who stood on it).
+for(let z of [9.26]){
+ tube(0,1.03,z,18.1,.032,true);
+ for(let j=-6;j<6;j++){let x=1.51*(j+.5);tube(x,.85,z,.36,.025);tube(x,.69,z,.042,.052)}
+ for(let x of [-9.016,9.016])tube(x,.85,z,.36,.032)
 }
-// Warm side room from tape 1 at 05:09–05:22. The connection to the bar is inferred.
+// Back section from tape 1 at 05:09–05:22: a massage table and a tattoo table set up in an
+// open part of the one large room (Mal), not a separate room.
 const rust=mat(0x954941,.8,0,{emissive:0x321919}),linen=mat(0xe2dfd3,.9,0,{emissive:0x423c39}),towelling=mat(0x96b1c9);
 tiles(14.65,11.86,5.74,6.85,carpetMat);
 slab(14.8,1.57,8.47,5.75,3.14,.17,rust);slab(14.8,1.57,15.22,5.75,3.14,.17,rust);
@@ -255,9 +383,6 @@ for(let z of [8.61,15.08]){box(rail,14.73,1.18,z,5.49,.11,.1);box(rail,14.73,.09
 box(rail,17.36,1.18,11.84,.075,.11,6.4);
 for(let x of [13.5,14.66]){box(shadeBlue,x,1.84,8.62,1.09,1.3,.06);box(chalk,x-.553,1.84,8.66,.055,1.4,.08)}
 box(chalk,14.08,1.16,8.67,2.36,.076,.15);box(rail,14.08,2.52,8.64,2.44,.09,.12);
-placard(15.95,2.15,8.585,1.75,.32,'MASSAGE','#472834','#f3dcbc');
-for(let z of [9.99,12.92]){box(walnut,11.89,1.27,z,.31,2.55,.14);box(brass,11.72,1.33,z,.03,2.49,.06)}
-box(walnut,11.95,2.74,11.45,.32,.47,3.03);
 // Folding table and pillow.
 for(let x of [14.17,15.79])for(let z of [10.43,11.04])box(steel,x,.364,z,.049,.728,.05);
 box(black,15,.677,10.74,2.19,.147,.84);box(linen,15,.773,10.74,1.69,.071,.831);
@@ -307,12 +432,15 @@ for(let x of [9.95,10.72]){
  }
 }
 fillLamp(9.92,2.37,-12.15,0xffcb94,4,3.9);
-const tubeGroup=[],flashUnits=[],rays=[],rims=[];
+const tubeGroup=[],flashUnits=[],rays=[],rims=[],bubbleTubes=[],perTube=16;
 for(let s of [-1,1]){
  for(let z of [-7,-1,5,11]){box(black,s*10,4.86,z,1.5,.19,.24);box(neon,s*10,4.745,z,1.38,.066,.07)}
  for(let x of [3.7,6.35]){box(black,x*s,3.94,-10.68,.82,.34,.37);let m=litFace(0x546488);box(m,x*s,3.94,-10.48,.72,.18,.03);let h=glow(x*s,3.93,-10.4,0xe1f3ff,3.5,.02);flashUnits.push({m,h})}
  for(let z of [-10.35,-13.8]){
-  let x=6.55*s;box(black,x,1.58,z,.15,1.39,.14);let m=litFace(0xe18736);box(m,x,1.57,z+.08,.093,1.21,.032);tubeGroup.push(m)
+  // Bubble tubes: upright clear cylinders of lit fluid with bubbles rising through them
+  // (Mal; one is filmed close up on tape 2 at about 05:15).
+  let x=6.55*s,m=new THREE.MeshBasicMaterial({color:0xe18736,transparent:true,opacity:.62});
+  box(black,x,.98,z,.3,.2,.3);cylinder(m,x,1.83,z,.095,1.5,.095);cylinder(brass,x,2.6,z,.105,.06,.105);tubeGroup.push(m);bubbleTubes.push([x,1.08,z])
  }
  let lamp=new THREE.PointLight(0x5899ff,9,6.8);lamp.position.set(s*2.8,3.67,-10.01);scene.add(lamp);rims.push(lamp);
  for(let r=0;r<2;r++){
@@ -333,12 +461,31 @@ for(let s of [-1,1]){
   }
  }
 }
-let strobeOn=false,flash=0,showColor=0x4288ff,attendance=1500,livePA=true,beatTime=0,closing=false;
+let strobeOn=!matchMedia('(prefers-reduced-motion: reduce)').matches,flash=0,showColor=0x4288ff,attendance=1500,livePA=true,paT=99,beatTime=0,closing=false;
 const dimLight=new THREE.Color(),hueColor=new THREE.Color(),scanDir=new THREE.Vector3();
 // Tape 4, 19:54–20:02. Four samples a second of the colour changes at the stack.
 const colours={w:0xffefc0,p:0xff2273,r:0xff4727,o:0xff8e27,b:0x306aff,v:0x9a3bff,y:0xffdf26,c:0x28dfff,g:0x18fa92};
 const frames='ww pp ww pb pp vv wo rb ro bp pv pr yp wc cp yy pv bc pw cg cw cg wv gg gg gg gy gy gv bb pv cc'.split(' ');
 let tapeNow=1,localSec=0;
+// Lighting rigged in the ceiling along both sides of the dancefloor (Mal): a truss each side
+// with cans angled in over the crowd. Spacing and count are estimates.
+const sideLens=new THREE.MeshBasicMaterial({color:0x4288ff}),sideBeam=new THREE.MeshBasicMaterial({color:0x4288ff,map:beamFade,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.08,side:THREE.DoubleSide}),sideHalos=[];
+for(let s of [-1,1]){
+ box(steel,s*7.3,5.02,0,.09,.09,17.2);box(steel,s*7.3,4.84,0,.07,.07,17.2);
+ for(let z=-8.4;z<=8.5;z+=1.2)box(steel,s*7.3,4.93,z,.05,.2,.05);
+ for(let k=0;k<7;k++){
+  let z=-7.8+k*2.6,o=new THREE.Vector3(s*7.3,4.62,z),aim=new THREE.Vector3(s*(k%2?1.2:3.4),0,z+(k%2?.8:-.8)),dir=aim.clone().sub(o).normalize();
+  let can=box(black,o.x,o.y+.05,o.z,.24,.3,.24);can.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),dir);
+  let lens=box(sideLens,o.x+dir.x*.17,o.y+.05+dir.y*.17,o.z+dir.z*.17,.2,.03,.2);lens.quaternion.copy(can.quaternion);
+  sideHalos.push(glow(o.x+dir.x*.2,o.y+dir.y*.2,o.z+dir.z*.2,0x4288ff,.9,.5));
+  if(!software){let shaft=mesh(beamGeo,sideBeam,o.x,o.y,o.z,.55,6.2,.55);shaft.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),dir);shaft.userData.sideBeam=true}
+ }
+}
+// Warm backlight in the haze behind the stage, which turns the crowd and their raised hands
+// into silhouettes from the back of the room (tape 2, 07:10 to 07:50).
+const backlights=software?[]:[-4.5,0,4.5].map(x=>{const g=glow(x,2.9,-10.9,0xfff0c8,10,0);g.material.fog=false;return g});
+const bubbleObj=new THREE.Object3D(),bubbleMesh=software?null:new THREE.InstancedMesh(new THREE.SphereGeometry(1,6,5),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85}),bubbleTubes.length*perTube);
+if(bubbleMesh){bubbleMesh.frustumCulled=false;scene.add(bubbleMesh)}
 function rig(t,pulse){
  const tt=safe?t*.17:t,gate=(beatTime%32+32)%32;
  const seq=tapeNow===3&&localSec>=1194&&localSec<1202,idx=seq?Math.floor((localSec-1194)*4):Math.floor(tt*2.75)%32;
@@ -351,6 +498,11 @@ function rig(t,pulse){
  flash=(!safe&&strobeOn&&!house&&entered&&!paused&&gate%16<7&&t*2.65%1<.207)?1:0;
  for(let st of flashUnits){st.m.color.set(flash?0xffffff:0x242839);st.h.material.opacity=flash?1:.012}
  for(let m of tubeGroup)m.color.set(house?0x55444f:livePA?0xff7a28:accent);
+ sideLens.color.set(house?0x3a3840:hue);sideBeam.color.set(hue);sideBeam.opacity=house||dark?0:.05+.07*pulse;for(const h of sideHalos){h.material.color.set(hue);h.material.opacity=house?0:.35+.4*pulse}
+ for(const b of backlights)b.material.opacity=house||dark?0:(livePA?.3+.38*pulse:.07+.1*pulse)+flash*.4;
+ if(bubbleMesh){let n=0;for(const [bx,by,bz] of bubbleTubes)for(let k=0;k<perTube;k++){const u=(t*(.16+.05*(k%5))+k*.137)%1,a=k*2.4+t*1.3,r=.055*(.4+.6*((k*7)%5)/4),sz=.012+.006*(k%3);
+  bubbleObj.position.set(bx+Math.cos(a)*r,by+u*1.46,bz+Math.sin(a)*r);bubbleObj.scale.setScalar(sz);bubbleObj.updateMatrix();bubbleMesh.setMatrixAt(n++,bubbleObj.matrix)}
+  bubbleMesh.instanceMatrix.needsUpdate=true}
  for(let l of rims){l.color.set(flash?0xffffff:hue);l.intensity=house?2:6+pulse*8+flash*29}
  for(let marker of vinyl)marker.rotation.y=t*3.491;
  deckLamps.forEach((l,i)=>l.material.color.set((i%5)<1+(safe?2:pulse*4+Math.sin(t*6+i*.4))?(i%5<4?0x61ff77:0xff7034):0x102223));
@@ -408,20 +560,48 @@ for(let row=0;row<45;row++)for(let k=0;k<39;k++){
 if(positions.length<count)throw Error('Crowd layout capacity');positions.sort((a,b)=>a.rank-b.rank);positions.length=count;
 const makePerson=(x,z,role='crowd',opts={})=>withGloves({x,z,role,y:role==='crowd'?0:.89,scale:role==='crowd'?range(.86,1.045):1.03,skin:pick(skins),shirt:pick(clothes),pants:pick(trousers),hair:pick(hairColors),phase:rand()*TAU,ang:role==='crowd'?range(-.43,.43)+Math.atan2(x,z+12):Math.PI,amp:range(.45,1.1),style:Math.floor(rand()*5),glow:rand()<.095,glowColor:pick([0x91ff1f,0x27c8ff,0xff397e,0xffd438]),...opts});
 function withGloves(p){if(p.role==='crowd'&&(p.phase*997)%1<.08)p.gloves=true;return p}
-const hostNames=['MC Preecha','DJ Kev',,,'Rob Fender'];
+// Stage MCs by host number: 0 MC Preecha, 1 DJ Kev, 4 Rob Fender. MCs carry no name label; only the DJ
+// playing in the DJ box and UltraSonic on stage are labelled (Mal).
 // DJ looks from attendee descriptions. Others keep the booth default.
-const djLooks={'DJ Hutcho':{cap:true,beard:true,glasses:true,shirt:0x1d1d24,pants:0x2b2e38},'DJ Kev':{shirt:0xf2efe8,pants:0x141418}};let djBase=null;
+const djLooks={'DJ Hutcho':{cap:true,beard:true,glasses:true,shirt:0x1d1d24,pants:0x2b2e38},'DJ Kev':{shirt:0xf2efe8,pants:0x141418},
+ // Paul Holden: white shirt, seen from behind in the DJ box on tape 2 at 02:27 (identified by Mal).
+ 'DJ Paul Holden':{shirt:0xf4f2ec,cap:false}};let djBase=null;
 for(let i=count-1;i>0;i--){let k=Math.floor(rand()*(i+1));[positions[i],positions[k]]=[positions[k],positions[i]]}
 positions.forEach(p=>allGuests.push(makePerson(p.x,p.z,'crowd',p.z>9?{ang:Math.PI+range(-.65,.65),amp:.16,style:4}:{})));
 // Keep the original seeded guest positions and give repeatable cues to a minority.
 allGuests.forEach((p,i)=>{
  p.glow=p.glow&&p.z<9;
  if(p.glow)p.glowColor=[0x95ff27,0xff6823,0x45ff85,0xff3939,0xf9ff4c,0x58bdff][i%6];
- p.whistle=!p.glow&&p.z<9&&i%29===4;
- p.offset=(i*1.61803%1)*21;
+ // Whistles were everywhere on the floor: about one raver in nine has one on a cord and blows it every few seconds.
+ p.whistle=!p.glow&&p.z<9&&i%9===4;
+ p.offset=(i*1.61803%1)*9;p.whistleColor=[0xffd02a,0xff4fa3,0x7dff5a,0x3fd0ff,0xff7a1f][i%5];
  // Five days before Christmas: a few Santa hats, and white dust masks as on tape 1.
  p.santa=i%43===9;p.mask=!p.santa&&!p.whistle&&i%47===13;
+ dress(p,i);
 });
+// Looks sampled from the camera tapes: white and black T-shirts with chest logos, football
+// jerseys with numbers, singlets, crop and halter tops, bare chests, caps worn both ways,
+// shaved heads, bleached crops, ponytails and long hair. Each guest keeps one look all night.
+function dress(p,i){
+ for(let [bx,bz] of danceBoxes)if(Math.abs(p.x-bx)<.9&&Math.abs(p.z-bz)<.9)p.z=bz+(p.z<bz?-1:1)*(.95+Math.abs(p.x-bx)*.2);
+ const r=k=>{let x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x)},of=(a,k)=>a[Math.floor(r(k)*a.length)];
+ p.fem=r(1)<.36;p.bw=p.fem?.8+r(2)*.1:.93+r(2)*.22;p.bd=p.fem?.88+r(3)*.1:.95+r(3)*.28;
+ if(p.fem)p.scale*=.935;
+ const hc=r(5);if(hc<.11)p.hair=0xd3bd82;else if(hc<.17)p.hair=0xeee1a4;else if(hc<.2)p.hair=0x8b3d24;
+ const hs=r(6);p.hairStyle=p.fem?(hs<.38?'long':hs<.64?'pony':hs<.86?'bob':'short'):(hs<.2?'shaved':hs<.5?'crop':hs<.74?'short':hs<.92?'spiky':'long');
+ const hw=r(7);
+ if(!p.santa&&!p.fem&&hw<.15){p.cap=true;p.capBack=r(8)<.38;p.capColor=of([0xf2f0ea,0x15161c,0x1c2a55,0xb3202a,0x2f5d3b,0x8f8f96],9)}
+ else if(!p.santa&&hw>.97)p.beanie=of([0x1b1c22,0x7a2230,0x2b3b66,0xd8d5cc],9);
+ const sh=r(15);p.shirt=sh<.3?of([0xf3f1ea,0xe9e7e0,0xdcdfe6],16):sh<.52?of([0x15161b,0x1c1d24,0x222430],16):sh<.72?of([0x1d2a4f,0x5f6470,0x8d9098,0x2f384e],16):of([0xd8541c,0xb5202c,0x8fd32a,0x39a7e0,0xe9c02a,0x7b3fa0,0x1f7a5a,0xd85a9a],16);
+ const tt=r(10);p.top=p.fem?(tt<.3?'crop':tt<.52?'singlet':tt<.62?'bra':'tee'):(tt<.13?'singlet':tt<.23?'long':tt<.28?'bare':'tee');
+ const light=((p.shirt>>16&255)*3+(p.shirt>>8&255)*6+(p.shirt&255))/10>140,pr=r(11);
+ p.print=p.top==='tee'||p.top==='long'?(pr<.24?'logo':pr<.34?'number':pr<.45?'band':pr<.54?'back':pr<.6?'split':null):p.top==='singlet'&&pr<.3?'band':null;
+ p.printColor=light?of([0x16254f,0xb3202a,0x15161b,0x1f7a5a,0xd8541c],12):of([0xf3f1ea,0xf3f1ea,0xe9c02a,0xd8541c,0x8fd32a,0x39a7e0],12);
+ const pt=r(13);p.shorts=pt<(p.fem?.24:.08);p.baggy=!p.fem&&pt>.55;
+ if(pt>.3&&pt<.62)p.pants=of([0x3d5a8c,0x4a6aa0,0x2c3f66,0x6f86ad],14);
+ p.shoe=of([0xe9e9ea,0xe9e9ea,0x1c1c22,0x2b5fc4,0xb3202a,0x8a6a45],17);
+ p.goatee=!p.fem&&r(18)<.09;p.shades=r(19)<.035;p.lip=p.fem?0xa8455a:0x6e3a33;
+}
 const sticks=[];
 if(!software)for(const halo of [false,true]){
  const m=new THREE.InstancedMesh(new THREE.CylinderGeometry(1,1,1,6),new THREE.MeshBasicMaterial({
@@ -429,21 +609,16 @@ if(!software)for(const halo of [false,true]){
  }),count);
  m.frustumCulled=false;scene.add(m);sticks.push(m)
 }
-let whistleSound=true,lastCall=-Infinity;
-$('whistleToggle').onclick=()=>{
- whistleSound=!whistleSound;
- $('whistleToggle').textContent='Whistle effects '+(whistleSound?'on':'off');
- $('whistleToggle').setAttribute('aria-pressed',String(whistleSound));
-};
+let whistleHold=false,lastCall=-Infinity;
 function whistleCue(p,t,dx,dz,d2){
- const age=(t+p.offset)%21;
- p.lift=closing?0:clamp(Math.min(age/.34,(1.39-age)/.31),0,1);
- const note=age<.72?age-.38:age-.78;
- if(note<0||note>.125||d2>30||!whistleSound||safe||muted||!entered||closing||!ac||!gain||
-    (vimeo?!vRun:video.paused||video.seeking)||document.hidden||ac.currentTime-lastCall<.29||
+ const age=(t+p.offset)%9;
+ p.lift=closing?0:whistleHold?1:clamp(Math.min(age/.34,(2.3-age)/.31),0,1);
+ const note=age<.72?age-.38:age<1.3?age-.78:age-1.4;
+ if(note<0||note>.125||d2>30||safe||muted||!entered||closing||!ac||!gain||
+    (vimeo?!vRun:video.paused||video.seeking)||document.hidden||ac.currentTime-lastCall<.55||
     cam.position.x>11.9||cam.position.z>15.9||cam.position.x< -11.7)return;
  lastCall=ac.currentTime;
- const voice=ac.createOscillator(),amp=ac.createGain(),at=lastCall+.01,len=age<.72?.142:.226;
+ const voice=ac.createOscillator(),amp=ac.createGain(),at=lastCall+.01,len=age<.72?.142:age<1.3?.226:.3;
  const freq=1690+23*p.offset;
  voice.frequency.setValueAtTime(freq*.91,at);
  voice.frequency.linearRampToValueAtTime(freq,at+.028);
@@ -460,7 +635,7 @@ for(let i=0;i<nearLimit;i++)people.push(allGuests[i]);
 people.push(makePerson(0,-11.73,'mc',{skin:0xf4c8a8,cap:true,shirt:0x20202a,pants:0x394056,hair:0x382118,phase:.3,scale:1.03}),makePerson(1.2,-13.96,'keys',{shirt:0x171723,pants:0x424951,phase:1.4}),makePerson(-3.65,-13.68,'keys',{shirt:0xe5e1e0,pants:0x303141,phase:2.6}),makePerson(boothX,-10.61,'dj',{y:.86,shirt:0x313348,pants:0x383a49,phase:1.6,scale:.984}));
 const distant=[],farBody=new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true});
 if(!software){
- for(let k=0;k<9;k++){let g=k===0?new THREE.CylinderGeometry(.24,.19,.68,7):[1,2].includes(k)?new THREE.SphereGeometry(1,7,5):new THREE.CylinderGeometry(1,1,1,5);
+ for(let k=0;k<15;k++){let g=k===0?new THREE.CylinderGeometry(.24,.19,.68,7):[1,2,10].includes(k)?new THREE.SphereGeometry(1,7,5):k>8?new THREE.BoxGeometry(1,1,1):new THREE.CylinderGeometry(1,1,1,5);
  let m=new THREE.InstancedMesh(g,farBody,count);m.frustumCulled=false;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(m);distant.push(m)}
 }
 let nearN=0;const farVisible=[],workObj=new THREE.Object3D();
@@ -471,17 +646,27 @@ function fillFloor(t){
  if(d2<1.12&&cam.position.y<2.7)continue;
  if(p.whistle)whistleCue(p,t,dx,dz,d2);
  let dep=-(sn*dx+cs*dz);if(dep< -1.4||Math.abs(dx*cs-dz*sn)>Math.max(0,dep)*cam.aspect*.83+4.7)continue;
- if(d2<(p.whistle?30:5.7)&&nearN<nearLimit){people[nearN++]=p;continue}
+ if(d2<(p.whistle?p.lift>0?110:30:5.7)&&nearN<nearLimit){people[nearN++]=p;continue}
  let ph=(p.z>9?t*.53:beatTime*Math.PI)+p.phase,arm=Math.sin(ph*.5)*.17,up=!closing&&(p.style===0||p.style===1);
  p.bob=Math.abs(Math.sin(ph))*(.028+energy*.065)*p.amp;p.sway=Math.sin(ph*.47)*.055;p.arm=arm;
  if(software){if(cam.position.x<12&&cam.position.z<16.2&&!(cam.position.x< -8.45&&cam.position.z< -12))farVisible.push(p);continue}
  let scale=p.scale,idx=farVisible.length;farVisible.push(p);
  function put(k,x,y,z,w,h,d,tilt,color){const m=distant[k];workObj.position.set(p.x+x*scale,y*scale,p.z+z*scale);workObj.rotation.set(0,0,tilt);workObj.scale.set(w*scale,h*scale,d*scale);workObj.updateMatrix();m.setMatrixAt(idx,workObj.matrix);col.set(color);m.setColorAt(idx,col)}
- let a=p.sway,b=p.bob;put(0,a,1.105+b,0,1,1,.67,-a,p.shirt);put(1,a,1.57+b,0,.127,.166,.13,0,p.skin);put(2,a,1.646+b,.025,.135,.116,.134,0,p.hair);
+ let a=p.sway,b=p.bob,bw=p.bw||1,bd=p.bd||1,top=p.top,bareT=top==='bare'||top==='bra'||top==='crop',bareA=bareT||top==='singlet',hsT=p.hairStyle;
+ put(0,a,1.105+b,0,bw,1,.67*bd,-a,bareT?p.skin:p.shirt);put(1,a,1.57+b,0,.127,.166,.13,0,p.skin);
+ if(hsT==='shaved')put(2,a,1.652+b,.02,.128,.1,.128,0,p.skin);else put(2,a,1.646+b+(hsT==='spiky'?.02:0),.025,.135,hsT==='spiky'?.14:.116,.134,0,p.hair);
+ if(top==='crop'||top==='bra')put(9,a,(top==='bra'?1.3:1.27)+b,0,.47*bw,top==='bra'?.15:.27,.34*bd,-a,p.shirt);
+ else if(p.print)put(9,a,(p.print==='band'?1.25:1.24)+b,p.print==='back'?.15*bd:-.15*bd,(p.print==='band'?.42:p.print==='split'?.12:.2)*bw,p.print==='band'?.07:p.print==='split'?.4:.17,.04,-a,p.printColor);
+ else put(9,0,-9,0,0,0,0,0,0);
+ if(p.cap&&p.capColor!==undefined){put(10,a,1.69+b,.005,.139,.075,.142,0,p.capColor);put(11,a,1.675+b,p.capBack?.17:-.17,.15,.016,.13,0,p.capColor)}
+ else if(p.beanie!==undefined){put(10,a,1.68+b,.01,.141,.105,.142,0,p.beanie);put(11,0,-9,0,0,0,0,0,0)}
+ else{put(10,0,-9,0,0,0,0,0,0);if(hsT==='long'||hsT==='pony'||hsT==='bob')put(11,a,(hsT==='bob'?1.56:1.5)+b,hsT==='pony'?.15:.105,hsT==='pony'?.06:.22,hsT==='bob'?.16:.27,.07,0,p.hair);else put(11,0,-9,0,0,0,0,0,0)}
+ for(let e=0;e<2;e++)put(12+e,a+(e?.05:-.05),1.592+b,-.116,p.shades?.075:.036,p.shades?.036:.02,.03,0,p.shades?0x08080a:0x2a1c18);
+ put(14,a,1.512+b,-.113,.055,.012,.03,0,p.lip||0x6e3a33);
  for(let j=0;j<2;j++){let side=j?1:-1,u=(up&&(p.style===0||j))||(!closing&&p.glow&&j),r=u?.31+arm*.62: -.26+arm*.33;
- put(3+j,side*.125,.416+b*.5,0,.099,.83+b,.103,side*.083,p.pants);
- put(5+j,a+side*.26,1.335+b+r*.45,0,.064,.36,.061,-side*(u?.45:-.29),p.shirt);
- put(7+j,a+side*(u?.344:.32),1.335+b+r*1.32,-.084,.05,.343,.052,side*arm*2,p.skin);
+ let lw=p.baggy?.125:p.fem?.086:.099;put(3+j,side*.125,.416+b*.5,0,lw,.83+b,lw*1.04,side*.083,p.pants);
+ put(5+j,a+side*.26*bw,1.335+b+r*.45,0,.064,.36,.061,-side*(u?.45:-.29),bareA?p.skin:p.shirt);
+ put(7+j,a+side*(u?.344:.32)*bw,1.335+b+r*1.32,-.084,.05,.343,.052,side*arm*2,top==='long'?p.shirt:p.skin);
  if(p.glow&&j&&!closing){
   const tilt=p.arm*3.75,x=a+.344-Math.sin(arm*2)*.1715,y=1.335+b+r*1.32+Math.cos(arm*2)*.1715;
   workObj.position.set(p.x+(x-.157*Math.sin(tilt))*scale,(y+.157*Math.cos(tilt))*scale,p.z-.084*scale);
@@ -523,6 +708,12 @@ function floorCanvas(queue,view,project,g,F,shade,w,h){
 }
 // Joint positions drive both the solid stage meshes and the compatibility renderer.
 const dancers=[],unitY=new THREE.Vector3(0,1,0),ballGeo=new THREE.SphereGeometry(1,14,10),linkGeo=new THREE.CylinderGeometry(.83,1,1,12);
+// UltraSonic's two dancers in white, mapped from tape 2 at about 22:00 to 26:40. The tape is
+// 256 by 192 and the shots are short, so this follows the moves that can be made out, in
+// eight-beat phrases: a high-knee running step with pumping arms, both arms overhead, one arm
+// held straight out at the crowd with the other hand on the hip, a low wide crouch with the
+// arms out, a hip sway with both hands on the hips, and a turn. The order is an estimate.
+// Outfits from the same shots: white long-sleeved crop tops, white shorts, white boots.
 for(let i=0;i<2;i++){
  const root=new THREE.Group();scene.add(root);let pieces=[],mats=new Map(),index=0,mirror=i?1:-1;
  const skin=i?0xcb8964:0xe5ad87,hair=i?0x37202b:0x946039,kit=i?0xe5ebff:0xf7f2dc,trim=i?0x6733d8:0x2a344b;
@@ -533,28 +724,31 @@ for(let i=0;i<2;i++){
  function blob(p,w,h,d,color){let obj=piece('blob',color);obj.position.copy(p);obj.scale.set(w,h,d)}
  function bar(a,b,w,d,color){let obj=piece('bar',color),diff=b.clone().sub(a);obj.position.copy(a).lerp(b,.5);obj.scale.set(w,diff.length(),d);obj.quaternion.setFromUnitVectors(unitY,diff.normalize())}
  function update(b,t){
- root.visible=livePA&&!closing;if(!root.visible)return;
- const V=(x,y,z)=>new THREE.Vector3(x,y,z),sin=Math.sin,cos=Math.cos,ph=Math.PI*b+mirror*.11,step=sin(ph*.5),wave=sin(ph*.25),bounce=.032*cos(2*ph),section=(Math.floor(b/8)%4+4)%4;
- let dip=section===3?Math.pow((1-cos(ph*.5))*.5,1.7):0;
+ root.visible=livePA&&!closing&&paT>=paEnter;if(!root.visible)return;
+ const V=(x,y,z)=>new THREE.Vector3(x,y,z),sin=Math.sin,cos=Math.cos,ph=Math.PI*b+mirror*.11,step=sin(ph*.5),wave=sin(ph*.25),bounce=.032*cos(2*ph),section=(Math.floor(b/8)%6+6)%6;
+ let dip=section===3?.55+.45*Math.pow((1-cos(ph*.5))*.5,1.7):0;
  if(t>1346&&t<1354)dip=Math.sin((t-1346)*Math.PI/8)**2;
- index=0;root.position.set(mirror*(1.92+.33*wave),.902,-10.66-.12*step);root.rotation.y=mirror*(.32*wave-.14)+(section===2?Math.PI*(1-cos(ph*.25)):0);
+ index=0;root.position.set(mirror*(1.92+.33*wave),.902,-10.66-.12*step);if(paT<paEnter+11){const w=paWalk(3.1+(mirror>0?0:.9));root.position.x=paDoor[0]+(root.position.x-paDoor[0])*w;root.position.z=paDoor[1]+(root.position.z-paDoor[1])*w}root.rotation.y=mirror*(.32*wave-.14)+(section===5?Math.PI*(1-cos(ph*.25)):0);
  const hip=V(step*.096,.893+bounce-.197*dip,.02-.12*dip),chest=hip.clone().add(V(-step*.12,.406-.14*dip,.043+.306*dip)),neck=chest.clone().add(V(-.017*step,.119-.053*dip,.062*dip)),head=neck.clone().add(V(.012*wave,.145-.045*dip,.026+.051*dip));
  const waist=hip.clone().lerp(chest,.34),rib=hip.clone().lerp(chest,.62);
- bar(hip,waist,.142,.118,kit);bar(rib,waist,.167,.128,kit);bar(chest,rib,.183,.13,kit);blob(chest,.192,.093,.119,kit);blob(hip,.177,.124,.134,kit);bar(waist,waist.clone().add(V(0,.034,0)),.144,.12,trim);
+ bar(hip,waist,.142,.118,skin);bar(rib,waist,.16,.122,skin);bar(chest,rib,.183,.13,kit);blob(chest,.192,.093,.119,kit);blob(hip,.177,.124,.134,kit);bar(waist,waist.clone().add(V(0,.034,0)),.144,.12,trim);
  bar(chest,neck,.069,.07,skin);blob(head,.112,.143,.113,skin);
  blob(head.clone().add(V(0,.064,-.03)),.125,.113,.117,hair);
  for(let side of [-1,1]){
  let temple=head.clone().add(V(side*.1,.027,-.029)),curl=temple.clone().add(V(.043*wave+side*.022,-.184,-.094)),end=curl.clone().add(V(.051*step,-.182,.051*sin(ph*.45)));
  bar(temple,curl,.059,.081,hair);bar(curl,end,.055,.065,hair);blob(end,.046,.061,.052,hair);
  blob(head.clone().add(V(side*.041,.008,.106)),.014,.009,.007,0x2a1924);
- let lift=Math.max(0,side*step),foot=V(side*(.188+.107*lift),.065+.108*lift,side*.064*wave+.084*lift),joint=hip.clone().add(V(side*.099,0,0));
+ let lift=Math.max(0,side*step)*(section===0?2.3:section===4?.25:1),foot=V(side*(.188+(section===3?.14:0)+.107*Math.min(lift,1)),.065+.108*lift,side*.064*wave+.084*lift),joint=hip.clone().add(V(side*.099,0,0));
  let knee=joint.clone().lerp(foot,.53);knee.z+=Math.sqrt(Math.max(.002,.43**2-joint.distanceToSquared(foot)*.25));knee.x+=side*.035;
  let cuff=joint.clone().lerp(knee,.38);bar(joint,cuff,.099,.106,kit);bar(cuff,knee,.085,.087,skin);blob(knee,.069,.071,.069,skin);
- let boot=knee.clone().lerp(foot,.24);bar(knee,boot,.069,.068,skin);bar(boot,foot,.078,.082,0x1a1a29);bar(boot,boot.clone().lerp(foot,.12),.081,.088,kit);blob(foot.clone().add(V(0,0,.045)),.077,.068,.137,0x20202f);
- let shoulder=chest.clone().add(V(side*.165,.01,0)),angle=section===0?.93+.82*sin(ph+side*1.5):section===1?2.37+.43*cos(ph):section===2?1.42+.42*wave:.54+.6*wave;
- angle*=1-dip*.87;let elbow=shoulder.clone().add(V(side*.274*sin(angle),-.274*cos(angle),.068)),reach=angle+(1.05+.4*step)*(1-dip);
+ let boot=knee.clone().lerp(foot,.24);bar(knee,boot,.069,.068,skin);bar(boot,foot,.078,.082,0xf2f0ea);bar(boot,boot.clone().lerp(foot,.12),.081,.088,kit);blob(foot.clone().add(V(0,0,.045)),.077,.068,.137,0xe6e4de);
+ let shoulder=chest.clone().add(V(side*.165,.01,0)),angle=section===0?.93+.82*sin(ph+side*1.5):section===1||section===5?2.37+.43*cos(ph):section===3?1.5+.12*sin(ph):1.0;
+ angle*=1-dip*.2;let elbow=shoulder.clone().add(V(side*.274*sin(angle),-.274*cos(angle),.068)),reach=angle+(1.05+.4*step)*(1-dip);
  let hand=elbow.clone().add(V(side*.221*sin(reach),-.221*cos(reach),.114+.04*sin(ph+side)));
- blob(shoulder,.065,.073,.068,kit);bar(shoulder,elbow,.056,.054,skin);blob(elbow,.045,.045,.045,skin);bar(elbow,hand,.046,.045,skin);bar(hand.clone().lerp(elbow,.2),hand,.043,.043,trim);blob(hand,.041,.061,.041,skin);
+ if(section===3)hand=elbow.clone().add(V(side*.21,.03+.03*sin(ph),.06));
+ if(section===4||section===2&&side!==mirror){elbow=shoulder.clone().add(V(side*.21,-.19,-.1));hand=hip.clone().add(V(side*.165,.05,.0))}
+ if(section===2&&side===mirror){let jab=.5+.5*sin(ph);elbow=shoulder.clone().add(V(side*.06,-.03-.05*(1-jab),.2+.07*jab));hand=elbow.clone().add(V(side*.02,.03,.16+.06*jab))}
+ blob(shoulder,.065,.073,.068,kit);bar(shoulder,elbow,.058,.056,kit);blob(elbow,.046,.046,.046,kit);bar(elbow,hand,.048,.047,kit);bar(hand.clone().lerp(elbow,.2),hand,.043,.043,trim);blob(hand,.041,.061,.041,skin);
  }
  blob(head.clone().add(V(0,-.047,.107)),.026,.007,.005,0x95354a)
  }
@@ -575,19 +769,27 @@ function stageCanvas(queue,view,project,g,F,shade,poly){
  for(let o of boothDiscs)surface(o,true)
 }
 // Guests on the riser, audience right is positive x.
-let afterPA=false,crewCount=0,host=-1,prior=-1,change=1,waiting=0,prep=false;
+let kevPlaying=false,malOn=false,malFigure=null,afterPA=false,crewCount=0,host=-1,prior=-1,change=1,waiting=0,prep=false;
 const add=(x,z,role,opts)=>people.push(makePerson(x,z,role,opts));
 for(let [i,x] of [-4.25,-2.64,-1.04,1.03,2.48,4.21,-3.3,-1.82,.35,1.83,3.59].entries()){
- // Mal, who filmed the tapes: audience's right of the stage after UltraSonic, grey shirt over a
+ // Mal, who filmed the tapes: dancing at either side of the stage for most of the night (which
+ // side at which time is not recorded, so the figure changes sides every few minutes), grey shirt over a
  // white T-shirt, baggy denim jeans, blue skate shoes and a silver chain.
  let mal=i===5;
- add(x,i<6?-10.63:-11.96,'guestStage',{shirt:[0x221833,0xf5efe2,0x4b576c,0x17182a,0x303644,0xa9abae,0xd5d2c9,0xfcbe3f,0xeeeeef,0x583438,0x292433][i],pants:mal?0x42689f:pick(trousers),skin:mal?0xe7ba97:pick(skins),ang:Math.PI+range(-.48,.48),style:mal?1:i%5,scale:mal?1:.89+rand()*.15,hair:mal?0x56382a:pick(hairColors),number:i,mal})
+ add(mal?5.5:x,i<6?-10.63:-11.96,'guestStage',{shirt:[0x221833,0xf5efe2,0x4b576c,0x17182a,0x303644,0xa9abae,0xd5d2c9,0xfcbe3f,0xeeeeef,0x583438,0x292433][i],pants:mal?0x42689f:pick(trousers),skin:mal?0xe7ba97:pick(skins),ang:Math.PI+range(-.48,.48),style:mal?1:i%5,scale:mal?1:.89+rand()*.15,hair:mal?0x56382a:pick(hairColors),number:i,mal})
 }
 // 0 MC Preecha: red shirt, jeans. 1 DJ Kev: white shirt, black jeans. 4 Rob Fender: look unknown.
-add(1.6,-10.42,'chris',{shirt:0x2a2d3a,pants:0x3a4660,hair:0x2a1d18});
+for(let [k,[x,z]] of danceBoxes.entries())for(let j=0;j<2;j++)add(x+(j?.3:-.3),z+(j?.18:-.18),'podium',{y:1.23,shirt:[0xf3f1ea,0xd85a9a,0x39a7e0,0x15161b,0xe9c02a,0x8fd32a][k*2+j],pants:pick(trousers),ang:range(-.7,.7),style:j,scale:.93+j*.06,number:k*2+j});
 for(let [number,shirt] of [0xf12c26,0xf6f3e8,0x1c2133,0xa6a6b3,0x3b3f4c].entries())add(0,-10.45,'host',{number,shirt,pants:[0x91b7db,0x141418][number]??0x344052,hair:0x211d1e,scale:.995+number*.016});
 for(let j=0;j<17;j++)add(-9.97+(j%2)*.84+Math.sin(j*4)*.09,21.57+j*.55,'line',{number:j,y:0,scale:range(.88,1.02),ang:j%2?.47:-.38});
-for(let x of [-3.13,2.96,9.14])add(x,14.26,'staff',{ang:0,shirt:0xf8ebdf,y:0,scale:.97});
+// Bar service all night: each bartender serves the customer opposite on a nine second loop.
+// By position they hand over bottled water, pour and serve a beer, or hand over a bottled drink.
+for(let [n,x] of [-6.2,-3.13,0,2.96,6.0,9.14].entries()){
+ add(x,14.26,'staff',{ang:0,shirt:0xf8ebdf,y:0,scale:.97,bar:true,number:n});
+ add(x+.02,12.74,'patron',{ang:Math.PI,y:0,bar:true,number:n,scale:.92+.03*(n%4),style:4});
+ if(n%3===1){box(brass,x+.2,1.37,13.72,.05,.36,.05);box(brass,x+.2,1.54,13.68,.05,.04,.15);box(black,x+.2,1.62,13.63,.035,.13,.035)}
+}
+for(let [n,x] of [-4.6,-1.5,1.4,4.4,7.6].entries())add(x,12.55+.1*(n%2),'patron',{ang:Math.PI+(n%2?.5:-.4),y:0,number:n,scale:.9+.03*n,style:4});
 add(-5.37,20.47,'staff',{shirt:0x355688,scale:.92,y:0});add(-10.55,18.61,'staff',{shirt:0x232430,scale:1.05,y:0});
 for(let [x,z,shirt,ang,sit] of [[-12.15,-15.19,0x1f342e,3.54,1],[-11.29,-15.21,0x181721,2.95,1],[-10.52,-15.17,0x24212a,2.91,1],[-10.31,-13.19,0x1d1e29,1.13,0],[-9.71,-14.53,0xe4e8ee,1.86,0],[-11.39,-13.73,0x282934,-1.04,0]])add(x,z,'crew',{y:0,ang,shirt,sit,scale:sit?.94:1,cap:!sit&&x!==-11.39,skin:pick([0xe7b796,0xf2c8a4,0xc8976d]),hair:0x332621,long:sit&&x>-12});
 add(14.68,10.066,'therapist',{ang:Math.PI,skin:0xe7ba96,scale:.976,shirt:0x9d9a91,hair:0xb59469,pants:0x37373b,y:0});
@@ -596,25 +798,37 @@ add(15.88,13.96,'seated',{ang:Math.PI/2,shirt:0xe9ac86,pants:0x506890,y:0,sit:1,
 add(14.67,13.96,'seated',{ang:-Math.PI/2,shirt:0x141419,pants:0x292733,y:0,sit:1,artist:true,skin:0xe2ac87,hair:0xe2ac87,scale:1,style:4});
 add(9.82,-13.37,'staff',{ang:Math.PI,shirt:0x16171d,pants:0x242430,y:0,scale:1,engineer:true});
 function cast(tape,sec,t){
- afterPA=!closing&&(vimeo?t>=packerIn:tape===2&&sec>=425||tape>2);
- crewCount=afterPA?clamp(5+Math.floor((vimeo?t-packerIn:tape===2?sec-425:600)/32),5,tape>=5?7:11):0;
+ afterPA=!closing&&(vimeo?t>=packerIn:tape===2&&sec>=sets[6].sec||tape>2);
+ crewCount=afterPA?clamp(5+Math.floor((vimeo?t-packerIn:tape===2?sec-sets[6].sec:600)/32),5,tape>=5?7:11):0;
  prep=!livePA&&!closing&&(tape<2||tape===2&&sec<780);
+ malOn=!closing&&!livePA&&tape>=1;malFigure??=people.find(p=>p.mal);if(malFigure)malFigure.x=Math.floor(t/300)%2?-5.5:5.5;
  waiting=tape===0?Math.round(17*clamp(1-(sec-225)/900,0,1)):0;
  // Clothing and positions follow the tape cuts. The intervening changes are estimated.
- let slots=[[[690,2],[1020,1],[1450,0],[1642,4]],[[0,2],[380,1],[706,0]],[[425,0],[696,3],[812,2],[931,0],[1221,1],[1530,2]],[[0,2],[169,3],[355,1],[596,2],[943,1],[1370,2]],[[0,2],[169,3],[237,1],[330,2],[477,1]],[[0,1],[132,2],[505,0],[889,2],[1122,3],[1465,0]],[[0,2]]][tape]||[];
+ let slots=[[[690,2],[1020,1],[1450,0],[1642,4]],[[0,2],[380,1],[706,0]],[[356,0],[696,3],[812,2],[931,0],[1221,1],[1530,2]],[[0,2],[169,3],[355,1],[596,2],[943,1],[1370,2]],[[0,2],[169,3],[237,1],[330,2],[477,1]],[[0,1],[132,2],[505,0],[889,2],[1122,3],[1465,0]],[[0,2]]][tape]||[];
  let k=slots.findLastIndex(a=>sec>=a[0]);host=closing||livePA||k<0||vimeo&&t>=paOut&&t<packerIn?-1:slots[k][1];
  prior=host<0||k<=0?-1:slots[k-1][1];change=prior<0?1:clamp((sec-slots[k][0])/4,0,1);
+ if(livePA&&!closing&&paT<paIntroEnd+4){host=paT<paIntroEnd?1:-1;prior=paT<paIntroEnd?-1:1;change=paT<paIntroEnd?1:(paT-paIntroEnd)/4}
+ // DJ Kev also MCed, but he cannot be on stage while he is playing: during his own set he is in
+ // the DJ box, with the mic there, and the stage has no MC until someone else takes it (Mal).
+ kevPlaying=currentSet(tape,sec,vimeo?t:null).name==='DJ Kev';
+ if(kevPlaying){if(host===1){host=-1;prior=-1;change=1}else if(prior===1){prior=-1;change=1}}
 }
+// UltraSonic's entrance: nobody from the group is on stage for the first ten seconds, then Mallorca Lee, the other
+// member and the two dancers file on from the rear of the stage beside the banner and walk to their places.
+// The side they enter from is read from the footage (banner on the camera's left) and is an estimate.
+const paEnter=9.5,paIntroEnd=27.5,paDoor=[7.7,-14.3];
+function paWalk(delay){const w=clamp((paT-paEnter-delay)/6.5,0,1);return w*w*(3-2*w)}
 function onStage(p){
  switch(p.role){
  case 'line':return p.number<waiting;
  case 'crew':return prep;
  case 'client':case 'seated':case 'therapist':case 'staff':return !closing;
- case 'chris':return lolliLive;
- case 'guestStage':return p.mal?crewCount>0:p.number<crewCount;
+ case 'patron':return !closing&&(p.bar||attendance>200);
+ case 'podium':return !closing&&attendance>120;
+ case 'guestStage':return p.mal?malOn:p.number<crewCount;
  case 'host':return p.number===host||change<1&&p.number===prior;
  case 'dj':return !closing;
- case 'mc':case 'keys':return livePA;
+ case 'mc':case 'keys':return livePA&&paT>=paEnter;
  default:return true;
  }
 }
@@ -622,40 +836,20 @@ function onStage(p){
 const n=people.length;
 const partMaterial=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.83,metalness:0});
 const parts={};function part(name,geo,qty=1,m=partMaterial){let ob=new THREE.InstancedMesh(geo,m,n*qty);ob.instanceMatrix.setUsage(THREE.DynamicDrawUsage);ob.frustumCulled=false;scene.add(ob);parts[name]={ob,qty};return ob}
-part('santa',new THREE.ConeGeometry(1,1,10));part('trim',cylGeo);part('pom',sphereGeo);part('mask',sphereGeo);part('cord',cylGeo,2);part('whistle',cylGeo);part('cup',cylGeo);part('brush',cylGeo);part('ink',cylGeo,3);part('torso',new THREE.CylinderGeometry(.29,.225,.64,12,2));part('pelvis',sphereGeo);part('head',sphereGeo);part('hair',sphereGeo);part('neck',cylGeo);part('shoulder',sphereGeo,2);part('upperArm',cylGeo,2);part('forearm',cylGeo,2);part('hand',sphereGeo,2);part('thigh',cylGeo,2);part('calf',cylGeo,2);part('shoe',sphereGeo,2);part('nose',sphereGeo);part('eyes',sphereGeo,2);part('glowstick',cylGeo,1,new THREE.MeshBasicMaterial({color:0xffffff}));part('mic',cylGeo,1);part('grille',sphereGeo);part('cap',sphereGeo);part('beard',sphereGeo);part('glasses',sphereGeo,2);part('peak',sphereGeo);
+part('santa',new THREE.ConeGeometry(1,1,10));part('trim',cylGeo);part('pom',sphereGeo);part('mask',sphereGeo);part('print',boxGeo,2);part('band',cylGeo);part('mouth',sphereGeo);part('brow',sphereGeo,2);part('pony',sphereGeo);part('cord',cylGeo,2);part('whistle',cylGeo);part('cup',cylGeo);part('brush',cylGeo);part('ink',cylGeo,3);part('torso',new THREE.CylinderGeometry(.29,.225,.64,12,2));part('pelvis',sphereGeo);part('head',sphereGeo);part('hair',sphereGeo);part('neck',cylGeo);part('shoulder',sphereGeo,2);part('upperArm',cylGeo,2);part('forearm',cylGeo,2);part('hand',sphereGeo,2);part('thigh',cylGeo,2);part('calf',cylGeo,2);part('shoe',sphereGeo,2);part('nose',sphereGeo);part('eyes',sphereGeo,2);part('glowstick',cylGeo,1,new THREE.MeshBasicMaterial({color:0xffffff}));part('mic',cylGeo,1);part('grille',sphereGeo);part('cap',sphereGeo);part('beard',sphereGeo);part('glasses',sphereGeo,2);part('peak',sphereGeo);
 const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),V=new THREE.Vector3(),S=new THREE.Vector3(),D=new THREE.Vector3(),col=new THREE.Color();
 function place(name,i,x,y,z,sx,sy,sz,rot,color,sub=0){let {ob,qty}=parts[name];let idx=i*qty+sub;V.set(x,y,z);S.set(sx,sy,sz);M.compose(V,rot,S);ob.setMatrixAt(idx,M);if(color!==undefined){col.set(color);ob.setColorAt(idx,col)}}
 const hiddenQ=new THREE.Quaternion();function hide(name,i,sub=0){place(name,i,0,-100,0,0,0,0,hiddenQ,undefined,sub)}
 const labels=performerLabels($('venue'),cam);
-$('lolliBtn').onclick=()=>{entered=true;$('intro').hidden=true;$('archivePanel').hidden=true;chooseView('high');cam.position.set(3.4,2.75,-4.6);yaw=.42;pitch=-.02;lolliStart=animT+.6;toast('Reconstructed from Mal’s recollection · Chris throws from a tin')};
 $('labelToggle').onclick=()=>{
  const on=labels.toggle();
  $('labelToggle').setAttribute('aria-pressed',String(on));
  $('labelToggle').textContent=on?'Name labels on':'Name labels off';
 };
-// Reconstructed Chupa Chups throw. The time and thrower are unverified, so it only
-// plays when asked. Paths are closed-form from the replay clock, so pausing and
-// seeking back show the same throw again.
-const lolliN=54,lolliRand=rng(1220),lolliCols=[0xff3b5c,0xffd23a,0x3fd0ff,0x7dff5a,0xff8a2a,0xc95bff];
-const lolliHeads=new THREE.InstancedMesh(sphereGeo,new THREE.MeshStandardMaterial({roughness:.35,emissive:0x1c1c1c}),lolliN),lolliSticks=new THREE.InstancedMesh(cylGeo,new THREE.MeshStandardMaterial({color:0xf6f3ea,roughness:.6}),lolliN);
-const lollies=[];for(let i=0;i<lolliN;i++){lollies.push({delay:Math.floor(i/11)*1.1+.66+lolliRand()*.12,x0:1.6+(lolliRand()-.5)*.5,vx:(lolliRand()-.5)*7.5,vy:2.4+lolliRand()*2.2,vz:3.5+lolliRand()*6,spin:5+lolliRand()*9,axis:new THREE.Vector3(lolliRand()-.5,lolliRand()-.5,lolliRand()-.5).normalize(),catchY:1.5+lolliRand()*.5});lolliHeads.setColorAt(i,new THREE.Color(lolliCols[i%lolliCols.length]))}
-for(const m of [lolliHeads,lolliSticks]){m.frustumCulled=false;m.visible=false;scene.add(m)}
-let lolliStart=null,lolliLive=false;const lolliObj=new THREE.Object3D();
-function throwLollies(t){
- const u0=lolliStart===null?-1:t-lolliStart;lolliLive=u0>=0&&u0<8;
- lolliHeads.visible=lolliSticks.visible=lolliLive;if(!lolliLive)return;
- lollies.forEach((l,i)=>{
-  const u=u0-l.delay,y=2.3+l.vy*u-4.9*u*u,gone=u<0||(u>.4&&y<l.catchY);
-  lolliObj.position.set(l.x0+l.vx*u,y,-10.2+l.vz*u);lolliObj.quaternion.setFromAxisAngle(l.axis,l.spin*u);
-  lolliObj.scale.setScalar(gone?0:.046);lolliObj.updateMatrix();lolliHeads.setMatrixAt(i,lolliObj.matrix);
-  lolliObj.translateY(-.09);lolliObj.scale.set(gone?0:.008,gone?0:.12,gone?0:.008);lolliObj.updateMatrix();lolliSticks.setMatrixAt(i,lolliObj.matrix)
- });
- lolliHeads.instanceMatrix.needsUpdate=lolliSticks.instanceMatrix.needsUpdate=true
-}
 function animatePeople(t,energy){
  labels.begin();
  const act=entered?currentSet(tapeNow,localSec,vimeo?t:null):null;
- for(let i=0;i<n;i++){if(i>=nearN&&i<nearLimit){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}let p=people[i];if(p.role==='dj'){djBase??={cap:p.cap,shirt:p.shirt,pants:p.pants,beard:false,glasses:false};Object.assign(p,djBase,act&&!(act.name==='DJ Kev'&&host===1)?djLooks[act.name]:null)}let st=p.role!=='crowd',dance=p.role==='guestStage',talk=p.role==='host',quiet=p.z>9||['staff','crew','line'].includes(p.role),mic=p.role==='mc'||talk&&p.number===(change<.5?prior:host),dj=p.role==='dj'||p.role==='keys';
+ for(let i=0;i<n;i++){if(i>=nearN&&i<nearLimit){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}let p=people[i];if(p.role==='dj'){djBase??={cap:p.cap,shirt:p.shirt,pants:p.pants,beard:false,glasses:false};Object.assign(p,djBase,act&&!(act.name==='DJ Kev'&&host===1)?djLooks[act.name]:null)}let st=p.role!=='crowd',dance=p.role==='guestStage'||p.role==='podium',talk=p.role==='host',quiet=p.z>9||['staff','crew','line'].includes(p.role),mic=p.role==='mc'||talk&&p.number===(change<.5?prior:host),dj=p.role==='dj'||p.role==='keys';
  if(!onStage(p)){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}
  let ph=beatTime*Math.PI*(dj?.5:1)+p.phase,beat=Math.sin(ph),sway=Math.sin(ph*.5),bounce=Math.abs(beat)*(.05+.035*energy)*p.amp,scale=p.scale;
  if(quiet){ph=t*1.13+p.phase;beat=Math.sin(ph);bounce=.008*beat;sway=beat*.46}
@@ -667,6 +861,7 @@ function animatePeople(t,energy){
  let prone=p.role==='client',press=p.role==='therapist',knead=.5+.5*Math.sin(t*3.32);
  const dip=p.artist?.5+.5*Math.cos(2.8*(t-316.75)):0;
  if(p.sit||p.engineer){px=p.x;pz=p.z;co=Math.cos(p.ang);si=Math.sin(p.ang);bodyQ.setFromAxisAngle(Y,p.ang);sway*=.23;bob*=.15}
+ if((p.role==='mc'||p.role==='keys')&&paT<paEnter+10){const w=paWalk(p.role==='mc'?0:p.x>0?1.1:2.2);px=paDoor[0]+(px-paDoor[0])*w;pz=paDoor[1]+(pz-paDoor[1])*w;if(w<1)bob+=.03*Math.sin(t*9)}
  if(press){px=14.68+.07*Math.sin(t*1.65);pz=10.075;bob=-.088-.051*knead;co=-1;si=0}
  if(prone){bob=.005*Math.sin(t*2);sway=0;bodyQ.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,0,1),new THREE.Vector3(-1,0,0),new THREE.Vector3(0,1,0)))}
  const pt=(x,y,z)=>prone?new THREE.Vector3(p.x-y*scale,p.y+z*scale,p.z+x*scale):new THREE.Vector3(px+(x*co+z*si)*scale,rootY+y*scale,pz+(-x*si+z*co)*scale+(press?.31*clamp((y-.76)/.75,0,1):0));
@@ -675,22 +870,21 @@ function animatePeople(t,energy){
  if(p.sit)bob-=.37;let hip=.79+bob*.58,tor=1.14+bob,sh=1.39+bob,hd=1.64+bob;
  if(!tooClose&&act&&!act.break&&(dj||mic)){
   const head=pt(sway*.035,hd+(p.cap?.24:.21),-.012);
-  if(p.role==='dj'&&!livePA)labels.add('dj','DJ BOX',act.name,head,0);
+  if(p.role==='dj'&&!livePA)labels.add('dj',kevPlaying?'DJ BOX · MIC':'DJ BOX',act.name,head,0);
   if(p.role==='mc')labels.add('pa','LIVE PA','UltraSonic · Mallorca Lee',head,0);
   if(p.role==='keys'){
    const keys=p.x<0;
    labels.add(keys?'keyboard':'console',keys?'KEYS':'DESK','UltraSonic',head,keys?1:2);
   }
-  if(talk&&mic)labels.add('host','MIC',hostNames[p.number]??'MC',head,1);
  }
  if(p.beard)object('beard',sway*.035,hd-.088,-.07,.112,.075,.095,p.hair);else hide('beard',i);
  if(p.glasses)for(let j=0;j<2;j++)object('glasses',sway*.035+(j?1:-1)*.05,hd+.02,-.128,.04,.03,.012,0x0b0b0e,j);else{hide('glasses',i,0);hide('glasses',i,1)}
  if(p.whistle){
   let u=p.lift,tip=[.035*sway,1.166+bob+.404*u,-.227-.021*u];
-  segment('whistle',[tip[0],tip[1]-.092+.092*u,tip[2]+.024+.085*u],tip,.025,0xffd02a);
+  segment('whistle',[tip[0],tip[1]-.092+.092*u,tip[2]+.024+.085*u],tip,.036,p.whistleColor??0xffd02a);
   for(let j=0;j<2;j++)segment('cord',[(j?1:-1)*.119,sh+.068,-.086],tip,.009,0xd96621,j)
  }else if(!p.mal){hide('whistle',i);hide('cord',i,0);hide('cord',i,1)}else hide('whistle',i);
- if(!p.artist){hide('brush',i);if(p.role!=='chris')hide('cup',i)}
+ if(!p.artist){hide('brush',i);hide('cup',i)}
  for(let v=0;v<3;v++){
   if(p.sit&&!p.artist){
    // The design goes on the inner forearm, held out face up.
@@ -698,11 +892,9 @@ function animatePeople(t,energy){
    segment('ink',[.168+v*.006,.992,z],[.182-v*.004,.994,z-.03],.012,0x23223c,v)
   }else hide('ink',i,v)
  }
- if(p.role==='chris'&&!tooClose)labels.add('chris','ON STAGE','Chris · Chupa Chups',pt(sway*.035,hd+.21,-.012),1);
  if(p.mal){
   object('trim',0,1.425+bob,-.03,.1,.03,.1,0xf6f5f0);object('pom',0,1.36+bob,-.165,.022,.022,.012,0xd9dde4);
   for(let j=0;j<2;j++)segment('cord',[(j?1:-1)*.085,1.44+bob,-.04],[0,1.365+bob,-.162],.007,0xcfd4dc,j);
-  if(!tooClose)labels.add('mal','ON STAGE','Mal · filmed the tapes',pt(sway*.035,hd+.21,-.012),2)
  }
  if(p.santa&&!p.mal){
   // The tip flops to one side and the pom-pom lags the bounce.
@@ -713,25 +905,38 @@ function animatePeople(t,energy){
  }else if(!p.mal){hide('santa',i);hide('trim',i);hide('pom',i)}else hide('santa',i);
  if(p.mask)object('mask',sway*.035,hd-.045,-.1,.078,.062,.06,0xf1f0ea);else hide('mask',i);
  if(p.cap){
- object('cap',sway*.035,hd+.108,-.014,.149,.105,.15,0x161824);
- object('peak',sway*.035,hd+.077,-.17,.138,.018,.117,0x25283b);
- }else{hide('cap',i);hide('peak',i)}
- object('pelvis',0,hip,0,.225,.19,.15,p.pants);object('torso',sway*.028,tor,0,1,1,.65,p.shirt);object('neck',0,1.45+bob,0,.082,.14,.08,p.skin);object('head',sway*.035,hd,-.012,.125,.166,.128,p.skin);object('hair',sway*.035,hd+(p.long?-.063:.075),p.long?.091:.023,.13,p.long?.263:p.cap?.072:p.style===3?.15:.11,p.style===3?.135:.126,p.hair);object('nose',sway*.035,hd-.015,-.135,.036,.045,.041,p.skin);for(let j=0;j<2;j++)object('eyes',sway*.035+(j?1:-1)*.049,hd+.019,-.12,.018,.012,.012,0x342324,j);
+ object('cap',sway*.035,hd+.108,-.014,.149,.105,.15,p.capColor??0x161824);
+ object('peak',sway*.035,hd+.077,p.capBack?.15:-.17,.138,.018,.117,p.capColor??0x25283b);
+ }else if(p.beanie){object('cap',sway*.035,hd+.095,-.005,.142,.125,.146,p.beanie);hide('peak',i)}
+ else{hide('cap',i);hide('peak',i)}
+ const bw=p.bw??1,bd=p.bd??1,bareArms=['singlet','crop','bra','bare'].includes(p.top),torsoSkin=p.top==='bare'||p.top==='bra'||p.top==='crop',fz=-(.19*bd+.006);
+ // Face: mouth and brows on everyone close enough to read them.
+ object('mouth',sway*.035,hd-.078,-.116,.034,.009,.014,p.lip??0x6e3a33);
+ for(let j=0;j<2;j++)object('brow',sway*.035+(j?1:-1)*.049,hd+.046,-.117,.027,.007,.012,p.hairStyle==='shaved'?0x3a2a22:p.hair,j);
+ if(p.goatee)object('beard',sway*.035,hd-.115,-.085,.06,.05,.055,p.hair);
+ if(p.shades)for(let j=0;j<2;j++)object('glasses',sway*.035+(j?1:-1)*.05,hd+.02,-.128,.044,.03,.012,0x0b0b0e,j);
+ if(p.hairStyle==='pony')object('pony',sway*.035,hd-.03,.17,.05,.13,.055,p.hair);else hide('pony',i);
+ // Shirt designs and cut tops.
+ if(torsoSkin&&p.top!=='bare')object('band',sway*.028,tor+(p.top==='bra'?.17:.12),0,.292*bw,p.top==='bra'?.2:.34,.2*bd,p.shirt);
+ else if(p.print==='band'||p.print==='split')object('band',sway*.028,tor+(p.print==='split'?.16:.1),0,.288*bw,p.print==='split'?.3:.075,.197*bd,p.printColor);
+ else hide('band',i);
+ if(p.print==='logo'){object('print',.07*bw,tor+.15,fz,.085,.06,.012,p.printColor,0);hide('print',i,1)}
+ else if(p.print==='number'){object('print',0,tor+.07,fz-.004,.13,.17,.012,p.printColor,0);object('print',0,tor+.08,-fz+.004,.16,.2,.012,p.printColor,1)}
+ else if(p.print==='back'){object('print',0,tor+.11,fz,.2,.1,.012,p.printColor,0);object('print',0,tor+.09,-fz+.004,.22,.2,.012,p.printColor,1)}
+ else{hide('print',i,0);hide('print',i,1)}
+ object('pelvis',0,hip,0,p.fem?.235:.225*(.9+.1*bw),.19,.15*bd,p.pants);object('torso',sway*.028,tor,0,bw,1,.65*bd,torsoSkin?p.skin:p.shirt);object('neck',0,1.45+bob,0,.082,.14,.08,p.skin);object('head',sway*.035,hd,-.012,.125,.166,.128,p.skin);if(p.hairStyle&&!p.cap&&!p.beanie){const h=p.hairStyle,hx=sway*.035;
+  if(h==='shaved')object('hair',hx,hd+.045,.012,.127,.118,.128,0x4a3830);
+  else if(h==='crop')object('hair',hx,hd+.072,.02,.13,.105,.128,p.hair);
+  else if(h==='short'||h==='pony')object('hair',hx,hd+.066,.024,.134,.125,.134,p.hair);
+  else if(h==='spiky')object('hair',hx,hd+.1,.012,.122,.15,.124,p.hair);
+  else if(h==='bob')object('hair',hx,hd+.01,.04,.143,.18,.138,p.hair);
+  else object('hair',hx,hd-.063,.091,.134,.263,.126,p.hair)}
+ else object('hair',sway*.035,hd+(p.long?-.063:.075),p.long?.091:.023,.13,p.long?.263:p.cap||p.beanie?.072:p.style===3?.15:.11,p.style===3?.135:.126,p.hair);object('nose',sway*.035,hd-.015,-.135,.036,.045,.041,p.skin);for(let j=0;j<2;j++)object('eyes',sway*.035+(j?1:-1)*.049,hd+.019,-.12,.018,.012,.012,0x342324,j);
  for(let j=0;j<2;j++){let side=j?1:-1;let k=[side*(.12+.07*(.5+.5*Math.sin(ph*.5+j*Math.PI))),.42+Math.max(0,Math.sin(ph+j*Math.PI))*.045,Math.sin(ph*.55+j*Math.PI)*.065];let ankle=[side*(.15+.055*Math.sin(ph*.52+j)),.09,Math.sin(ph*.55+j*Math.PI)*.15];if(prone){k=[side*.13,.44,0];ankle=[side*.14,.085,0]} if(p.sit){k=[side*.16,.53,-.42];ankle=[side*.16,.09,-.48]}
  if(dance){let step=Math.max(0,Math.sin(ph*.5+j*Math.PI));ankle[0]+=step*side*.11;ankle[1]+=.135*step;ankle[2]-=.13*step;k[1]+=.12*step;k[2]-=.25*step}
- segment('thigh',[side*.12,hip,0],k,p.mal?.132:.112,p.pants,j,.95);segment('calf',k,ankle,p.mal?.12:.09,p.pants,j);object('shoe',ankle[0],ankle[1]-.024,ankle[2]-.041,.104,.071,.17,p.mal?0x2b5fc4:p.style===1?0xbfc1c6:0x22222b,j);let shoulder=[side*.246,sh,0],elbow,hand;
+ segment('thigh',[side*.12,hip,0],k,p.mal||p.baggy?.132:p.fem?.1:.112,p.pants,j,.95);segment('calf',k,ankle,p.shorts?.07:p.mal||p.baggy?.12:.09,p.shorts?p.skin:p.pants,j);object('shoe',ankle[0],ankle[1]-.024,ankle[2]-.041,.104,.071,.17,p.mal?0x2b5fc4:p.shoe??(p.style===1?0xbfc1c6:0x22222b),j);let shoulder=[side*.246*bw,sh,0],elbow,hand;
  if(p.whistle&&j){
   let u=p.lift;elbow=[.304,sh-.24+.094*u,-.16-.092*u];hand=[.284-.216*u,1.012+bob+.539*u,-.242]
- }
- else if(p.role==='chris'){
-  // Chris holds the tin against his chest, reaches in, winds up and throws. Mal's recollection.
-  if(!j){elbow=[-.3,sh-.27,-.1];hand=[-.15,sh-.3,-.28];segment('cup',[-.13,sh-.4,-.36],[-.13,sh-.22,-.36],.09,0xc9302c)}
-  else{
-   let q=((t-(lolliStart??0))%1.1+1.1)%1.1/1.1,a=q<.3?q/.3:q<.6?(q-.3)/.3:(q-.6)/.4;
-   if(q<.3){elbow=[.3,sh-.25,-.12];hand=[.3-.4*a,sh-.3+.1*a,-.3-.05*a]}
-   else if(q<.6){elbow=[.34,sh+.05*a,-.05+.15*a];hand=[-.1+.45*a,sh-.2+.55*a,-.35+.6*a]}
-   else{elbow=[.33,sh+.05+.2*a,.1-.4*a];hand=[.35,sh+.35+.2*Math.sin(a*Math.PI),.25-.95*a]}
-  }
  }
  else if(p.artist){
   if(!j){
@@ -742,6 +947,24 @@ function animatePeople(t,energy){
    elbow=[.265,sh-.204,-.177];hand=[.16,.899,-.393];
    segment('cup',[.079,.83,-.39],[.079,.967,-.39],.071,0x38b076)
   }
+ }
+ else if(p.bar){
+  const u=((t+p.number*2.3)/9)%1,kind=p.number%3,col=[0xa9c8e6,0xd9a441,0x2f7d46][kind],len=[.2,.13,.19][kind],rad=[.034,.042,.03][kind];
+  const hold=h=>segment('cup',[h[0],h[1]-.03,h[2]-.05],[h[0],h[1]-.03+(kind===1&&u<.4&&p.role==='staff'?len*(.25+.75*u/.4):len),h[2]-.05],rad,col);
+  if(p.role==='staff'){
+   if(j===1){
+    if(u<.2){let a=u/.2;if(kind===1){elbow=[.3,sh-.2,-.25];hand=[.2,1.33,-.5]}else{elbow=[.31,sh-.3,-.04];hand=[.26,.82+.1*Math.sin(a*Math.PI),-.1]}}
+    else if(u<.4){let a=(u-.2)/.2;if(kind===1){elbow=[.3,sh-.2,-.25];hand=[.2,1.33,-.5]}else{elbow=[.3,sh-.26,-.18];hand=[.26-.2*a,.82+.48*a,-.1-.5*a]}}
+    else if(u<.7){let a=Math.min(1,(u-.4)/.12);elbow=[.27,sh-.2,-.3-.1*a];hand=[.05,1.3,-.6-.2*a]}
+    else{let a=Math.min(1,(u-.7)/.1);elbow=[.29,sh-.26,-.2];hand=[.2,1.23,-.8+.42*a]}
+    if(kind===1?u<.7:u>.1&&u<.7)hold(hand)
+   }else if(kind===1&&u<.4){elbow=[-.24,sh-.12,-.28];hand=[.17,1.6,-.6+.05*Math.sin(u*40)]}
+   else{elbow=[-.29,sh-.27,-.2];hand=[-.22,1.23,-.42]}
+  }else if(j===1){
+   if(u>.5&&u<.7){let a=Math.min(1,(u-.5)/.1);elbow=[.27,sh-.22,-.2-.1*a];hand=[.2-.17*a,1.23+.07*a,-.42-.26*a]}
+   else if(u>=.7||u<.4){let v=(u>=.7?u-.7:u+.3)/.7,sip=Math.max(0,Math.sin(v*Math.PI*3-.6))**3;elbow=[.3,sh-.3+.1*sip,-.18];hand=[.2-.13*sip,1.22+.3*sip,-.42+.2*sip];hold(hand)}
+   else{elbow=[.29,sh-.28,-.12];hand=[.25,1.23,-.42]}
+  }else{elbow=[-.29,sh-.28,-.12];hand=[-.25,1.23,-.42]}
  }
  else if(p.sit&&p.x>15&&j===1){elbow=[.21,.93,-.28];hand=[.16,.965,-.6]}
  else if(p.sit){elbow=[side*.29,.794,-.055];hand=[side*.177,.637,-.315]}
@@ -755,12 +978,12 @@ function animatePeople(t,energy){
  let up=.5+.5*Math.sin(ph*.5+j*1.7),reach=(p.style===1&&j===1||p.style===0||p.style===2&&j===0)?.76:.29;
  elbow=[side*(.34+.12*up),sh-.28+up*reach*.6,-.14+.07*beat];
  hand=[side*(.35+.20*Math.sin(ph*.48+j)),sh-.23+up*reach,-.28+.13*Math.sin(ph+j)]
- }else if(!closing&&(mic||(!st&&p.glow&&j===1)||p.style===0||(p.style===1&&j===1)||(lolliLive&&!st&&p.z<-1.5&&Math.abs(p.x)<6.5))){let up=.50+.50*Math.sin(ph*.5+j*1.7),raise=(dance||mic)? .24+up*.53:up*.62;elbow=[side*(.34+.13*up),sh-.23+raise,-.10+Math.cos(ph)*.11];hand=[side*(.47+.14*Math.sin(ph*.55)),sh-.12+raise+.24,-.13+Math.sin(ph+j)*.15]}else{elbow=[side*(.32+.065*Math.sin(ph+j)),sh-.24,-.01+Math.cos(ph+j)*.13];hand=[side*(.31+.14*Math.cos(ph*.7+j)),sh-.43+.14*Math.sin(ph+j),-.25+Math.sin(ph*.61+j)*.16]}
- object('shoulder',...shoulder,.105,.116,.095,p.shirt,j);let sleeve=[shoulder[0]+(elbow[0]-shoulder[0])*.44,shoulder[1]+(elbow[1]-shoulder[1])*.44,shoulder[2]+(elbow[2]-shoulder[2])*.44];segment('upperArm',shoulder,sleeve,.083,p.shirt,j);segment('forearm',sleeve,elbow,.068,p.skin,j); // elbow to hand via extended tapered skin segment in place of sleeve cuff
+ }else if(!closing&&(mic||(!st&&p.glow&&j===1)||p.style===0||(p.style===1&&j===1))){let up=.50+.50*Math.sin(ph*.5+j*1.7),raise=(dance||mic)? .24+up*.53:up*.62;elbow=[side*(.34+.13*up),sh-.23+raise,-.10+Math.cos(ph)*.11];hand=[side*(.47+.14*Math.sin(ph*.55)),sh-.12+raise+.24,-.13+Math.sin(ph+j)*.15]}else{elbow=[side*(.32+.065*Math.sin(ph+j)),sh-.24,-.01+Math.cos(ph+j)*.13];hand=[side*(.31+.14*Math.cos(ph*.7+j)),sh-.43+.14*Math.sin(ph+j),-.25+Math.sin(ph*.61+j)*.16]}
+ const sleeveCol=bareArms?p.skin:p.shirt;object('shoulder',...shoulder,bareArms?.09:.105,bareArms?.1:.116,.095,sleeveCol,j);let sleeve=[shoulder[0]+(elbow[0]-shoulder[0])*.44,shoulder[1]+(elbow[1]-shoulder[1])*.44,shoulder[2]+(elbow[2]-shoulder[2])*.44];segment('upperArm',shoulder,sleeve,.083,sleeveCol,j);segment('forearm',sleeve,elbow,.068,p.skin,j); // elbow to hand via extended tapered skin segment in place of sleeve cuff
  // Forearm length has a bent elbow: use the existing segment from elbow to wrist, upper arm sleeve covers shoulder.
- segment('forearm',elbow,hand,.055,p.skin,j);
+ segment('forearm',elbow,hand,p.top==='long'?.062:.055,p.top==='long'?p.shirt:p.skin,j);
  // Lengthen upper arm to elbow; darker sleeve gives believable separate silhouette.
- segment('upperArm',shoulder,elbow,.074,p.shirt,j);
+ segment('upperArm',shoulder,elbow,bareArms?.066:.074,sleeveCol,j);
  object('hand',...hand,.06,.073,.053,p.gloves?0xf3f2ee:p.skin,j);
  if(j===1){if(p.glow&&!st&&!closing){let tilt=.72*Math.sin(ph*.59),tip=[hand[0]+.31*Math.sin(tilt),hand[1]+.31*Math.cos(tilt),hand[2]-.06];segment('glowstick',hand,tip,.016,p.glowColor)}else hide('glowstick',i);if(mic){let tip=[hand[0]-.073,hand[1]+.105,hand[2]+.078];segment('mic',[hand[0]+.047,hand[1]-.079,hand[2]-.055],tip,.026,0x17151b);object('grille',...tip,.048,.049,.049,0x565862)}else {hide('mic',i);hide('grille',i)}}
  }
@@ -768,68 +991,61 @@ function animatePeople(t,energy){
  for(let p of Object.values(parts)){p.ob.instanceMatrix.needsUpdate=true;if(p.ob.instanceColor)p.ob.instanceColor.needsUpdate=true}
 }
 // Tape playback and audio-reactive performance.
-const video=$('recording');let clips=[],current=7,mode='excerpt',pendingSeek=null,entered=false,paused=true,muted=false,ac=null,analyser=null,mediaSource=null,recordDestination=null,gain=null,bins=null,energy=.45,low=.2,phase=0,lastPulse=0;
+const video=$('recording');let clips=[],current=0,mode='full',pendingSeek=null,entered=false,paused=true,muted=false,ac=null,analyser=null,mediaSource=null,recordDestination=null,gain=null,bins=null,energy=.45,low=.2,phase=0,lastPulse=0;
 const toast=(s)=>{$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),2800)};
 function audioSetup(){if(ac){if(ac.state==='suspended')ac.resume().catch(()=>{});return;}try{ac=new (window.AudioContext||window.webkitAudioContext)();mediaSource=ac.createMediaElementSource(video);gain=ac.createGain();gain.gain.value=muted?0:Number($('vol').value);analyser=ac.createAnalyser();analyser.fftSize=512;analyser.smoothingTimeConstant=.7;bins=new Uint8Array(analyser.frequencyBinCount);mediaSource.connect(analyser);analyser.connect(gain);gain.connect(ac.destination);recordDestination=ac.createMediaStreamDestination();gain.connect(recordDestination);ac.resume().catch(()=>{});}catch(e){console.warn('Audio analysis unavailable',e)}}
 function format(t){if(!Number.isFinite(t))return '0:00';let s=Math.floor(t),h=Math.floor(s/3600);return (h?h+':':'')+String(Math.floor(s/60)%60).padStart(h?2:1,'0')+':'+String(s%60).padStart(2,'0')}
 const monitor=cameraMonitor(video,format);
 function tapeLabel(c){let tape=c.file.match(/_(\d)\.avi/)[1];return (c.file.startsWith('disc2')?'Disc 2':'Disc 1')+' · Tape '+tape}
-function selectClip(i,play=entered&&!video.paused,seek=null){if(!clips.length)return;if(vimeo)exitDirect();let length=mode==='full'?7:clips.length;current=(i+length)%length;let c=clips[current],full=mode==='full'&&c.fullPath;pendingSeek=seek;sourceSec=(seek??0)+(full?0:c.offset);video.src=full?c.fullPath:c.path;if(full)video.removeAttribute('poster');else video.poster=c.poster;video.classList.toggle('audioOnly',!!full);video.load();$('clipCount').textContent=full?'NIGHT':String(current+1).padStart(2,'0')+' / '+String(clips.length).padStart(2,'0');$('scrub').value=0;$('currentTime').textContent='0:00';$('duration').textContent=full?format(c.fullDuration):format(c.duration);$('modeBtn').textContent=full?'Video excerpts':'Camera tapes';$('modeBtn').classList.toggle('active',!!full);$('archiveMode').textContent=full?'Return to recorded video excerpt':'Play camera tapes';$('archiveCaption').textContent=full?'The small screen follows '+tapeLabel(c)+'. Close the archive to see the 3D scene and the original camera angle together.':tapeLabel(c)+' · from '+format(c.offset)+' in the original file. Original camera angle; movement in the ballroom is independent.';$('clipList').querySelectorAll('button').forEach((b,k)=>b.classList.toggle('active',k===current));if(play){audioSetup();video.play().catch(()=>toast('Press play to start the tape.'))}}
+function selectClip(i,play=entered&&!video.paused,seek=null){if(!clips.length)return;if(vimeo)exitDirect();let length=mode==='full'?7:clips.length;current=(i+length)%length;let c=clips[current],full=mode==='full'&&c.fullPath;pendingSeek=seek;sourceSec=(seek??0)+(full?0:c.offset);video.src=full?c.fullPath:c.path;if(full)video.removeAttribute('poster');else video.poster=c.poster;video.classList.toggle('audioOnly',!!full);video.load();$('clipCount').textContent=full?'NIGHT':String(current+1).padStart(2,'0')+' / '+String(clips.length).padStart(2,'0');$('scrub').value=0;$('currentTime').textContent='0:00';$('duration').textContent=full?format(c.fullDuration):format(c.duration);$('archiveCaption').textContent=full?'The small screen follows '+tapeLabel(c)+'. Close the archive to see the 3D scene and the original camera angle together.':tapeLabel(c)+' · from '+format(c.offset)+' in the original file. Original camera angle; movement in the ballroom is independent.';$('clipList').querySelectorAll('button').forEach((b,k)=>b.classList.toggle('active',k===current));if(play){audioSetup();video.play().catch(()=>toast('Press play to start the tape.'))}}
 function toggleMode(){if(!clips.length)return;if(extended){let at=vimeo?directScene(vTime):starts[current]+video.currentTime;jumpTime(at,true);return}if(vimeo){exitDirect();selectClip(current,true,video.currentTime);return}let c=clips[current];if(!c.fullPath){toast('Full audio is not yet available.');return}let pt=video.currentTime,play=!video.paused;mode=mode==='full'?'excerpt':'full';let excerpt=mode==='excerpt'?clips.findIndex(r=>r.file===c.file&&pt>=r.offset&&pt<r.offset+r.duration):-1;
  selectClip(mode==='full'?(c.tape??(current===7?1:current)):excerpt>=0?excerpt:current,play,mode==='full'?c.offset+pt:excerpt>=0?pt-clips[excerpt].offset:0);toast(mode==='full'?'Playing the complete original tape':'Showing the original video excerpt')}
-$('modeBtn').onclick=toggleMode;$('archiveMode').onclick=toggleMode;
-fetch('archive/clips.json').then(r=>r.json()).then(c=>{clips=c;let par=$('clipList');c.forEach((item,i)=>{let btn=document.createElement('button');btn.className='clip-row';let im=new Image();im.src=item.poster;im.alt='';let info=document.createElement('div'),strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=item.title;small.textContent=tapeLabel(item)+' · '+format(item.offset);info.append(strong,small);btn.append(im,info);btn.onclick=()=>{endExtended();mode='excerpt';selectClip(i,true);if(i===7)chooseView('duo');else if(item.view)chooseView(item.view)};par.append(btn)});setTimeline();if(entered)jumpTime(0,true);else selectClip(7,false)}).catch(e=>toast('Archive clips unavailable.'));
-function begin(){entered=true;$('intro').hidden=true;audioSetup();chooseView('street');if(clips.length)jumpTime(0,true);else toast('Loading the original recordings…')}
+
+fetch('archive/clips.json').then(r=>r.json()).then(c=>{clips=c;let par=$('clipList');c.forEach((item,i)=>{let btn=document.createElement('button');btn.className='clip-row';let im=new Image();im.src=item.poster;im.alt='';let info=document.createElement('div'),strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=item.title;small.textContent=tapeLabel(item)+' · '+format(item.offset);info.append(strong,small);btn.append(im,info);btn.onclick=()=>{const tape=+(item.fullPath||'').replace(/\D/g,'')-1;if(!(tape>=0)){toast('This moment is not on the tapes yet.');return}if(i===7)chooseView('duo');else if(item.view)chooseView(item.view);jumpTime(starts[tape]+Math.min(item.offset,clips[tape].fullDuration-60),true);$('archivePanel').hidden=true};par.append(btn)});setTimeline();if(entered)jumpTime(0,true);else selectClip(0,false)}).catch(e=>toast('Archive clips unavailable.'));
+function begin(){entered=true;$('intro').hidden=true;audioSetup();chooseView('floor');roamAt=performance.now();if(clips.length)jumpTime(0,true);else toast('Loading the original recordings…')}
 function togglePlay(){if(vimeo){vSend(vRun?'pause':'play');return}if(nightOver){if(extended)jumpExtended(0);else jumpTime(0);return}if(!entered){begin();return}audioSetup();if(video.paused){video.play().catch(()=>toast('Press play to start the tape.'))}else video.pause()}
-$('enterBtn').onclick=begin;$('playBtn').onclick=togglePlay;$('prevBtn').onclick=()=>extended?skipExtended(-1):vimeo?vSend('setCurrentTime',Math.max(0,vTime-60)):selectClip(current-1,true);$('nextBtn').onclick=()=>extended?skipExtended(1):vimeo?vSend('setCurrentTime',Math.min(vDuration,vTime+60)):selectClip(current+1,true);
+$('playBtn').onclick=togglePlay;$('prevBtn').onclick=()=>extended?skipExtended(-1):vimeo?vSend('setCurrentTime',Math.max(0,vTime-60)):selectClip(current-1,true);$('nextBtn').onclick=()=>extended?skipExtended(1):vimeo?vSend('setCurrentTime',Math.min(vDuration,vTime+60)):selectClip(current+1,true);
 video.addEventListener('play',()=>{entered=true;paused=false;$('intro').hidden=true;$('playBtn').textContent='Ⅱ';$('playStatus').textContent='Playing original tape';audioSetup()});
-video.addEventListener('pause',()=>{if(vimeo)return;paused=true;$('playBtn').textContent='▶';$('playStatus').textContent='Paused'});
-video.addEventListener('ended',()=>{if(vimeo)return;if(extended&&current===0){jumpExtended(starts[1]);return}if(mode==='full'&&current===6){nightOver=true;paused=true;$('playStatus').textContent='End of the tapes';return}selectClip(current+1,true)});
+video.addEventListener('pause',()=>{if(vimeo)return;paused=true;$('playBtn').textContent='▶';$('playStatus').textContent=nightOver?'End of the night':'Paused'});
+video.addEventListener('ended',()=>{if(vimeo)return;if(extended&&current===0){jumpExtended(starts[1]);return}if(mode==='full'&&current===6){nightOver=true;paused=true;$('playStatus').textContent='End of the night';return}selectClip(current+1,true)});
 video.addEventListener('loadedmetadata',()=>{if(pendingSeek!==null){video.currentTime=clamp(pendingSeek,0,Math.max(0,video.duration-.2));pendingSeek=null}positionClock()});
 video.addEventListener('timeupdate',positionClock);
+const nightEnd=155.9;
+video.addEventListener('timeupdate',()=>{if(vimeo||mode!=='full'||current!==6||nightOver||video.currentTime<nightEnd)return;nightOver=true;video.pause();video.currentTime=nightEnd-.05});
 let seeking=false,resumeSeek=false;
 $('scrub').onpointerdown=()=>{seeking=true;resumeSeek=!video.paused};
+for(const [id,step] of [['back30',-30],['fwd30',30]])$(id).onclick=()=>{const e=$('scrub');e.value=clamp(+e.value+step,0,+e.max);e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))};
 $('scrub').oninput=()=>{seeking=true;$('currentTime').textContent=format(+$('scrub').value)};
 $('scrub').onchange=()=>{let at=Number($('scrub').value);seeking=false;if(extended)jumpExtended(at,resumeSeek||vRun||!video.paused);else if(vimeo)vSend('setCurrentTime',at);else if(mode==='full'){if(at>=starts[current]&&at<starts[current]+clips[current].fullDuration){nightOver=false;video.currentTime=at-starts[current]}else jumpTime(at,resumeSeek||!video.paused)}else video.currentTime=at;resumeSeek=false};
 window.addEventListener('pointerup',()=>seeking=false);
 $('vol').oninput=()=>{if(vimeo)vSend('setVolume',muted?0:Number($('vol').value));if(gain)gain.gain.value=muted?0:Number($('vol').value);else video.volume=muted?0:Number($('vol').value)};
-$('soundBtn').onclick=()=>{muted=!muted;if(vimeo)vSend('setVolume',muted?0:Number($('vol').value));if(gain)gain.gain.value=muted?0:Number($('vol').value);else video.muted=muted;$('soundBtn').innerHTML=muted?'♪ <span>Muted</span>':'♪ <span>Sound on</span>';toast(muted?'Sound muted':'Sound restored')};
+$('soundBtn').onclick=()=>{muted=!muted;if(vimeo)vSend('setVolume',muted?0:Number($('vol').value));if(gain)gain.gain.value=muted?0:Number($('vol').value);else video.muted=muted;const b=$('soundBtn');b.title=muted?'Turn sound back on':'Mute sound';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(muted));toast(muted?'Sound muted':'Sound restored')};
 $('archiveBtn').onclick=()=>{$('archivePanel').hidden=!$('archivePanel').hidden;};$('closeArchive').onclick=()=>{$('archivePanel').hidden=true};
-$('lightBtn').onclick=()=>{manualHouse=!manualHouse;house=!house;$('lightBtn').innerHTML=house?'☼ <span>House lights</span>':'☼ <span>Club lights</span>';toast(house?'House lights: venue inspection':'Club lights: performance mode')};
-$('safeBtn').onclick=()=>{safe=!safe;monitor.setOpen(!safe);if(safe&&strobeOn)$('strobeBtn').click();$('strobeBtn').disabled=safe;$('safeBtn').classList.toggle('active',safe);$('safeBtn').textContent=safe?'Effects reduced':'Reduce effects';toast(safe?'Strobes off · slower beams':'Moving beams restored')};
+;
+;
 $('fullBtn').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.().catch(()=>toast('Fullscreen unavailable in this browser'))};
-document.querySelectorAll('[data-view]').forEach(btn=>btn.onclick=()=>{if(['tattoo','massage','tech'].includes(btn.dataset.view)){
+document.querySelectorAll('[data-view]').forEach(btn=>btn.onclick=()=>{setRoam(false);if(['tattoo','massage','tech'].includes(btn.dataset.view)){
  const k=btn.dataset.view;previewMoment(k,0,({tattoo:313,massage:311,tech:64})[k]);return
-}if(btn.dataset.view==='room'&&!prep){previewMoment('room',0,1404);return}if(btn.dataset.view==='after'&&!afterPA){previewMoment('after',3,400);return}setView(btn.dataset.view);$('zone').textContent=btn.textContent.toUpperCase();if(!entered){entered=true;$('intro').hidden=true;audioSetup();if(['street','tickets','bar','massage','rail','audience','wall','synth','duo','rig'].includes(btn.dataset.view))jumpTime(({street:0,tickets:145,bar:490,massage:311,rail:399,audience:starts[1]+1530,wall:starts[1]+1420,synth:starts[1]+1280,duo:starts[1]+1296,rig:starts[3]+1194})[btn.dataset.view]);else if(!vimeo)video.play().catch(()=>{})}});
-let keys=new Set();window.addEventListener('keydown',e=>{if(['INPUT','VIDEO','BUTTON'].includes(document.activeElement.tagName)&&e.code==='Space')return;if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','Space','KeyQ','KeyE','ShiftLeft','ShiftRight'].includes(e.code)){if(document.activeElement.tagName==='INPUT')return;e.preventDefault();if(e.code==='Space'&&!e.repeat){togglePlay();return}keys.add(e.code)}if(e.code==='Escape')$('archivePanel').hidden=true});window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());
-let drag=false,lastX=0,lastY=0;const can=renderer.domElement;can.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;can.setPointerCapture(e.pointerId);if(!entered){entered=true;$('intro').hidden=true;audioSetup();if(!vimeo)video.play().catch(()=>{})}});can.addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-lastX)*.0045;pitch-= (e.clientY-lastY)*.0045;pitch=clamp(pitch,-1.25,1.25);lastX=e.clientX;lastY=e.clientY});can.addEventListener('pointerup',()=>drag=false);can.addEventListener('pointercancel',()=>drag=false);
-for(const b of document.querySelectorAll('[data-key]')){b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(b.dataset.key);if(!entered){entered=true;$('intro').hidden=true;audioSetup();if(!vimeo)video.play().catch(()=>{})}});b.addEventListener('pointerup',()=>keys.delete(b.dataset.key));b.addEventListener('pointercancel',()=>keys.delete(b.dataset.key))}
-const map=$('minimap'),mg=map.getContext('2d'),mx=x=>82+x*5.54,mz=z=>49+z*2.85;
-function drawMap(){
- mg.clearRect(0,0,180,145);
- const rect=(x,z,w,h,c)=>{mg.fillStyle=c;mg.fillRect(mx(x),mz(z),w*5.54,h*2.85)};
- function label(x,z,s,c='#efe4ff'){mg.fillStyle=c;mg.font='bold 8px Arial';mg.textAlign='center';mg.fillText(s,mx(x),mz(z)+3)}
- rect(-12,-16,24,32,'#3e324d');rect(-8.35,-16,16.75,6,'#7251a3');label(0,-13,'STAGE');
- rect(-13.65,-16,5.25,4,'#c6ae98');label(-11,-14,'RM','#2e1e1c');rect(-13.65,-12,1.9,5.6,'#a45c60');
- rect(-11.5,-12,3.6,3.2,'#cdf64d');label(-9.65,-10.37,'DJ','#272230');
- rect(-9.06,8.95,18.12,.8,'#df9871');rect(12,8.5,5.4,6.8,'#9a6354');label(14.6,11.85,'M');
- rect(-7.8,12.6,18.75,3.4,'#a2d7bd');label(1.5,14.19,'BAR','#1f312a');rect(-12,16,8,6,'#8e4246');rect(-12,22,8,9,'#453441');label(-7.9,19,'TICKETS');label(-7.9,27,'ENTRY');
- mg.fillStyle='#d0b5ff63';for(let i=0;i<attendance;i++){const p=allGuests[i];mg.fillRect(mx(p.x),mz(p.z),1.35,1.1)}
- let x=mx(cam.position.x),z=mz(cam.position.z);mg.fillStyle='#cdf64d';mg.beginPath();mg.arc(x,z,3.5,0,TAU);mg.fill();mg.strokeStyle='#cdf64d';mg.beginPath();mg.moveTo(x,z);mg.lineTo(x-Math.sin(yaw)*10,z-Math.cos(yaw)*10);mg.stroke()
-}
-map.addEventListener('click',e=>{
- let r=map.getBoundingClientRect(),x=((e.clientX-r.left)/r.width*180-82)/5.54,z=((e.clientY-r.top)/r.height*145-49)/2.85;
- let key=x>12&&z>8?'massage':Math.abs(z-9.26)<.85?'wall':z>22?'street':z>15.92?'tickets':z>12?'bar':z< -11.95&&x< -8.2?'room':z< -9&&x< -7.5?'booth':z< -9?'side':'floor';
- chooseView(key);
- if(key==='floor'){cam.position.x=clamp(x,-11,11);cam.position.z=clamp(z,-8.7,12);yaw=Math.atan2(cam.position.x,cam.position.z+12.8)}
- if(!entered){entered=true;$('intro').hidden=true;audioSetup();if(!vimeo)video.play().catch(()=>{})}
-});
+}if(btn.dataset.view==='room'&&!prep){previewMoment('room',0,1404);return}if(btn.dataset.view==='after'&&!afterPA){previewMoment('after',3,400);return}setView(btn.dataset.view);$('zone').textContent=btn.textContent.toUpperCase();if(btn.dataset.view==='wall'&&entered&&!livePA&&clips.length&&!vimeo&&!extended)jumpTime(starts[1]+430);if(!entered){entered=true;$('intro').hidden=true;audioSetup();if(['street','tickets','bar','massage','rail','audience','wall','synth','duo','rig'].includes(btn.dataset.view))jumpTime(({street:0,tickets:145,bar:490,massage:311,rail:399,audience:starts[1]+1530,wall:starts[1]+430,synth:starts[1]+1280,duo:starts[1]+1296,rig:starts[3]+1194})[btn.dataset.view]);else if(!vimeo)video.play().catch(()=>{})}});
+let keys=new Set();window.addEventListener('keydown',e=>{if(['INPUT','VIDEO','BUTTON'].includes(document.activeElement.tagName)&&e.code==='Space')return;if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','Space','KeyQ','KeyE','ShiftLeft','ShiftRight'].includes(e.code)){if(document.activeElement.tagName==='INPUT')return;e.preventDefault();if(e.code==='Space'&&!e.repeat){togglePlay();return}if(e.code!=='Space'&&entered)setRoam(false);keys.add(e.code)}if(e.code==='Escape')$('archivePanel').hidden=true});window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());
+let drag=false,lastX=0,lastY=0;const can=renderer.domElement;
+const touches=new Map();let pinch=0;
+const spread=()=>{const [a,b]=[...touches.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1};
+can.addEventListener('pointerdown',e=>{touches.set(e.pointerId,{x:e.clientX,y:e.clientY});if(touches.size===2)pinch=spread()});
+can.addEventListener('pointermove',e=>{if(!touches.has(e.pointerId))return;touches.set(e.pointerId,{x:e.clientX,y:e.clientY});if(touches.size===2){const d=spread();setZoom(zoom*d/pinch);pinch=d}});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])can.addEventListener(type,e=>{touches.delete(e.pointerId);lastX=e.clientX;lastY=e.clientY});
+can.addEventListener('wheel',e=>{e.preventDefault();setZoom(zoom*Math.exp(-e.deltaY*(e.deltaMode?.05:.0015)))},{passive:false});
+$('zoomIn').onclick=()=>setZoom(zoom*1.25);$('zoomOut').onclick=()=>setZoom(zoom/1.25);$('zoomLevel').onclick=()=>setZoom(1);
+window.addEventListener('keydown',e=>{if(document.activeElement.tagName==='INPUT'||e.ctrlKey||e.metaKey)return;if(e.code==='Equal'||e.code==='NumpadAdd')setZoom(zoom*1.25);else if(e.code==='Minus'||e.code==='NumpadSubtract')setZoom(zoom/1.25);else if(e.code==='Digit0')setZoom(1)});
+can.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;can.setPointerCapture(e.pointerId);if(!entered){entered=true;$('intro').hidden=true;audioSetup();if(!vimeo)video.play().catch(()=>{})}});can.addEventListener('pointermove',e=>{if(!drag)return;if(touches.size>1)return;if(entered&&Math.abs(e.clientX-lastX)+Math.abs(e.clientY-lastY)>2)setRoam(false);yaw-=(e.clientX-lastX)*.0045/zoom;pitch-= (e.clientY-lastY)*.0045/zoom;pitch=clamp(pitch,-1.25,1.25);lastX=e.clientX;lastY=e.clientY});can.addEventListener('pointerup',()=>drag=false);can.addEventListener('pointercancel',()=>drag=false);
+for(const b of document.querySelectorAll('[data-key]')){b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(b.dataset.key);setRoam(false);if(!entered){entered=true;$('intro').hidden=true;audioSetup();if(!vimeo)video.play().catch(()=>{})}});b.addEventListener('pointerup',()=>keys.delete(b.dataset.key));b.addEventListener('pointercancel',()=>keys.delete(b.dataset.key))}
 function walkable(x,z){
  if(x>11.35){
-  if(x<12.42)return z>10.28&&z<12.56;
+  if(x<12.42)return z>8.98&&z<14.73;
   return x<17.07&&z>8.98&&z<14.73&&!(x>13.55&&x<16.45&&z>9.64&&z<11.53)&&!(x>14&&z>13.38)&&!(x>16.12&&z<10.28)
  }
- if(Math.abs(z-9.26)<.492&&Math.abs(x)<9.33&&!free)return false;
+ if(Math.abs(z-9.26)<.39&&Math.abs(x)<9.33&&!free)return false;
+ if(!free&&danceBoxes.some(([bx,bz])=>Math.abs(x-bx)<.85&&Math.abs(z-bz)<.85))return false;
  if(z>=22.57)return z<31.54&&x> -15&&x<5;
  if(z>21.53)return x> -10.51&&x< -8.37;
  if(z>16.43)return x> -11.56&&x< -8.29;
@@ -855,11 +1071,8 @@ function move(dx,dz){
  $('zone').textContent=zone
 }
 
-function download(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
-$('photoBtn').onclick=()=>{renderer.render(scene,cam);can.toBlob(b=>{if(b)download(b,'Entropy-III-'+Date.now()+'.png')},'image/png');toast('Photo captured')};
-let recorder=null,chunks=[];$('recordBtn').onclick=()=>{if(recorder&&recorder.state==='recording'){recorder.stop();return}if(!can.captureStream||!window.MediaRecorder){toast('Video capture is unavailable in this browser.');return}try{audioSetup();let stream=can.captureStream(30);if(recordDestination)for(let tr of recordDestination.stream.getAudioTracks())stream.addTrack(tr);let types=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];let type=types.find(x=>MediaRecorder.isTypeSupported(x));recorder=new MediaRecorder(stream,type?{mimeType:type,videoBitsPerSecond:3500000}:undefined);chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{const format=recorder.mimeType.includes('mp4')?'mp4':'webm';download(new Blob(chunks,{type:recorder.mimeType}),'Entropy-III-'+Date.now()+'.'+format);$('recordBtn').textContent='● Record';$('recordBtn').classList.remove('recording');toast('Video recording saved');for(let tr of stream.getVideoTracks())tr.stop()};recorder.start(500);$('recordBtn').textContent='■ Stop';$('recordBtn').classList.add('recording');toast('Recording your viewpoint…')}catch(e){toast('Unable to record video');console.error(e)}};
 const chapters=[
- [0,0,'Doors open','street'],[0,64,'Stage equipment','tech'],[0,145,'Ticket office','tickets'],[0,237,'Rear bar','bar'],[0,311,'Massage room','massage'],[0,313,'Temporary tattoos','tattoo'],[0,324,'Behind the bar','bar'],[0,370,'Early dancefloor','floor'],[0,880,'Floor fills'],[0,1404,'Dressing room','room'],[1,0,'Main room','floor'],[1,378,'Chupa Chups throw · likely','audience'],[1,435,'Projection & scans'],[1,1030,'Live PA · estimated start'],[1,1296,'UltraSonic · dancers'],[1,1420,'From the brick wall','wall'],[1,1530,'From the stage','audience'],[1,1655,'Green wash'],[2,25,'Live PA · crowd'],[2,425,'Greg Packer · estimated','after'],[2,488,'MC Preecha','after'],[2,1640,'Daz Willott · estimated','after'],[3,0,'Late night','floor'],[3,400,'On stage · grey shirt','after'],[3,1194,'Scanner fans','rig'],[4,130,'Greg Packer · old school','after'],[5,0,'Final sets'],[6,0,'Last tracks'],[6,157,'House lights'],[6,395,'Pack-down']
+ [0,0,'Intro · venue setup','street'],[0,64,'Stage equipment','tech'],[0,145,'Ticket office','tickets'],[0,237,'Rear bar','bar'],[0,311,'Massage table','massage'],[0,313,'Temporary tattoos','tattoo'],[0,324,'Behind the bar','bar'],[0,370,'Early dancefloor','floor'],[0,880,'Floor fills'],[1,0,'Main room','floor'],[1,435,'Projection & scans'],[1,1030,'Live PA · estimated start'],[1,1296,'UltraSonic · dancers'],[1,1420,'From the brick wall','wall'],[1,1530,'From the stage','audience'],[1,1655,'Green wash'],[2,25,'Live PA · crowd'],[2,356,'Greg Packer · estimated','after'],[2,488,'MC Preecha','after'],[2,1640,'Daz Willott · estimated','after'],[3,0,'Late night','floor'],[3,400,'On stage · grey shirt','after'],[3,1194,'Scanner fans','rig'],[4,130,'Greg Packer · old school','after'],[5,0,'Final sets'],[6,0,'Last tracks']
 ];
 let cues=[],total=0,starts=[],manualHouse=false,autoHouse=false,nightOver=false,selectedChapter=-1,sourceSec=0;
 let extended=false,vSeek=null,autoDirect=false,autoPlayV=false;
@@ -874,31 +1087,24 @@ function directScene(t){
 }
 let vimeo=false,vReady=false,vTime=0,vDuration=10898,vRun=false,vRef=null,vOffset=0;
 const sourceLabel=['Doors open','Main room','Live PA & later sets','Late night','Stage side','Final sets','Closing'];
-function endExtended(){extended=false;autoDirect=false;$('vHost').classList.remove('floating');$('vHost').hidden=!vimeo;$('reconstructionNote').textContent='Camera time · gaps between shots'}
+function endExtended(){extended=false}
 function skipExtended(dir){
  let at=vimeo?starts[1]+vTime:extendedPosition(),marks=[0,starts[1],starts[1]+paIn,starts[1]+packerIn,...starts.slice(3).map(x=>starts[1]+vDuration+x-starts[3])];
  let next=dir>0?marks.find(v=>v>at+.6):marks.findLast(v=>v<at-2);jumpExtended(next??0)
 }
+// Where a camera tape moment sits on the scrub bar: night time in full mode, or the
+// extended replay's clock, where tapes two and three are replaced by the direct recording.
+// In the extended replay this holds while the direct recording plays too, so the track
+// bars and comment dots for the camera parts stay put instead of vanishing.
+function tapeOnAxis(k,sec){
+ if(!clips.length)return null;
+ if(extended)return k===0?sec:k>=3?starts[1]+vDuration+starts[k]-starts[3]+sec:null;
+ if(vimeo)return null;
+ return mode==='full'?starts[k]+sec:null;
+}
 function longDuration(){return starts[1]+vDuration+total-starts[3]}
 function extendedPosition(){return current===0?video.currentTime:starts[1]+vDuration+starts[current]-starts[3]+video.currentTime}
-function jumpExtended(at,play=true){
- if(!clips.length)return;
- nightOver=false;extended=true;entered=true;$('intro').hidden=true;$('archivePanel').hidden=true;
- if(at>=starts[1]&&at<starts[1]+vDuration){
- let point=at-starts[1];if(vimeo){
- if(!autoDirect){exitDirect()}else{
- vTime=point;vSample=performance.now();
- if(!vReady){vSeek=point;autoPlayV=play;return}
- vSend('setCurrentTime',point);vSend(play?'play':'pause');return
- }}
- vSeek=point;autoDirect=true;autoPlayV=play;$('directBtn').click();return
- }
- if(vimeo)exitDirect();
- mode='full';
- let x=at<starts[1]?at:starts[3]+at-starts[1]-vDuration;
- let i=starts.findLastIndex(v=>v<=x+.0001);i=Math.max(0,i);
- selectClip(i,play,clamp(x-starts[i],0,clips[i].fullDuration-.1))
-}
+function jumpExtended(at,play=true){jumpTime(at,play)}
 function jumpTime(at,play=true){
  endExtended();
  if(!clips.length)return;
@@ -916,16 +1122,17 @@ function positionClock(){
  let ch=chapters.findLastIndex(([k,sec])=>at>=starts[k]+sec-.01);ch=Math.max(0,ch);
  if(vimeo)ch=-1;if(ch!==selectedChapter){selectedChapter=ch;document.querySelectorAll('#chapters button').forEach((b,k)=>b.classList.toggle('active',k===ch))}
  if(extended){
- $('clipCount').textContent='EXTENDED';$('reconstructionNote').textContent=vimeo?'Estimated sets · Vimeo audio excluded from capture':'Extended replay · approximate joins';
- $('modeBtn').textContent='Camera tapes'
+ $('clipCount').textContent='EXTENDED';$('reconstructionNote').textContent=vimeo?'Estimated sets':'Extended replay · approximate joins';
  }
  updateLineup(i,sourceSec,ch);
+ commentsTick(i,sourceSec,{axis:tapeOnAxis,axisKey:(extended?'x':vimeo?'v':mode)+Math.round(extended?longDuration():total),axisMax:extended?longDuration():total,live:entered&&!vimeo,starts,total});
 }
 let lastAct=null,lastClock='',lastSetContext='';
 const setButtons=[];
-const trackButtons=[];let lastTrack;
+const trackButtons=[];let lastTrack,lastId;
 function buildTracklist(){
- $('trackTotal').textContent=trackCount+' tracks · '+tracks.flat().filter(t=>t.artist||t.title).length+' named';
+ $('trackTotal').textContent=trackCount+' tracks';
+ for(const t of remembered){const li=document.createElement('li');li.textContent=trackName(t)+(t.note?' · '+t.note:'');$('trackRemembered').append(li)}
  tracks.forEach((tape,k)=>tape.forEach(track=>{
   const button=document.createElement('button'),num=document.createElement('b'),when=document.createElement('time'),name=document.createElement('strong'),info=document.createElement('small');
   const at=starts[k]+track.sec,act=currentSet(k,track.sec);
@@ -938,27 +1145,32 @@ function buildTracklist(){
  }));
 }
 function updateTrack(i,sec){
- const track=entered&&!vimeo&&mode==='full'?currentTrack(i,sec):null;
- if(track===lastTrack)return;
- lastTrack=track;
+ const track=entered&&!vimeo&&mode==='full'?currentTrack(i,sec):null,id=entered&&!vimeo?playlistAt(i,sec):null;
+ if(track===lastTrack&&id===lastId)return;
+ lastTrack=track;lastId=id;
  for(const {button,track:t} of trackButtons){
   if(t===track)button.setAttribute('aria-current','true');else button.removeAttribute('aria-current');
  }
  $('trackNow').hidden=!track;
  if(track){const set=currentSet(i,sec),style=set.break?'':set.detail.replace(/^Likely /,'');$('trackNow').textContent='♪ Track '+track.number+' · '+trackName(track)+(track.artist||track.title?'':style?' · '+style.toLowerCase():' · est. start')}
+ if(id?.known){$('trackNow').hidden=false;$('trackNow').textContent='♪ '+id.title}
 }
+if(innerHeight<840||innerWidth<=800)$('viewsBox').open=false;
 function buildLineup(){
  for(const act of sets){
   const button=document.createElement('button'),when=document.createElement('time'),name=document.createElement('strong'),detail=document.createElement('small');
   name.textContent=act.name;detail.textContent=act.detail;
   button.append(when,name,detail);
   button.onclick=()=>{
-   const long=extended||vimeo,at=cueTime(act,starts,long,vDuration);
+   const long=false,at=cueTime(act,starts,long,vDuration);
    $('archivePanel').hidden=true;entered=true;$('intro').hidden=true;
    if(long)jumpExtended(at);else jumpTime(at);
-   if(act===sets[4])chooseView('duo');else if(['tech','tattoo','room','street','tickets','massage','after'].includes(activeView))chooseView('floor');
+   if(act===sets[5])chooseView('duo');else if(['tech','tattoo','room','street','tickets','massage','after'].includes(activeView))chooseView('floor');
   };
   $('setList').append(button);setButtons.push({button,when,act});
+  const mini=document.createElement('button'),miniWhen=document.createElement('time'),miniName=document.createElement('strong');
+  miniName.textContent=act.name;mini.title=act.detail;mini.append(miniWhen,miniName);mini.onclick=button.onclick;
+  $('lineupMini').append(mini);setButtons.push({button:mini,when:miniWhen,act});
  }
 }
 $('setInfo').onclick=()=>{
@@ -966,7 +1178,7 @@ $('setInfo').onclick=()=>{
  $('archivePanel').scrollTop=$('runningOrder').offsetTop-12;
 };
 function updateLineup(i,sec,ch){
- const long=extended||vimeo,clock=long?'Extended replay':'Camera tapes';
+ const long=false,clock='Camera tapes';
  const clockKey=clock+' '+vDuration;
  if(lastClock!==clockKey){
   lastClock=clockKey;$('setClock').textContent=clock;
@@ -981,11 +1193,11 @@ function updateLineup(i,sec,ch){
   if(item===act)button.setAttribute('aria-current','true');else button.removeAttribute('aria-current');
  }
  $('setInfo').classList.toggle('onAir',!!act);
- $('playingLabel').textContent=!act?'ORIGINAL RECORDING':act.break?'SET UPDATE':'NOW PLAYING · EST.';
+ $('playingLabel').textContent=!act?'ORIGINAL RECORDING':act.intro?'BEFORE THE EVENT':act.break?'SET UPDATE':'NOW PLAYING · EST.';
  const name=act?.name;
- $('trackTitle').textContent=!act?clips[current].title:act===sets[4]?'UltraSonic · Live PA':act===sets[7]?'Greg Packer · Old school':act===sets[8]?'Mr.T · Closing mix':name;
+ $('trackTitle').textContent=!act?clips[current].title:act===sets[5]?'UltraSonic · Live PA':act===sets[8]?'Greg Packer · Old school':act===sets[9]?'Mr.T · Closing mix':name;
  const detail=act?.detail;
- $('trackRef').textContent=!act?tapeLabel(clips[current])+' excerpt':act.break?detail:act===sets[8]?'Brian Gee unconfirmed':(act===sets[4]?'Main stage · ':'DJ box · ')+context;
+ $('trackRef').textContent=!act?tapeLabel(clips[current])+' excerpt':act.break?detail:act===sets[9]?'Brian Gee unconfirmed':(act===sets[5]?'Main stage · ':'DJ box · ')+context;
  $('setInfo').title=($('trackRef').textContent||'')+' — Open lineup';
 }
 function updateStory(t){
@@ -995,7 +1207,9 @@ function updateStory(t){
  const mapped=directScene(t);
  i=mapped<starts[2]?1:2;sec=mapped-starts[i];
  }
- livePA=vimeo?t>=paIn&&t<paOut:(i===1&&sec>=1030)||(i===2&&sec<425);
+ livePA=vimeo?t>=paIn&&t<paOut:(i===1&&sec>=sets[5].sec)||(i===2&&sec<sets[6].sec);
+ // Seconds since UltraSonic's part began. Kev introduces them from the stage mic, and the group walks on ten seconds in (Mal; tape 2 04:41).
+ paT=vimeo?t-paIn:i===1?sec-sets[5].sec:99;
  if(entered&&clips.length){
   // Use the same tape and seconds as the scene, including the estimated Vimeo mapping.
   const rate=vimeo?Math.round(clamp((directScene(t+.1)-directScene(t))*10,.25,2)*1000)/1000:video.playbackRate;
@@ -1005,7 +1219,7 @@ function updateStory(t){
   monitor.update(i,sec,clips[i],!vimeo&&mode==='excerpt',vimeo,moving,rate,hasCoverage);
  }
  closing=i===6&&sec>=157;cast(i,sec,t);tapeNow=i;localSec=sec;
- let crowd=i===0?72+1428*clamp(sec/1240,0,1):i<3?1500:i===3?1410:i===4?1220:i===5?1190-425*sec/1688:Math.max(6,750-290*clamp(sec/145,0,1)-250*clamp((sec-145)/27,0,1)-205*clamp((sec-172)/265,0,1));
+ let crowd=i===0?(sec<60?6:72+1428*clamp((sec-60)/1180,0,1)):i<3?1500:i===3?1410:i===4?1220:i===5?1190-425*sec/1688:Math.max(6,750-290*clamp(sec/145,0,1)-250*clamp((sec-145)/27,0,1)-205*clamp((sec-172)/265,0,1));
  attendance=clamp(Math.round(crowd),0,1500);
  if(closing!==autoHouse){autoHouse=closing;manualHouse=false}
  house=manualHouse?!autoHouse:autoHouse;
@@ -1018,51 +1232,42 @@ function updateStory(t){
  if(!entered)showColor=0x396aff;
  if(closing)beatTime=sec*.16;
  for(let dancer of dancers)dancer.update(beatTime,sec);
- let label=house?'House lights':'Club lights';if($('lightBtn').lastElementChild.textContent!==label)$('lightBtn').lastElementChild.textContent=label;
+
 }
 function setTimeline(){
+ // The night ends when the music stops on tape 7; the silent lights-on footage after that is left out (Mal).
+ clips[6].fullDuration=Math.min(clips[6].fullDuration,nightEnd);
  starts=[];total=0;for(let c of clips.slice(0,7)){starts.push(total);total+=c.fullDuration}
  buildLineup();buildTracklist();
+ initComments({jump:(k,sec)=>{entered=true;$('intro').hidden=true;$('archivePanel').hidden=true;const ext=extended&&tapeOnAxis(k,sec);if(ext!==false&&ext!==null)jumpExtended(ext);else{if(extended)toast('Switched to the camera tapes to play this moment. Their timeline runs '+format(total)+'.');jumpTime(starts[k]+sec)}},pause:()=>{if(!vimeo&&!video.paused)video.pause()},toast});
  for(let [i,t,label,view] of chapters){
  let btn=document.createElement('button');btn.textContent=label;let sm=document.createElement('span');sm.textContent=format(starts[i]+t);btn.prepend(sm);btn.onclick=()=>{jumpTime(starts[i]+t);$('archivePanel').hidden=true;if(view)chooseView(view);else if(label.includes('dancers'))chooseView('duo')};$('chapters').append(btn)}
 }
-function chooseView(k){setView(k);$('zone').textContent=document.querySelector('[data-view="'+k+'"]').textContent.toUpperCase()}
-function jumpDuo(){if(!clips.length)return;chooseView('duo');jumpTime(starts[1]+1296);$('archivePanel').hidden=true}
+// Roaming camera: on by default, it moves to the next viewpoint inside the ballroom every
+// 15 seconds until the visitor picks a view, looks around or walks.
+const roamViews=['floor','front','audience','booth','high','back','rig'];
+let roam=true,roamAt=performance.now(),roamIndex=0;
+function setRoam(on,quiet){if(roam===on)return;roam=on;roamAt=performance.now();const b=$('roamBtn');b.setAttribute('aria-pressed',String(on));b.textContent='Roam camera · '+(on?'on':'off');if(!on&&!quiet)toast('Roaming camera off · select Roam camera to resume')}
+$('roamBtn').onclick=()=>setRoam(!roam,true);
+setInterval(()=>{if(!roam||!entered||document.hidden||!$('archivePanel').hidden||performance.now()-roamAt<15000)return;roamAt=performance.now();roamIndex=(roamViews.indexOf(activeView)+1||roamIndex+1)%roamViews.length;chooseView(roamViews[roamIndex])},500);
+const viewNames={massage:'Massage table',tattoo:'Temporary tattoos',tech:'Stage equipment',rail:'Bar railing',room:'Dressing room',after:'After the PA',rig:'Scanners',synth:'Keyboard',duo:'Dancers',bar:'Rear bar',tickets:'Ticket office'};
+function chooseView(k){roamAt=performance.now();setView(k);$('zone').textContent=(document.querySelector('[data-view="'+k+'"]')?.textContent??viewNames[k]??k).toUpperCase()}
+// The opening screen's UltraSonic button starts at the beginning of their part, 32:30 (Mal).
+function jumpDuo(){if(!clips.length)return;chooseView('floor');jumpTime(starts[sets[5].tape]+sets[5].sec);$('archivePanel').hidden=true}
 function previewMoment(key,i,t){
  if(!clips.length)return;entered=true;$('intro').hidden=true;$('archivePanel').hidden=true;chooseView(key);jumpTime(starts[i]+t)
 }
-$('laterBtn').onclick=()=>previewMoment('after',3,400);
-$('roomBtn').onclick=()=>previewMoment('room',0,1404);
-$('rigBtn').onclick=()=>previewMoment('rig',3,1192);
 $('ultraBtn').onclick=jumpDuo;
-$('nightBtn').onclick=()=>{jumpTime(0,true);$('archivePanel').hidden=true;chooseView('street')};
-$('strobeBtn').onclick=()=>{strobeOn=!strobeOn;$('strobeBtn').classList.toggle('active',strobeOn);$('strobeBtn').setAttribute('aria-pressed',String(strobeOn));$('strobeBtn').textContent=strobeOn?'Strobes on':'Strobes off'};
-$('extendedBtn').onclick=()=>{chooseView('street');jumpExtended(0)};
-$('liveSet').onclick=()=>{chooseView('duo');jumpExtended(starts[1]+paIn)};
-$('packerSet').onclick=()=>{chooseView('booth');jumpExtended(starts[1]+packerIn)};
-$('mainSets').onclick=()=>{chooseView('high');jumpExtended(starts[1])};
-function vSend(method,value){vRef?.contentWindow?.postMessage(JSON.stringify({method,value}),'https://player.vimeo.com')}
-function exitDirect(){
- video.hidden=false;vimeo=false;vRun=false;vReady=false;vSeek=null;autoDirect=false;$('vHost').classList.remove('floating');$('vMount').append($('vHost'));vRef?.remove();vRef=null;$('vHost').hidden=true;$('directBtn').textContent='Play direct recording';$('modeBtn').textContent=mode==='full'?'Video excerpts':'Camera tapes';$('playBtn').textContent='▶';$('playStatus').textContent='Paused';$('reconstructionNote').textContent='Camera time · gaps between shots';paused=true;selectedChapter=-1
-}
-$('directBtn').onclick=()=>{
- if(vimeo){endExtended();exitDirect();selectClip(current,false,video.currentTime);return}
- if(!autoDirect)endExtended();
- video.pause();video.hidden=true;vimeo=true;paused=true;vReady=false;vRun=false;vTime=vSeek??0;vDuration=10898;
- $('vHost').hidden=false;$('directBtn').textContent='Return to camera tapes';$('modeBtn').textContent='Camera tapes';$('playStatus').textContent='Start the Vimeo player';$('reconstructionNote').textContent='Estimated sets · Vimeo audio excluded from capture';
- if(autoDirect){$('experience').append($('vHost'));$('vHost').classList.add('floating')}
- vRef=document.createElement('iframe');vRef.title='Entropy III · direct recording';vRef.allow='autoplay; fullscreen';vRef.src='https://player.vimeo.com/video/71414338?api=1&dnt=1&playsinline=1';$('vHost').prepend(vRef);vRef.addEventListener('load',()=>vSend('ping'));if(!autoDirect)$('vHost').scrollIntoView({block:'nearest'})
-};
-window.addEventListener('message',ev=>{
- if(!vimeo||ev.source!==vRef?.contentWindow||ev.origin!=='https://player.vimeo.com')return;
- let m;try{m=typeof ev.data==='string'?JSON.parse(ev.data):ev.data}catch{return}
- if((m.event==='ready'||m.method==='ping')&&!vReady){vReady=true;for(let evt of ['timeupdate','play','pause','ended','seeked'])vSend('addEventListener',evt);vSend('getDuration');vSend('setVolume',muted?0:Number($('vol').value));if(vSeek!==null){vSend('setCurrentTime',vSeek);vTime=vSeek;vSeek=null;if(autoPlayV)vSend('play')}}
- if(m.method==='getDuration'&&m.value>0)vDuration=m.value;
- if(m.data?.duration>0)vDuration=m.data.duration;
- if(Number.isFinite(m.data?.seconds)){vTime=m.data.seconds;vSample=performance.now()}
- if(m.event==='ended'&&extended){exitDirect();jumpExtended(starts[1]+vDuration+.001);return}
- if(m.event==='play'||m.event==='pause'||m.event==='ended'){vRun=m.event==='play';paused=!vRun;if(vRun){entered=true;$('intro').hidden=true}$('playBtn').textContent=vRun?'Ⅱ':'▶';$('playStatus').textContent=vRun?'Playing Vimeo':'Vimeo paused'}
-});
+
+if(safe){$('strobeBtn').disabled=true;$('strobeBtn').title='Off because this device asks for reduced motion'}
+if(strobeOn){$('strobeBtn').classList.add('active');$('strobeBtn').setAttribute('aria-pressed','true');$('strobeBtn').textContent='⚡ Strobe effect · on'}
+$('strobeBtn').onclick=()=>{strobeOn=!strobeOn;$('strobeBtn').classList.toggle('active',strobeOn);$('strobeBtn').setAttribute('aria-pressed',String(strobeOn));$('strobeBtn').textContent='⚡ Strobe effect · '+(strobeOn?'on':'off');if(strobeOn)toast('Strobe effect on · flashing lights')};
+// One timeline (Mal, 2026-12-22): the start button plays the seven camera tapes, 2:33:57.
+$('extendedBtn').onclick=()=>{chooseView('floor');jumpTime(0)};
+// Camera tapes only (Mal, 2026-12-22): the Vimeo direct recording and the extended
+// replay were removed, so `vimeo` and `extended` stay false and their branches are idle.
+function vSend(){}
+function exitDirect(){}
 
 fetch('archive/cues.json').then(r=>r.json()).then(d=>cues=d).catch(()=>{});
 const clock=new THREE.Clock();let time=0,lastMap=0,lastProjection=-1,animT=0;const down=new THREE.Vector3(0,-1,0),target=new THREE.Vector3();function animate(){
@@ -1082,13 +1287,13 @@ const clock=new THREE.Clock();let time=0,lastMap=0,lastProjection=-1,animT=0;con
  for(let st of spots){let i=st.i;target.set(Math.sin(t*.36*slow+i*.91)*8.8, .3+Math.sin(t*.18*slow+i*1.4)*1.1,6+Math.cos(t*.24*slow+i)*6);target.sub(st.origin).normalize();st.group.quaternion.setFromUnitVectors(down,target);
  let colors=[0x477aff,0x9666ff,0x8cffe5,0x36ff91,0xffdc98,0xd153ff,0x91bcff,0xe5dfed];let colorIndex=Math.floor(t/(safe?18:12)+i*.9)%colors.length;let co=colors[colorIndex];st.lens.material.color.set(co);st.cone.material.color.set(co);st.tight.material.color.set(co);st.glowSprite.material.color.set(co);let strength=house?0:safe?.065:.07+pulse*.075;st.cone.material.opacity=strength;st.tight.material.opacity=strength*.56;st.glowSprite.material.opacity=house?.07:.32+pulse*.7;let L=17+Math.sin(t*.17*slow+i)*5;st.cone.scale.set(1.29,L,1.29);st.tight.scale.set(.285,L,.285);}
  for(let k=0;k<movingLights.length;k++){let ss=spots[k*4],l=movingLights[k];l.color.copy(ss.lens.material.color);l.target.position.copy(ss.origin).addScaledVector(down.clone().applyQuaternion(ss.group.quaternion),16);l.intensity=house?0:19+pulse*22;}
- projectionMat.color.set(house?0x8b8a9c:0xe2c8ff);if(Math.floor(t*12)!==lastProjection){project(safe?t*.15:t);lastProjection=Math.floor(t*12)}uvMat.color.set(house?0x68528b:0x7c39ff);
- rig(t,pulse);fillFloor(t);throwLollies(t);animatePeople(t,energy);dustPts.rotation.y=Math.sin(t*.03)*.02;dustPts.visible=!house;
- if(time-lastMap>.055){drawMap();positionClock();lastMap=time}renderer.render(scene,cam);labels.draw();
+ projectionMat.color.set(house?0x8b8a9c:0xe2c8ff);downMat.color.set(house?0xfff1d8:0x2c2a30);for(const o of houseOnly)o.visible=house;if(Math.floor(t*12)!==lastProjection){project(safe?t*.15:t);lastProjection=Math.floor(t*12)}uvMat.color.set(house?0x68528b:0x7c39ff);
+ rig(t,pulse);fillFloor(t);animatePeople(t,energy);dustPts.rotation.y=Math.sin(t*.03)*.02;dustPts.visible=!house;
+ if(time-lastMap>.055){positionClock();lastMap=time}renderer.render(scene,cam);labels.draw();
 }
 window.addEventListener('resize',()=>{renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
 // Test hook for automated playtests.
-window.raveDebug={get time(){return animT},get people(){return people.length},lolli(u=0){lolliStart=animT-u},fps:()=>new Promise(r=>{let n=0,t0=performance.now();(function f(){n++;performance.now()-t0<3000?requestAnimationFrame(f):r(n/3)})()})};
+window.raveDebug={cam(x,y,z,a=0,b=0,f=72){setRoam(false,true);free=true;cam.position.set(x,y,z);yaw=a;pitch=b;cam.fov=f;cam.updateProjectionMatrix()},get zoom(){return zoom},get fov(){return cam.fov},get time(){return animT},get people(){return people.length},set whistleHold(v){whistleHold=!!v},get whistlers(){return allGuests.filter(p=>p.whistle&&p.lift>0).map(p=>[p.x,p.z,p.lift])},fps:()=>new Promise(r=>{let n=0,t0=performance.now();(function f(){n++;performance.now()-t0<3000?requestAnimationFrame(f):r(n/3)})()})};
 animate();
 // Canvas software 3D view: perspective-project the same world coordinates, useful in
 // browser/VM environments without hardware acceleration. No pre-rendered viewpoints.
