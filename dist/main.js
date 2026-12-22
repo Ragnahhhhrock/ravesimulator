@@ -1002,7 +1002,8 @@ function toggleMode(){if(!clips.length)return;if(extended){let at=vimeo?directSc
  selectClip(mode==='full'?(c.tape??(current===7?1:current)):excerpt>=0?excerpt:current,play,mode==='full'?c.offset+pt:excerpt>=0?pt-clips[excerpt].offset:0);toast(mode==='full'?'Playing the complete original tape':'Showing the original video excerpt')}
 
 fetch('archive/clips.json').then(r=>r.json()).then(c=>{clips=c;let par=$('clipList');c.forEach((item,i)=>{let btn=document.createElement('button');btn.className='clip-row';let im=new Image();im.src=item.poster;im.alt='';let info=document.createElement('div'),strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=item.title;small.textContent=tapeLabel(item)+' · '+format(item.offset);info.append(strong,small);btn.append(im,info);btn.onclick=()=>{const tape=+(item.fullPath||'').replace(/\D/g,'')-1;if(!(tape>=0)){toast('This moment is not on the tapes yet.');return}if(i===7)chooseView('duo');else if(item.view)chooseView(item.view);jumpTime(starts[tape]+Math.min(item.offset,clips[tape].fullDuration-60),true);$('archivePanel').hidden=true};par.append(btn)});setTimeline();if(entered)jumpTime(0,true);else selectClip(0,false)}).catch(e=>toast('Archive clips unavailable.'));
-function begin(){entered=true;$('intro').hidden=true;audioSetup();chooseView('floor');roamAt=performance.now();if(clips.length){jumpTime(0,true);if(matchMedia('(pointer:coarse)').matches)toast('Tap the scene to change view')}else toast('Loading the original recordings…')}
+function viewHint(){toast(matchMedia('(pointer:coarse)').matches?'Tap the scene to change view':'Click the scene to change view')}
+function begin(){entered=true;$('intro').hidden=true;audioSetup();chooseView('floor');roamAt=performance.now();if(clips.length){jumpTime(0,true);viewHint()}else toast('Loading the original recordings…')}
 function togglePlay(){if(vimeo){vSend(vRun?'pause':'play');return}if(nightOver){if(extended)jumpExtended(0);else jumpTime(0);return}if(!entered){begin();return}audioSetup();if(video.paused){video.play().catch(()=>toast('Press play to start the tape.'))}else video.pause()}
 $('playBtn').onclick=togglePlay;$('prevBtn').onclick=()=>extended?skipExtended(-1):vimeo?vSend('setCurrentTime',Math.max(0,vTime-60)):selectClip(current-1,true);$('nextBtn').onclick=()=>extended?skipExtended(1):vimeo?vSend('setCurrentTime',Math.min(vDuration,vTime+60)):selectClip(current+1,true);
 video.addEventListener('play',()=>{entered=true;paused=false;$('intro').hidden=true;$('playBtn').textContent='Ⅱ';$('playStatus').textContent='Playing original tape';audioSetup()});
@@ -1251,7 +1252,7 @@ $('roamBtn').onclick=()=>setRoam(!roam,true);
 setInterval(()=>{if(!roam||!entered||document.hidden||!$('archivePanel').hidden||performance.now()-roamAt<25000)return;roamAt=performance.now();roamIndex=(roamViews.indexOf(activeView)+1||roamIndex+1)%roamViews.length;chooseView(roamViews[roamIndex])},500);
 const viewNames={massage:'Massage table',tattoo:'Temporary tattoos',tech:'Stage equipment',rail:'Bar railing',room:'Dressing room',after:'After the PA',rig:'Scanners',synth:'Keyboard',duo:'Dancers',bar:'Rear bar',tickets:'Ticket office'};
 function chooseView(k){roamAt=performance.now();setView(k);$('zone').textContent=(document.querySelector('[data-view="'+k+'"]')?.textContent??viewNames[k]??k).toUpperCase()}
-// Stepping through the views by hand (Mal): a tap on the scene on a touch screen, or N on a keyboard, goes to the
+// Stepping through the views by hand (Mal): a tap or a left click on the scene, or N on a keyboard, goes to the
 // next view; P goes back. Taking over like this turns the roam camera off, as the view buttons do.
 function stepView(d){
  if(!entered)return;const i=roamViews.indexOf(activeView),n=roamViews.length;roamIndex=((i<0?roamIndex:i)+d+n)%n;
@@ -1261,14 +1262,14 @@ window.addEventListener('keydown',e=>{
  const el=document.activeElement;if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||el&&(['INPUT','TEXTAREA','SELECT'].includes(el.tagName)||el.isContentEditable))return;
  if(e.code==='KeyN')stepView(1);else if(e.code==='KeyP')stepView(-1)
 });
-// A tap is one finger down and up in the same place, quickly. Drags, pinches, the tap that starts the night and
+// A tap or click is one finger or the left mouse button down and up in the same place, quickly. Drags, pinches, the tap that starts the night and
 // a tap that only closes an open sheet or panel do not count.
 let tap=null;
 window.addEventListener('pointerdown',e=>{
  if(e.target!==can){return}
  if(tap){tap=null;return}
  const open=document.body.dataset.sheet||!$('playlistPanel').hidden||!$('archivePanel').hidden;
- tap=entered&&!open&&e.pointerType!=='mouse'?{id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()}:null
+ tap=entered&&!open&&!(e.pointerType==='mouse'&&e.button!==0)?{id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()}:null
 },true);
 can.addEventListener('pointerup',e=>{
  const a=tap;tap=null;if(!a||a.id!==e.pointerId||performance.now()-a.t>400||Math.hypot(e.clientX-a.x,e.clientY-a.y)>10)return;
@@ -1286,7 +1287,7 @@ if(safe){$('strobeBtn').disabled=true;$('strobeBtn').title='Off because this dev
 if(strobeOn){$('strobeBtn').classList.add('active');$('strobeBtn').setAttribute('aria-pressed','true');$('strobeBtn').textContent='⚡ Strobe effect · on'}
 $('strobeBtn').onclick=()=>{strobeOn=!strobeOn;$('strobeBtn').classList.toggle('active',strobeOn);$('strobeBtn').setAttribute('aria-pressed',String(strobeOn));$('strobeBtn').textContent='⚡ Strobe effect · '+(strobeOn?'on':'off');if(strobeOn)toast('Strobe effect on · flashing lights')};
 // One timeline (Mal, 2026-12-22): the start button plays the seven camera tapes, 2:33:57.
-$('extendedBtn').onclick=()=>{chooseView('floor');jumpTime(0)};
+$('extendedBtn').onclick=()=>{chooseView('floor');jumpTime(0);viewHint()};
 // Camera tapes only (Mal, 2026-12-22): the Vimeo direct recording and the extended
 // replay were removed, so `vimeo` and `extended` stay false and their branches are idle.
 function vSend(){}
