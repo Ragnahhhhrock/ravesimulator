@@ -12,6 +12,10 @@
  #touchControls,.scene-tag,.controls-hint,.zoom-tools,#playlistBtn,#fullBtn,.now-track{display:none}
  .hud-top{padding:calc(env(safe-area-inset-top) + 14px) var(--edge) 0;align-items:flex-start}
  .event-mark{font-size:30px}
+ .mark-row{gap:10px}
+ .ravers{padding:3px 6px 4px}
+ .ravers span{font-size:8px}
+ .ravers strong{font-size:13px}
  .event-info{margin-top:6px;letter-spacing:.02em;white-space:nowrap;font-size:min(9px,2.6vw)}
  .hud-top nav #archiveBtn{min-height:40px;padding:8px 12px;font-size:13px}
  .hud-top nav #archiveBtn span{display:inline}
