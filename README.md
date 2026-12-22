@@ -14,13 +14,13 @@ Windows up to 800px wide get one simplified portrait layout from `dist/mobile.cs
 
 ## Recordings
 
-Camera tapes follow the recorded timeline, including cuts. The extended replay uses an external [Vimeo recording](https://vimeo.com/71414338) and estimates the camera position in the set. Venue dimensions, lighting, crowd movement and set changes are reconstructed.
+Camera tapes follow the recorded timeline, including cuts. Venue dimensions, lighting, crowd movement and set changes are reconstructed.
 
 The `dist/archive` folder contains excerpts, thumbnails and timing data. Audio is in `dist/audio`, and the silent camera segments are in `dist/camera`. The Three.js licence is in `dist/vendor/THREE-LICENSE.txt`.
 
 ## Tracklist
 
-No published tracklist for Entropy III has been found. `dist/tracklist.js` lists the 100 tracks heard on the camera tapes, each with a start and an end, found by `scripts/track-boundaries.py`: it scores how much the harmony, timbre and rhythm change each second and takes the biggest lasting changes as track changes. Where two tracks are mixed, the next starts before the last ends and `mix` is the overlap. Each start says how sure it is: `id` (a track ID comment that matches a change in the audio), `set` (a set change Mal timed), `strong` or `weak` (estimated from the audio; a weak one can be a breakdown inside one track) or `tape` (start of a camera tape). Track ID comments with no matching change in the audio within 12 s are not used to place a start, because some were saved while the comment clock was stuck on the Vimeo recording; the script lists them. Rerun it with the current comments (`curl https://ravesim.30products30days.com/api/comments > comments.json`) and paste its output into `dist/tracklist.js`.
+No published tracklist for Entropy III has been found. `dist/tracklist.js` lists the 100 tracks heard on the camera tapes, each with a start and an end, found by `scripts/track-boundaries.py`: it scores how much the harmony, timbre and rhythm change each second and takes the biggest lasting changes as track changes. Where two tracks are mixed, the next starts before the last ends and `mix` is the overlap. Each start says how sure it is: `id` (a track ID comment that matches a change in the audio), `set` (a set change Mal timed), `strong` or `weak` (estimated from the audio; a weak one can be a breakdown inside one track) or `tape` (start of a camera tape). Track ID comments with no matching change in the audio within 12 s are not used to place a start, because some were saved while the comment clock was stuck on the old Vimeo recording; the script lists them. Rerun it with the current comments (`curl https://ravesim.30products30days.com/api/comments > comments.json`) and paste its output into `dist/tracklist.js`.
 
 ## Comments
 
@@ -30,7 +30,7 @@ Comments are stored in the `ravesim-comments` D1 database (see `wrangler.toml` a
 
 ## Playlist
 
-Playlist lists every track under each DJ's set (from `dist/lineup.js`) as collapsible lists, with its start, end and length; Play set jumps to the set and each track jumps to its start. A track ID comment names the track it falls in; a second ID well inside an already named track splits it there. Tracks with no ID show as Unknown track with a Name it button, which jumps there and pins the comment bar to that track. The timeline shows every track as a bar across its whole length, in two alternating lanes so mixes show as overlaps; named tracks are bright, unknown ones striped, and clicking a striped bar starts naming it. Times marked ~ are estimates. Times are camera tape time; in the extended replay, bars show only outside the direct recording.
+Playlist lists every track under each DJ's set (from `dist/lineup.js`) as collapsible lists, with its start, end and length; Play set jumps to the set and each track jumps to its start. A track ID comment names the track it falls in; a second ID well inside an already named track splits it there. Tracks with no ID show as Unknown track with a Name it button, which jumps there and pins the comment bar to that track. The timeline shows every track as a bar across its whole length, in two alternating lanes so mixes show as overlaps; named tracks are bright, unknown ones striped, and clicking a striped bar starts naming it. Times marked ~ are estimates. The player has one timeline, the seven camera tapes (2:33:57); the Vimeo direct recording and the extended replay were removed at Mal's request.
 
 Comments float up on screen as the tape reaches them and stay for 10 seconds. A comment posted with Track ID ticked (the default) is a track ID. Playlist (top right) lists them in time order with the tracks already named in `dist/tracklist.js`; select one to jump there. While a named track plays, its title shows on screen under Now playing until the next ID starts, for up to 7 minutes.
 

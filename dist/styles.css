@@ -176,3 +176,9 @@ button.name-it{font:inherit;font-size:11px;padding:2px 8px;border-radius:999px;b
 button.name-it:hover,button.name-it:focus-visible{background:#cdf64d22}
 .playlist-row.unknown .playlist-item strong{color:var(--muted);font-weight:500}
 .set-group .playlist-row.unknown button.name-it{justify-self:start;margin:0 0 6px 40px}
+/* Mute: a speaker with sound waves; when muted the waves become an X. */
+.volume .mute{display:inline-grid;place-items:center;padding:4px 10px}
+.volume .mute svg{display:block}
+.volume .mute .cross{display:none}
+.volume .mute[aria-pressed=true] .waves{display:none}
+.volume .mute[aria-pressed=true] .cross{display:inline}
