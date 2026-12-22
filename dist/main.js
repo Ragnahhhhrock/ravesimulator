@@ -1267,7 +1267,7 @@ function updateStory(t){
  const mapped=directScene(t);
  i=mapped<starts[2]?1:2;sec=mapped-starts[i];
  }
- livePA=vimeo?t>=paIn&&t<paOut:(i===1&&sec>=300)||(i===2&&sec<425);
+ livePA=vimeo?t>=paIn&&t<paOut:(i===1&&sec>=sets[5].sec)||(i===2&&sec<425);
  if(entered&&clips.length){
   // Use the same tape and seconds as the scene, including the estimated Vimeo mapping.
   const rate=vimeo?Math.round(clamp((directScene(t+.1)-directScene(t))*10,.25,2)*1000)/1000:video.playbackRate;
@@ -1310,7 +1310,8 @@ $('roamBtn').onclick=()=>setRoam(!roam,true);
 setInterval(()=>{if(!roam||!entered||document.hidden||!$('archivePanel').hidden||performance.now()-roamAt<15000)return;roamAt=performance.now();roamIndex=(roamViews.indexOf(activeView)+1||roamIndex+1)%roamViews.length;chooseView(roamViews[roamIndex])},500);
 const viewNames={massage:'Massage table',tattoo:'Temporary tattoos',tech:'Stage equipment',rail:'Bar railing',room:'Dressing room',after:'After the PA',rig:'Scanners',synth:'Keyboard',duo:'Dancers',bar:'Rear bar',tickets:'Ticket office'};
 function chooseView(k){roamAt=performance.now();setView(k);$('zone').textContent=(document.querySelector('[data-view="'+k+'"]')?.textContent??viewNames[k]??k).toUpperCase()}
-function jumpDuo(){if(!clips.length)return;chooseView('duo');jumpTime(starts[1]+1296);$('archivePanel').hidden=true}
+// The opening screen's UltraSonic button starts at the beginning of their part, 32:30 (Mal).
+function jumpDuo(){if(!clips.length)return;chooseView('floor');jumpTime(starts[sets[5].tape]+sets[5].sec);$('archivePanel').hidden=true}
 function previewMoment(key,i,t){
  if(!clips.length)return;entered=true;$('intro').hidden=true;$('archivePanel').hidden=true;chooseView(key);jumpTime(starts[i]+t)
 }

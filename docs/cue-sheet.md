@@ -48,3 +48,5 @@ Stage banner: tape 2 05:00 and tape 4 27:45 show a fluoro mandala cloth. No lett
 | 01:32, 02:04 | Rear bar with a long white lit front | Already modelled |
 
 Tape 7 06:48 to 06:58 shows the same left side with the lights on: grey carpet, then a low dark red wall about waist high with a dark ledge, then the red wall washed in bright patches under a dark bulkhead. The row of white lit panels at the back of the room in the same pan (06:40) is the backlit fridges behind the bar (Mal).
+
+UltraSonic start: Mal places the start of UltraSonic's part at 32:30 overall, tape 2 04:32, where the camera moves from the floor to the stage. The lineup, playlist and the opening screen's UltraSonic button all use that point.
