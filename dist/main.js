@@ -332,8 +332,8 @@ tiles(-8,19.08,8.5,6.5,cream);tiles(-5,27,29,10,mat(0x9c907f));
 // Sizes and the angle of the passage are estimates.
 // Tape 1 02:14 looks down the passage: salmon red walls and a pale floor (Mal).
 const salmon=litFace(0xc2574f);
-slab(-12.1,1.55,20.8,.2,3.1,2.7,salmon);slab(-7.9,1.55,20.8,.2,3.1,2.7,salmon);
-slab(-11.7,1.55,19.5,1,3.1,.2,salmon);slab(-8.15,1.55,19.5,.5,3.1,.2,salmon);
+slab(-13.6,1.55,20.8,.2,3.1,2.7,salmon);slab(-12.85,1.54,22,1.5,3.08,.29,salmon);box(litFace(0xcdb6a8),-12.9,3.15,20.75,1.6,.16,2.7);tiles(-12.9,20.75,1.5,2.6,cream);slab(-7.9,1.55,20.8,.2,3.1,2.7,salmon);
+slab(-12.45,1.55,19.5,2.5,3.1,.2,salmon);slab(-8.15,1.55,19.5,.5,3.1,.2,salmon);
 {const diag=(x,z)=>{const w=slab(x,1.55,z,5.1,3.1,.2,salmon);w.rotation.y=Math.PI/4};diag(-9.4,17.75);diag(-6.6,17.75);
  // Glass cabinets on the passage wall.
  const g=new THREE.Group();g.position.set(-9.27,0,17.62);g.rotation.y=Math.PI/4;into.add(g);const glass=new THREE.MeshBasicMaterial({color:0x2b3440}),glitter=[litFace(0xf2d77a),litFace(0xe9e9f2),litFace(0xe0607a),litFace(0x9fd4ff)];
@@ -341,23 +341,23 @@ slab(-11.7,1.55,19.5,1,3.1,.2,salmon);slab(-8.15,1.55,19.5,.5,3.1,.2,salmon);
   for(let r=0;r<2;r++){box(chalk,u,1.02+r*.6,.14,2.04,.03,.12,g);for(let k=0;k<5;k++){const c=glitter[(k+r)%4];box(c,u-.8+k*.4,1.08+r*.6,.15,.2,.08,.09,g);box(c,u-.72+k*.4,1.14+r*.6,.15,.05,.1,.05,g)}}}
  fillLamp(-8.2,2.5,17.6,0xffe3c4,8,4.5)}
 // Ticket box behind the lobby's left wall, with its lit window.
-box(litFace(0xfff0c8),-12.0,1.55,20.9,.06,.95,1.5);box(chalk,-11.98,1.05,20.9,.14,.08,1.66);box(chalk,-11.98,2.05,20.9,.1,.07,1.6);for(const z of [20.13,20.9,21.67])box(chalk,-11.98,1.55,z,.1,.95,.06);
-box(cream,-11.86,1.0,20.9,.34,.06,1.6);glow(-11.9,1.6,20.9,0xfff0c0,2.2,.4);fillLamp(-11.3,2,20.9,0xfff0d0,6,3.5);
+box(litFace(0xfff0c8),-13.5,1.55,20.9,.06,.95,1.5);box(chalk,-13.48,1.05,20.9,.14,.08,1.66);box(chalk,-13.48,2.05,20.9,.1,.07,1.6);for(const z of [20.13,20.9,21.67])box(chalk,-13.48,1.55,z,.1,.95,.06);
+box(cream,-13.36,1.0,20.9,.34,.06,1.6);glow(-13.4,1.6,20.9,0xfff0c0,2.2,.4);fillLamp(-12.6,2,20.9,0xfff0d0,6,3.5);
 // Bench and plant by the doors, pictures on the wall. The plant stands in a cylindrical stainless steel pot
 // (Mal, tape 1 02:17).
 // Tape 1 02:20, from the end of the passage: ticket window ahead, main doors on the left, and a table for
 // searching bags (Mal). A dark mat lies inside the doors.
-box(litFace(0xd98a6a),-11.45,.74,21.1,.62,.05,1.8);for(const z of [20.3,21.9])for(const x of [-11.7,-11.2])box(steel,x,.36,z,.04,.72,.04);
+box(litFace(0xd98a6a),-12.6,.74,21.3,.62,.05,1.3);for(const z of [20.75,21.85])for(const x of [-12.85,-12.35])box(steel,x,.36,z,.04,.72,.04);
 box(mat(0x2a2a2e,.95),-10,.012,21.35,1.7,.02,1.0);
 // Tape 1 02:22: a pale statue of a standing woman, in the Greek style, against the red wall to the right of
 // the ticket window, with a wreath of flowers on her head. Mal thinks it may be Aphrodite (not confirmed).
-{const st=litFace(0xe4d3bb),X=-11.4,Z=19.82;box(st,X,.09,Z,.5,.18,.4);
+{const st=litFace(0xe4d3bb),X=-12.0,Z=19.84;box(st,X,.09,Z,.5,.18,.4);
  for(const k of [-1,1])box(st,X+k*.075,.56,Z+.01*k,.12,.78,.13);box(st,X,1.0,Z,.3,.2,.17);box(st,X,1.24,Z,.25,.34,.15);box(st,X,1.44,Z,.33,.1,.16);
  box(st,X,1.54,Z,.09,.1,.09);box(st,X,1.68,Z,.17,.2,.18);box(litFace(0xd9b9a0),X,1.79,Z,.25,.09,.25);
  box(st,X-.18,1.2,Z+.02,.08,.42,.09);const a1=box(st,X-.1,.98,Z+.1,.08,.3,.08);a1.rotation.z=-.9;
  const a2=box(st,X+.12,1.3,Z+.1,.08,.32,.08);a2.rotation.z=1.1;box(st,X+.19,1.33,Z+.03,.08,.22,.09);
  // 02:23: the door into the ticket office beside the window, and prints or paintings on the wall by the statue (Mal).
- box(mat(0x1c1418,.9),-11.98,1.02,19.86,.05,2.04,.5);for(const [x,y,c] of [[X-.5,2.1,0xcbb39a],[X+.02,2.5,0xb9a892]]){box(chalk,x,y,19.615,.46,.6,.02);box(litFace(c),x,y,19.63,.38,.52,.02)}
+ box(mat(0x1c1418,.9),-13.15,1.02,19.61,.8,2.04,.04);for(const [x,y,c] of [[X-.45,2.15,0xcbb39a],[X+.5,2.05,0xb9a892]]){box(chalk,x,y,19.615,.46,.6,.02);box(litFace(c),x,y,19.63,.38,.52,.02)}
 glow(X,1.5,Z+.3,0xffd0b0,1.6,.25)}
 cylinder(mat(0xc9ccd0,.25,.9),-8.35,.27,19.85,.21,.54,.21);for(let k=0;k<7;k++){const l=box(mat(0x2f5a2e,.9),-8.35+Math.cos(k*.9)*.22,.9+k*.12,19.85+Math.sin(k*.9)*.22,.5,.03,.14);l.rotation.y=k*.9;l.rotation.z=.6}
 box(litFace(0xd8c6b0),-7.99,1.9,21.3,.03,.6,.45);box(litFace(0xcbb39a),-7.99,1.9,20.3,.03,.7,.5);
@@ -959,7 +959,8 @@ for(let [n,x] of [-1.3,.6,2.5,4.4,6.3,8.2].entries()){
  if(n%3===1){box(brass,x+.2,1.37,13.72,.05,.36,.05);box(brass,x+.2,1.54,13.68,.05,.04,.15);box(black,x+.2,1.62,13.63,.035,.13,.035)}
 }
 for(let [n,x] of [-.4,1.6,3.6,5.6,7.6].entries())add(x,12.55+.1*(n%2),'patron',{ang:Math.PI+(n%2?.5:-.4),y:0,number:n,scale:.9+.03*n,style:4});
-add(-16.9,-1.55,'staff',{shirt:0x355688,scale:.92,y:0,ang:-Math.PI});add(-16.6,1.9,'staff',{shirt:0x17120f,pants:0x1c1c22,top:'long',scale:1.05,y:0,ang:Math.PI/2});// Security at the doors in a leather jacket (Mal, tape 1 02:35).
+add(-16.9,-3.05,'staff',{shirt:0x355688,scale:.92,y:0,ang:-Math.PI});add(-16.6,1.9,'staff',{shirt:0x17120f,pants:0x1c1c22,top:'long',scale:1.05,y:0,ang:Math.PI/2});// Security at the doors in a leather jacket (Mal, tape 1 02:35).
+add(-19.3,3.0,'staff',{shirt:0x17120f,pants:0x1c1c22,top:'long',scale:1.04,y:0,ang:Math.PI/2+.3});// A second bouncer in a leather jacket outside the entrance (Mal, tape 1 02:57).
 add(14.68+RM[0],10.066+RM[1],'therapist',{ang:Math.PI,skin:0xe7ba96,scale:.976,shirt:0x9d9a91,hair:0xb59469,pants:0x37373b,y:0});
 add(15.9+RM[0],10.74+RM[1],'client',{ang:0,scale:.963,shirt:0x242134,pants:0x7084a0,skin:0xc48766,hair:0x261e1b,y:.961});
 add(15.88+RM[0],13.96+RM[1],'seated',{ang:Math.PI/2,shirt:0xe9ac86,pants:0x506890,y:0,sit:1,scale:1,skin:0xe9ac86,style:4});
@@ -1225,7 +1226,7 @@ function walkable(x,z){
  if(x< -11.6){const ox=z-11.2,oz=4-x;
   if(oz>=22.57)return oz<31.54&&ox> -15&&ox< -.6;
   if(oz>21.53)return ox> -10.51&&ox< -8.37;
-  if(oz>19.75)return ox> -11.75&&ox< -8.75;
+  if(oz>19.75)return ox> -13.3&&ox< -8.75&&!(ox< -12.2&&(oz>20.6||oz<20.25));
   const sh=19.75-oz;return ox> -10.85+sh&&ox< -8.75+sh}
  // Behind the bar line: the recess by the angled end of the bar, and the passage to the toilets.
  if(z>12.76){if(x>10.35)return x<11.6&&z<18.4;return x> -7.3&&z<20.1&&x< -3.1-(z-12.76)*.78}
