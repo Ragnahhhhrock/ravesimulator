@@ -18,7 +18,7 @@ if(software){const c=document.createElement('canvas');const g=c.getContext('2d')
 
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;$('venue').appendChild(renderer.domElement);
 const cam=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.07,68);cam.rotation.order='YXZ';let yaw=0,pitch=.045,free=false,house=false,safe=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const poses={floor:[0,1.89,4,0,.062],front:[0,1.82,-8.35,0,.09],side:[-6.05,2.52,-10.32,-1.34,-.13],booth:[-9.54,3.51,-7.94,0,-.56],duo:[0,2.45,-6.84,0,-.138],back:[0,3.35,10.9,0,-.19],bar:[1.55,1.79,9.96,Math.PI,-.025],wall:[0,2.39,9.26,0,-.014],audience:[.45,2.65,-10.088,Math.PI,-.104],tattoo:[-17.71,1.41,19.54,Math.PI,-.235],tech:[9.5,2.47,-10.51,.12,-.49],massage:[-19.4,1.62,19.3,-.75,-.22],rail:[1.76,1.7,12.63,.205,-.249],street:[-26.85,1.75,1.72,-Math.PI/2,.027],tickets:[-17.3,1.69,2.2,-.25,.0],room:[-12.8,1.72,-12.51,-.69,-.19],after:[1.54,2.31,-7.02,.09,-.115],rig:[.14,2.34,-5.66,-.88,.105],synth:[-3.64,3.41,-14.81,Math.PI,-.66],high:[-5,3.9,7.5,-.26,-.16],fly:[4.2,3.9,5,0,-.3]};
+const poses={floor:[0,1.89,4,0,.062],front:[0,1.82,-8.35,0,.09],side:[-4.3,2.52,-10.32,-1.34,-.13],booth:[-9.975,3.51,-7.94,0,-.56],duo:[0,2.45,-6.84,0,-.138],back:[0,3.35,10.9,0,-.19],bar:[1.55,1.79,9.96,Math.PI,-.025],wall:[0,2.39,9.26,0,-.014],audience:[.45,2.65,-10.088,Math.PI,-.104],tattoo:[-17.71,1.41,19.54,Math.PI,-.235],tech:[9.5,2.47,-10.51,.12,-.49],massage:[-19.4,1.62,19.3,-.75,-.22],rail:[1.76,1.7,12.63,.205,-.249],street:[-26.85,1.75,1.72,-Math.PI/2,.027],tickets:[-17.3,1.69,2.2,-.25,.0],room:[-12.8,1.72,-12.51,-.69,-.19],after:[1.54,2.31,-7.02,.09,-.115],rig:[.14,2.34,-5.66,-.88,.105],synth:[-3.64,3.41,-14.81,Math.PI,-.66],high:[-5,3.9,7.5,-.26,-.16],fly:[4.2,3.9,5,0,-.3]};
 // Camcorder-style zoom: 1x is the normal 72 degree view.
 let zoom=1,autoZ=1;function applyFov(){cam.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(Math.PI/5)/(zoom*autoZ)));cam.updateProjectionMatrix()}function setZoom(z){zoom=clamp(z,.6,5);applyFov();const l=document.getElementById('zoomLevel');if(l)l.textContent=(zoom<9.95?zoom.toFixed(1):zoom.toFixed(0))+'×'}
 // Fly-through view (Mal): the camera flies a race track circuit over the crowd, two straights down the sides of the
@@ -111,12 +111,13 @@ const warmLights=[];
 for(const side of [-1,1])for(let z=-11;z<=12;z+=4.3){let x=side*11.75;box(black,x,3.8,z,.23,.2,.4);let light=mesh(new THREE.SphereGeometry(.13,12,8),new THREE.MeshBasicMaterial({color:0xffb982}),x-side*.18,3.75,z);glow(x-side*.23,3.72,z,0xff885b,1.35,.5);const p=new THREE.PointLight(0xff976c,13,6,2);p.position.set(x-side*.65,3.45,z);scene.add(p);warmLights.push(p)}
 for(let x=-8;x<=8;x+=4){let light=box(black,x,5.09,10.5,.45,.21,.45);glow(x,4.98,10.5,0xffdec7,.48,.5)}
 // Raised black performance platform, step units and audio equipment.
-box(stageMat,0,.44,-12.9,16.8,.88,5.75);box(mat(0x0d0c13),0,.44,-9.99,16.9,.88,.15);box(steel,0,.88,-9.9,16.9,.06,.11);
-for(let j=0;j<3;j++)box(stageMat,-8.8+j*.29,.12+j*.13,-10.3,.48,.25+j*.26,1.3);
+// Mal: there was a gap about 1.5 to 2 m wide between the edge of the DJ box and the speaker stack at the start
+// of the stage, and you could walk through it. So the stage stops short of the DJ box on that side.
+box(stageMat,.8,.44,-12.9,15.2,.88,5.75);box(mat(0x0d0c13),.8,.44,-9.99,15.3,.88,.15);box(steel,.8,.88,-9.9,15.3,.06,.11);box(mat(0x0d0c13),-6.82,.44,-12.9,.06,.88,5.75);
 const grille=canvasTexture(paint(128,128,(g,w,h)=>{g.fillStyle='#101015';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=5)for(let y=0;y<h;y+=5){g.fillStyle='#4b4851';g.fillRect(x,y,1.5,1.5)}}),2,2);
 const grilleMat=mat(0xffffff,.9,.05,{map:grille}),wooferMat=mat(0x0b0b10,.9),rimMat=mat(0x35333d,.4,.4);
 function speaker(x,y,z,w,h,d){box(black,x,y,z,w,h,d);box(grilleMat,x,y,z+d/2+.013,w*.89,h*.92,.035);let woofer=cylinder(rimMat,x,y-h*.15,z+d/2+.027,w*.34,.015,w*.34);woofer.rotation.x=Math.PI/2;let cone=cylinder(wooferMat,x,y-h*.15,z+d/2+.043,w*.29,.015,w*.29);cone.rotation.x=Math.PI/2;box(steel,x,y+h*.42,z+d/2+.03,w*.21,h*.045,.02)}
-for(const side of [-1,1]){speaker(side*7.55,.72,-9.75,1.3,1.35,1.15);speaker(side*7.55,2.02,-9.9,1.23,1.23,1.02);speaker(side*7.55,3.03,-10.02,1.1,.83,.9);speaker(side*5.5,1.12,-10.36,.77,.47,.65);speaker(side*8.1,1.25,-14.8,1.05,1.5,.95)}
+for(const side of [-1,1]){const sx=side<0?-6:7.55;speaker(sx,.72,-9.75,1.3,1.35,1.15);speaker(sx,2.02,-9.9,1.23,1.23,1.02);speaker(sx,3.03,-10.02,1.1,.83,.9);speaker(side<0?-4.6:5.5,1.12,-10.36,.77,.47,.65);speaker(side<0?-6.1:8.1,1.25,-14.8,1.05,1.5,.95)}
 // Vintage live PA/DJ console, rack cases, keyboard, record decks.
 box(black,0,1.48,-13.36,4.7,1.17,1.05);box(steel,0,2.09,-13.36,4.9,.09,1.22);box(black,0,2.15,-13.38,4.7,.08,1.05);
 const redLed=new THREE.MeshBasicMaterial({color:0xed2338}),greenLed=new THREE.MeshBasicMaterial({color:0x6ffd74}),amberLed=new THREE.MeshBasicMaterial({color:0xffb94d});
@@ -216,21 +217,25 @@ const dustGeo=new THREE.BufferGeometry();let dust=new Float32Array(240*3);for(le
 const hazeBanks=[];if(!software)for(let i=0;i<26;i++){let s=glow(range(-10,10),range(1.4,4.6),range(-11,13),0x4288ff,range(7,13),.0);s.material.fog=false;hazeBanks.push({s,x:s.position.x,z:s.position.z,y:s.position.y,ph:rand()*TAU,k:range(.5,1.2)})}
 // Individually posed low-poly human anatomy rendered using instanced geometry.
 // Audience-left booth. Dimensions are approximate, two decks, recessed operator well.
-const boothX=-9.54,boxZ=-10.15,vinyl=[],deckLamps=[],boothDiscs=[],litFace=c=>new THREE.MeshBasicMaterial({color:c,toneMapped:false});
+const boothX=-9.975,boxZ=-10.15,vinyl=[],deckLamps=[],boothDiscs=[],litFace=c=>new THREE.MeshBasicMaterial({color:c,toneMapped:false});
 const walnut=mat(0x502936),lip=mat(0xc27a62),terracotta=mat(0xb0604b,.8),silver=mat(0xa3a4b1,.31,.57),jade=litFace(0x83ff9b),neon=litFace(0x9670ff);
 function booth(x,y,z,w,h,d,m=black){return box(m,boothX+x,y,boxZ+z,w,h,d)}
 function disc(x,y,z,r,h,m){let d=cylinder(m,boothX+x,y,boxZ+z,r,h,r);boothDiscs.push(d);return d}
-booth(0,.43,-.6,3.65,.86,2.83,stageMat);
-booth(0,1.39,.71,3.66,1.14,.18,terracotta);
-booth(0,1.81,.27,3.54,.12,1.02,terracotta);
-booth(0,1.99,.7,3.7,.09,.22,lip);
-booth(0,1.91,.813,3.45,.036,.035,jade);
-booth(0,.97,.81,3.45,.03,.03,neon);
+// Mal, tape 1 04:06: the corner of the DJ box is not square but cut off at 45 degrees. On the tape it is the
+// front corner at the stage end of the painted cloth, beside the gap.
+booth(-.3,.43,-.6,3.05,.86,2.83,stageMat);booth(1.525,.43,-.905,.6,.86,2.22,stageMat);
+booth(-.3,1.39,.71,3.06,1.14,.18,terracotta);
+booth(0,1.81,.1,3.54,.12,.68,terracotta);booth(-.3,1.81,.6,2.94,.12,.36,terracotta);
+booth(-.3,1.99,.7,3.1,.09,.22,lip);
+booth(-.3,1.91,.813,2.85,.036,.035,jade);
+{const g=new THREE.Group();g.position.set(boothX+1.53,0,boxZ+.5);g.rotation.y=Math.PI/4;scene.add(g);box(terracotta,0,.98,0,.86,1.96,.16,g);box(lip,0,1.99,0,.9,.09,.2,g)}
+booth(-.3,.97,.81,2.85,.03,.03,neon);
 for(let s of [-1,1]){
- booth(1.745*s,1.36,-.24,.14,1.06,1.92,terracotta);booth(1.745*s,1.93,-.24,.17,.1,1.92,lip);
- booth(1.77*s,1.38,.82,.08,1.09,.07,steel);
- booth(s*.88,1.435,.817,1.6,.74,.045,mat(0x201929));booth(s*.88,1.45,.848,1.47,.63,.025,grilleMat);
- for(let a of [-1,1])booth(s*.88+a*.76,1.45,.864,.025,.66,.025,silver);
+ const cut=s>0?.6:0,gx=s*.88-cut/2;
+ booth(1.745*s,1.36,-.24-cut/2,.14,1.06,1.92-cut,terracotta);booth(1.745*s,1.93,-.24-cut/2,.17,.1,1.92-cut,lip);
+ if(s<0)booth(1.77*s,1.38,.82,.08,1.09,.07,steel);
+ booth(gx,1.435,.817,1.6-cut,.74,.045,mat(0x201929));booth(gx,1.45,.848,1.47-cut,.63,.025,grilleMat);
+ for(let a of [-1,1])booth(gx+a*(.76-cut/2),1.45,.864,.025,.66,.025,silver);
  booth(s*1.46,2.107,.15,.32,.49,.38,black);booth(s*1.46,2.105,.351,.285,.435,.025,grilleMat);
  for(let i=0;i<2;i++){let r=i?.09:.055,dr=disc(s*1.46,2.18-i*.17,.369,r,.021,rimMat);dr.rotation.x=Math.PI/2}
  let x=s*.83;booth(x,1.91,.18,.85,.08,.63,silver);disc(x,1.967,.18,.296,.051,steel);disc(x,2,.18,.28,.022,wooferMat);disc(x,2.018,.18,.085,.012,s===1?amberLed:redLed);
@@ -258,7 +263,8 @@ booth(-1.25,1.23,-1.45,.7,.63,.69,black);
  const wedge=booth(1.2,2.5,-1.58,.42,.36,.3,black);wedge.rotation.x=-.3;booth(1.2,2.5,-1.42,.36,.3,.02,grilleMat).rotation.x=-.3;
  // Tape 1 04:02, from the floor in front of the box: two violet neon tubes end to end across the back of the box
  // at head height, with the DJ silhouetted against them (Mal: the neon backlight).
- for(const x of [-.5,.72])booth(x,2.98,-1.5,1.12,.07,.07,uvMat);glow(boothX+.1,2.98,boxZ-1.4,0x7737ff,2.6,.7);fillLamp(boothX+.1,2.8,boxZ-1.1,0x6a3cff,5,3.5);
+ // Mal, 04:01: the tube light is fixed to the wall behind the DJ, at the rear of the box, behind his face.
+ booth(0,2.3,-1.95,3.66,2.9,.1,mat(0x6a2b3a));for(const x of [-.5,.72])booth(x,2.62,-1.86,1.12,.07,.07,uvMat);glow(boothX+.1,2.62,boxZ-1.75,0x7737ff,2.6,.7);fillLamp(boothX+.1,2.7,boxZ-1.2,0x6a3cff,5,3.5);
  // The cloth over the front is hand painted: pale blue with a red spiral on a stalk and red flame shapes (tape 1 04:02, tape 4 03:48).
  const cloth=canvasTexture(paint(512,256,(g,w,h)=>{const r=rng(1997);g.fillStyle='#7fb4c4';g.fillRect(0,0,w,h);g.globalAlpha=.35;for(let i=0;i<40;i++){g.fillStyle=['#5f9db5','#9fd0d8','#6aa7a0'][i%3];g.beginPath();g.ellipse(r()*w,r()*h,20+r()*50,8+r()*18,r()*3,0,7);g.fill()}g.globalAlpha=1;
   g.strokeStyle='#b5552e';g.lineWidth=20;g.lineCap='round';g.beginPath();g.moveTo(w*.06,h*.98);g.quadraticCurveTo(w*.22,h*.7,w*.4,h*.42);g.stroke();
@@ -423,14 +429,14 @@ into=scene;
 {const lw=mat(0x7d3e43);slab(-12,2.7,-1.435,.35,5.4,10.07,lw);slab(-12,4.25,5,.35,2.3,2.8,lw);slab(-12,2.7,8.7,.35,5.4,4.6,lw)}slab(-12,2.7,-11.25,.35,5.4,9.5,wallMat);
 // Mal: tape 1 00:07 to 00:08 is the passage at the rear of the DJ box that led to the dressing room. It shows
 // orange walls lit warm. A wall closes the back of the DJ box, with the lit passage mouth at its left end.
-{const lit=litFace(0xe58a4c),Z=-12.72;slab(-9.25,2.2,Z,3.3,4.4,.16,mat(0x6a2b3a));slab(-11.35,3.35,Z,.95,2.1,.16,mat(0x6a2b3a));
+{const lit=litFace(0xe58a4c),Z=-13.3;slab(-8.85,2.2,Z,4.1,4.4,.16,mat(0x6a2b3a));slab(-11.35,3.35,Z,.95,2.1,.16,mat(0x6a2b3a));
  box(lit,-11.35,1.15,Z-.5,.95,2.3,.06);box(litFace(0xffd9a0),-11.35,1.9,Z-.46,.5,.5,.05);box(lit,-10.9,1.15,Z-.25,.06,2.3,.5);
  box(rail,-11.35,2.32,Z+.06,1.05,.09,.1);box(rail,-10.86,1.16,Z+.06,.09,2.32,.1);glow(-11.35,1.6,Z-.2,0xffb070,2.2,.5);fillLamp(-11.3,1.8,Z+.6,0xffb070,5,3.5)}
 // The venue's own CD collection, in a cabinet at the rear of the DJ box (tape 1 00:42 to 00:47, identified by
 // Mal). It was for balls and dance events and was not used on the night.
 {const cd=canvasTexture(paint(512,256,(g,w,h)=>{const r=rng(45);g.fillStyle='#15121c';g.fillRect(0,0,w,h);for(let j=0;j<4;j++){const y=6+j*62;for(let x=6;x<w-6;){const t=3+r()*4;g.fillStyle=r()<.62?['#e9e6ee','#cfd3e6','#f4f1e4'][Math.floor(r()*3)]:['#39305c','#7a3148','#2b4a6b','#111'][Math.floor(r()*4)];if(r()>.08)g.fillRect(x,y+r()*4,t,52);x+=t+1.5}g.fillStyle='#2b2433';g.fillRect(0,y+55,w,7)}}));
- mesh(new THREE.PlaneGeometry(2.3,1.25),new THREE.MeshBasicMaterial({map:cd,toneMapped:false,color:0x8f8fb8}),boothX+.55,2.95,-12.62);
- booth(.55,2.95,-2.5,2.42,1.37,.06,black)}
+ mesh(new THREE.PlaneGeometry(1.9,.8),new THREE.MeshBasicMaterial({map:cd,toneMapped:false,color:0x8f8fb8}),boothX+.9,3.25,boxZ-1.89);
+ booth(.9,3.25,-1.91,2.0,.9,.03,black)}
 
 // Mal, from tape 1 00:31: a low wall with a metal tube railing on top separated the dance floor from the carpeted
 // section on the left. It ran along almost all of that side and opened to an entrance at the rear.
@@ -468,7 +474,7 @@ tiles(15.6,1.5,7,29,mat(0x8f8f8c,.95));
 {const gf=canvasTexture(paint(512,384,(g,w,h)=>{g.clearRect(0,0,w,h);g.strokeStyle=g.fillStyle='#8dff3a';g.lineWidth=8;g.lineCap='round';g.beginPath();g.arc(120,70,48,0,7);g.stroke();g.beginPath();g.arc(120,74,27,.25,2.9);g.stroke();for(const x of [103,137]){g.beginPath();g.arc(x,54,6,0,7);g.fill()}g.font='italic bold 96px Arial';g.fillText('ML',210,106);g.fillText('US/OZ',70,230);g.fillText('97',190,350)}));
  const m=mesh(new THREE.PlaneGeometry(2.0,1.5),new THREE.MeshBasicMaterial({map:gf,transparent:true,toneMapped:false}),13.9,.012,0);m.rotation.x=-Math.PI/2;m.rotation.z=Math.PI/2}
 // A scan light sat on top of each speaker stack beside the stage (tape 1 00:41, Mal).
-for(const s of [-1,1]){box(black,s*7.55,3.56,-10.02,.5,.22,.4);const h=box(black,s*7.55,3.86,-9.98,.36,.42,.5);h.rotation.x=.35;box(litFace(0xbfe4ff),s*7.55,3.8,-9.72,.2,.2,.03).rotation.x=.35;box(litFace(0xff5030),s*7.55+.16,3.6,-9.81,.04,.04,.02)}
+for(const s of [-1,1]){const sx=s<0?-6:7.55;box(black,sx,3.56,-10.02,.5,.22,.4);const h=box(black,sx,3.86,-9.98,.36,.42,.5);h.rotation.x=.35;box(litFace(0xbfe4ff),sx,3.8,-9.72,.2,.2,.03).rotation.x=.35;box(litFace(0xff5030),sx+.16,3.6,-9.81,.04,.04,.02)}
 // A low brick wall, about one brick wide.
 const brickCanvas=paint(1024,256,(g,w,h)=>{
  let r=rng(171);g.fillStyle='#b99984';g.fillRect(0,0,w,h);
@@ -555,10 +561,12 @@ into=scene;
  for(let j=0;j<2;j++){box(stageMat,9.0,.15+j*.29,-10.55-j*.32,1.0,.3+j*.58,.34);box(litFace(0xf0a050),9.0,.15+j*.29+.0+j*.14,-10.375-j*.32,.92,.2,.02)}glow(9,.5,-10.2,0xf0a050,1.2,.3)}
 // Tape 1 03:49 (Mal): the lighting and staging control desk with CRT monitors, to the right of the stage on
 // the east side. A desk lamp lights it. Its exact spot is an estimate.
-{const X=10.5,Z=-8.3,crt=mat(0xcfc8b6,.7);box(black,X,.74,Z,1.3,.05,2.2);for(const dz of [-1,1])for(const dx of [-.55,.55])box(steel,X+dx,.36,Z+dz,.05,.72,.05);
- for(const [dz,c] of [[-.6,0x6aa8ff],[.15,0x58d0c0]]){box(crt,X+.25,1.0,Z+dz,.42,.4,.46);box(litFace(c),X+.035,1.01,Z+dz,.02,.3,.36);glow(X-.1,1.0,Z+dz,c,.9,.3)}
- const desk=box(mat(0x23232a,.6),X-.2,.83,Z+.85,.7,.06,.55);desk.rotation.z=.18;for(let k=0;k<8;k++)box(litFace([0xff5040,0xffc040,0x60ff80][k%3]),X-.38+(k%4)*.11,.875-((k%4)*.02),Z+.7+(k>3?.26:0),.03,.012,.03);
- sphere(litFace(0xffd9a0),X+.4,1.25,Z-1.0,.07,.07,.07);glow(X+.4,1.25,Z-1.0,0xffc080,1.4,.5);fillLamp(X,1.5,Z-.6,0xffc890,4,3)}
+{const X=9.75,Z=-7.9,crt=mat(0xcfc8b6,.7);box(black,X,.74,Z,.95,.05,2.5);for(const dz of [-1.15,1.15])for(const dx of [-.4,.4])box(steel,X+dx,.36,Z+dz,.05,.72,.05);
+ // 03:49: a desk lamp, a CRT with a blue screen beside it and the operator standing at the desk. 03:51: a second
+ // CRT in a pale case at the other end, the console with rows of lit buttons between them, and the dance floor beyond.
+ for(const [dz,c] of [[-.85,0x6aa8ff],[.95,0x58d0c0]]){box(crt,X-.18,1.0,Z+dz,.46,.42,.44);box(litFace(c),X+.055,1.01,Z+dz,.02,.3,.34);glow(X+.2,1.0,Z+dz,c,.9,.3)}
+ const desk=box(mat(0x23232a,.6),X+.05,.83,Z+.05,.7,.06,1.1);desk.rotation.z=-.16;for(let k=0;k<18;k++)box(litFace([0xff5040,0xffc040,0x60ff80][k%3]),X-.15+(k%3)*.2,.86-(k%3)*.03,Z-.4+Math.floor(k/3)*.17,.035,.012,.035);
+ sphere(litFace(0xffd9a0),X-.15,1.2,Z-1.15,.07,.07,.07);glow(X-.15,1.2,Z-1.15,0xffc080,1.4,.5);fillLamp(X+.3,1.5,Z-.8,0xffc890,4,3)}
 // Audience-right rack faces and console. Relative sizes estimated from tape 1, 01:06.
 for(let x of [8.67,9.29]){
  box(black,x,.85,-12.11,.61,1.64,.68);
@@ -979,7 +987,7 @@ for(const [k,x] of [-11.9,-11.0,-10.1].entries())add(x,17.1+.2*(k%2),'patron',{a
 // Tape 1 02:11: Daz Willott, the promoter, at the end of the dance floor by the bar with a drink, in a dark
 // football shirt with a pale chest band (Mal).
 add(-3.2,11.7,'patron',{ang:.25,y:0,number:3,scale:1,style:4,drink:true,shirt:0x1b2140,pants:0x23252e,top:'long',print:'band',printColor:0xf1eee6,hair:0x2a211c});
-add(9.75,-8.2,'staff',{ang:-Math.PI/2,shirt:0x1f6f6a,pants:0x242430,y:0,scale:1,engineer:true});
+add(10.55,-8.35,'staff',{ang:Math.PI/2,shirt:0x1f6f6a,pants:0x242430,y:0,scale:1,engineer:true});
 add(9.82,-13.37,'staff',{ang:Math.PI,shirt:0x16171d,pants:0x242430,y:0,scale:1,engineer:true});
 function cast(tape,sec,t){
  afterPA=!closing&&(vimeo?t>=packerIn:tape===2&&sec>=sets[9].sec||tape>2);
@@ -1242,7 +1250,8 @@ function walkable(x,z){
  // Behind the bar line: the recess by the angled end of the bar, and the passage to the toilets.
  if(z>12.76){if(x>10.35)return x<11.6&&z<16.95;return x> -7.3&&z<20.1&&x< -3.1-(z-12.76)*.78}
  if(!free&&Math.abs(x+8.88)<.3&&z> -7.7&&z<7.4)return false;
- return x> -11.37&&x<11.37&&z>(free?-15.16:-9.36)&&!(z< -8.98&&x< -7.37&&!free)
+ if(!free&&z< -8.98&&x< -6.9)return x> -8.0&&z> -13.1||z< -12.4&&z> -13.1&&x> -11.6;
+ return x> -11.37&&x<11.37&&z>(free?-15.16:-9.36)
 }
 function move(dx,dz){
  let c=cam.position;
