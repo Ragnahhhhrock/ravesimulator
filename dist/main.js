@@ -256,7 +256,9 @@ booth(-1.25,1.23,-1.45,.7,.63,.69,black);
  booth(.55,1.72,-1.52,1.0,.36,.3,terracotta);booth(.55,1.72,-1.36,.86,.24,.03,black);for(let k=0;k<6;k++)disc(.2+k*.14,1.72,-1.34,.022,.02,silver).rotation.x=Math.PI/2;booth(.55,1.8,-1.34,.5,.03,.012,litFace(0x9dffb0));
  booth(.2,2.32,-1.6,2.4,.05,.34,terracotta);for(let k=0;k<4;k++)booth(-.6+k*.3,2.42,-1.6,.2,.15,.18,creamP);
  const wedge=booth(1.2,2.5,-1.58,.42,.36,.3,black);wedge.rotation.x=-.3;booth(1.2,2.5,-1.42,.36,.3,.02,grilleMat).rotation.x=-.3;
- const uvTube=booth(1.5,3.05,-1.3,.07,.07,1.1,uvMat);uvTube.rotation.x=.5;glow(boothX+1.5,3.05,boxZ-1.3,0x7737ff,1.5,.6);
+ // Tape 1 04:02, from the floor in front of the box: two violet neon tubes end to end across the back of the box
+ // at head height, with the DJ silhouetted against them (Mal: the neon backlight).
+ for(const x of [-.5,.72])booth(x,2.98,-1.5,1.12,.07,.07,uvMat);glow(boothX+.1,2.98,boxZ-1.4,0x7737ff,2.6,.7);fillLamp(boothX+.1,2.8,boxZ-1.1,0x6a3cff,5,3.5);
  // The cloth over the front is hand painted: pale blue with a red spiral on a stalk and red flame shapes (tape 1 04:02, tape 4 03:48).
  const cloth=canvasTexture(paint(512,256,(g,w,h)=>{const r=rng(1997);g.fillStyle='#7fb4c4';g.fillRect(0,0,w,h);g.globalAlpha=.35;for(let i=0;i<40;i++){g.fillStyle=['#5f9db5','#9fd0d8','#6aa7a0'][i%3];g.beginPath();g.ellipse(r()*w,r()*h,20+r()*50,8+r()*18,r()*3,0,7);g.fill()}g.globalAlpha=1;
   g.strokeStyle='#b5552e';g.lineWidth=20;g.lineCap='round';g.beginPath();g.moveTo(w*.06,h*.98);g.quadraticCurveTo(w*.22,h*.7,w*.4,h*.42);g.stroke();
@@ -551,6 +553,12 @@ into=scene;
 // cabinets and a darker cabinet, and two warm-lit steps lead up to the stage.
 {const pale=mat(0xd6cdb8,.8);box(pale,10.95,1.05,-10.75,.62,2.1,.6);box(pale,10.95,2.02,-10.44,.5,.1,.02);box(mat(0x4a4640,.8),10.2,.75,-10.75,.8,1.5,.7);for(const [dx,dy] of [[-.2,.3],[.2,.3],[-.2,-.2],[.2,-.2]])cylinder(black,10.2+dx,.8+dy,-10.39,.07,.02,.07).rotation.x=Math.PI/2;
  for(let j=0;j<2;j++){box(stageMat,9.0,.15+j*.29,-10.55-j*.32,1.0,.3+j*.58,.34);box(litFace(0xf0a050),9.0,.15+j*.29+.0+j*.14,-10.375-j*.32,.92,.2,.02)}glow(9,.5,-10.2,0xf0a050,1.2,.3)}
+// Tape 1 03:49 (Mal): the lighting and staging control desk with CRT monitors, to the right of the stage on
+// the east side. A desk lamp lights it. Its exact spot is an estimate.
+{const X=10.5,Z=-8.3,crt=mat(0xcfc8b6,.7);box(black,X,.74,Z,1.3,.05,2.2);for(const dz of [-1,1])for(const dx of [-.55,.55])box(steel,X+dx,.36,Z+dz,.05,.72,.05);
+ for(const [dz,c] of [[-.6,0x6aa8ff],[.15,0x58d0c0]]){box(crt,X+.25,1.0,Z+dz,.42,.4,.46);box(litFace(c),X+.035,1.01,Z+dz,.02,.3,.36);glow(X-.1,1.0,Z+dz,c,.9,.3)}
+ const desk=box(mat(0x23232a,.6),X-.2,.83,Z+.85,.7,.06,.55);desk.rotation.z=.18;for(let k=0;k<8;k++)box(litFace([0xff5040,0xffc040,0x60ff80][k%3]),X-.38+(k%4)*.11,.875-((k%4)*.02),Z+.7+(k>3?.26:0),.03,.012,.03);
+ sphere(litFace(0xffd9a0),X+.4,1.25,Z-1.0,.07,.07,.07);glow(X+.4,1.25,Z-1.0,0xffc080,1.4,.5);fillLamp(X,1.5,Z-.6,0xffc890,4,3)}
 // Audience-right rack faces and console. Relative sizes estimated from tape 1, 01:06.
 for(let x of [8.67,9.29]){
  box(black,x,.85,-12.11,.61,1.64,.68);
@@ -704,7 +712,8 @@ function withGloves(p){if(p.role==='crowd'&&(p.phase*997)%1<.08)p.gloves=true;re
 // Stage MCs by host number: 0 MC Preecha, 1 DJ Kev, 4 Rob Fender. MCs carry no name label; only the DJ
 // playing in the DJ box and UltraSonic on stage are labelled (Mal).
 // DJ looks from attendee descriptions. Others keep the booth default.
-const djLooks={'DJ Hutcho':{cap:true,beard:true,glasses:true,shirt:0x1d1d24,pants:0x2b2e38},'DJ Kev':{shirt:0xf2efe8,pants:0x141418},
+const djLooks={'Mr.T':{cap:true,shirt:0xe9e7ee,top:'long'},// Tape 1 03:41 to 04:02: pale long sleeved top and a cap (Mal names him at 04:02).
+ 'DJ Hutcho':{cap:true,beard:true,glasses:true,shirt:0x1d1d24,pants:0x2b2e38},'DJ Kev':{shirt:0xf2efe8,pants:0x141418},
  // Paul Holden: white shirt, seen from behind in the DJ box on tape 2 at 02:27 (identified by Mal).
  'DJ Paul Holden':{shirt:0xf4f2ec,cap:false}};let djBase=null;
 for(let i=count-1;i>0;i--){let k=Math.floor(rand()*(i+1));[positions[i],positions[k]]=[positions[k],positions[i]]}
@@ -970,6 +979,7 @@ for(const [k,x] of [-11.9,-11.0,-10.1].entries())add(x,17.1+.2*(k%2),'patron',{a
 // Tape 1 02:11: Daz Willott, the promoter, at the end of the dance floor by the bar with a drink, in a dark
 // football shirt with a pale chest band (Mal).
 add(-3.2,11.7,'patron',{ang:.25,y:0,number:3,scale:1,style:4,drink:true,shirt:0x1b2140,pants:0x23252e,top:'long',print:'band',printColor:0xf1eee6,hair:0x2a211c});
+add(9.75,-8.2,'staff',{ang:-Math.PI/2,shirt:0x1f6f6a,pants:0x242430,y:0,scale:1,engineer:true});
 add(9.82,-13.37,'staff',{ang:Math.PI,shirt:0x16171d,pants:0x242430,y:0,scale:1,engineer:true});
 function cast(tape,sec,t){
  afterPA=!closing&&(vimeo?t>=packerIn:tape===2&&sec>=sets[9].sec||tape>2);
@@ -1026,7 +1036,7 @@ $('labelToggle').onclick=()=>{
 function animatePeople(t,energy){
  labels.begin();
  const act=entered?currentSet(tapeNow,localSec,vimeo?t:null):null;
- for(let i=0;i<n;i++){if(i>=nearN&&i<nearLimit){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}let p=people[i];lumNow=p.role==='crowd'?p.lum??1:p.role==='podium'?lumAt(p,.3):1;if(p.role==='dj'){djBase??={cap:p.cap,shirt:p.shirt,pants:p.pants,beard:false,glasses:false};Object.assign(p,djBase,act&&!(act.name==='DJ Kev'&&host===1)?djLooks[act.name]:null)}let st=p.role!=='crowd',dance=p.role==='guestStage'||p.role==='podium',talk=p.role==='host',quiet=p.z>9||['staff','crew','line'].includes(p.role),mic=p.role==='mc'||talk&&p.number===(change<.5?prior:host),dj=p.role==='dj'||p.role==='keys';
+ for(let i=0;i<n;i++){if(i>=nearN&&i<nearLimit){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}let p=people[i];lumNow=p.role==='crowd'?p.lum??1:p.role==='podium'?lumAt(p,.3):1;if(p.role==='dj'){djBase??={cap:p.cap,shirt:p.shirt,pants:p.pants,top:p.top,beard:false,glasses:false};Object.assign(p,djBase,act&&!(act.name==='DJ Kev'&&host===1)?djLooks[act.name]:null)}let st=p.role!=='crowd',dance=p.role==='guestStage'||p.role==='podium',talk=p.role==='host',quiet=p.z>9||['staff','crew','line'].includes(p.role),mic=p.role==='mc'||talk&&p.number===(change<.5?prior:host),dj=p.role==='dj'||p.role==='keys';
  if(!onStage(p)){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}
  let ph=beatTime*Math.PI*(dj?.5:1)+p.phase,beat=Math.sin(ph),sway=Math.sin(ph*.5),bounce=Math.abs(beat)*(.05+.035*energy)*p.amp,scale=p.scale;
  if(quiet){ph=t*1.13+p.phase;beat=Math.sin(ph);bounce=.008*beat;sway=beat*.46}
