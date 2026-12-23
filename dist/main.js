@@ -418,7 +418,7 @@ tiles(-8,19.08,8.5,6.5,cream);tiles(-5,27,29,10,mat(0x9c907f));
 // Sizes and the angle of the passage are estimates.
 // Tape 1 02:14 looks down the passage: salmon red walls and a pale floor (Mal).
 const salmon=litFace(0xc2574f);
-slab(-13.6,1.55,20.8,.2,3.1,2.7,salmon);slab(-12.85,1.54,22,1.5,3.08,.29,salmon);box(litFace(0xcdb6a8),-12.9,3.15,20.75,1.6,.16,2.7);tiles(-12.9,20.75,1.5,2.6,cream);slab(-7.9,1.55,20.8,.2,3.1,2.7,salmon);
+slab(-13.6,.535,20.8,.2,1.07,2.7,salmon);slab(-13.6,2.565,20.8,.2,1.07,2.7,salmon);slab(-13.6,1.55,19.8,.2,.96,.7,salmon);slab(-13.6,1.55,21.9,.2,.96,.5,salmon);slab(-12.85,1.54,22,1.5,3.08,.29,salmon);box(litFace(0xcdb6a8),-12.9,3.15,20.75,1.6,.16,2.7);tiles(-12.9,20.75,1.5,2.6,cream);slab(-7.9,1.55,20.8,.2,3.1,2.7,salmon);
 slab(-12.45,1.55,19.5,2.5,3.1,.2,salmon);slab(-8.15,1.55,19.5,.5,3.1,.2,salmon);
 {const diag=(x,z)=>{const w=slab(x,1.55,z,5.1,3.1,.2,salmon);w.rotation.y=Math.PI/4};diag(-9.4,17.75);diag(-6.6,17.75);
  // Glass cabinets on the passage wall.
@@ -427,7 +427,12 @@ slab(-12.45,1.55,19.5,2.5,3.1,.2,salmon);slab(-8.15,1.55,19.5,.5,3.1,.2,salmon);
   for(let r=0;r<2;r++){box(chalk,u,1.02+r*.6,.14,2.04,.03,.12,g);for(let k=0;k<5;k++){const c=glitter[(k+r)%4];box(c,u-.8+k*.4,1.08+r*.6,.15,.2,.08,.09,g);box(c,u-.72+k*.4,1.14+r*.6,.15,.05,.1,.05,g)}}}
  fillLamp(-8.2,2.5,17.6,0xffe3c4,8,4.5)}
 // Ticket box behind the lobby's left wall, with its lit window.
-box(litFace(0xfff0c8),-13.5,1.55,20.9,.06,.95,1.5);box(chalk,-13.48,1.05,20.9,.14,.08,1.66);box(chalk,-13.48,2.05,20.9,.1,.07,1.6);for(const z of [20.13,20.9,21.67])box(chalk,-13.48,1.55,z,.1,.95,.06);
+// Tape 1 23:03, looking in through the ticket window (Mal): pale walls, a poster on the back wall, cash trays on
+// the counter and a woman with fair curly hair in a white top serving.
+{const pw=litFace(0xe9d9d6);box(pw,-15.3,1.55,20.9,.1,3.1,2.5);box(pw,-14.45,1.55,22.1,1.7,3.1,.1);box(pw,-14.45,1.55,19.72,1.7,3.1,.1);box(litFace(0xcdb6a8),-14.45,3.1,20.9,1.7,.08,2.5);
+ box(litFace(0x2f5fb0),-15.23,1.95,20.45,.02,.74,.52);box(litFace(0xf0cf3a),-15.215,1.82,20.45,.02,.3,.4);box(litFace(0xe9b7a0),-15.215,2.1,20.4,.02,.2,.16);
+ for(const z of [20.4,20.75])box(litFace(0xe6d27a),-13.72,1.07,z,.3,.07,.26);box(litFace(0xf2f0ea),-13.75,1.06,21.3,.26,.05,.34)}
+box(chalk,-13.48,1.05,20.9,.14,.08,1.66);box(chalk,-13.48,2.05,20.9,.1,.07,1.6);for(const z of [20.13,20.9,21.67])box(chalk,-13.48,1.55,z,.1,.95,.06);
 box(cream,-13.36,1.0,20.9,.34,.06,1.6);glow(-13.4,1.6,20.9,0xfff0c0,2.2,.4);fillLamp(-12.6,2,20.9,0xfff0d0,6,3.5);
 // Bench and plant by the doors, pictures on the wall. The plant stands in a cylindrical stainless steel pot
 // (Mal, tape 1 02:17).
@@ -443,9 +448,10 @@ box(mat(0x2a2a2e,.95),-10,.012,21.35,1.7,.02,1.0);
  box(st,X-.18,1.2,Z+.02,.08,.42,.09);const a1=box(st,X-.1,.98,Z+.1,.08,.3,.08);a1.rotation.z=-.9;
  const a2=box(st,X+.12,1.3,Z+.1,.08,.32,.08);a2.rotation.z=1.1;box(st,X+.19,1.33,Z+.03,.08,.22,.09);
  // 02:23: the door into the ticket office beside the window, and prints or paintings on the wall by the statue (Mal).
- box(mat(0x1c1418,.9),-13.15,1.02,19.61,.8,2.04,.04);for(const [x,y,c] of [[X-.45,2.15,0xcbb39a],[X+.5,2.05,0xb9a892]]){box(chalk,x,y,19.615,.46,.6,.02);box(litFace(c),x,y,19.63,.38,.52,.02)}
+ box(mat(0x1c1418,.9),-13.15,1.02,19.61,.8,2.04,.04);// 23:10, from the ticket counter (Mal): the tall plant is nearest, then the statue, then the two prints.
+ for(const [x,y,c] of [[X+.34,2.12,0x4a3a34],[X+.66,1.78,0x5a4638]]){box(mat(0x1c1418,.8),x,y,19.615,.3,.42,.02);box(litFace(c),x,y,19.63,.23,.34,.02)}
 glow(X,1.5,Z+.3,0xffd0b0,1.6,.25)}
-cylinder(mat(0xc9ccd0,.25,.9),-8.35,.27,19.85,.21,.54,.21);for(let k=0;k<7;k++){const l=box(mat(0x2f5a2e,.9),-8.35+Math.cos(k*.9)*.22,.9+k*.12,19.85+Math.sin(k*.9)*.22,.5,.03,.14);l.rotation.y=k*.9;l.rotation.z=.6}
+cylinder(mat(0xc9ccd0,.25,.9),-12.6,.27,19.92,.21,.54,.21);cylinder(mat(0x4a3a2a,.9),-12.6,1.1,19.92,.03,1.2,.03);for(let k=0;k<11;k++){const l=box(mat(k%3?0x2f5a2e:0x8a7a4a,.9),-12.6+Math.cos(k*.9)*.24,1.0+k*.13,19.92+Math.sin(k*.9)*.2,.62,.03,.13);l.rotation.y=k*.9;l.rotation.z=.75}
 box(litFace(0xd8c6b0),-7.99,1.9,21.3,.03,.6,.45);box(litFace(0xcbb39a),-7.99,1.9,20.3,.03,.7,.5);
 box(litFace(0xcdb6a8),-8,3.15,19,8.35,.16,6.43);
 for(let k=0;k<8;k++)box(steel,-8,.008,16+k*.8,8,.012,.014);
@@ -507,7 +513,15 @@ into=scene;
 // Mal: tape 1 00:07 to 00:08 is the passage at the rear of the DJ box that led to the dressing room. It shows
 // orange walls lit warm. A wall closes the back of the DJ box, with the lit passage mouth at its left end.
 {const lit=litFace(0xe58a4c),Z=-13.3;slab(-8.85,2.2,Z,4.1,4.4,.16,mat(0x6a2b3a));slab(-11.35,3.35,Z,.95,2.1,.16,mat(0x6a2b3a));
- box(lit,-11.35,1.15,Z-.5,.95,2.3,.06);box(litFace(0xffd9a0),-11.35,1.9,Z-.46,.5,.5,.05);box(lit,-10.9,1.15,Z-.25,.06,2.3,.5);
+ // Mal, tape 1 23:24 to 23:38: the dressing room, reached through this passage. The tape shows pale walls with a
+ // dark timber rail, a framed picture in orange, and people sitting along the walls. Its size and exact spot are
+ // estimates: it fills the space behind this wall, between the hall's side wall and the stage.
+ {const cr=litFace(0xd9cfc0),dk=mat(0x3a2a22,.8),Z2=-15.75;box(cr,-9.45,1.3,Z2,4.9,2.6,.1);box(cr,-11.78,1.3,-14.55,.08,2.6,2.5);box(cr,-7.05,1.3,-14.55,.1,2.6,2.5);box(cr,-8.9,1.3,Z-.1,3.9,2.6,.05);
+  box(litFace(0xc9bfb0),-9.45,2.62,-14.55,4.9,.06,2.5);tiles(-9.45,-14.55,4.7,2.4,mat(0x6a5a52,.95));
+  box(dk,-9.45,1.75,Z2+.07,4.8,.07,.04);box(dk,-7.12,1.75,-14.55,.04,.07,2.4);box(dk,-11.72,1.75,-14.9,.04,.07,1.7);
+  box(dk,-8.6,1.35,Z2+.08,.62,.8,.03);box(litFace(0xd8663a),-8.6,1.35,Z2+.1,.5,.68,.02);box(litFace(0xf2f0ea),-10.6,1.5,Z2+.08,.9,.7,.03);
+  box(dk,-9.3,.44,Z2+.3,3.6,.08,.42);for(const x of [-11,-9.3,-7.6])box(dk,x,.2,Z2+.3,.06,.4,.38);box(dk,-7.32,.44,-14.3,.42,.08,1.5);
+  fillLamp(-9.4,2.3,-14.5,0xffe6c8,7,4.5);fillLamp(-11.35,1.9,Z-.6,0xffb070,4,3)}
  box(rail,-11.35,2.32,Z+.06,1.05,.09,.1);box(rail,-10.86,1.16,Z+.06,.09,2.32,.1);glow(-11.35,1.6,Z-.2,0xffb070,2.2,.5);fillLamp(-11.3,1.8,Z+.6,0xffb070,5,3.5)}
 // The venue's own CD collection, in a cabinet at the rear of the DJ box (tape 1 00:42 to 00:47, identified by
 // Mal). It was for balls and dance events and was not used on the night.
@@ -604,6 +618,11 @@ for(let z of [9.26]){
  const lattice=(x,z,len,rot)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);for(let u=-len/2;u<=len/2+.01;u+=.25)box(wl,u,1,0,.035,2,.03,g);for(let y=.12;y<2.05;y+=.25)box(wl,0,y,0,len,.035,.03,g);for(const u of [-len/2,len/2])box(wl,u,1.05,0,.09,2.1,.09,g)};
  lattice(-25.6,18.25,8,Math.PI/2);lattice(-23.1,14.25,5,0);lattice(-23.1,22.25,5,0);
  for(let k=0;k<9;k++){const z=14.65+k*.9;sphere(litFace(0xff4038),-25.3,2.35-.18*Math.sin(k/8*Math.PI),z,.05,.05,.05)}glow(-25,2.2,18.25,0xff5040,3,.25);fillLamp(-23,2.6,18.25,0xffd8b0,6,7);
+ // Tape 1 22:24 to 22:34 (Mal): a white painted brick wall runs the length of this section below the lattice, and
+ // a ball light on a pole stands among trees beside the line of people. Their spots are estimates.
+ box(wl,-25.8,.6,18.25,.22,1.2,8.5);for(let y=.2;y<1.2;y+=.2)box(mat(0xbdbab2,.9),-25.915,y,18.25,.01,.012,8.5);
+ {const leaf=mat(0x2e5a2c,.9),bark=mat(0x5a4a3a,.9);for(const [x,z,h] of [[-28.6,6.5,3.4],[-28.7,13.2,3.9],[-28.5,19.6,3.2]]){cylinder(bark,x,h/2,z,.14,h,.14);sphere(leaf,x,h+.5,z,1.5,1.2,1.5);sphere(leaf,x+.7,h+.1,z+.5,1,.9,1);sphere(leaf,x-.6,h,z-.6,1.1,.9,1.1)}
+  cylinder(frameBlue,-27.7,1.2,13.6,.045,2.4,.045);sphere(softWhite,-27.7,2.52,13.6,.19,.19,.19);glow(-27.7,2.52,13.6,0xfff1d0,2.2,.6);fillLamp(-27.5,2.4,13.6,0xffe6c0,7,7)}
  for(const [x,z] of [[-22.8,16.05],[-24.2,19.85]]){box(wl,x,.45,z,.5,.06,.5);for(const a of [-.2,.2])for(const b of [-.2,.2])box(wl,x+a,.22,z+b,.04,.44,.04)}
  for(const z of [17.35,19.15])box(chalk,-20.68,1.05,z,.06,2.1,.08);box(chalk,-20.68,2.14,18.25,.06,.08,1.88);box(litFace(0x2fd060),-20.3,2.42,18.25,.04,.18,.5);
  for(const k of [-1,1]){const d=box(mat(0xd9d6cf,.7),-21.1,1.05,18.25+k*1.2,.9,2.05,.05);d.rotation.y=k*.25}}
@@ -1060,7 +1079,7 @@ function stageCanvas(queue,view,project,g,F,shade,poly){
  for(let o of boothDiscs)surface(o,true)
 }
 // Guests on the riser, audience right is positive x.
-let kevPlaying=false,soundTest=false,boxGuests=false,malOn=false,malFigure=null,afterPA=false,crewCount=0,host=-1,prior=-1,change=1,waiting=0,prep=false;
+let kevPlaying=false,soundTest=false,boxGuests=false,dressing=false,malOn=false,malFigure=null,afterPA=false,crewCount=0,host=-1,prior=-1,change=1,waiting=0,prep=false;
 const add=(x,z,role,opts)=>people.push(makePerson(x,z,role,opts));
 for(let [i,x] of [-4.25,-2.64,-1.04,1.03,2.48,4.21,-3.3,-1.82,.35,1.83,3.59].entries()){
  // Mal, who filmed the tapes: dancing at either side of the stage for most of the night (which
@@ -1072,7 +1091,10 @@ for(let [i,x] of [-4.25,-2.64,-1.04,1.03,2.48,4.21,-3.3,-1.82,.35,1.83,3.59].ent
 // 0 MC Preecha: red shirt, jeans. 1 DJ Kev: white shirt, black jeans. 4 Rob Fender: look unknown.
 for(let [k,[x,z]] of danceBoxes.entries())for(let j=0;j<2;j++)add(x+(j?.3:-.3),z+(j?.18:-.18),'podium',{y:1.23,shirt:[0xf3f1ea,0xd85a9a,0x39a7e0,0x15161b,0xe9c02a,0x8fd32a][k*2+j],pants:pick(trousers),ang:range(-.7,.7),style:j,scale:.93+j*.06,number:k*2+j});
 for(let [number,shirt] of [0xf12c26,0xf6f3e8,0x1c2133,0xa6a6b3,0x3b3f4c].entries())add(0,-10.45,'host',{number,shirt,pants:[0x91b7db,0x141418][number]??0x344052,hair:0x211d1e,scale:.995+number*.016});
-for(let j=0;j<17;j++)add(4-(21.57+j*.55),-9.97+(j%2)*.84+Math.sin(j*4)*.09+11.2,'line',{number:j,y:0,scale:range(.88,1.02),ang:(j%2?.47:-.38)-Math.PI/2});
+// Tape 1 22:28 to 23:02 (Mal): a long line waits out the front, two bouncers at its head by the double doors. It
+// runs out from the doors and back along the frontage past the white lattice of the chillout area. Its exact
+// length and path are estimates.
+for(let j=0;j<70;j++){const k=j-12;j<12?add(-19.9-j*.55,1.23+(j%2)*.84+Math.sin(j*4)*.09,'line',{number:j,y:0,scale:range(.88,1.02),ang:(j%2?.47:-.38)-Math.PI/2}):add(-26.25-(k%2)*.62+Math.sin(k*3)*.08,2.7+Math.floor(k/2)*.6,'line',{number:j,y:0,scale:range(.88,1.02),ang:(k%2?.4:-.35)})}
 // Bar service all night: each bartender serves the customer opposite on a nine second loop.
 // By position they hand over bottled water, pour and serve a beer, or hand over a bottled drink.
 for(let [n,x] of [-1.3,.6,2.5,4.4,6.3].entries()){
@@ -1083,8 +1105,8 @@ for(let [n,x] of [-1.3,.6,2.5,4.4,6.3].entries()){
 add(-1.55,22.2,'staff',{ang:Math.PI/2,shirt:0xe8e2d4,pants:0x2a2a30,hair:0x1c1614,fem:true,y:0,scale:.95});
 for(const [n,z] of [15.6,17.5,19.4,20.9].entries()){add(-2.75,z,'staff',{ang:Math.PI/2,shirt:0xf8ebdf,y:0,scale:.97,bar:n<3,number:n+6});if(n<3)add(-4.3,z,'patron',{ang:-Math.PI/2,y:0,bar:true,number:n+6,scale:.94,style:4})}
 for(let [n,x] of [-.4,1.6,3.6,5.6].entries())add(x,12.55+.1*(n%2),'patron',{ang:Math.PI+(n%2?.5:-.4),y:0,number:n,scale:.9+.03*n,style:4});
-add(-16.9,-3.05,'staff',{shirt:0x355688,scale:.92,y:0,ang:-Math.PI});add(-16.6,1.9,'staff',{shirt:0x17120f,pants:0x1c1c22,top:'long',scale:1.05,y:0,ang:Math.PI/2});// Security at the doors in a leather jacket (Mal, tape 1 02:35).
-add(-19.3,3.0,'staff',{shirt:0x17120f,pants:0x1c1c22,top:'long',scale:1.04,y:0,ang:Math.PI/2+.3});// A second bouncer in a leather jacket outside the entrance (Mal, tape 1 02:57).
+add(-16.9,-3.05,'staff',{shirt:0xf4f2ee,hair:0xd9c07a,fem:true,scale:.92,y:0,ang:-Math.PI});add(-16.6,1.9,'staff',{shirt:0x17120f,pants:0x1c1c22,top:'long',scale:1.05,y:0,ang:Math.PI/2});// Security at the doors in a leather jacket (Mal, tape 1 02:35).
+add(-19.3,2.75,'staff',{shirt:0x17120f,pants:0x1c1c22,top:'long',scale:1.04,y:0,ang:Math.PI/2+.3});add(-19.3,.55,'staff',{shirt:0x1b1b20,pants:0x1c1c22,scale:1.03,y:0,ang:Math.PI/2-.3});// A second bouncer in a leather jacket outside the entrance (Mal, tape 1 02:57).
 add(14.68+RM[0],10.066+RM[1],'therapist',{ang:Math.PI,skin:0xe7ba96,scale:.976,shirt:0x7f8468,hair:0xc9a970,pants:0x37373b,y:0});
 add(15.9+RM[0],10.74+RM[1],'client',{ang:0,scale:.93,shirt:0xc4cbdc,pants:0x23232b,skin:0xe2b190,hair:0x2a1f1c,y:.961,fem:true,long:true});
 add(15.88+RT[0],13.96+RT[1],'seated',{ang:Math.PI/2,shirt:0xe9ac86,pants:0x506890,y:0,sit:1,scale:1,skin:0xe9ac86,style:4});
@@ -1096,6 +1118,15 @@ add(-3.2,11.7,'patron',{ang:.25,y:0,number:3,scale:1,style:4,drink:true,shirt:0x
 add(10.58,-7.9,'staff',{ang:Math.PI/2,shirt:0x1f6f6a,pants:0x242430,y:0,scale:1,engineer:true,sit:1});
 // Tape 1 05:41 to 05:51 (Mal: DJ Kev and Daz Willott in the DJ box). Kev in a white T-shirt, Daz in the navy
 // football shirt, both with lanyards; they stand behind the decks for those seconds only.
+// Dressing room, 23:24 to 23:38 (Mal): Ultra-Sonic, the dancers, Hutcho and others. Looks are read from the tape.
+add(-10.6,-15.42,'seated',{dress:true,ang:Math.PI,sit:1,y:0,shirt:0x1f4a34,pants:0x23252e,hair:0x3a2a20,top:'long',scale:1,style:4});
+add(-9.8,-15.42,'seated',{dress:true,ang:Math.PI-.3,sit:1,y:0,shirt:0x17171c,pants:0x17171c,hair:0x2a1f1c,fem:true,long:true,scale:.94,style:4});
+add(-8.9,-15.42,'seated',{dress:true,ang:Math.PI+.3,sit:1,y:0,shirt:0x17171c,pants:0x23252e,hair:0x2a1f1c,fem:true,long:true,scale:.94,style:4});
+add(-7.36,-14.3,'seated',{dress:true,ang:Math.PI/2,sit:1,y:0,shirt:0x1b2140,pants:0x23252e,cap:true,top:'long',scale:1,style:4});
+add(-9.9,-14.2,'staff',{dress:true,ang:.4,y:0,shirt:0x15151a,pants:0x23252e,cap:true,top:'long',print:'band',printColor:0xcfcfd6,scale:1.02,style:4,drink:true});
+add(-9.1,-14.0,'staff',{dress:true,ang:-.5,y:0,shirt:0x15151a,pants:0x23252e,hair:0xe2ac87,scale:1,style:4});
+add(-8.3,-14.4,'staff',{dress:true,ang:.9,y:0,shirt:0xf1eee6,pants:0x2a3550,cap:true,scale:.98,style:4});
+add(-10.8,-14.3,'staff',{dress:true,ang:-.9,y:0,shirt:0x15151a,pants:0x1c1c22,cap:true,beard:true,glasses:true,top:'long',print:'band',printColor:0xf1eee6,scale:1,style:4});
 add(boothX+1.05,boxZ-1.0,'staff',{boxGuest:true,ang:Math.PI-.3,shirt:0xf2efe8,pants:0x141418,hair:0x2a211c,scale:1.02,style:4});
 add(boothX+.25,boxZ-1.25,'staff',{boxGuest:true,ang:Math.PI+.2,shirt:0x1b2140,pants:0x23252e,top:'long',print:'band',printColor:0xf1eee6,hair:0x2a211c,scale:1,style:4,drink:true});
 // The outdoor chillout area (tape 1 05:33): a few people sitting out.
@@ -1106,9 +1137,9 @@ function cast(tape,sec,t){
  crewCount=afterPA?clamp(5+Math.floor((vimeo?t-packerIn:tape===2?sec-sets[9].sec:600)/32),5,tape>=5?7:11):0;
  prep=!livePA&&!closing&&(tape<2||tape===2&&sec<780);
  // Mal: tape 1 01:00 to 01:20 is UltraSonic's sound test before doors, Mallorca Lee testing the microphone.
- soundTest=!vimeo&&tape===0&&sec>=60&&sec<80;boxGuests=!vimeo&&tape===0&&sec>=338&&sec<353;
+ soundTest=!vimeo&&tape===0&&sec>=60&&sec<80;boxGuests=!vimeo&&tape===0&&sec>=338&&sec<353;dressing=!vimeo&&tape===0&&sec>=1398&&sec<1420;
  malOn=!closing&&!livePA&&tape>=1;malFigure??=people.find(p=>p.mal);if(malFigure)malFigure.x=Math.floor(t/300)%2?-5.5:5.5;
- waiting=tape===0?Math.round(17*clamp(1-(sec-225)/900,0,1)):0;
+ waiting=tape===0?Math.round(sec<150?17:sec<1400?17+53*clamp((sec-150)/300,0,1):70*clamp(1-(sec-1400)/300,0,1)):0;
  // Clothing and positions follow the tape cuts. The intervening changes are estimated.
  let slots=[[[690,2],[1020,1],[1450,0],[1642,4]],[[0,2],[380,1],[706,0]],[[356,0],[696,3],[812,2],[931,0],[1221,1],[1530,2]],[[0,2],[169,3],[355,1],[596,2],[943,1],[1370,2]],[[0,2],[169,3],[237,1],[330,2],[477,1]],[[0,1],[132,2],[505,0],[889,2],[1122,3],[1465,0]],[[0,2]]][tape]||[];
  let k=slots.findLastIndex(a=>sec>=a[0]);host=closing||livePA||k<0||vimeo&&t>=paOut&&t<packerIn?-1:slots[k][1];
@@ -1128,8 +1159,8 @@ function onStage(p){
  switch(p.role){
  case 'line':return p.number<waiting;
  case 'crew':return prep;
- case 'staff':if(p.boxGuest)return boxGuests;
- case 'client':case 'seated':case 'therapist':return !closing;
+ case 'staff':if(p.boxGuest)return boxGuests;if(p.dress)return dressing;
+ case 'client':case 'seated':case 'therapist':return p.dress?dressing:!closing;
  case 'patron':return !closing&&(p.bar||p.drink||attendance>200);
  case 'podium':return !closing&&attendance>120;
  case 'guestStage':return p.mal?malOn:p.number<crewCount;
@@ -1366,7 +1397,7 @@ function walkable(x,z){
  if(!free&&Math.abs(x+8.88)<.3&&z> -7.7&&z<7.4)return false;
  if(!free&&x>7.3&&z>9.0&&z<12.4)return false;
  if(!free&&x>8.5&&x<10.5&&z< -14.8)return false;
- if(!free&&z< -8.98&&x< -6.9)return x> -8.0&&z> -13.1||z< -12.4&&z> -13.1&&x> -11.6;
+ if(!free&&z< -8.98&&x< -6.9)return x> -8.0&&z> -13.1||z< -12.4&&z> -13.1&&x> -11.6||z<= -13.1&&z> -15.0&&x> -11.6&&x< -7.6&&(z< -13.6||x< -10.95);
  return x> -11.37&&x<11.37&&z>(free?-15.16:-9.36)
 }
 function move(dx,dz){
