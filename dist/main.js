@@ -17,10 +17,28 @@ if(software){const c=document.createElement('canvas');const g=c.getContext('2d')
 
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;$('venue').appendChild(renderer.domElement);
 const cam=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.07,68);cam.rotation.order='YXZ';let yaw=0,pitch=.045,free=false,house=false,safe=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const poses={floor:[0,1.89,4,0,.062],front:[0,1.82,-8.35,0,.09],side:[-6.05,2.52,-10.32,-1.34,-.13],booth:[-9.54,3.51,-7.94,0,-.56],duo:[0,2.45,-6.84,0,-.138],back:[0,3.35,10.9,0,-.19],bar:[1.55,1.79,9.96,Math.PI,-.025],wall:[0,2.39,9.26,0,-.014],audience:[.45,2.65,-10.088,Math.PI,-.104],tattoo:[15.29,1.41,12.54,Math.PI,-.235],tech:[9.5,2.47,-10.51,.12,-.49],massage:[13.79,1.62,12.95,-.47,-.22],rail:[1.76,1.7,12.63,.205,-.249],street:[-9.48,1.75,30.85,0,.027],tickets:[-8.61,1.69,25.65,-.27,.025],room:[-12.8,1.72,-12.51,-.69,-.19],after:[1.54,2.31,-7.02,.09,-.115],rig:[.14,2.34,-5.66,-.88,.105],synth:[-3.64,3.41,-14.81,Math.PI,-.66],high:[-5,3.9,7.5,-.26,-.16]};
+const poses={floor:[0,1.89,4,0,.062],front:[0,1.82,-8.35,0,.09],side:[-6.05,2.52,-10.32,-1.34,-.13],booth:[-9.54,3.51,-7.94,0,-.56],duo:[0,2.45,-6.84,0,-.138],back:[0,3.35,10.9,0,-.19],bar:[1.55,1.79,9.96,Math.PI,-.025],wall:[0,2.39,9.26,0,-.014],audience:[.45,2.65,-10.088,Math.PI,-.104],tattoo:[15.29,1.41,12.54,Math.PI,-.235],tech:[9.5,2.47,-10.51,.12,-.49],massage:[13.79,1.62,12.95,-.47,-.22],rail:[1.76,1.7,12.63,.205,-.249],street:[-9.48,1.75,30.85,0,.027],tickets:[-8.61,1.69,25.65,-.27,.025],room:[-12.8,1.72,-12.51,-.69,-.19],after:[1.54,2.31,-7.02,.09,-.115],rig:[.14,2.34,-5.66,-.88,.105],synth:[-3.64,3.41,-14.81,Math.PI,-.66],high:[-5,3.9,7.5,-.26,-.16],fly:[4.2,3.9,5,0,-.3]};
 // Camcorder-style zoom: 1x is the normal 72 degree view.
 let zoom=1;function setZoom(z){zoom=clamp(z,.6,5);cam.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(Math.PI/5)/zoom));cam.updateProjectionMatrix();const l=document.getElementById('zoomLevel');if(l)l.textContent=(zoom<9.95?zoom.toFixed(1):zoom.toFixed(0))+'×'}
-let activeView='floor';function setView(key){const p=poses[key];if(!p)return;if(zoom!==1)setZoom(1);activeView=key;free=['tech','high','booth','side','synth','audience','back'].includes(key);document.body.classList.toggle('free',free);cam.position.set(...p.slice(0,3));yaw=p[3];pitch=p[4];document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===key));}
+// Fly-through view (Mal): the camera flies a race track circuit over the crowd, two straights down the sides of the
+// dancefloor joined by a banked turn at the stage end and another at the rear. It looks where it is going; dragging
+// turns the head without leaving the circuit, and walking takes over as a free camera from where it is.
+const flyR=4.2,flyZ0=-4.5,flyZ1=5,flyLap=2*(flyZ1-flyZ0)+2*Math.PI*flyR,flyOff=[0,0];let flyS=0,flyRoll=0,flySet=null;
+function flyPoint(u){
+ u=(u%flyLap+flyLap)%flyLap;const st=flyZ1-flyZ0,arc=Math.PI*flyR;
+ if(u<st)return [flyR,flyZ1-u];u-=st;
+ if(u<arc){const a=u/flyR;return [flyR*Math.cos(a),flyZ0-flyR*Math.sin(a)]}u-=arc;
+ if(u<st)return [-flyR,flyZ0+u];u-=st;
+ const a=u/flyR;return [-flyR*Math.cos(a),flyZ1+flyR*Math.sin(a)]
+}
+function flyStep(dt){
+ if(flySet){flyOff[0]+=yaw-flySet[0];flyOff[1]=clamp(flyOff[1]+pitch-flySet[1],-.7,.9)}
+ flyS+=dt*(safe?1.4:4.6);const [x,z]=flyPoint(flyS),[ax,az]=flyPoint(flyS+1.8),[bx,bz]=flyPoint(flyS+3.6);
+ const h0=Math.atan2(-(ax-x),-(az-z)),h1=Math.atan2(-(bx-ax),-(bz-az)),turn=Math.atan2(Math.sin(h1-h0),Math.cos(h1-h0));
+ cam.position.set(x,3.75+.3*Math.cos(4*Math.PI*flyS/flyLap),z);flyRoll+=((safe?0:clamp(turn*.55,-.3,.3))-flyRoll)*Math.min(1,dt*3);
+ yaw=h0+flyOff[0];pitch=-.3+flyOff[1];flySet=[yaw,pitch]
+}
+let activeView='floor';function setView(key){const p=poses[key];if(!p)return;if(zoom!==1)setZoom(1);activeView=key;flyOff[0]=flyOff[1]=0;free=['tech','high','booth','side','synth','audience','back'].includes(key);document.body.classList.toggle('free',free);cam.position.set(...p.slice(0,3));yaw=p[3];pitch=p[4];document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===key));}
 setView('floor');
 const ambient=new THREE.HemisphereLight(0xc3b5ff,0x9c4424,.7);scene.add(ambient);
 const fill=new THREE.DirectionalLight(0x8876cd,1.15);fill.position.set(0,5,8);scene.add(fill);
@@ -639,11 +657,40 @@ if(!software){
  let m=new THREE.InstancedMesh(g,farBody,count);m.frustumCulled=false;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(m);distant.push(m)}
 }
 let nearN=0;const farVisible=[],workObj=new THREE.Object3D();
+// Layered crowd lighting, from tape 3 01:47 to 01:56 (57:47 overall, Mal): the light comes from the stage end and from
+// the moving cans, through thick haze. People near the stage or under a beam are lit; the rest stand in darkness and
+// read as silhouettes against the bright haze behind them. Each guest gets a brightness from where they stand.
+const pools=[];let lumNow=1,hazeLift=0,stageGlow=.6;
+// The stage end is bathed in bright light that swells and drops away (tape 3 01:47 to 03:00). Three sheets of lit
+// haze stand across the room, strongest at the stage, so the front of the crowd is washed out in light and everyone
+// nearer the camera is a dark shape against it. A sheet fades as the camera nears it and is hidden from behind.
+const hazeTex=(()=>{const cv=document.createElement('canvas'),w=cv.width=256,h=cv.height=128,g=cv.getContext('2d');const r=g.createRadialGradient(w/2,h*.42,4,w/2,h*.42,w*.55);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.45,'rgba(255,255,255,.5)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,w,h);const f=g.createLinearGradient(0,h*.72,0,h);f.addColorStop(0,'rgba(0,0,0,0)');f.addColorStop(1,'rgba(0,0,0,1)');g.globalCompositeOperation='destination-out';g.fillStyle=f;g.fillRect(0,0,w,h);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t})();
+const hazeSheets=[[-9.3,.62],[-6.2,.34],[-2.8,.17]].map(([z,k])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(27,6.4),new THREE.MeshBasicMaterial({map:hazeTex,color:0xffffff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));m.position.set(0,3.1,z);m.renderOrder=3;scene.add(m);return {m,z,k}});
+const hazeTint=new THREE.Color();
+function stageHaze(t,pulse){
+ const swell=safe?.6:.12+.88*Math.pow(Math.max(0,Math.sin(t*.83+2.1*Math.sin(t*.29))),1.4);
+ stageGlow+=((house||closing||!entered?0:Math.min(1,swell+flash*.5))-stageGlow)*.12;
+ hazeTint.set(showColor).lerp(white,.35+.3*stageGlow);
+ for(const {m,z,k} of hazeSheets){const near=clamp((cam.position.z-z-.6)/3.2,0,1);m.visible=stageGlow>.02&&near>0;m.material.opacity=k*near*(.25+.75*stageGlow)*(livePA?1:.8);m.material.color.copy(hazeTint)}
+}
+const white=new THREE.Color(0xffffff);
+function crowdLight(t){
+ pools.length=0;if(house||closing)return;const slow=safe?.15:5.4;
+ for(const st of spots)pools.push(Math.sin(t*.36*slow+st.i*.91)*8.8,6+Math.cos(t*.24*slow+st.i)*6)
+}
+function lumAt(p,pulse){
+ if(house||closing)return 1;if(p.z>9.6)return .5;
+ let wash=clamp(1-(p.z+9.6)/6.5,0,1),pool=0;wash*=wash;
+ for(let k=0;k<pools.length;k+=2){const dx=p.x-pools[k],dz=p.z-pools[k+1];pool+=Math.exp(-(dx*dx+dz*dz)/1.9)}
+ pool=Math.min(1,pool);return Math.min(1.3,.035+wash*(.2+.95*stageGlow+.25*pulse)+pool*pool*.95+flash*.4)
+}
 function fillFloor(t){
- let stickCount=0;nearN=0;farVisible.length=0;const cs=Math.cos(yaw),sn=Math.sin(yaw);
+ let stickCount=0;nearN=0;farVisible.length=0;const cs=Math.cos(yaw),sn=Math.sin(yaw);crowdLight(t);
+ const beat=safe?.25:Math.max(.13,.45*Math.pow(Math.abs(Math.cos(beatTime*Math.PI)),6));
  for(let i=0;i<attendance;i++){
  let p=allGuests[i],dx=p.x-cam.position.x,dz=p.z-cam.position.z,d2=dx*dx+dz*dz;
  if(d2<1.12&&cam.position.y<2.7)continue;
+ const lum=p.lum=lumAt(p,beat);
  if(p.whistle)whistleCue(p,t,dx,dz,d2);
  let dep=-(sn*dx+cs*dz);if(dep< -1.4||Math.abs(dx*cs-dz*sn)>Math.max(0,dep)*cam.aspect*.83+4.7)continue;
  if(d2<(p.whistle?p.lift>0?110:30:5.7)&&nearN<nearLimit){people[nearN++]=p;continue}
@@ -651,7 +698,7 @@ function fillFloor(t){
  p.bob=Math.abs(Math.sin(ph))*(.028+energy*.065)*p.amp;p.sway=Math.sin(ph*.47)*.055;p.arm=arm;
  if(software){if(cam.position.x<12&&cam.position.z<16.2&&!(cam.position.x< -8.45&&cam.position.z< -12))farVisible.push(p);continue}
  let scale=p.scale,idx=farVisible.length;farVisible.push(p);
- function put(k,x,y,z,w,h,d,tilt,color){const m=distant[k];workObj.position.set(p.x+x*scale,y*scale,p.z+z*scale);workObj.rotation.set(0,0,tilt);workObj.scale.set(w*scale,h*scale,d*scale);workObj.updateMatrix();m.setMatrixAt(idx,workObj.matrix);col.set(color);m.setColorAt(idx,col)}
+ function put(k,x,y,z,w,h,d,tilt,color){const m=distant[k];workObj.position.set(p.x+x*scale,y*scale,p.z+z*scale);workObj.rotation.set(0,0,tilt);workObj.scale.set(w*scale,h*scale,d*scale);workObj.updateMatrix();m.setMatrixAt(idx,workObj.matrix);col.set(color).multiplyScalar(lum);m.setColorAt(idx,col)}
  let a=p.sway,b=p.bob,bw=p.bw||1,bd=p.bd||1,top=p.top,bareT=top==='bare'||top==='bra'||top==='crop',bareA=bareT||top==='singlet',hsT=p.hairStyle;
  put(0,a,1.105+b,0,bw,1,.67*bd,-a,bareT?p.skin:p.shirt);put(1,a,1.57+b,0,.127,.166,.13,0,p.skin);
  if(hsT==='shaved')put(2,a,1.652+b,.02,.128,.1,.128,0,p.skin);else put(2,a,1.646+b+(hsT==='spiky'?.02:0),.025,.135,hsT==='spiky'?.14:.116,.134,0,p.hair);
@@ -838,7 +885,8 @@ const partMaterial=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.83,
 const parts={};function part(name,geo,qty=1,m=partMaterial){let ob=new THREE.InstancedMesh(geo,m,n*qty);ob.instanceMatrix.setUsage(THREE.DynamicDrawUsage);ob.frustumCulled=false;scene.add(ob);parts[name]={ob,qty};return ob}
 part('santa',new THREE.ConeGeometry(1,1,10));part('trim',cylGeo);part('pom',sphereGeo);part('mask',sphereGeo);part('print',boxGeo,2);part('band',cylGeo);part('mouth',sphereGeo);part('brow',sphereGeo,2);part('pony',sphereGeo);part('cord',cylGeo,2);part('whistle',cylGeo);part('cup',cylGeo);part('brush',cylGeo);part('ink',cylGeo,3);part('torso',new THREE.CylinderGeometry(.29,.225,.64,12,2));part('pelvis',sphereGeo);part('head',sphereGeo);part('hair',sphereGeo);part('neck',cylGeo);part('shoulder',sphereGeo,2);part('upperArm',cylGeo,2);part('forearm',cylGeo,2);part('hand',sphereGeo,2);part('thigh',cylGeo,2);part('calf',cylGeo,2);part('shoe',sphereGeo,2);part('nose',sphereGeo);part('eyes',sphereGeo,2);part('glowstick',cylGeo,1,new THREE.MeshBasicMaterial({color:0xffffff}));part('mic',cylGeo,1);part('grille',sphereGeo);part('cap',sphereGeo);part('beard',sphereGeo);part('glasses',sphereGeo,2);part('peak',sphereGeo);
 const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),V=new THREE.Vector3(),S=new THREE.Vector3(),D=new THREE.Vector3(),col=new THREE.Color();
-function place(name,i,x,y,z,sx,sy,sz,rot,color,sub=0){let {ob,qty}=parts[name];let idx=i*qty+sub;V.set(x,y,z);S.set(sx,sy,sz);M.compose(V,rot,S);ob.setMatrixAt(idx,M);if(color!==undefined){col.set(color);ob.setColorAt(idx,col)}}
+function place(name,i,x,y,z,sx,sy,sz,rot,color,sub=0){let {ob,qty}=parts[name];let idx=i*qty+sub;V.set(x,y,z);S.set(sx,sy,sz);M.compose(V,rot,S);ob.setMatrixAt(idx,M);if(color!==undefined){col.set(color);if(lumNow!==1&&!bright.has(name))col.multiplyScalar(lumNow);ob.setColorAt(idx,col)}}
+const bright=new Set(['glowstick','whistle','mic','grille']);
 const hiddenQ=new THREE.Quaternion();function hide(name,i,sub=0){place(name,i,0,-100,0,0,0,0,hiddenQ,undefined,sub)}
 const labels=performerLabels($('venue'),cam);
 $('labelToggle').onclick=()=>{
@@ -849,7 +897,7 @@ $('labelToggle').onclick=()=>{
 function animatePeople(t,energy){
  labels.begin();
  const act=entered?currentSet(tapeNow,localSec,vimeo?t:null):null;
- for(let i=0;i<n;i++){if(i>=nearN&&i<nearLimit){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}let p=people[i];if(p.role==='dj'){djBase??={cap:p.cap,shirt:p.shirt,pants:p.pants,beard:false,glasses:false};Object.assign(p,djBase,act&&!(act.name==='DJ Kev'&&host===1)?djLooks[act.name]:null)}let st=p.role!=='crowd',dance=p.role==='guestStage'||p.role==='podium',talk=p.role==='host',quiet=p.z>9||['staff','crew','line'].includes(p.role),mic=p.role==='mc'||talk&&p.number===(change<.5?prior:host),dj=p.role==='dj'||p.role==='keys';
+ for(let i=0;i<n;i++){if(i>=nearN&&i<nearLimit){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}let p=people[i];lumNow=p.role==='crowd'?p.lum??1:p.role==='podium'?lumAt(p,.3):1;if(p.role==='dj'){djBase??={cap:p.cap,shirt:p.shirt,pants:p.pants,beard:false,glasses:false};Object.assign(p,djBase,act&&!(act.name==='DJ Kev'&&host===1)?djLooks[act.name]:null)}let st=p.role!=='crowd',dance=p.role==='guestStage'||p.role==='podium',talk=p.role==='host',quiet=p.z>9||['staff','crew','line'].includes(p.role),mic=p.role==='mc'||talk&&p.number===(change<.5?prior:host),dj=p.role==='dj'||p.role==='keys';
  if(!onStage(p)){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}
  let ph=beatTime*Math.PI*(dj?.5:1)+p.phase,beat=Math.sin(ph),sway=Math.sin(ph*.5),bounce=Math.abs(beat)*(.05+.035*energy)*p.amp,scale=p.scale;
  if(quiet){ph=t*1.13+p.phase;beat=Math.sin(ph);bounce=.008*beat;sway=beat*.46}
@@ -1245,7 +1293,7 @@ function setTimeline(){
 }
 // Roaming camera: on by default, it moves to the next viewpoint inside the ballroom every
 // 25 seconds until the visitor picks a view, looks around or walks.
-const roamViews=['floor','front','audience','booth','high','back','rig'];
+const roamViews=['floor','front','audience','booth','fly','high','back','rig'];
 let roam=true,roamAt=performance.now(),roamIndex=0;
 function setRoam(on,quiet){if(roam===on)return;roam=on;roamAt=performance.now();const b=$('roamBtn');b.setAttribute('aria-pressed',String(on));b.textContent='Roam camera · '+(on?'on':'off');if(!on&&!quiet)toast('Roaming camera off · select Roam camera to resume')}
 $('roamBtn').onclick=()=>setRoam(!roam,true);
@@ -1294,7 +1342,7 @@ function vSend(){}
 function exitDirect(){}
 
 fetch('archive/cues.json').then(r=>r.json()).then(d=>cues=d).catch(()=>{});
-const clock=new THREE.Clock();let time=0,lastMap=0,lastProjection=-1,animT=0;const down=new THREE.Vector3(0,-1,0),target=new THREE.Vector3();function animate(){
+const hazeCol=new THREE.Color();let panSet=null,panOn=true,panT=0;const clock=new THREE.Clock();let time=0,lastMap=0,lastProjection=-1,animT=0;const down=new THREE.Vector3(0,-1,0),target=new THREE.Vector3();function animate(){
  requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.05);time+=dt;
  if(!entered)animT+=dt;else if(vimeo)animT=vTime+(vRun?clamp((performance.now()-vSample)/1000,0,.36):0);else if(clips.length)animT=video.currentTime+(mode==='full'?0:clips[current].offset);
  if(!entered){cam.position.y=2.4;pitch=.01}else if(!free&&cam.position.y===2.4)cam.position.y=1.89;
@@ -1302,10 +1350,16 @@ const clock=new THREE.Clock();let time=0,lastMap=0,lastProjection=-1,animT=0;con
  updateStory(animT);
  if(analyser&&bins&&!paused){analyser.getByteFrequencyData(bins);let sum=0;for(let j=1;j<28;j++)sum+=bins[j];energy=THREE.MathUtils.lerp(energy,sum/(27*255),.18);low=THREE.MathUtils.lerp(low,(bins[1]+bins[2]+bins[3])/765,.23)}else {energy=THREE.MathUtils.lerp(energy,paused&&entered?.08:.53,.06);low=THREE.MathUtils.lerp(low,.4,.06);}
  let dx=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0),dz=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0);
- if(dx||dz){if(['duo','after','rig'].includes(activeView)){activeView='floor';cam.position.y=1.9}if(!entered){entered=true;$('intro').hidden=true;audioSetup();if(!vimeo)video.play().catch(()=>{})}let len=Math.hypot(dx,dz),speed=(keys.has('ShiftLeft')||keys.has('ShiftRight')?5.2:2.45)*dt;move((Math.cos(yaw)*dx-Math.sin(yaw)*dz)/len*speed,(-Math.sin(yaw)*dx-Math.cos(yaw)*dz)/len*speed);}
+ if(dx||dz){if(activeView==='fly'){setView('high');cam.position.set(...flyPoint(flyS).toSpliced(1,0,3.75))}if(['duo','after','rig'].includes(activeView)){activeView='floor';cam.position.y=1.9}if(!entered){entered=true;$('intro').hidden=true;audioSetup();if(!vimeo)video.play().catch(()=>{})}let len=Math.hypot(dx,dz),speed=(keys.has('ShiftLeft')||keys.has('ShiftRight')?5.2:2.45)*dt;move((Math.cos(yaw)*dx-Math.sin(yaw)*dz)/len*speed,(-Math.sin(yaw)*dx-Math.cos(yaw)*dz)/len*speed);}
  if(free){cam.position.y=clamp(cam.position.y+((keys.has('KeyE')?1:0)-(keys.has('KeyQ')?1:0))*dt*1.75,1.1,4.8)}
- cam.rotation.set(pitch,yaw,0,'YXZ');
+ if(activeView==='fly')flyStep(dt);else{flySet=null;flyRoll*=.8}
+ // Back of room: the camera pans slowly left and right across the whole crowd, as on tape 3 from 01:47 (Mal),
+ // until the visitor looks around or walks.
+ if(activeView==='back'&&entered&&!safe){if(panSet===null)panT=0;else if(yaw!==panSet||dx||dz)panOn=false;if(panOn){panT+=dt;yaw=Math.sin(panT*.33)*.52;panSet=yaw}}else{panSet=null;panOn=true}
+ cam.rotation.set(pitch,yaw,flyRoll,'YXZ');
  const t=animT, slow=safe?.15:5.4, pulse=safe?.25:Math.max(.13,low,.45*Math.pow(Math.abs(Math.cos(beatTime*Math.PI)),6));scene.fog.color.set(house?0x9c675d:0x181325);scene.fog.density=house?.017:.054;scene.background.set(house?0x4f3736:0x17101f);
+ stageHaze(t,pulse);
+ if(!house&&!closing&&entered){hazeLift+=((safe?.14:.06+.2*stageGlow+.1*pulse+.25*flash)-hazeLift)*.2;hazeCol.set(showColor);scene.fog.color.lerp(hazeCol,hazeLift);scene.background.lerp(hazeCol,hazeLift*.8)}
  ambient.intensity=house?2.1:.56+energy*.44;fill.intensity=house?2.1:.7+energy*.55;fill.color.set(house?0xffceb0:0x8b75cb);stageFill.intensity=house?2.4:1.35+energy*.8;stageFill.color.set(house?0xffdfc3:0xef89c7);stageBack.intensity=house?1:1.45;
  for(const p of warmLights){p.intensity=house?30:8}
  for(let st of spots){let i=st.i;target.set(Math.sin(t*.36*slow+i*.91)*8.8, .3+Math.sin(t*.18*slow+i*1.4)*1.1,6+Math.cos(t*.24*slow+i)*6);target.sub(st.origin).normalize();st.group.quaternion.setFromUnitVectors(down,target);
