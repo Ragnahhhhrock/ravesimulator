@@ -61,7 +61,9 @@ function flyStep(dt){
 // No viewpoint stands still: each one pans, sways and eases in and out around its position, and some punch
 // in and out with a fast zoom like the camcorder did. The movement stops as soon as the visitor looks around
 // or walks, and is left out under reduced motion.
-const camMoves={floor:{pan:.34,sway:.7,dolly:.9},front:{pan:.42,sway:.9,dolly:.25,zoom:2},audience:{pan:.38,sway:.7,dolly:.3},booth:{pan:.24,sway:.12,dolly:.1,zoom:1.8},back:{pan:.52,sway:.5,dolly:.4,zoom:2.4},high:{pan:.34,sway:.8,dolly:.8},rig:{pan:.3,sway:.4,dolly:.3}};
+// Mal: the DJ box and Ultra-Sonic views orbit the performers with rapid zooms in and out. Each orbit is an arc that
+// swings back and forth, because a full circle would pass through the box's rear wall or the stage banner.
+const camMoves={floor:{pan:.34,sway:.7,dolly:.9},front:{pan:.42,sway:.9,dolly:.25,zoom:2},audience:{pan:.38,sway:.7,dolly:.3},booth:{orbit:[-10.475,2.45,-10.61],r:3.3,h:3.15,mid:.5,amp:.74,w:.33,zoom:2.3},duo:{orbit:[0,2.3,-11.9],r:5.3,h:3.1,mid:0,amp:1.3,w:.27,zoom:2.4},back:{pan:.52,sway:.5,dolly:.4,zoom:2.4},high:{pan:.34,sway:.8,dolly:.8},rig:{pan:.3,sway:.4,dolly:.3}};
 let mvKey=null,mvOn=true,mvT=0,mvBase=null,mvSet=[0,0];
 function camDrift(dt,walking){
  if(activeView==='fly'||!entered||safe){mvKey=null;if(autoZ!==1){autoZ=1;applyFov()}return}
@@ -70,9 +72,12 @@ function camDrift(dt,walking){
  else if(yaw!==mvSet[0]||pitch!==mvSet[1]||walking)mvOn=false;
  let z=1;
  if(mvOn){mvT+=dt;const [bx,bz,by,bp]=mvBase,sw=Math.sin(mvT*.23)*m.sway,dl=Math.sin(mvT*.17)*m.dolly;
-  yaw=by+Math.sin(mvT*.33)*m.pan;pitch=bp+Math.sin(mvT*.27)*.035;mvSet=[yaw,pitch];
-  cam.position.x=bx+Math.cos(by)*sw-Math.sin(by)*dl;cam.position.z=bz-Math.sin(by)*sw-Math.cos(by)*dl;
-  if(m.zoom&&zoom===1){const ph=mvT%8.5,k=ph<3?0:ph<3.5?(ph-3)/.5:ph<5.6?1:ph<6?1-(ph-5.6)/.4:0;z=1+(m.zoom-1)*k*k*(3-2*k)}}
+  if(m.orbit){const [cx,cy,cz]=m.orbit,a=m.mid+m.amp*Math.sin(mvT*m.w),r=m.r+.35*Math.sin(mvT*.5),h=m.h+.3*Math.sin(mvT*.41);
+   cam.position.set(cx+r*Math.sin(a),h,cz+r*Math.cos(a));yaw=Math.atan2(cam.position.x-cx,cam.position.z-cz);pitch=Math.atan2(cy-h,r);mvSet=[yaw,pitch];
+   if(zoom===1){const ph=mvT%5.2,k=ph<1.6?0:ph<1.85?(ph-1.6)/.25:ph<3.3?1:ph<3.55?1-(ph-3.3)/.25:0;z=1+(m.zoom-1)*k*k*(3-2*k)}}
+  else{yaw=by+Math.sin(mvT*.33)*m.pan;pitch=bp+Math.sin(mvT*.27)*.035;mvSet=[yaw,pitch];
+  cam.position.x=bx+Math.cos(by)*sw-Math.sin(by)*dl;cam.position.z=bz-Math.sin(by)*sw-Math.cos(by)*dl}
+  if(!m.orbit&&m.zoom&&zoom===1){const ph=mvT%8.5,k=ph<3?0:ph<3.5?(ph-3)/.5:ph<5.6?1:ph<6?1-(ph-5.6)/.4:0;z=1+(m.zoom-1)*k*k*(3-2*k)}}
  if(z!==autoZ){autoZ=z;applyFov()}
 }
 let activeView='fly';function setView(key){const p=poses[key];if(!p)return;mvKey=null;if(zoom!==1)setZoom(1);activeView=key;flyOff[0]=flyOff[1]=0;free=['tech','high','booth','side','synth','audience','back'].includes(key);document.body.classList.toggle('free',free);cam.position.set(...p.slice(0,3));yaw=p[3];pitch=p[4];document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===key));}
@@ -1587,7 +1592,9 @@ const roamViews=['fly','floor','front','audience','booth','high','back','rig'];
 let roam=true,roamAt=performance.now(),roamIndex=0;
 function setRoam(on,quiet){if(roam===on)return;roam=on;roamAt=performance.now();const b=$('roamBtn');b.setAttribute('aria-pressed',String(on));b.textContent='Roam camera · '+(on?'on':'off');if(!on&&!quiet)toast('Roaming camera off · select Roam camera to resume')}
 $('roamBtn').onclick=()=>setRoam(!roam,true);
-setInterval(()=>{if(!roam||!entered||document.hidden||!$('archivePanel').hidden||performance.now()-roamAt<25000)return;roamAt=performance.now();roamIndex=(roamViews.indexOf(activeView)+1||roamIndex+1)%roamViews.length;chooseView(roamViews[roamIndex])},500);
+setInterval(()=>{if(!roam||!entered||document.hidden||!$('archivePanel').hidden||performance.now()-roamAt<25000)return;roamAt=performance.now();roamIndex=(roamViews.indexOf(activeView)+1||roamIndex+1)%roamViews.length;chooseView(livePA&&roamViews[roamIndex]==='front'?'duo':roamViews[roamIndex])},500);
+// The Ultra-Sonic orbit never circles an empty stage: outside their set it hands over to the front row view.
+setInterval(()=>{if(entered&&activeView==='duo'&&!livePA)chooseView('front')},1000);
 const viewNames={massage:'Massage table',tattoo:'Temporary tattoos',tech:'Stage equipment',rail:'Bar railing',room:'Dressing room',after:'After the PA',rig:'Scanners',synth:'Keyboard',duo:'Dancers',bar:'Rear bar',tickets:'Ticket office'};
 function chooseView(k){roamAt=performance.now();setView(k);$('zone').textContent=(document.querySelector('[data-view="'+k+'"]')?.textContent??viewNames[k]??k).toUpperCase()}
 // Stepping through the views by hand (Mal): a tap or a left click on the scene, or N on a keyboard, goes to the
@@ -1656,7 +1663,7 @@ const hazeCol=new THREE.Color();const clock=new THREE.Clock();let time=0,lastMap
 }
 window.addEventListener('resize',()=>{renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
 // Test hook for automated playtests.
-window.raveDebug={get scene(){return scene},get clock(){return [tapeNow,localSec,boxGuests,people.filter(p=>p.boxGuest).map(p=>[p.x,p.y,p.z,onStage(p)])]},walkable,get pose(){return [cam.position.x,cam.position.y,cam.position.z,yaw,cam.fov,flyPat].map(v=>+v.toFixed(2))},cam(x,y,z,a=0,b=0,f=72){setRoam(false,true);setView('high');mvKey='high';mvOn=false;free=true;cam.position.set(x,y,z);yaw=a;pitch=b;mvSet=[a,b];cam.fov=f;cam.updateProjectionMatrix()},get zoom(){return zoom},get fov(){return cam.fov},get time(){return animT},get people(){return people.length},set whistleHold(v){whistleHold=!!v},get whistlers(){return allGuests.filter(p=>p.whistle&&p.lift>0).map(p=>[p.x,p.z,p.lift])},fps:()=>new Promise(r=>{let n=0,t0=performance.now();(function f(){n++;performance.now()-t0<3000?requestAnimationFrame(f):r(n/3)})()})};
+window.raveDebug={get scene(){return scene},view:k=>chooseView(k),get clock(){return [tapeNow,localSec,boxGuests,people.filter(p=>p.boxGuest).map(p=>[p.x,p.y,p.z,onStage(p)])]},walkable,get pose(){return [cam.position.x,cam.position.y,cam.position.z,yaw,cam.fov,flyPat].map(v=>+v.toFixed(2))},cam(x,y,z,a=0,b=0,f=72){setRoam(false,true);setView('high');mvKey='high';mvOn=false;free=true;cam.position.set(x,y,z);yaw=a;pitch=b;mvSet=[a,b];cam.fov=f;cam.updateProjectionMatrix()},get zoom(){return zoom},get fov(){return cam.fov},get time(){return animT},get people(){return people.length},set whistleHold(v){whistleHold=!!v},get whistlers(){return allGuests.filter(p=>p.whistle&&p.lift>0).map(p=>[p.x,p.z,p.lift])},fps:()=>new Promise(r=>{let n=0,t0=performance.now();(function f(){n++;performance.now()-t0<3000?requestAnimationFrame(f):r(n/3)})()})};
 animate();
 // Canvas software 3D view: perspective-project the same world coordinates, useful in
 // browser/VM environments without hardware acceleration. No pre-rendered viewpoints.
