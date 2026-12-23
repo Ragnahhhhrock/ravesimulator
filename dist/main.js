@@ -257,7 +257,12 @@ booth(-1.25,1.23,-1.45,.7,.63,.69,black);
  booth(.2,2.32,-1.6,2.4,.05,.34,terracotta);for(let k=0;k<4;k++)booth(-.6+k*.3,2.42,-1.6,.2,.15,.18,creamP);
  const wedge=booth(1.2,2.5,-1.58,.42,.36,.3,black);wedge.rotation.x=-.3;booth(1.2,2.5,-1.42,.36,.3,.02,grilleMat).rotation.x=-.3;
  const uvTube=booth(1.5,3.05,-1.3,.07,.07,1.1,uvMat);uvTube.rotation.x=.5;glow(boothX+1.5,3.05,boxZ-1.3,0x7737ff,1.5,.6);
- const cloth=canvasTexture(paint(256,128,(g,w,h)=>{const r=rng(1997);g.fillStyle='#0a1c33';g.fillRect(0,0,w,h);g.globalAlpha=.5;for(let i=0;i<70;i++){g.strokeStyle=['#2aa9c9','#2456b8','#2fb98a','#6f9a3a','#1a7f99','#3b3f9a'][i%6];g.lineWidth=5+r()*12;g.beginPath();const x=r()*w,y=r()*h,q=8+r()*26;g.arc(x,y,q,r()*6,r()*6+2.2+r()*3);g.stroke()}}));
+ // The cloth over the front is hand painted: pale blue with a red spiral on a stalk and red flame shapes (tape 1 04:02, tape 4 03:48).
+ const cloth=canvasTexture(paint(512,256,(g,w,h)=>{const r=rng(1997);g.fillStyle='#7fb4c4';g.fillRect(0,0,w,h);g.globalAlpha=.35;for(let i=0;i<40;i++){g.fillStyle=['#5f9db5','#9fd0d8','#6aa7a0'][i%3];g.beginPath();g.ellipse(r()*w,r()*h,20+r()*50,8+r()*18,r()*3,0,7);g.fill()}g.globalAlpha=1;
+  g.strokeStyle='#b5552e';g.lineWidth=20;g.lineCap='round';g.beginPath();g.moveTo(w*.06,h*.98);g.quadraticCurveTo(w*.22,h*.7,w*.4,h*.42);g.stroke();
+  g.strokeStyle='#d8482f';g.lineWidth=7;g.beginPath();for(let k=0;k<70;k++){const an=k*.42,q=3+k*.95,x=w*.47+Math.cos(an)*q*1.5,y=h*.34+Math.sin(an)*q*.62;k?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+  g.fillStyle='#d93a35';for(let i=0;i<9;i++){const x=w*(.55+i*.05),t=h*(.5+r()*.25);g.beginPath();g.moveTo(x-w*.035,h);g.quadraticCurveTo(x-w*.01,t+h*.2,x,t);g.quadraticCurveTo(x+w*.02,t+h*.22,x+w*.04,h);g.fill()}
+  g.fillStyle='#e8c25a';for(let i=0;i<5;i++){g.beginPath();g.arc(w*(.1+r()*.8),h*(.1+r()*.3),4+r()*5,0,7);g.fill()}}));
  const drape=mesh(new THREE.PlaneGeometry(2.3,.92),new THREE.MeshBasicMaterial({map:cloth,toneMapped:false}),boothX-.5,1.42,boxZ+.885);drape.userData.cloth=true}
 const boothGlow=new THREE.PointLight(0x94baff,4.4,4);boothGlow.position.set(boothX,3.05,-9.88);scene.add(boothGlow);
 // Rear service counter, a side passage to the street and the room behind the decks.
@@ -416,6 +421,11 @@ for(let k=0;k<6;k++)slab(-12,2.7,-4.58+k*3.77,.35,5.4,3.77,mat(0x7d3e43));slab(-
  box(yel,14.4,.95,Z-1.2,1.5,1.5,3.0);box(mat(0x2a2a2a),14.4,.14,Z-1.2,1.3,.28,2.8);box(mat(0x1c1c1c),13.64,1.25,Z-1.9,.02,.3,.7);box(mat(0xc8402a),13.64,.95,Z-1.9,.02,.12,.6);for(let k=0;k<4;k++)box(mat(0x8a6a10),13.64,.5+k*.09,Z-.5,.02,.04,.8);
  tiles(14.6,Z-1,5,7,mat(0x8f8f8c,.95));
  for(const k of [-1,1]){const r=box(steel,13.3,1.4,Z+.9+k*.2,.04,2.9,.04);r.rotation.z=.2}for(let k=0;k<7;k++)box(steel,13.05+k*.08,.35+k*.38,Z+.9,.03,.03,.4)}
+// Tape 1 01:53: Mallorca Lee spraying the concrete of the car park at the rear of the venue in fluoro green. It
+// read ML (Mallorca Lee) US (Ultra-Sonic) '97 with a smiley face, their signature (Mal). Placed on the concrete
+// outside the fire exit; the exact spot is not known.
+{const gf=canvasTexture(paint(512,256,(g,w,h)=>{g.clearRect(0,0,w,h);g.strokeStyle=g.fillStyle='#8dff3a';g.lineWidth=9;g.lineCap='round';g.font='italic bold 92px Arial';g.fillText('ML',24,104);g.fillText('US',200,112);g.font='italic bold 78px Arial';g.fillText("'97",80,214);g.beginPath();g.arc(400,150,62,0,7);g.stroke();g.beginPath();g.arc(400,156,34,.25,2.9);g.stroke();for(const x of [378,422]){g.beginPath();g.arc(x,128,7,0,7);g.fill()}}));
+ const m=mesh(new THREE.PlaneGeometry(2.4,1.2),new THREE.MeshBasicMaterial({map:gf,transparent:true,toneMapped:false}),15.6,.012,-6.3);m.rotation.x=-Math.PI/2;m.rotation.z=-Math.PI/2}
 // A scan light sat on top of each speaker stack beside the stage (tape 1 00:41, Mal).
 for(const s of [-1,1]){box(black,s*7.55,3.56,-10.02,.5,.22,.4);const h=box(black,s*7.55,3.86,-9.98,.36,.42,.5);h.rotation.x=.35;box(litFace(0xbfe4ff),s*7.55,3.8,-9.72,.2,.2,.03).rotation.x=.35;box(litFace(0xff5030),s*7.55+.16,3.6,-9.81,.04,.04,.02)}
 // A low brick wall, about one brick wide.
