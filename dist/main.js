@@ -18,7 +18,7 @@ if(software){const c=document.createElement('canvas');const g=c.getContext('2d')
 
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;$('venue').appendChild(renderer.domElement);
 const cam=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.07,68);cam.rotation.order='YXZ';let yaw=0,pitch=.045,free=false,house=false,safe=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const poses={floor:[0,1.89,4,0,.062],front:[0,1.82,-8.35,0,.09],side:[-6.05,2.52,-10.32,-1.34,-.13],booth:[-9.54,3.51,-7.94,0,-.56],duo:[0,2.45,-6.84,0,-.138],back:[0,3.35,10.9,0,-.19],bar:[1.55,1.79,9.96,Math.PI,-.025],wall:[0,2.39,9.26,0,-.014],audience:[.45,2.65,-10.088,Math.PI,-.104],tattoo:[15.29,1.41,12.54,Math.PI,-.235],tech:[9.5,2.47,-10.51,.12,-.49],massage:[13.79,1.62,12.95,-.47,-.22],rail:[1.76,1.7,12.63,.205,-.249],street:[-9.48,1.75,30.85,0,.027],tickets:[-8.61,1.69,25.65,-.27,.025],room:[-12.8,1.72,-12.51,-.69,-.19],after:[1.54,2.31,-7.02,.09,-.115],rig:[.14,2.34,-5.66,-.88,.105],synth:[-3.64,3.41,-14.81,Math.PI,-.66],high:[-5,3.9,7.5,-.26,-.16],fly:[4.2,3.9,5,0,-.3]};
+const poses={floor:[0,1.89,4,0,.062],front:[0,1.82,-8.35,0,.09],side:[-6.05,2.52,-10.32,-1.34,-.13],booth:[-9.54,3.51,-7.94,0,-.56],duo:[0,2.45,-6.84,0,-.138],back:[0,3.35,10.9,0,-.19],bar:[1.55,1.79,9.96,Math.PI,-.025],wall:[0,2.39,9.26,0,-.014],audience:[.45,2.65,-10.088,Math.PI,-.104],tattoo:[15.29,1.41,12.54,Math.PI,-.235],tech:[9.5,2.47,-10.51,.12,-.49],massage:[13.6,1.62,12.3,-.75,-.22],rail:[1.76,1.7,12.63,.205,-.249],street:[-9.48,1.75,30.85,0,.027],tickets:[-9.0,1.69,21.3,Math.PI/2-.25,.0],room:[-12.8,1.72,-12.51,-.69,-.19],after:[1.54,2.31,-7.02,.09,-.115],rig:[.14,2.34,-5.66,-.88,.105],synth:[-3.64,3.41,-14.81,Math.PI,-.66],high:[-5,3.9,7.5,-.26,-.16],fly:[4.2,3.9,5,0,-.3]};
 // Camcorder-style zoom: 1x is the normal 72 degree view.
 let zoom=1,autoZ=1;function applyFov(){cam.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(Math.PI/5)/(zoom*autoZ)));cam.updateProjectionMatrix()}function setZoom(z){zoom=clamp(z,.6,5);applyFov();const l=document.getElementById('zoomLevel');if(l)l.textContent=(zoom<9.95?zoom.toFixed(1):zoom.toFixed(0))+'×'}
 // Fly-through view (Mal): the camera flies a race track circuit over the crowd, two straights down the sides of the
@@ -100,7 +100,7 @@ slab(12,2.7,-3.845,.35,5.4,24.63,wallMat);slab(12,2.7,15.66,.35,5.4,.9,wallMat);
 // about waist high with a deep dark ledge, grey carpet in front of it, and the red wall above washed by
 // downlights in bright patches under a dark bulkhead.
 const lowWall=mat(0x5e222c,.9),ledgeMat=mat(0x2a1a20,.6),washTex=canvasTexture(paint(64,128,(g,w,h)=>{let a=g.createLinearGradient(0,0,0,h);a.addColorStop(0,'rgba(255,120,120,.95)');a.addColorStop(.45,'rgba(255,90,96,.45)');a.addColorStop(1,'rgba(255,80,90,0)');g.fillStyle=a;g.fillRect(0,0,w,h);let e=g.createLinearGradient(0,0,w,0);e.addColorStop(0,'rgba(0,0,0,1)');e.addColorStop(.18,'rgba(0,0,0,0)');e.addColorStop(.82,'rgba(0,0,0,0)');e.addColorStop(1,'rgba(0,0,0,1)');g.globalCompositeOperation='destination-out';g.fillStyle=e;g.fillRect(0,0,w,h)})),washMat=new THREE.MeshBasicMaterial({map:washTex,transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});
-for(const x of [-11.75,11.75]){const zc=x<0?4.7:-2.96,len=x<0?22.3:25.68,side=Math.sign(x);box(lowWall,x-side*.1,.5,zc,.32,1,len);box(ledgeMat,x-side*.13,1.03,zc,.42,.06,len);
+for(const x of [-11.75,11.75]){const zc=x<0?4.7:-4.75,len=x<0?22.3:22.1,side=Math.sign(x);box(lowWall,x-side*.1,.5,zc,.32,1,len);box(ledgeMat,x-side*.13,1.03,zc,.42,.06,len);
  for(let z=(x<0?-3:-9);z<12;z+=6){const w=mesh(new THREE.PlaneGeometry(2.6,2.9),washMat,x-side*.1,3.02,z);w.rotation.y=-side*Math.PI/2}
 box(darkWall,x,4.8,0,.27,.65,31.6);for(let z=(x<0?-6:-12);z<12;z+=6){box(darkWall,x,2.75,z,.34,5.4,.48);box(steel,x,3.3,z+.65,.12,.24,.35)}}
 
@@ -274,10 +274,9 @@ function strip(x,y,z,w){box(steel,x,y+.05,z,w+.09,.11,.24);box(softWhite,x,y-.03
 function fillLamp(x,y,z,co,p,d){const l=new THREE.PointLight(co,p,d,2);l.position.set(x,y,z);scene.add(l)}
 // Long luminous front broken up by metal mullions, service shelf, and backlit glass-door fridges behind
 // the bar, which read as a row of bright white upright panels in the lights-on pan (tape 7 06:40, Mal).
-slab(-11.38,2.7,16,1.24,5.4,.32,wallMat);slab(-9.47,4.02,16,2.6,2.76,.32,darkWall);
-for(let i=0;i<5;i++)slab(-6.16+i*4.04,2.7,16,4.04,5.4,.32,wallMat);
-placard(-9.46,2.92,15.78,1.16,.29,'EXIT','#164130','#d7ffd4',true);
-for(let i=0;i<6;i++){
+slab(-9.8,2.7,16,4.4,5.4,.32,wallMat);slab(-6.2,4.02,16,2.8,2.76,.32,darkWall);slab(3.61,2.7,16,16.82,5.4,.32,wallMat);
+placard(-6.2,2.92,15.78,1.16,.29,'EXIT','#164130','#d7ffd4',true);
+for(let i=1;i<6;i++){
  let x=-6.2+i*3.10;
  box(rail,x,.57,13.64,3.105,1.14,.61);box(mint,x,.57,13.317,3.055,.84,.05);box(litFace(0xd6f8e0),x,.95,13.285,3.04,.078,.025);
  box(brass,x,.13,13.253,3.1,.05,.055);box(rail,x,1.14,13.58,3.11,.105,.94);box(brass,x,1.116,13.101,3.1,.028,.014);
@@ -292,13 +291,40 @@ for(let i=0;i<6;i++){
  box(steel,x,1.29,13.56,.56,.21,.42);box(black,x,1.46,13.67,.46,.17,.16);box(greenLed,x,1.47,13.58,.27,.058,.02);fillLamp(x,2.55,14.52,0xffddad,7,4);
  }
 }
-placard(1.54,3.26,13.69,3.45,.47,'B A R   /   COLD DRINKS','#32212b','#ffe3ac',true);
+placard(3.1,3.26,13.69,3.45,.47,'B A R   /   COLD DRINKS','#32212b','#ffe3ac',true);
+// The bar as Mal describes it: it runs along the back of the room, has a flanged (angled) section on the corner
+// you face as you come in, and wraps round the rear right corner to run along the small room there. Lengths and
+// the exact angles are estimates.
+{const flange=(x,z,len,rot)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
+  box(rail,0,.57,0,len,1.14,.61,g);box(mint,0,.57,-.323,len-.05,.84,.05,g);box(litFace(0xd6f8e0),0,.95,-.355,len-.06,.078,.025,g);box(brass,0,.13,-.387,len,.05,.055,g);box(rail,0,1.14,-.06,len+.04,.105,.94,g)};
+ flange(-5.25,13.9,1.75,Math.PI/4+Math.PI);flange(10.0,12.72,1.55,-Math.PI/4);
+ box(rail,10.62,.57,11.05,.61,1.14,2.3);box(mint,10.297,.57,11.05,.05,.84,2.25);box(litFace(0xd6f8e0),10.265,.95,11.05,.025,.078,2.24);box(brass,10.233,.13,11.05,.055,.05,2.3);box(rail,10.56,1.14,11.05,.94,.105,2.34);
+ box(rail,10.62,.57,9.86,.61,1.14,.1)}
 // Entry lobby and window. The frontage follows the photograph on the venue's own old website
 // (The Embassy Ballroom, 115 President Street): a white rendered wall, timber double doors in a
 // dark glazed surround, stepped slit windows either side, a steel space-frame canopy on tall
 // columns, palms, globe lamps, a lawn and a white plinth sign. Sizes are read off that one photo.
 tiles(-8,19.08,8.5,6.5,cream);tiles(-5,27,29,10,mat(0x9c907f));
-slab(-12.1,1.55,19,.2,3.1,6.3,coral);slab(-4,1.55,19,.2,3.1,6.3,coral);
+// Mal: the entrance did not open onto the dance floor. The ticket box was to the left of the entrance; from
+// there you turned down an angled passage that came out in the main room facing the bar. Tape 1 02:10 to 02:30
+// shows the red lobby with the timber doors, the lit ticket window to their right as seen from inside, a bench,
+// a tall plant, pictures on the wall and white-framed glass cabinets of ballroom dancing gear along the passage.
+// Sizes and the angle of the passage are estimates.
+slab(-12.1,1.55,20.8,.2,3.1,2.7,coral);slab(-7.9,1.55,20.8,.2,3.1,2.7,coral);
+slab(-11.7,1.55,19.5,1,3.1,.2,coral);slab(-8.15,1.55,19.5,.5,3.1,.2,coral);
+{const diag=(x,z)=>{const w=slab(x,1.55,z,5.1,3.1,.2,coral);w.rotation.y=Math.PI/4};diag(-9.4,17.75);diag(-6.6,17.75);
+ // Glass cabinets on the passage wall.
+ const g=new THREE.Group();g.position.set(-9.27,0,17.62);g.rotation.y=Math.PI/4;scene.add(g);const glass=new THREE.MeshBasicMaterial({color:0x2b3440}),glitter=[litFace(0xf2d77a),litFace(0xe9e9f2),litFace(0xe0607a),litFace(0x9fd4ff)];
+ for(const u of [-1.25,1.25]){box(chalk,u,1.5,.05,2.2,1.5,.06,g);box(glass,u,1.5,.085,2.04,1.34,.03,g);for(const v of [-.51,.51])box(chalk,u+v,1.5,.1,.05,1.34,.04,g);
+  for(let r=0;r<2;r++){box(chalk,u,1.02+r*.6,.14,2.04,.03,.12,g);for(let k=0;k<5;k++){const c=glitter[(k+r)%4];box(c,u-.8+k*.4,1.08+r*.6,.15,.2,.08,.09,g);box(c,u-.72+k*.4,1.14+r*.6,.15,.05,.1,.05,g)}}}
+ fillLamp(-8.2,2.5,17.6,0xffe3c4,8,4.5)}
+// Ticket box behind the lobby's left wall, with its lit window.
+box(litFace(0xfff0c8),-12.0,1.55,20.9,.06,.95,1.5);box(chalk,-11.98,1.05,20.9,.14,.08,1.66);box(chalk,-11.98,2.05,20.9,.1,.07,1.6);for(const z of [20.13,20.9,21.67])box(chalk,-11.98,1.55,z,.1,.95,.06);
+box(cream,-11.86,1.0,20.9,.34,.06,1.6);glow(-11.9,1.6,20.9,0xfff0c0,2.2,.4);fillLamp(-11.3,2,20.9,0xfff0d0,6,3.5);
+// Bench and plant by the doors, pictures on the wall.
+box(litFace(0xd98a6a),-8.3,.5,20.9,.5,.07,1.9);for(const z of [20.1,21.7])box(steel,-8.3,.25,z,.4,.5,.05);
+cylinder(mat(0x5a4636,.9),-8.35,.22,19.85,.2,.44,.2);for(let k=0;k<7;k++){const l=box(mat(0x2f5a2e,.9),-8.35+Math.cos(k*.9)*.22,.9+k*.12,19.85+Math.sin(k*.9)*.22,.5,.03,.14);l.rotation.y=k*.9;l.rotation.z=.6}
+box(litFace(0xd8c6b0),-7.99,1.9,21.3,.03,.6,.45);box(litFace(0xcbb39a),-7.99,1.9,20.3,.03,.7,.5);
 box(litFace(0xcdb6a8),-8,3.15,19,8.35,.16,6.43);
 for(let k=0;k<8;k++)box(steel,-8,.008,16+k*.8,8,.012,.014);
 for(let k=0;k<10;k++)box(steel,-12+.8*k,.008,19,.014,.012,6.1);
@@ -311,21 +337,14 @@ for(let x of [-10.86,-8.04]){
  box(timber,x,1.22,22.67,.098,2.42,1.26);
  box(cream,x,1.22,23.29,.11,2.43,.063);box(brass,x+(x<-9?.12:-.12),1.19,23.16,.052,.51,.055);
 }
-box(coral,-6,1.5,18.19,4,3,.21);box(coral,-7.96,1.5,20,.15,3,3.6);
-box(coral,-6,2.76,21.1,4,.58,.23);box(tileRed,-6,.58,21.1,4,1.17,.25);
-box(cream,-6,1.16,21.16,4.04,.09,.65);box(chalk,-6,2.41,21.1,4,.11,.3);
-for(let x of [-7.9,-6,-4.1])box(chalk,x,1.79,21.1,.085,1.27,.22);
-strip(-6,2.71,19.96,2.48);fillLamp(-6,2.32,20,0xfff5dd,9,4);
-for(let j=0;j<3;j++)box(chalk,-5.22-j*.63,1.85,18.34,.45,.61,.04);
-box(steel,-7.1,1.31,21,.58,.23,.36);box(black,-7.12,1.52,20.96,.45,.24,.18);
-placard(-6,2.76,21.23,2.6,.43,'T I C K E T S','#902e37','#ffefe0');
+slab(-6,1.92,21.95,3.9,3.84,.4,render);
 for(let x of [-15.4,0,8])slab(x,1.92,21.95,x===-15.4?6.6:8,3.84,.4,render);
 slab(-.75,4.74,21.95,36.5,1.8,.4,render);box(chalk,-.75,5.68,21.95,36.7,.09,.52);
 for(let sx of [-19,17.5]){slab(sx,2.82,19,.4,5.64,6.3,render);slab(sx,2.7,-.5,.4,5.4,32.7,mat(0x868b93))}
 // Dark glazed surround: panes beside and above the doors, in black mullions.
-box(pane,-11.48,1.5,22.19,1.2,2.9,.06);box(pane,-8.05,3.3,22.19,8.1,1.55,.06);box(pane,-6,2.75,22.19,4,.5,.06);
+box(pane,-11.48,1.5,22.19,1.2,2.9,.06);box(pane,-8.05,3.3,22.19,8.1,1.55,.06);
 for(let x of [-11,-8,-5])fillLamp(x,4.6,24.6,0xffe2c0,9,8);
-for(let x of [-12.1,-10.86,-9.45,-8.04,-6,-4])box(black,x,2.05,22.24,.09,4.1,.08);
+for(let x of [-12.1,-10.86,-9.45,-8.04])box(black,x,2.05,22.24,.09,4.1,.08);
 for(let y of [2.5,3.3,4.1])box(black,-8.05,y,22.24,8.1,.09,.08);
 // Stepped slit windows and wall lights either side of the entry.
 for(let [x0,dir] of [[-14.6,1],[-1.6,-1]]){
@@ -356,33 +375,19 @@ for(let z of [25,27,29,31])box(steel,-5,.012,z,28,.015,.033);
 for(let z of [24,26,28,30]){box(steel,-8.16,.48,z,.057,.96,.057);box(steel,-8.16,.044,z,.33,.065,.33)}
 box(rail,-8.16,.91,27,.045,.068,6.06);
 
-// Passage to the left of the DJ box and dressing room from Tape 1.
-for(let k=0;k<6;k++)slab(-12,2.7,-4.58+k*3.77,.35,5.4,3.77,mat(0x7d3e43));slab(-12,4.22,-11.25,.35,2.36,9.5,wallMat);
-tiles(-12.7,-11.28,1.96,9.56,tileRed);slab(-13.64,1.5,-11.28,.17,3,9.56,coral);
-slab(-12.8,1.5,-6.55,1.74,3,.16,coral);slab(-12,1.5,-10.53,.17,3,2.87,coral);
-box(cream,-12.8,3.02,-9.27,1.9,.14,5.8);strip(-12.84,2.87,-9.8,1.1);
-slab(-9.5,1.47,-12.02,3.89,2.94,.16,rail);slab(-12.51,2.71,-12.02,2.25,.48,.16,rail);
-placard(-12.55,2.7,-11.92,1.87,.32,'DRESSING ROOM');
-box(coral,-11.47,1.19,-11.33,.11,2.37,1.4);box(brass,-11.56,1.14,-10.73,.12,.095,.097);
-slab(-13,1.5,-15.98,2,3,.19,cream);slab(-11,1.48,-15.72,5.31,2.96,.1,cream);
-slab(-8.47,1.48,-13.93,.14,2.96,3.93,cream);slab(-9.98,1.48,-12.13,2.92,2.96,.05,cream);
-slab(-13.51,1.48,-13.94,.08,2.96,3.84,cream);
-box(chalk,-11,2.96,-14,5.19,.12,4.08);box(rail,-11,2.05,-15.64,5.14,.09,.043);
-for(let x of [-13.44,-8.57])box(rail,x,2.05,-13.94,.055,.09,3.87);
-strip(-11,2.76,-14,1.91);fillLamp(-11,2.55,-14,0xfff5dc,14,5);
-box(walnut,-10.93,.24,-15.32,4.94,.46,.64);box(black,-10.93,.47,-15.31,4.94,.09,.64);
-for(let x of [-13,-12.53,-9.3]){box(black,x,1.57,-15.49,.42,1.05,.2);box(steel,x,2.06,-15.45,.036,.18,.088)}
-box(rail,-9.04,.78,-13.34,.72,.09,1.7);for(let z of [-14,-12.66])box(steel,-9.04,.39,z,.5,.78,.07);
-for(let j=0;j<4;j++){box(shadeBlue,-9,.97,-13.71+j*.21,.091,.26,.09);box(chalk,-9,1.124,-13.71+j*.21,.05,.05,.05)}
-box(black,-9.09,.31,-14.56,.76,.57,.54);box(silver,-9.09,.48,-14.56,.78,.035,.55);
+// Left wall. Mal: the dressing room was reached by a passage whose entrance was up at the stage end, to the left
+// of the stage, past the way into the DJ box. Only that doorway is shown; where the room itself stood is not known.
+for(let k=0;k<6;k++)slab(-12,2.7,-4.58+k*3.77,.35,5.4,3.77,mat(0x7d3e43));slab(-12,2.7,-11.25,.35,5.4,9.5,wallMat);
+// The first seconds of tape 1 show it from the stage: a tall, narrow opening, brightly lit in warm orange, and
+// orange passage walls beyond (00:08 to 00:10).
+{const lit=litFace(0xe58a4c);box(lit,-11.8,1.12,-13.6,.06,2.24,1.0);box(litFace(0xffd9a0),-11.79,1.9,-13.6,.07,.5,.5);box(rail,-11.78,2.28,-13.6,.1,.09,1.18);for(const z of [-14.15,-13.05])box(rail,-11.78,1.14,z,.1,2.28,.09);glow(-11.6,1.6,-13.6,0xffb070,2.4,.5);fillLamp(-11.2,1.8,-13.6,0xffb070,6,4)}
 
-// White timber balustrade seen right after the DJ box shot at the start of tape 1 (00:42 to 00:47): white
-// balusters under a handrail with a pale ledge. Mal places it at the edge of the left section, so it runs
-// along the line where the carpet meets the parquet, starting at the DJ box. Its length is an estimate.
-{const white=mat(0xe9e6df,.7),railT=mat(0x5a4038,.6),ledge=mat(0x8d8b8a,.7),X=-8.88,Z0=-7.6,N=26,L=(N-1)*.16;
- for(let k=0;k<N;k++)box(white,X,.5,Z0+k*.16,.045,1,.045);
- for(const z of [Z0-.06,Z0+L+.06])box(white,X,.54,z,.09,1.08,.09);
- box(railT,X,1.03,Z0+L/2,.09,.07,L+.2);box(ledge,X-.14,1.08,Z0+L/2,.3,.05,L+.2);box(uvMat,X+.06,.98,Z0+L/2,.03,.03,L)}
+// The section in front of the DJ box, beside the dance floor, was separated by a low wall with a metal tube
+// railing on top (Mal). It runs along the line where the carpet meets the parquet; its length is an estimate.
+{const X=-8.88,Z0=-7.6,L=4.0,lw=mat(0x5e222c,.9),cap=mat(0x2a1a20,.6);
+ box(lw,X,.36,Z0+L/2,.22,.72,L);box(cap,X,.735,Z0+L/2,.28,.03,L+.04);
+ for(let k=0;k<=4;k++)cylinder(steel,X,.9,Z0+.08+k*(L-.16)/4,.022,.3,.022);
+ const r=cylinder(steel,X,1.05,Z0+L/2,.025,L,.025);r.rotation.x=Math.PI/2}
 // A low brick wall, about one brick wide.
 const brickCanvas=paint(1024,256,(g,w,h)=>{
  let r=rng(171);g.fillStyle='#b99984';g.fillRect(0,0,w,h);
@@ -426,8 +431,14 @@ for(let z of [9.26]){
  for(let j=-6;j<6;j++){let x=1.51*(j+.5);tube(x,.85,z,.36,.025);tube(x,.69,z,.042,.052)}
  for(let x of [-9.016,9.016])tube(x,.85,z,.36,.032)
 }
-// Back section from tape 1 at 05:09–05:22: a massage table and a tattoo table set up in an
-// open part of the one large room (Mal), not a separate room.
+// Rear right room (Mal): a rectangular room with a flanged corner, holding the tattooist and the masseuse, seen
+// on tape 1 at 05:09 to 05:22. The bar runs along its side. Its door, the position of the flanged corner and the
+// toilets doorway next to it ("to the right of the bar") are estimates.
+slab(12,1.6,12.56,.35,3.2,5.32,wallMat);
+{const w=slab(12.72,1.57,14.55,2,3.14,.17,mat(0x954941,.8,0,{emissive:0x321919}));w.rotation.y=-Math.PI/4;
+ const door=new THREE.MeshBasicMaterial({color:0x0c0a10});
+ box(door,11.86,1.1,7.2,.06,2.2,1.3);box(chalk,11.84,2.26,7.2,.1,.1,1.5);for(const z of [6.5,7.9])box(chalk,11.84,1.13,z,.1,2.26,.1);
+ const sign=mesh(new THREE.PlaneGeometry(1.2,.3),new THREE.MeshBasicMaterial({map:canvasTexture(paint(512,128,(g,W,H)=>{g.fillStyle='#261e2a';g.fillRect(0,0,W,H);g.fillStyle='#ffe7ae';g.textAlign='center';g.font='bold 84px Arial';g.fillText('TOILETS',W/2,94,W-30)})),toneMapped:false}),11.8,2.55,7.2);sign.rotation.y=-Math.PI/2}
 const rust=mat(0x954941,.8,0,{emissive:0x321919}),linen=mat(0xe2dfd3,.9,0,{emissive:0x423c39}),towelling=mat(0x96b1c9);
 tiles(14.65,11.86,5.74,6.85,carpetMat);
 slab(14.8,1.57,8.47,5.75,3.14,.17,rust);slab(14.8,1.57,15.22,5.75,3.14,.17,rust);
@@ -868,14 +879,13 @@ for(let [number,shirt] of [0xf12c26,0xf6f3e8,0x1c2133,0xa6a6b3,0x3b3f4c].entries
 for(let j=0;j<17;j++)add(-9.97+(j%2)*.84+Math.sin(j*4)*.09,21.57+j*.55,'line',{number:j,y:0,scale:range(.88,1.02),ang:j%2?.47:-.38});
 // Bar service all night: each bartender serves the customer opposite on a nine second loop.
 // By position they hand over bottled water, pour and serve a beer, or hand over a bottled drink.
-for(let [n,x] of [-6.2,-3.13,0,2.96,6.0,9.14].entries()){
+for(let [n,x] of [-3.7,-1.5,.8,3.1,5.4,7.7].entries()){
  add(x,14.26,'staff',{ang:0,shirt:0xf8ebdf,y:0,scale:.97,bar:true,number:n});
  add(x+.02,12.74,'patron',{ang:Math.PI,y:0,bar:true,number:n,scale:.92+.03*(n%4),style:4});
  if(n%3===1){box(brass,x+.2,1.37,13.72,.05,.36,.05);box(brass,x+.2,1.54,13.68,.05,.04,.15);box(black,x+.2,1.62,13.63,.035,.13,.035)}
 }
-for(let [n,x] of [-4.6,-1.5,1.4,4.4,7.6].entries())add(x,12.55+.1*(n%2),'patron',{ang:Math.PI+(n%2?.5:-.4),y:0,number:n,scale:.9+.03*n,style:4});
-add(-5.37,20.47,'staff',{shirt:0x355688,scale:.92,y:0});add(-10.55,18.61,'staff',{shirt:0x232430,scale:1.05,y:0});
-for(let [x,z,shirt,ang,sit] of [[-12.15,-15.19,0x1f342e,3.54,1],[-11.29,-15.21,0x181721,2.95,1],[-10.52,-15.17,0x24212a,2.91,1],[-10.31,-13.19,0x1d1e29,1.13,0],[-9.71,-14.53,0xe4e8ee,1.86,0],[-11.39,-13.73,0x282934,-1.04,0]])add(x,z,'crew',{y:0,ang,shirt,sit,scale:sit?.94:1,cap:!sit&&x!==-11.39,skin:pick([0xe7b796,0xf2c8a4,0xc8976d]),hair:0x332621,long:sit&&x>-12});
+for(let [n,x] of [-2.6,-.4,2.0,4.4,6.6].entries())add(x,12.55+.1*(n%2),'patron',{ang:Math.PI+(n%2?.5:-.4),y:0,number:n,scale:.9+.03*n,style:4});
+add(-12.75,20.9,'staff',{shirt:0x355688,scale:.92,y:0,ang:-Math.PI/2});add(-11.35,19.95,'staff',{shirt:0x232430,scale:1.05,y:0,ang:Math.PI});
 add(14.68,10.066,'therapist',{ang:Math.PI,skin:0xe7ba96,scale:.976,shirt:0x9d9a91,hair:0xb59469,pants:0x37373b,y:0});
 add(15.9,10.74,'client',{ang:0,scale:.963,shirt:0x242134,pants:0x7084a0,skin:0xc48766,hair:0x261e1b,y:.961});
 add(15.88,13.96,'seated',{ang:Math.PI/2,shirt:0xe9ac86,pants:0x506890,y:0,sit:1,scale:1,skin:0xe9ac86,style:4});
@@ -1126,22 +1136,17 @@ can.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY
 for(const b of document.querySelectorAll('[data-key]')){b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(b.dataset.key);setRoam(false);if(!entered){entered=true;$('intro').hidden=true;audioSetup();if(!vimeo)video.play().catch(()=>{})}});b.addEventListener('pointerup',()=>keys.delete(b.dataset.key));b.addEventListener('pointercancel',()=>keys.delete(b.dataset.key))}
 function walkable(x,z){
  if(x>11.35){
-  if(x<12.42)return z>8.98&&z<14.73;
+  if(x<12.42)return z>8.65&&z<9.75;
   return x<17.07&&z>8.98&&z<14.73&&!(x>13.55&&x<16.45&&z>9.64&&z<11.53)&&!(x>14&&z>13.38)&&!(x>16.12&&z<10.28)
  }
  if(Math.abs(z-9.26)<.39&&Math.abs(x)<9.33&&!free)return false;
  if(!free&&danceBoxes.some(([bx,bz])=>Math.abs(x-bx)<.85&&Math.abs(z-bz)<.85))return false;
  if(z>=22.57)return z<31.54&&x> -15&&x<5;
  if(z>21.53)return x> -10.51&&x< -8.37;
- if(z>16.43)return x> -11.56&&x< -8.29;
- if(z>15.58)return x> -10.41&&x< -8.48;
- if(z>12.76)return x> -11.32&&x< -8.11;
- if(z< -11.76&&x< -8.45){
-  if(z> -12.45)return x< -11.84&&x> -13.12;
-  return z> -14.71&&x> -13.1&&x< -9.58
- }
- if(z< -8.94&&x< -11.45)return x> -13.1&&x< -12.33;
- if(z< -6.88&&z>=-8.94&&x< -11.35)return x> -13.1;
+ if(z>19.75)return x> -11.75&&x< -8.75;
+ if(z>15.6){const sh=19.75-z;return x> -10.85+sh&&x< -8.75+sh}
+ if(z>12.76)return x> -11.32&&x< -5.9+(z-12.76)*.25;
+ if(x>9.7&&z>9.75)return false;
  return x> -11.37&&x<11.37&&z>(free?-15.16:-9.36)&&!(z< -8.98&&x< -7.37&&!free)
 }
 function move(dx,dz){
@@ -1152,7 +1157,7 @@ function move(dx,dz){
  }
  if(walkable(c.x+dx,c.z))c.x+=dx;
  if(walkable(c.x,c.z+dz))c.z+=dz;
- let zone=c.x>13.5&&c.z>12.1?'TEMPORARY TATTOOS':c.x>11.85?'MASSAGE ROOM':c.z>22.4?'ENTRANCE':c.z>15.7?'TICKET OFFICE':c.z>11?'REAR BAR':c.x< -8.45&&c.z< -12?'DRESSING ROOM':c.x< -11.4?'BACKSTAGE':free?'FREE CAMERA':'DANCEFLOOR';
+ let zone=c.x>13.5&&c.z>12.1?'TEMPORARY TATTOOS':c.x>11.85?'TATTOOS AND MASSAGE':c.z>22.4?'ENTRANCE':c.z>19.7?'TICKET BOX':c.z>16?'ENTRANCE PASSAGE':c.z>11?'REAR BAR':free?'FREE CAMERA':'DANCEFLOOR';
  $('zone').textContent=zone
 }
 
@@ -1393,7 +1398,7 @@ const hazeCol=new THREE.Color();const clock=new THREE.Clock();let time=0,lastMap
 }
 window.addEventListener('resize',()=>{renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
 // Test hook for automated playtests.
-window.raveDebug={get pose(){return [cam.position.x,cam.position.y,cam.position.z,yaw,cam.fov,flyPat].map(v=>+v.toFixed(2))},cam(x,y,z,a=0,b=0,f=72){setRoam(false,true);free=true;cam.position.set(x,y,z);yaw=a;pitch=b;cam.fov=f;cam.updateProjectionMatrix()},get zoom(){return zoom},get fov(){return cam.fov},get time(){return animT},get people(){return people.length},set whistleHold(v){whistleHold=!!v},get whistlers(){return allGuests.filter(p=>p.whistle&&p.lift>0).map(p=>[p.x,p.z,p.lift])},fps:()=>new Promise(r=>{let n=0,t0=performance.now();(function f(){n++;performance.now()-t0<3000?requestAnimationFrame(f):r(n/3)})()})};
+window.raveDebug={get scene(){return scene},walkable,get pose(){return [cam.position.x,cam.position.y,cam.position.z,yaw,cam.fov,flyPat].map(v=>+v.toFixed(2))},cam(x,y,z,a=0,b=0,f=72){setRoam(false,true);setView('high');mvKey='high';mvOn=false;free=true;cam.position.set(x,y,z);yaw=a;pitch=b;mvSet=[a,b];cam.fov=f;cam.updateProjectionMatrix()},get zoom(){return zoom},get fov(){return cam.fov},get time(){return animT},get people(){return people.length},set whistleHold(v){whistleHold=!!v},get whistlers(){return allGuests.filter(p=>p.whistle&&p.lift>0).map(p=>[p.x,p.z,p.lift])},fps:()=>new Promise(r=>{let n=0,t0=performance.now();(function f(){n++;performance.now()-t0<3000?requestAnimationFrame(f):r(n/3)})()})};
 animate();
 // Canvas software 3D view: perspective-project the same world coordinates, useful in
 // browser/VM environments without hardware acceleration. No pre-rendered viewpoints.

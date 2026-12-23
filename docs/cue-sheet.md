@@ -61,3 +61,15 @@ Filmed from the back of the room, panning left and right across the whole crowd.
 ## Camera movement
 
 No viewpoint is static. The opening view is the fly-through, which takes three flight patterns in turn: a race track circuit over the crowd, a figure 8 across the dance floor, and a run from the stage to the back of the room and back. The other viewpoints pan, sway and ease in and out, and the front row, DJ box and back of room views punch in and out with a fast zoom. Movement stops when the visitor looks around or walks, and is left out under reduced motion. These are presentation choices, not a record of where the camera was.
+
+## Venue layout from Mal's description (23 Dec 2026)
+
+Mal described the layout from memory; the model follows it, with the footage where it shows something.
+
+- The entrance did not open onto the dance floor. The ticket box was to the left of the entrance. From there an angled passage led out to the main room, where you came out facing the bar. Tape 1 02:10 to 02:30 shows the red lobby, timber doors, the lit ticket window, a bench, a plant and white-framed glass cabinets (ballroom dancing gear, per Mal).
+- The bar ran along the back of the room with a flanged section on the corner, and wrapped round to run along a small room in the rear right.
+- That rear right room was rectangular with a flanged corner and held the tattooist and the masseuse (tape 1 05:09 to 05:22). The toilets entrance was to the right of the bar.
+- The section in front of the DJ box, beside the dance floor, was divided off by a low wall with a metal tube railing. The DJ box was raised.
+- The dressing room model is removed. Its passage entrance was at the stage end, left of the stage, past the way into the DJ box; the first seconds of tape 1 show a tall lit orange opening beside the stage.
+
+Estimates, not confirmed: the angle and length of the passage, where it meets the back wall, which corner of the bar and of the room is flanged, the room's door, the exact place of the toilets doorway and of the dressing room passage entrance.
