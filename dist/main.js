@@ -286,8 +286,9 @@ booth(-1.25,1.23,-1.45,.7,.63,.69,black);
  // at head height, with the DJ silhouetted against them (Mal: the neon backlight).
  // Mal, 04:01: the tube light is fixed to the wall behind the DJ, at the rear of the box, behind his face.
  // Mal, 04:03: the neon tube was directly above the CD storage on the rear wall. The tape shows two tubes end to end
- // with the rows of CD spines beneath them.
- booth(0,2.3,-1.95,3.66,2.9,.1,mat(0x6a2b3a));for(const x of [.4,1.4])booth(x,3.3,-1.86,.9,.07,.07,uvMat);glow(boothX+.9,3.3,boxZ-1.75,0x7737ff,2.6,.7);fillLamp(boothX+.1,2.7,boxZ-1.2,0x6a3cff,5,3.5);
+ // with the rows of CD spines beneath them. Mal: both sat further left seen from the dance floor; at 04:02 the join
+ // between the tubes is right behind the DJ's head, so they are centred behind the DJ.
+ booth(0,2.3,-1.95,3.66,2.9,.1,mat(0x6a2b3a));for(const x of [-.95,.05])booth(x,3.3,-1.86,.9,.07,.07,uvMat);glow(boothX-.45,3.3,boxZ-1.75,0x7737ff,2.6,.7);fillLamp(boothX+.1,2.7,boxZ-1.2,0x6a3cff,5,3.5);
  // The cloth over the front is hand painted: pale blue with a red spiral on a stalk and red flame shapes (tape 1 04:02, tape 4 03:48).
  const cloth=canvasTexture(paint(512,256,(g,w,h)=>{const r=rng(1997);g.fillStyle='#7fb4c4';g.fillRect(0,0,w,h);g.globalAlpha=.35;for(let i=0;i<40;i++){g.fillStyle=['#5f9db5','#9fd0d8','#6aa7a0'][i%3];g.beginPath();g.ellipse(r()*w,r()*h,20+r()*50,8+r()*18,r()*3,0,7);g.fill()}g.globalAlpha=1;
   g.strokeStyle='#b5552e';g.lineWidth=20;g.lineCap='round';g.beginPath();g.moveTo(w*.06,h*.98);g.quadraticCurveTo(w*.22,h*.7,w*.4,h*.42);g.stroke();
@@ -510,8 +511,8 @@ into=scene;
 // The venue's own CD collection, in a cabinet at the rear of the DJ box (tape 1 00:42 to 00:47, identified by
 // Mal). It was for balls and dance events and was not used on the night.
 {const cd=canvasTexture(paint(512,256,(g,w,h)=>{const r=rng(45);g.fillStyle='#15121c';g.fillRect(0,0,w,h);for(let j=0;j<4;j++){const y=6+j*62;for(let x=6;x<w-6;){const t=3+r()*4;g.fillStyle=r()<.62?['#e9e6ee','#cfd3e6','#f4f1e4'][Math.floor(r()*3)]:['#39305c','#7a3148','#2b4a6b','#111'][Math.floor(r()*4)];if(r()>.08)g.fillRect(x,y+r()*4,t,52);x+=t+1.5}g.fillStyle='#2b2433';g.fillRect(0,y+55,w,7)}}));
- mesh(new THREE.PlaneGeometry(1.9,.8),new THREE.MeshBasicMaterial({map:cd,toneMapped:false,color:0x8f8fb8}),boothX+.9,2.78,boxZ-1.89);
- booth(.9,3.25,-1.91,2.0,.9,.03,black)}
+ mesh(new THREE.PlaneGeometry(1.9,.8),new THREE.MeshBasicMaterial({map:cd,toneMapped:false,color:0x8f8fb8}),boothX-.45,2.78,boxZ-1.89);
+ booth(-.45,3.25,-1.91,2.0,.9,.03,black)}
 
 // Mal, from tape 1 00:31: a low wall with a metal tube railing on top separated the dance floor from the carpeted
 // section on the left. It ran along almost all of that side and opened to an entrance at the rear.
