@@ -413,9 +413,9 @@ for(let k=0;k<6;k++)slab(-12,2.7,-4.58+k*3.77,.35,5.4,3.77,mat(0x7d3e43));slab(-
  for(const [z,w,h,c,draw] of P){const y=3.75;box(litFace(c),-11.8,y,z,.03,h,w);box(black,-11.79,y+h/2+.03,z,.05,.05,w+.1);
   const m=mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:canvasTexture(paint(384,Math.round(384*h/w),draw)),toneMapped:false,color:0xb8b8c8}),-11.775,y,z);m.rotation.y=Math.PI/2;
   glow(-11.6,2.3,z,0xff7a4a,1.6,.35)}}
-// Fire exit doors on the far right of the venue, beside the stage, with the event's yellow generator outside
+// Fire exit doors at the top right of the venue (Mal), beside the stage, with the event's yellow generator outside
 // them (Mal; tape 1 01:18 to 01:26, filmed in daylight before doors, looking in at the side of the stage).
-{const white=mat(0xd9d6cf,.7),yel=mat(0xe8b21c,.6),Z=-8.3;
+{const white=mat(0xd9d6cf,.7),yel=mat(0xe8b21c,.6),Z=-13.6;
  for(const k of [-1,1])box(white,11.68,1.1,Z+k*.52,.3,2.2,1.0);box(darkWall,11.66,1.1,Z,.31,2.2,.04);box(steel,11.5,1.05,Z-.3,.04,.05,.36);box(steel,11.5,1.05,Z+.3,.04,.05,.36);box(rail,11.66,2.26,Z,.34,.1,2.2);
  box(litFace(0x35c46a),11.48,2.5,Z,.04,.2,.56);glow(11.4,2.5,Z,0x35c46a,.8,.3);
  box(yel,14.4,.95,Z-1.2,1.5,1.5,3.0);box(mat(0x2a2a2a),14.4,.14,Z-1.2,1.3,.28,2.8);box(mat(0x1c1c1c),13.64,1.25,Z-1.9,.02,.3,.7);box(mat(0xc8402a),13.64,.95,Z-1.9,.02,.12,.6);for(let k=0;k<4;k++)box(mat(0x8a6a10),13.64,.5+k*.09,Z-.5,.02,.04,.8);
@@ -425,7 +425,7 @@ for(let k=0;k<6;k++)slab(-12,2.7,-4.58+k*3.77,.35,5.4,3.77,mat(0x7d3e43));slab(-
 // read ML (Mallorca Lee) US (Ultra-Sonic) '97 with a smiley face, their signature (Mal). Placed on the concrete
 // outside the fire exit; the exact spot is not known.
 {const gf=canvasTexture(paint(512,256,(g,w,h)=>{g.clearRect(0,0,w,h);g.strokeStyle=g.fillStyle='#8dff3a';g.lineWidth=9;g.lineCap='round';g.font='italic bold 92px Arial';g.fillText('ML',24,104);g.fillText('US',200,112);g.font='italic bold 78px Arial';g.fillText("'97",80,214);g.beginPath();g.arc(400,150,62,0,7);g.stroke();g.beginPath();g.arc(400,156,34,.25,2.9);g.stroke();for(const x of [378,422]){g.beginPath();g.arc(x,128,7,0,7);g.fill()}}));
- const m=mesh(new THREE.PlaneGeometry(2.4,1.2),new THREE.MeshBasicMaterial({map:gf,transparent:true,toneMapped:false}),15.6,.012,-6.3);m.rotation.x=-Math.PI/2;m.rotation.z=-Math.PI/2}
+ const m=mesh(new THREE.PlaneGeometry(2.4,1.2),new THREE.MeshBasicMaterial({map:gf,transparent:true,toneMapped:false}),15.6,.012,-11.6);m.rotation.x=-Math.PI/2;m.rotation.z=-Math.PI/2}
 // A scan light sat on top of each speaker stack beside the stage (tape 1 00:41, Mal).
 for(const s of [-1,1]){box(black,s*7.55,3.56,-10.02,.5,.22,.4);const h=box(black,s*7.55,3.86,-9.98,.36,.42,.5);h.rotation.x=.35;box(litFace(0xbfe4ff),s*7.55,3.8,-9.72,.2,.2,.03).rotation.x=.35;box(litFace(0xff5030),s*7.55+.16,3.6,-9.81,.04,.04,.02)}
 // A low brick wall, about one brick wide.
