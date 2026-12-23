@@ -96,6 +96,7 @@
  #viewsBox summary:after{content:none!important}
  .view-grid{grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
  .view-tools .view-grid .view{min-height:46px;padding:8px 12px;font-size:14px;margin:0}
+ .view-tools .view-grid #strobeBtn{grid-column:auto;order:1;margin:0;white-space:normal;line-height:1.15}
  .view-grid [data-view=high]{display:none}
  .set-jump{min-height:36px;padding:5px 12px}
 

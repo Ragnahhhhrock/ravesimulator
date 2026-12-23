@@ -2,7 +2,7 @@
 
 Explore a 3D reconstruction of the Embassy Ballroom in Perth, Western Australia, on 20–21 December 1997. Walk the dance floor, stand on the back wall or look out from the stage. The floating screen follows seven original camera tapes.
 
-**Flashing lights** appear in the original footage. Simulated strobes are on by default, except when the device asks for reduced motion. With reduced motion set, the beams also move more slowly. Hide the footage with its close button if needed.
+**Flashing lights** appear in the original footage. Simulated strobes are on by default, except when the device asks for reduced motion. Turn them off with Strobe effect. With reduced motion set, the beams also move more slowly. Hide the footage with its close button if needed.
 
 ## Run locally
 
@@ -48,7 +48,7 @@ Events go to this site's own property only, and never include visitor names or c
 | `youtube_click` | A track's YouTube link is opened | `link_type` (video or search), `track_name` for known videos |
 | `set_select`, `track_select` | A DJ's set or a playlist track is chosen | `set_name`, `identified` |
 | `view_change` | The visitor changes the view (the roaming camera is not counted) | `view_name`, `method` |
-| `setting_change` | Roam camera or mute is switched | `setting`, `state` |
+| `setting_change` | Roam camera, strobe or mute is switched | `setting`, `state` |
 | `panel_open` | Playlist or Archive is opened | `panel` |
 | `water_click` | Buy me a water is opened | |
 
