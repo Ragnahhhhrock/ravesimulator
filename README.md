@@ -38,7 +38,7 @@ Playlist lists every track under each DJ's set (from `dist/lineup.js`) as collap
 
 Comments float up on screen as the tape reaches them and stay for 10 seconds. A comment posted with Track ID ticked (the default) is a track ID. Playlist (top right) lists them in time order with the tracks already named in `dist/tracklist.js`; select one to jump there. While a named track plays, its title shows on screen under Now playing until the next ID starts, for up to 7 minutes.
 
-Each ID links to Discogs. A release found by hand is stored in the comment's `discogs` column (`UPDATE comments SET discogs = 'https://www.discogs.com/master/…' WHERE id = ?;`); otherwise the link searches Discogs for the comment text.
+Each ID links to YouTube. A video found by hand is listed by track name in `ytVideos` in `dist/comments.js`; otherwise the link searches YouTube for the comment text.
 
 ## People on the night
 
