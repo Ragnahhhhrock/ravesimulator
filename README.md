@@ -32,6 +32,10 @@ Comments are stored in the `ravesim-comments` D1 database (see `wrangler.toml` a
 
 The Ravers through the door counter by the logo shows how many people have visited. Each browser is counted once, by a random ID it keeps in local storage, so coming back or reloading doesn't add to it; another device or cleared browser data does. Search engine bots are not counted. `ravers-api.mjs` stores the ID and first visit time in the `ravers` table of the same D1 database, which it creates on the first visit. Without the API the box stays hidden.
 
+## Analytics
+
+`dist/analytics.js` sends page views to this site's own Google Analytics property (Entropy III Rave Simulator, in the 30 Products 30 Days account). The Measurement ID is not in this repository: the deploy workflow passes it to the Worker as `GA_MEASUREMENT_ID` and `/api/analytics` returns it. Without it, such as on a local server, nothing is tracked. Cloudflare's tag gateway also adds the main 30 Products 30 Days tag to every page on the domain, so visits count in that property too.
+
 ## Playlist
 
 Playlist lists every track under each DJ's set (from `dist/lineup.js`) as collapsible lists, with its start, end and length; Play set jumps to the set and each track jumps to its start. A track ID comment names the track it falls in; a second ID well inside an already named track splits it there. Tracks with no ID show as Unknown track with a Name it button, which jumps there and pins the comment bar to that track. The timeline shows every track as a bar across its whole length, in two alternating lanes so mixes show as overlaps; named tracks are bright, unknown ones striped, and clicking a striped bar starts naming it. Times marked ~ are estimates. The player has one timeline, the seven camera tapes (2:33:57); the Vimeo direct recording and the extended replay were removed at Mal's request.
