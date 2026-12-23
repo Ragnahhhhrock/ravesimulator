@@ -75,7 +75,7 @@ Mal described the layout from memory and corrected three sketches; the model fol
 - Tape 1 00:42 to 00:47 is the venue's own CD collection in a cabinet at the rear of the DJ box, not a balustrade as first read. It was not used on the night.
 - A blue-purple neon bar hung at the rear of the DJ box (00:16). A scan light sat on top of the speaker stack on each side of the stage (00:41).
 - Tape 1 01:00 to 01:20 is UltraSonic's sound test before doors, with Mallorca Lee testing the microphone; the group is shown on stage for those 20 seconds. At 01:20 Mal is outside the fire exit doors on the far right of the venue, beside the event's yellow generator, and at 01:26 looks in at the side of the stage (Mal). Doors and generator are modelled on the right wall beside the stage; the exact spot is an estimate.
-- Tape 1 01:53: Mallorca Lee sprays the car park concrete at the rear of the venue in fluoro green: ML US '97 and a smiley face, their signature (Mal). Shown on the concrete outside the fire exit; the spot is an estimate.
+- Tape 1 01:53: Mallorca Lee sprays the car park concrete at the rear of the venue in fluoro green: ML US '97 and a smiley face, their signature (Mal). It was about halfway along the edge of the car park beside the building (Mal). The car park is modelled on the fire exit side, which is an estimate.
 - The cloth over the front of the DJ box is hand painted, pale blue with a red spiral and red flames (tape 1 04:02, tape 4 03:48).
 - Hand painted banners hung on the left wall, each above a wall light (00:47 to 00:50, filmed from the left rear). Three are painted from those frames; the artwork is a best reading of blurred footage.
 
