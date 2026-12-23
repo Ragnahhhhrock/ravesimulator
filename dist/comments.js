@@ -34,18 +34,46 @@ async function post(body,name,at){
  render();
 }
 
-// Discogs: a release found for the ID, stored with the comment, or else a Discogs
-// search for the comment text with notes like "(original video)" or a year removed.
+// YouTube: the video for each identified track, looked up by hand and listed here by
+// the track's name, or else a YouTube search for the comment text.
+const ytKey=t=>String(t??'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+const ytVideos=Object.fromEntries(Object.entries({
+ 'Ultra-Sonic - Love Me Right':'jWENVrdH9hE',
+ 'Silk Cuts 6 - Soul of an Angel':'IlPkjJsxT1E',
+ 'Love Nation - Positive (Adman Remix)':'vEmQ-QDTpYw',
+ 'Vinygroover - Time':'4C3IQnO5HUU',
+ 'Supreme & UFO - Forever Autumn':'Y94ylbJ2JuE',
+ 'Y Not':'yA2ppci36F0',
+ 'Force and Styles - Paradise and Dreams':'w3WyueHXBIg',
+ "Q-Tex Power of Love '97":'aHBd4iHTJrk',
+ 'DJ Demo and Slush & Puppie - The Finest':'WblVueiPSOg',
+ 'Charlie Lownoise and Mental Theo - Wonderful Days':'9crRLsMZ51c',
+ 'Ultra-Sonic - Check your Head':'9aaJLiP_LXQ',
+ "Ultra-Sonic - I Just Can't Stop":'WXjD4S1CdAE',
+ 'Ultra-Sonic - Annihilating Rythym':'JhjuiOwE1Cw',
+ 'Ultra-Sonic - We Want One More':'de1QyCNzheA',
+ 'Silk Cuts 4 - Bellisima':'8fhQLBpHKw4',
+ 'DJ Zinc - Ready or Not':'_Yb0CJwPW14',
+ 'Aphrodite - Summer Breeze':'W5X7ntThblg',
+ 'Ruff Kutz - The Chemist':'nd0rNRrMcjo',
+ "Jonny L - Hurt You So [the 'L' mix] (1992)":'mToiZXzTg9U',
+ '2 bad mice bombscare':'iQVv40_9NSo',
+ 'Urban Hype - Trip to Trumpton (original video)':'sXYa_qklKPc',
+ 'Krome & Time - This Sound is for the Underground (HQ) 1992':'RmTxEaUSJWQ',
+ 'Edge 1 - Compounded - 1992':'MacBNj5WLJs',
+ 'Blame - Music Takes You (Original Version)':'7jROHgXSRuU'
+}).map(([k,v])=>[ytKey(k),v]));
 const isId=c=>c.is_id!==0&&c.is_id!==false;
-export function discogsLink(e){
- if(e.discogs&&/^https:\/\/(www\.)?discogs\.com\//.test(e.discogs))return {href:e.discogs,label:'Discogs ↗',exact:true};
- const q=String(e.title??e.body??'').replace(/\([^)]*\)|\[[^\]]*\]/g,' ').replace(/\b(19|20)\d\d\b/g,' ').replace(/[–—-]+/g,' ').replace(/\s+/g,' ').trim();
- return q?{href:'https://www.discogs.com/search/?type=all&q='+encodeURIComponent(q),label:'Search Discogs ↗',exact:false}:null;
+export function youtubeLink(e){
+ const t=String(e.title??e.body??''),id=ytVideos[ytKey(t)];
+ if(id)return {href:'https://www.youtube.com/watch?v='+id,label:'YouTube ↗',exact:true};
+ const q=t.replace(/\s+/g,' ').trim();
+ return q?{href:'https://www.youtube.com/results?search_query='+encodeURIComponent(q),label:'Search YouTube ↗',exact:false}:null;
 }
-function discogsAnchor(e){
- const d=discogsLink(e);if(!d)return null;
- const a=document.createElement('a');a.href=d.href;a.target='_blank';a.rel='noopener noreferrer';a.className='discogs'+(d.exact?'':' search');a.textContent=d.label;
- a.title=d.exact?'Open this release on Discogs':'Search Discogs for this track';return a;
+function youtubeAnchor(e){
+ const d=youtubeLink(e);if(!d)return null;
+ const a=document.createElement('a');a.href=d.href;a.target='_blank';a.rel='noopener noreferrer';a.className='yt'+(d.exact?'':' search');a.textContent=d.label;
+ a.title=d.exact?'Play this track on YouTube':'Search YouTube for this track';return a;
 }
 function sorted(){return [...comments].sort((a,b)=>a.tape-b.tape||a.sec-b.sec)}
 function line(c,withWhen=true){
@@ -73,11 +101,11 @@ function buildPlaylist(){
  // since people name a track just as it comes in). The first ID for a track wins.
  for(const c of comments.filter(isId).sort((a,b)=>a.sec-b.sec)){
   const e=list.findLast(e=>e.tape===c.tape&&e.sec<=c.sec+3&&c.sec<e.end);
-  const named={title:c.body,known:true,by:c.name,discogs:c.discogs,idAt:c.sec};
+  const named={title:c.body,known:true,by:c.name,idAt:c.sec};
   if(e&&!e.known)Object.assign(e,named);
   // A second ID well inside a named track splits it there: the audio missed a change.
   else if(e&&c.sec-e.idAt>=20){const n={...e,...named,sec:c.sec,mix:0,start:'idonly',number:undefined};e.end=c.sec;e.stop='idonly';list.push(n)}
-  else if(!e)list.push({tape:c.tape,sec:c.sec,end:c.sec+60,mix:0,start:'id',stop:'weak',title:c.body,known:true,by:c.name,discogs:c.discogs,idAt:c.sec});
+  else if(!e)list.push({tape:c.tape,sec:c.sec,end:c.sec+60,mix:0,start:'id',stop:'weak',title:c.body,known:true,by:c.name,idAt:c.sec});
  }
  list.sort((a,b)=>a.tape-b.tape||a.sec-b.sec);
  for(const e of list)e.set=setOf(e.tape,e.sec+(e.mix||0));
@@ -123,7 +151,7 @@ function renderPlaylist(){
    by.textContent='Tape '+(e.tape+1)+' '+format(e.sec)+(e.known?' · ID by '+e.by:e.hint?' · '+e.hint:'')+(e.mix?' · mixed in':'');
    b.append(num,t,title,by);b.onclick=()=>{opts.jump?.(e.tape,e.sec);if(innerWidth<=800)$('closePlaylist').click()};e.button=b;
    row.append(b);
-   if(e.known){const a=discogsAnchor(e);if(a)row.append(a)}
+   if(e.known){const a=youtubeAnchor(e);if(a)row.append(a)}
    else{const ask=document.createElement('button');ask.type='button';ask.className='name-it';ask.textContent='Name it';ask.title='Know this track? Add its name';ask.onclick=()=>nameTrack(e);row.append(ask)}
    group.append(row);
   }
@@ -240,7 +268,7 @@ export function commentsTick(t,s,timeline){
   if(playing?.set.group&&!playing.set.group.open)playing.set.group.open=true;
   $('nowTrack').hidden=!playing;
   $('nowTrack').classList.toggle('unknown',!!playing&&!playing.known);
-  if(playing?.known){$('nowTrackTitle').textContent=playing.title;const a=discogsAnchor(playing);$('nowTrackBy').replaceChildren('ID by '+playing.by,...(a?[' · ',a]:[]))}
+  if(playing?.known){$('nowTrackTitle').textContent=playing.title;const a=youtubeAnchor(playing);$('nowTrackBy').replaceChildren('ID by '+playing.by,...(a?[' · ',a]:[]))}
   else if(playing){
    const ask=document.createElement('button');ask.type='button';ask.className='name-it';ask.textContent='Know it? Name it';ask.onclick=()=>nameTrack(playing);
    $('nowTrackTitle').textContent='Track '+(playing.number??'')+' · ID needed';$('nowTrackBy').replaceChildren(span(playing)+' · ',ask);
@@ -255,6 +283,6 @@ export function commentsTick(t,s,timeline){
  feed.replaceChildren(...due.map(c=>{
   const d=document.createElement('div'),who=document.createElement('strong'),text=document.createElement('span'),when=document.createElement('time');
   d.className='feed-item';who.textContent=c.name;text.textContent=c.body;when.textContent=format(starts.length?starts[c.tape]+c.sec:c.sec);
-  d.append(when,who,text);d.classList.toggle('chat',!isId(c));if(isId(c)){const a=discogsAnchor({...c,title:c.body});if(a)d.append(a)}return d;
+  d.append(when,who,text);d.classList.toggle('chat',!isId(c));if(isId(c)){const a=youtubeAnchor({...c,title:c.body});if(a)d.append(a)}return d;
  }));
 }
