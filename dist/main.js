@@ -4,6 +4,7 @@ import {tracks,trackCount,trackName,currentTrack} from './tracklist.js';
 import {initComments,commentsTick,playlistAt} from './comments.js';
 import {cameraMonitor} from './camera.js';
 import * as THREE from './vendor/three.module.js';
+import {track} from './track.js';
 const launchLinks=document.querySelector('.launch-links');
 document.getElementById('intro').append(launchLinks.cloneNode(true));
 document.querySelector('.drawer-head').after(launchLinks.cloneNode(true));
@@ -1096,7 +1097,7 @@ video.addEventListener('ended',()=>{if(vimeo)return;if(extended&&current===0){ju
 video.addEventListener('loadedmetadata',()=>{if(pendingSeek!==null){video.currentTime=clamp(pendingSeek,0,Math.max(0,video.duration-.2));pendingSeek=null}positionClock()});
 video.addEventListener('timeupdate',positionClock);
 const nightEnd=155.9;
-video.addEventListener('timeupdate',()=>{if(vimeo||mode!=='full'||current!==6||nightOver||video.currentTime<nightEnd)return;nightOver=true;video.pause();video.currentTime=nightEnd-.05});
+video.addEventListener('timeupdate',()=>{if(vimeo||mode!=='full'||current!==6||nightOver||video.currentTime<nightEnd)return;nightOver=true;track('video_complete');video.pause();video.currentTime=nightEnd-.05});
 let seeking=false,resumeSeek=false;
 $('scrub').onpointerdown=()=>{seeking=true;resumeSeek=!video.paused};
 for(const [id,step] of [['back30',-30],['fwd30',30]])$(id).onclick=()=>{const e=$('scrub');e.value=clamp(+e.value+step,0,+e.max);e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))};
@@ -1109,7 +1110,7 @@ $('archiveBtn').onclick=()=>{$('archivePanel').hidden=!$('archivePanel').hidden;
 ;
 ;
 $('fullBtn').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.().catch(()=>toast('Fullscreen unavailable in this browser'))};
-document.querySelectorAll('[data-view]').forEach(btn=>btn.onclick=()=>{setRoam(false);if(['tattoo','massage','tech'].includes(btn.dataset.view)){
+document.querySelectorAll('[data-view]').forEach(btn=>btn.onclick=()=>{track('view_change',{view_name:btn.textContent,method:'button'});setRoam(false);if(['tattoo','massage','tech'].includes(btn.dataset.view)){
  const k=btn.dataset.view;previewMoment(k,0,({tattoo:313,massage:311,tech:64})[k]);return
 }if(btn.dataset.view==='room'&&!prep){previewMoment('room',0,1404);return}if(btn.dataset.view==='after'&&!afterPA){previewMoment('after',3,400);return}setView(btn.dataset.view);$('zone').textContent=btn.textContent.toUpperCase();if(btn.dataset.view==='wall'&&entered&&!livePA&&clips.length&&!vimeo&&!extended)jumpTime(starts[1]+430);if(!entered){entered=true;$('intro').hidden=true;audioSetup();if(['street','tickets','bar','massage','rail','audience','wall','synth','duo','rig'].includes(btn.dataset.view))jumpTime(({street:0,tickets:145,bar:490,massage:311,rail:399,audience:starts[1]+1530,wall:starts[1]+430,synth:starts[1]+1280,duo:starts[1]+1296,rig:starts[3]+1194})[btn.dataset.view]);else if(!vimeo)video.play().catch(()=>{})}});
 let keys=new Set();window.addEventListener('keydown',e=>{if(['INPUT','VIDEO','BUTTON'].includes(document.activeElement.tagName)&&e.code==='Space')return;if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','Space','KeyQ','KeyE','ShiftLeft','ShiftRight'].includes(e.code)){if(document.activeElement.tagName==='INPUT')return;e.preventDefault();if(e.code==='Space'&&!e.repeat){togglePlay();return}if(e.code!=='Space'&&entered)setRoam(false);keys.add(e.code)}if(e.code==='Escape')$('archivePanel').hidden=true});window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());
@@ -1233,6 +1234,7 @@ function buildLineup(){
   name.textContent=act.name;detail.textContent=act.detail;
   button.append(when,name,detail);
   button.onclick=()=>{
+   track('set_select',{set_name:act.name});
    const long=false,at=cueTime(act,starts,long,vDuration);
    $('archivePanel').hidden=true;entered=true;$('intro').hidden=true;
    if(long)jumpExtended(at);else jumpTime(at);
@@ -1327,7 +1329,7 @@ function chooseView(k){roamAt=performance.now();setView(k);$('zone').textContent
 // next view; P goes back. Taking over like this turns the roam camera off, as the view buttons do.
 function stepView(d){
  if(!entered)return;const i=roamViews.indexOf(activeView),n=roamViews.length;roamIndex=((i<0?roamIndex:i)+d+n)%n;
- setRoam(false,true);chooseView(roamViews[roamIndex]);toast($('zone').textContent+' · '+(roamIndex+1)+' of '+n)
+ setRoam(false,true);chooseView(roamViews[roamIndex]);track('view_change',{view_name:document.querySelector('[data-view="'+activeView+'"]')?.textContent??viewNames[activeView]??activeView,method:'step'});toast($('zone').textContent+' · '+(roamIndex+1)+' of '+n)
 }
 window.addEventListener('keydown',e=>{
  const el=document.activeElement;if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||el&&(['INPUT','TEXTAREA','SELECT'].includes(el.tagName)||el.isContentEditable))return;
@@ -1348,7 +1350,7 @@ can.addEventListener('pointerup',e=>{
 });
 can.addEventListener('pointercancel',()=>tap=null);
 // The opening screen's UltraSonic button starts at the beginning of their part, 32:30 (Mal).
-function jumpDuo(){if(!clips.length)return;chooseView('floor');jumpTime(starts[sets[5].tape]+sets[5].sec);$('archivePanel').hidden=true}
+function jumpDuo(){if(!clips.length)return;track('set_select',{set_name:sets[5].name});chooseView('floor');jumpTime(starts[sets[5].tape]+sets[5].sec);$('archivePanel').hidden=true}
 function previewMoment(key,i,t){
  if(!clips.length)return;entered=true;$('intro').hidden=true;$('archivePanel').hidden=true;chooseView(key);jumpTime(starts[i]+t)
 }
