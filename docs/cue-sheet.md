@@ -64,11 +64,12 @@ No viewpoint is static. The opening view is the fly-through, which takes three f
 
 ## Venue layout from Mal's description (23 Dec 2026)
 
-Mal described the layout from memory; the model follows it, with the footage where it shows something.
+Mal described the layout from memory and corrected three sketches; the model follows the last one, with the footage where it shows something.
 
-- The entrance did not open onto the dance floor. The ticket box was to the left of the entrance. From there an angled passage led out to the main room, where you came out facing the bar. Tape 1 02:10 to 02:30 shows the red lobby, timber doors, the lit ticket window, a bench, a plant and white-framed glass cabinets (ballroom dancing gear, per Mal).
-- The bar ran along the back of the room with a flanged section on the corner, and wrapped round to run along a small room in the rear right.
-- That rear right room was rectangular with a flanged corner and held the tattooist and the masseuse (tape 1 05:09 to 05:22). The toilets entrance was to the right of the bar.
+- The entrance was on the left hand side of the venue and did not open onto the dance floor. The ticket box was to the left as you came in. From there an angled passage led out to the main room, where you came out facing the bar. Tape 1 02:10 to 02:30 shows the red lobby, timber doors, the lit ticket window, a bench, a plant and white-framed glass cabinets (ballroom dancing gear, per Mal).
+- The bar ran along the back of the room and its left end angled down towards the south.
+- At the rear left was a larger, darkened room holding the tattooist and the masseuse (tape 1 05:09 to 05:22). It had no door: it was mostly open to the main room and walled only on its outside faces, with a flanged corner that shows on the outside of the building.
+- The passage to the toilets was at the lower right, past the bar. The fire exit was at the top right.
 - A low wall with a metal tube railing divided the dance floor from the carpeted section on the left. It ran along almost all of that side and opened at the rear (tape 1 00:31). The DJ box was raised.
 - The dressing room model is removed. The passage to it was at the rear of the DJ box (tape 1 00:07 to 00:08, orange walls).
 - Tape 1 00:42 to 00:47 is the venue's own CD collection in a cabinet at the rear of the DJ box, not a balustrade as first read. It was not used on the night.
@@ -78,4 +79,4 @@ Mal described the layout from memory; the model follows it, with the footage whe
 - The cloth over the front of the DJ box is hand painted, pale blue with a red spiral and red flames (tape 1 04:02, tape 4 03:48).
 - Hand painted banners hung on the left wall, each above a wall light (00:47 to 00:50, filmed from the left rear). Three are painted from those frames; the artwork is a best reading of blurred footage.
 
-Estimates, not confirmed: the angle and length of the passage, where it meets the back wall, which corner of the bar and of the room is flanged, the room's door, the exact place of the toilets doorway, and how far the low wall stood from the left wall.
+Estimates, not confirmed: every size, the angle and length of the passage and where it comes through the left wall, the room's exact outline, where the tattooist and masseuse sat inside it, and how far the low wall stood from the left wall.
