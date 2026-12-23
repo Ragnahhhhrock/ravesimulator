@@ -73,6 +73,7 @@ Mal described the layout from memory; the model follows it, with the footage whe
 - The dressing room model is removed. The passage to it was at the rear of the DJ box (tape 1 00:07 to 00:08, orange walls).
 - Tape 1 00:42 to 00:47 is the venue's own CD collection in a cabinet at the rear of the DJ box, not a balustrade as first read. It was not used on the night.
 - A blue-purple neon bar hung at the rear of the DJ box (00:16). A scan light sat on top of the speaker stack on each side of the stage (00:41).
+- Tape 1 01:00 to 01:20 is UltraSonic's sound test before doors, with Mallorca Lee testing the microphone; the group is shown on stage for those 20 seconds. At 01:20 Mal is outside the fire exit doors on the far right of the venue, beside the event's yellow generator, and at 01:26 looks in at the side of the stage (Mal). Doors and generator are modelled on the right wall beside the stage; the exact spot is an estimate.
 - Hand painted banners hung on the left wall, each above a wall light (00:47 to 00:50, filmed from the left rear). Three are painted from those frames; the artwork is a best reading of blurred footage.
 
 Estimates, not confirmed: the angle and length of the passage, where it meets the back wall, which corner of the bar and of the room is flanged, the room's door, the exact place of the toilets doorway, and how far the low wall stood from the left wall.

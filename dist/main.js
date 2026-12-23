@@ -408,6 +408,14 @@ for(let k=0;k<6;k++)slab(-12,2.7,-4.58+k*3.77,.35,5.4,3.77,mat(0x7d3e43));slab(-
  for(const [z,w,h,c,draw] of P){const y=3.75;box(litFace(c),-11.8,y,z,.03,h,w);box(black,-11.79,y+h/2+.03,z,.05,.05,w+.1);
   const m=mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:canvasTexture(paint(384,Math.round(384*h/w),draw)),toneMapped:false,color:0xb8b8c8}),-11.775,y,z);m.rotation.y=Math.PI/2;
   glow(-11.6,2.3,z,0xff7a4a,1.6,.35)}}
+// Fire exit doors on the far right of the venue, beside the stage, with the event's yellow generator outside
+// them (Mal; tape 1 01:18 to 01:26, filmed in daylight before doors, looking in at the side of the stage).
+{const white=mat(0xd9d6cf,.7),yel=mat(0xe8b21c,.6),Z=-8.3;
+ for(const k of [-1,1])box(white,11.68,1.1,Z+k*.52,.3,2.2,1.0);box(darkWall,11.66,1.1,Z,.31,2.2,.04);box(steel,11.5,1.05,Z-.3,.04,.05,.36);box(steel,11.5,1.05,Z+.3,.04,.05,.36);box(rail,11.66,2.26,Z,.34,.1,2.2);
+ box(litFace(0x35c46a),11.48,2.5,Z,.04,.2,.56);glow(11.4,2.5,Z,0x35c46a,.8,.3);
+ box(yel,14.4,.95,Z-1.2,1.5,1.5,3.0);box(mat(0x2a2a2a),14.4,.14,Z-1.2,1.3,.28,2.8);box(mat(0x1c1c1c),13.64,1.25,Z-1.9,.02,.3,.7);box(mat(0xc8402a),13.64,.95,Z-1.9,.02,.12,.6);for(let k=0;k<4;k++)box(mat(0x8a6a10),13.64,.5+k*.09,Z-.5,.02,.04,.8);
+ tiles(14.6,Z-1,5,7,mat(0x8f8f8c,.95));
+ for(const k of [-1,1]){const r=box(steel,13.3,1.4,Z+.9+k*.2,.04,2.9,.04);r.rotation.z=.2}for(let k=0;k<7;k++)box(steel,13.05+k*.08,.35+k*.38,Z+.9,.03,.03,.4)}
 // A scan light sat on top of each speaker stack beside the stage (tape 1 00:41, Mal).
 for(const s of [-1,1]){box(black,s*7.55,3.56,-10.02,.5,.22,.4);const h=box(black,s*7.55,3.86,-9.98,.36,.42,.5);h.rotation.x=.35;box(litFace(0xbfe4ff),s*7.55,3.8,-9.72,.2,.2,.03).rotation.x=.35;box(litFace(0xff5030),s*7.55+.16,3.6,-9.81,.04,.04,.02)}
 // A low brick wall, about one brick wide.
@@ -886,7 +894,7 @@ function stageCanvas(queue,view,project,g,F,shade,poly){
  for(let o of boothDiscs)surface(o,true)
 }
 // Guests on the riser, audience right is positive x.
-let kevPlaying=false,malOn=false,malFigure=null,afterPA=false,crewCount=0,host=-1,prior=-1,change=1,waiting=0,prep=false;
+let kevPlaying=false,soundTest=false,malOn=false,malFigure=null,afterPA=false,crewCount=0,host=-1,prior=-1,change=1,waiting=0,prep=false;
 const add=(x,z,role,opts)=>people.push(makePerson(x,z,role,opts));
 for(let [i,x] of [-4.25,-2.64,-1.04,1.03,2.48,4.21,-3.3,-1.82,.35,1.83,3.59].entries()){
  // Mal, who filmed the tapes: dancing at either side of the stage for most of the night (which
@@ -917,6 +925,8 @@ function cast(tape,sec,t){
  afterPA=!closing&&(vimeo?t>=packerIn:tape===2&&sec>=sets[6].sec||tape>2);
  crewCount=afterPA?clamp(5+Math.floor((vimeo?t-packerIn:tape===2?sec-sets[6].sec:600)/32),5,tape>=5?7:11):0;
  prep=!livePA&&!closing&&(tape<2||tape===2&&sec<780);
+ // Mal: tape 1 01:00 to 01:20 is UltraSonic's sound test before doors, Mallorca Lee testing the microphone.
+ soundTest=!vimeo&&tape===0&&sec>=60&&sec<80;
  malOn=!closing&&!livePA&&tape>=1;malFigure??=people.find(p=>p.mal);if(malFigure)malFigure.x=Math.floor(t/300)%2?-5.5:5.5;
  waiting=tape===0?Math.round(17*clamp(1-(sec-225)/900,0,1)):0;
  // Clothing and positions follow the tape cuts. The intervening changes are estimated.
@@ -944,7 +954,7 @@ function onStage(p){
  case 'guestStage':return p.mal?malOn:p.number<crewCount;
  case 'host':return p.number===host||change<1&&p.number===prior;
  case 'dj':return !closing;
- case 'mc':case 'keys':return livePA&&paT>=paEnter;
+ case 'mc':case 'keys':return livePA&&paT>=paEnter||soundTest;
  default:return true;
  }
 }
@@ -988,10 +998,10 @@ function animatePeople(t,energy){
  if(!tooClose&&act&&!act.break&&(dj||mic)){
   const head=pt(sway*.035,hd+(p.cap?.24:.21),-.012);
   if(p.role==='dj'&&!livePA)labels.add('dj',kevPlaying?'DJ BOX · MIC':'DJ BOX',act.name,head,0);
-  if(p.role==='mc')labels.add('pa','LIVE PA','UltraSonic · Mallorca Lee',head,0);
+  if(p.role==='mc')labels.add('pa',soundTest?'SOUND TEST':'LIVE PA','UltraSonic · Mallorca Lee',head,0);
   if(p.role==='keys'){
    const keys=p.x<0;
-   labels.add(keys?'keyboard':'console',keys?'KEYS':'DESK','UltraSonic',head,keys?1:2);
+   if(!soundTest)labels.add(keys?'keyboard':'console',keys?'KEYS':'DESK','UltraSonic',head,keys?1:2);
   }
  }
  if(p.beard)object('beard',sway*.035,hd-.088,-.07,.112,.075,.095,p.hair);else hide('beard',i);
