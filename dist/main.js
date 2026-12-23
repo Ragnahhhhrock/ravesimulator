@@ -330,23 +330,39 @@ placard(11.25,2.85,15.82,1.3,.3,'TOILETS','#261e2a','#ffe7ae',true);
 // Mal, tape 1 05:02: a giant octopus mannequin stood on scaffolding to give it height. The tape (04:54 to
 // 05:07) shows orange brown tentacles over a tube frame with the stage lights far off beyond it, so it stood
 // towards the rear of the hall. The rear right corner is Mal's own guess and is not confirmed.
-{const OX=10.4,OZ=10.7,H=2.5,skin2=mat(0xb4562c,.75,0,{emissive:0x3a1508}),pale=mat(0xe2a27c,.8,0,{emissive:0x3a2010});
- for(const a of [-.75,.75])for(const b of [-.75,.75]){cylinder(steel,OX+a,H/2,OZ+b,.03,H,.03)}
- for(const y of [.9,1.7,H])for(const a of [-.75,.75]){box(steel,OX+a,y,OZ,.05,.05,1.5);box(steel,OX,y,OZ+a,1.5,.05,.05)}
- for(const a of [-.75,.75]){const d=box(steel,OX+a,1.3,OZ,.04,.04,1.75);d.rotation.x=.5}
- box(mat(0x2a2a2e,.9),OX,H+.04,OZ,1.6,.06,1.6);sphere(skin2,OX,H+1.0,OZ,.95,.85,.95);sphere(skin2,OX,H+1.75,OZ-.1,.8,.95,.85);
- for(const e of [-.3,.3]){sphere(litFace(0xf4efe2),OX+e,H+1.25,OZ-.82,.13,.13,.08);sphere(black,OX+e,H+1.25,OZ-.88,.06,.07,.04)}
- // Mal: the octopus seemed to have a lighter coloured underside.
- sphere(pale,OX,H+.72,OZ,.86,.5,.86);
- // Mal: the tentacles were longer and thicker. On the tape (04:54 to 05:07) each is about as thick as a person's
- // thigh and they drape down over the scaffold tubes towards the floor, curling out at the ends.
- for(let k=0;k<8;k++){const a=k/8*Math.PI*2+.2;let x=OX+Math.cos(a)*.75,y=H+.7,z=OZ+Math.sin(a)*.75;
-  for(let j=0;j<10;j++){const r=.4-.03*j,b=a+.35*Math.sin(k*1.7+j*.6),out=j<2?.5:j<7?.16:.42,nx=Math.min(11.75,x+Math.cos(b)*out),ny=Math.max(.16,y-(j<2?.02+j*.22:j<7?.5:.1)*(1+.12*Math.sin(k*2.1))),nz=z+Math.sin(b)*out;
-   const g=new THREE.Group();g.position.set((x+nx)/2,(y+ny)/2,(z+nz)/2);g.lookAt(nx,ny,nz);scene.add(g);const L=Math.hypot(nx-x,ny-y,nz-z);
-   const c=cylinder(skin2,0,0,0,r,L+.06,r,g);c.rotation.x=Math.PI/2;sphere(skin2,x,y,z,r*1.04,r*1.04,r*1.04);
-   const u2=cylinder(pale,0,-r*.3,0,r*.78,L+.05,r*.78,g);u2.rotation.x=Math.PI/2;if(j>1)for(const u of [-.25,.25])sphere(mat(0xf0c8a8,.8,0,{emissive:0x3a2414}),0,-r*1.0,u*L,r*.26,r*.16,r*.26,g);x=nx;y=ny;z=nz}
-  sphere(skin2,x,y,z,.11,.11,.11)}
- fillLamp(OX-.8,3.6,OZ-1.2,0x8a5cff,7,5)}
+{// Remodelled from every frame at 04:52 to 05:07 (Mal). The head is a bulbous mantle tipped back just under the ceiling
+ // beams. Its eyes are large, about a quarter of the head's width: a dark blue disc with a pale horseshoe that glows
+ // under the UV light, and a red patch beneath. The tentacles are nearly as thick as the head; they arch up over the
+ // scaffold's standing tubes, which poke through between them, then hang to the floor, with a paler underside and a
+ // whitish frilled edge. The scaffold is a tube tower with a ladder frame at one side.
+ const OX=10.4,OZ=10.7,H=2.3,skin2=mat(0xd9772c,.75,0,{emissive:0x5a2a0a}),pale=mat(0xf0b98a,.8,0,{emissive:0x4a2c1a}),frill=mat(0xf1e4d6,.8,0,{emissive:0x4a4038});
+ for(const a of [-.75,.75])for(const b of [-.75,.75]){cylinder(steel,OX+a,(H+1.3)/2,OZ+b,.03,H+1.3,.03)}
+ for(const y of [1.0,2.0,H])for(const a of [-.75,.75]){box(steel,OX+a,y,OZ,.05,.05,1.5);box(steel,OX,y,OZ+a,1.5,.05,.05)}
+ for(const a of [-.75,.75]){const d=box(steel,OX+a,1.5,OZ,.04,.04,1.8);d.rotation.x=.55}
+ for(let k=0;k<7;k++)box(steel,OX-.75,.4+k*.38,OZ-.45,.03,.03,.6);cylinder(steel,OX-.75,H/2,OZ-.15,.025,H,.025);
+ box(mat(0x2a2a2e,.9),OX,H+.04,OZ,1.6,.06,1.6);
+ {const g=new THREE.Group();g.position.set(OX,H+1.5,OZ+.1);g.rotation.x=.38;g.scale.setScalar(1.08);scene.add(g);sphere(skin2,0,0,0,.95,.8,.95,g);sphere(skin2,0,.62,.12,.84,.9,.9,g);sphere(pale,0,-.42,0,.84,.45,.84,g);
+  for(const e of [-1,1]){const q=new THREE.Group();q.position.set(e*.6,.3,-.66);q.lookAt(new THREE.Vector3(OX+e*3,H+1.2,OZ-3));g.add(q);q.rotation.set(0,-e*.8,0);
+   const disc=cylinder(litFace(0x27306e),0,0,0,.3,.04,.3,q);disc.rotation.x=Math.PI/2;
+   const u=new THREE.Mesh(new THREE.TorusGeometry(.16,.035,8,20,Math.PI*1.35),litFace(0xd8ff7a));u.position.set(0,.02,-.035);u.rotation.z=Math.PI*1.33;q.add(u);
+   const m=cylinder(litFace(0xe8482e),0,-.4,.02,.2,.04,.1,q);m.rotation.x=Math.PI/2}}
+ // Mal: the octopus had a lighter underside and long, thick tentacles. Their placement (Mal): the ends of the two
+ // front tentacles hung from the ceiling on wire, longer than the rest and jutting out over the dance floor (04:56);
+ // three at the rear dangle to the floor and one on its right is propped up by scaffolding (05:06). The last two are
+ // not clear on the tape and are guesses.
+ const seg=(x,y,z,nx,ny,nz,r)=>{const g=new THREE.Group();g.position.set((x+nx)/2,(y+ny)/2,(z+nz)/2);g.lookAt(nx,ny,nz);scene.add(g);const L=Math.hypot(nx-x,ny-y,nz-z);
+  const c=cylinder(skin2,0,0,0,r*1.2,L+.08,r*.75,g);c.rotation.x=Math.PI/2;const u2=cylinder(pale,0,-r*.3,0,r*1.05,L+.06,r*.55,g);u2.rotation.x=Math.PI/2;box(frill,r*1.15,-r*.38,0,.05,r*.22,L+.04,g);sphere(skin2,x,y,z,r*1.02,r*.8,r*1.02)};
+ for(const [k,[a,kind]] of [[-2.4,'front'],[-1.7,'front'],[Math.PI,'prop'],[.85,'hang'],[1.57,'hang'],[2.25,'hang'],[0,'hang'],[-.75,'hang']].entries()){
+  let x=OX+Math.cos(a)*.8,y=H+.5,z=OZ+Math.sin(a)*.8;const n=kind==='front'?13:12;
+  for(let j=0;j<n;j++){const r=(kind==='front'?.42:.4)-(kind==='front'?.022:.025)*j,b=a+(kind==='hang'?.3:.12)*Math.sin(k*1.7+j*.6);let out,dy;
+   if(kind==='front'){out=.46;dy=j<2?.3:j<5?.12:j<9?-.06:j<12?-.02:.12}
+   else if(kind==='prop'){out=j<5?.45:j<10?.1:.4;dy=j===0?.12:j<5?0:j<10?-.5:-.06}
+   else{out=j<2?.5:j<3?.45:j<9?.13:.45;dy=j===0?.12:j===1?0:j===2?-.2:j<9?-.44*(1+.1*Math.sin(k*2.1)):-.08}
+   const nx=Math.min(11.72,x+Math.cos(b)*out),ny=Math.max(.14,y+dy),nz=z+Math.sin(b)*out;seg(x,y,z,nx,ny,nz,r);x=nx;y=ny;z=nz}
+  sphere(skin2,x,y,z,.11,.09,.11);
+  if(kind==='front')box(steel,x,(y+5.3)/2,z,.012,5.3-y,.012);
+  if(kind==='prop'){const px=OX-2.3;for(const b of [-.45,.45])cylinder(steel,px,(H+.3)/2,OZ+b,.025,H+.3,.025);box(steel,px,H+.28,OZ,.05,.05,.95);box(steel,px,1.2,OZ,.04,.04,.95)}}
+ fillLamp(OX-.8,4.2,OZ-1.4,0x8a5cff,7,5)}
 // Mal: neon tubes ran under the lip of the bar counter and lit its front from above. Tape 1 02:11 shows the
 // front glowing warm white, so that colour is used.
 const barFront=litFace(0xe6dcc6),barNeon=new THREE.MeshBasicMaterial({color:0xfff4d8});for(const x of [1,4.5])glow(x,.9,13.15,0xfff0cc,3.2,.3);
@@ -1336,7 +1352,7 @@ function walkable(x,z){
  // Behind the bar line: the recess by the angled end of the bar, and the passage to the toilets.
  if(z>12.76){if(x>10.35)return x<11.6&&z<16.95;return x> -7.3&&z<22.8&&x<Math.max(-3.9,-1.9-(z-12.76))}
  if(!free&&Math.abs(x+8.88)<.3&&z> -7.7&&z<7.4)return false;
- if(!free&&x>8.7&&z>9.0&&z<12.4)return false;
+ if(!free&&x>7.3&&z>9.0&&z<12.4)return false;
  if(!free&&x>8.5&&x<10.5&&z< -14.8)return false;
  if(!free&&z< -8.98&&x< -6.9)return x> -8.0&&z> -13.1||z< -12.4&&z> -13.1&&x> -11.6;
  return x> -11.37&&x<11.37&&z>(free?-15.16:-9.36)
