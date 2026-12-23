@@ -645,6 +645,13 @@ for(let z of [9.26]){
  box(wl,-25.8,.6,18.25,.22,1.2,8.5);for(let y=.2;y<1.2;y+=.2)box(mat(0xbdbab2,.9),-25.915,y,18.25,.01,.012,8.5);
  {const leaf=mat(0x2e5a2c,.9),bark=mat(0x5a4a3a,.9);for(const [x,z,h] of [[-28.6,6.5,3.4],[-28.7,13.2,3.9],[-28.5,19.6,3.2]]){cylinder(bark,x,h/2,z,.14,h,.14);sphere(leaf,x,h+.5,z,1.5,1.2,1.5);sphere(leaf,x+.7,h+.1,z+.5,1,.9,1);sphere(leaf,x-.6,h,z-.6,1.1,.9,1.1)}
   cylinder(frameBlue,-27.7,1.2,13.6,.045,2.4,.045);sphere(softWhite,-27.7,2.52,13.6,.19,.19,.19);glow(-27.7,2.52,13.6,0xfff1d0,2.2,.6);fillLamp(-27.5,2.4,13.6,0xffe6c0,7,7)}
+ // Mal: the chillout area had a pergola roof with lighting hanging from it. Tape 1 05:32 to 05:34, shot through the
+ // doors, shows red lamps on chains and a ball on a chain that Mal reads as a disco ball. The roof's height and the
+ // spacing of its timbers are estimates.
+ {const Y=2.5;for(const x of [-25.55,-23.1,-20.75])for(const z of [14.3,18.25,22.2])box(wl,x,Y/2,z,.1,Y,.1);
+  for(const z of [14.3,18.25,22.2])box(wl,-23.15,Y,z,5,.12,.08);for(let x=-25.5;x<-20.6;x+=.6)box(wl,x,Y+.09,18.25,.05,.07,8.1);for(let z=14.6;z<22.2;z+=.8)box(wl,-23.15,Y+.15,z,5,.03,.04);
+  const red=litFace(0xff3a34),chain=mat(0x8a8d94,.4,.7);for(const [x,z,d] of [[-24.4,15.4,.45],[-22.3,16.3,.55],[-24.6,17.9,.5],[-22.1,19.3,.45],[-24.2,20.6,.55],[-22.6,21.5,.5]]){box(chain,x,Y-d/2,z,.012,d,.012);sphere(red,x,Y-d-.08,z,.1,.09,.1)}
+  box(chain,-23.3,Y-.3,18.3,.012,.6,.012);sphere(mat(0xc9ccd4,.15,.95),-23.3,Y-.74,18.3,.15,.15,.15);for(let k=0;k<10;k++)box(litFace(k%2?0xffd0c8:0xffffff),-23.3+.15*Math.cos(k*2.4),Y-.74+.1*Math.sin(k*1.7),18.3+.15*Math.sin(k*2.4),.025,.025,.025);glow(-23.3,Y-.74,18.3,0xff8070,1.4,.3)}
  for(const [x,z] of [[-22.8,16.05],[-24.2,19.85]]){box(wl,x,.45,z,.5,.06,.5);for(const a of [-.2,.2])for(const b of [-.2,.2])box(wl,x+a,.22,z+b,.04,.44,.04)}
  for(const z of [17.35,19.15])box(chalk,-20.68,1.05,z,.06,2.1,.08);box(chalk,-20.68,2.14,18.25,.06,.08,1.88);box(litFace(0x2fd060),-20.3,2.42,18.25,.04,.18,.5);
  for(const k of [-1,1]){const d=box(mat(0xd9d6cf,.7),-21.1,1.05,18.25+k*1.2,.9,2.05,.05);d.rotation.y=k*.25}}
