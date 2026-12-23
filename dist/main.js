@@ -144,7 +144,10 @@ for(const x of [-4.3,-3]){let b=box(steel,x,1.33,-13.05,.08,.88,.08);b.rotation.
 // Fabric backdrop.
 const backdrop=paint(1024,512,(g,w,h)=>{}), projectionTex=canvasTexture(backdrop);
 const projectionMat=new THREE.MeshBasicMaterial({map:projectionTex,color:0xc7b4ff});
-box(mat(0x11101c),0,3.1,-15.67,14.5,4.3,.10);const screen=mesh(new THREE.PlaneGeometry(11.9,3.9),projectionMat,0,3.08,-15.55);
+box(mat(0x11101c),0,3.1,-15.67,14.5,4.3,.10);// Mal, tape 1 01:16: the banner is fixed to the ceiling in front of the rear wall and falls back to the wall, where
+// its lower edge is fixed, so it hangs at an angle rather than flat against a straight wall.
+const screen=mesh(new THREE.PlaneGeometry(11.9,4.12),projectionMat,0,3.3,-15.07);screen.rotation.x=Math.atan2(.95,4);
+for(const x of [-5.9,-2.95,0,2.95,5.9])box(steel,x,5.34,-14.6,.02,.12,.02);
 // Painted fluoro banner behind the stage, after tape 2 at 05:00 and tape 4 at 27:45: a dark
 // cloth with a ringed mandala of blue crackle cells and red-orange flame shapes, and pale
 // mottled lobes either side. No lettering can be read on the tapes, so none is drawn.
@@ -622,6 +625,14 @@ for(let x of [9.95,10.72]){
  }
 }
 fillLamp(9.92,2.37,-12.15,0xffcb94,4,3.9);
+// Mal, tape 1 01:08: amps and amplifier racks stood to the right of the stage, in the north east corner of the
+// building. The frame shows road cases stacked two high with the lid of the top one open. They stand against the
+// rear wall, leaving the way to the fire exit doors clear.
+for(const [x,lid] of [[9.05,1],[10.0,0]]){
+ for(let j=0;j<2;j++){const y=.36+j*.7;box(black,x,y,-15.25,.82,.66,.6);for(const e of [-1,1]){box(silver,x+e*.4,y,-14.94,.03,.66,.03);box(silver,x,y+e*.32,-14.94,.82,.03,.03)}
+  for(let k=0;k<3;k++){box(k%2?rimMat:wooferMat,x,y-.2+k*.2,-14.945,.7,.17,.02);box(k?greenLed:redLed,x+.28,y-.2+k*.2,-14.93,.035,.022,.015)}}
+ if(lid){const l=box(black,x,1.72,-15.5,.82,.6,.06);l.rotation.x=-.25;for(const e of [-1,1])box(silver,x+e*.4,1.72,-15.47,.03,.6,.03).rotation.x=-.25}
+ else box(black,x,1.44,-15.25,.82,.06,.6)}
 const tubeGroup=[],flashUnits=[],rays=[],rims=[],bubbleTubes=[],perTube=16;
 for(let s of [-1,1]){
  for(let z of [-7,-1,5,11]){box(black,s*10,4.86,z,1.5,.19,.24);box(neon,s*10,4.745,z,1.38,.066,.07)}
@@ -1292,6 +1303,7 @@ function walkable(x,z){
  if(z>12.76){if(x>10.35)return x<11.6&&z<16.95;return x> -7.3&&z<17.2&&x< -2.0-(z-12.76)}
  if(!free&&Math.abs(x+8.88)<.3&&z> -7.7&&z<7.4)return false;
  if(!free&&x>9.5&&z>9.8&&z<11.6)return false;
+ if(!free&&x>8.5&&x<10.5&&z< -14.8)return false;
  if(!free&&z< -8.98&&x< -6.9)return x> -8.0&&z> -13.1||z< -12.4&&z> -13.1&&x> -11.6;
  return x> -11.37&&x<11.37&&z>(free?-15.16:-9.36)
 }
@@ -1601,7 +1613,7 @@ function drawSoftware(g,w,h){
  queue.push({z:(a[2]+b[2])*.5-.14,draw:()=>{g.save();g.transform((b[0]-a[0])/panel.width,(b[1]-a[1])/panel.width,(c[0]-a[0])/panel.height,(c[1]-a[1])/panel.height,a[0],a[1]);g.drawImage(panel,0,0);g.restore()}})
  }
 
- if(!closing&&cam.position.x<12&&cam.position.z<16&&!(cam.position.x< -8.45&&cam.position.z< -12)){let sp=[[-5.95,1.13,-15.54],[5.95,1.13,-15.54],[5.95,5.03,-15.54],[-5.95,5.03,-15.54]].map(v=>view(...v));queue.push({z:sp.reduce((s,p)=>s+p[2],0)/4,draw:()=>{let arr=clipped(sp);if(arr.length<3)return;g.save();g.beginPath();arr.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.clip();let xs=arr.map(p=>p[0]),ys=arr.map(p=>p[1]);let x=Math.min(...xs),y=Math.min(...ys),ww=Math.max(...xs)-x,hh=Math.max(...ys)-y;g.globalAlpha=.93;g.drawImage(backdrop,x,y,ww,hh);g.restore()}})}
+ if(!closing&&cam.position.x<12&&cam.position.z<16&&!(cam.position.x< -8.45&&cam.position.z< -12)){let sp=[[-5.95,1.3,-15.54],[5.95,1.3,-15.54],[5.95,5.3,-14.6],[-5.95,5.3,-14.6]].map(v=>view(...v));queue.push({z:sp.reduce((s,p)=>s+p[2],0)/4,draw:()=>{let arr=clipped(sp);if(arr.length<3)return;g.save();g.beginPath();arr.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.clip();let xs=arr.map(p=>p[0]),ys=arr.map(p=>p[1]);let x=Math.min(...xs),y=Math.min(...ys),ww=Math.max(...xs)-x,hh=Math.max(...ys)-y;g.globalAlpha=.93;g.drawImage(backdrop,x,y,ww,hh);g.restore()}})}
  const im=new THREE.Matrix4(),color=new THREE.Color();
  // Project the animated human mesh segments, preserving individual pose and relative depth.
  for(const [name,part] of Object.entries(parts)){let ob=part.ob;for(let i=0;i<ob.count;i++){ob.getMatrixAt(i,im);let el=im.elements,x=el[12],y=el[13],z=el[14];if(y<-2||cam.position.x>12&&x<8||cam.position.z>16.2&&z<12||cam.position.z< -12&&cam.position.x< -8.45&&(z> -12||x> -8.4))continue;let p=view(x,y,z);if(p[2]<.13)continue;let q=project(p);if(q[0]<-300||q[0]>w+300||q[1]<-400||q[1]>h+400)continue;ob.getColorAt(i,color);let hex=color.getHex(),sX=Math.hypot(el[0],el[1],el[2]),sY=Math.hypot(el[4],el[5],el[6]),sZ=Math.hypot(el[8],el[9],el[10]),dep=p[2],scale=F/dep;
