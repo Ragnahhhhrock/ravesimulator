@@ -1051,15 +1051,19 @@ function floorCanvas(queue,view,project,g,F,shade,w,h){
  }
 }
 // Joint positions drive both the solid stage meshes and the compatibility renderer.
-// Ultra-Sonic from 47:50 to 52:00 on the night's timeline (tape 2, 1192 to 1443 s), logged from the footage one
+// Ultra-Sonic from 47:50 to 52:00 and from 54:29 to 55:52 on the night's timeline (tape 2, 1192 to 1443 s and 1591 to 1675 s), logged from the footage one
 // frame a second. The camera is on the stage and cuts between Mallorca Lee and the dancers, so each is only seen part
 // of the time: unseen stretches hold the last seen place, and positions across the stage are estimates.
 // Dancer cues: [start second, move, distance from centre, bend]. Moves: 0 running step, 1 arms overhead,
 // 2 one arm straight out, 3 low crouch, 4 hands on hips.
-const usDance=[[1192,1,1.9,0],[1203,4,2.2,0],[1262,1,3.3,0],[1305,1,1.9,0],[1314,0,1.7,0],[1332,1,1.0,0],[1346,1,1.0,1],[1354,0,1.6,0],[1377,1,1.6,0],[1383,2,1.7,0],[1394,4,2.2,0],[1406,1,1.5,0],[1413,3,1.3,1],[1424,3,1.5,.4],[1432,0,1.6,0],[1438,2,1.8,0],[1443,-1,1.9,0]];
+const usDance=[[1192,1,1.9,0],[1203,4,2.2,0],[1262,1,3.3,0],[1305,1,1.9,0],[1314,0,1.7,0],[1332,1,1.0,0],[1346,1,1.0,1],[1354,0,1.6,0],[1377,1,1.6,0],[1383,2,1.7,0],[1394,4,2.2,0],[1406,1,1.5,0],[1413,3,1.3,1],[1424,3,1.5,.4],[1432,0,1.6,0],[1438,2,1.8,0],[1443,-1,1.9,0],
+ // 54:29 to 55:52 (tape 2, 1591 to 1675 s): arm out at the crowd, running step, bend at about 54:53, arms overhead at 55:06, high knees, arm out at about 55:42.
+ [1591,2,1.8,0],[1594,0,1.7,0],[1615,3,1.6,1],[1620,0,1.7,0],[1627,1,1.5,0],[1631,3,1.5,.5],[1634,0,1.7,0],[1645,1,1.7,0],[1647,0,1.7,0],[1664,2,1.7,0],[1669,4,1.8,0],[1675,-1,1.9,0]];
 // Mallorca Lee cues: [second, x, z, facing, crouch]. He works between the keyboard rack by the banner and the stage front.
-const usMC=[[1192,.5,-13.2,2.3,0],[1236,.5,-13.2,2.3,0],[1241,.3,-10.9,3.14,0],[1243,.3,-10.9,3.14,0],[1247,.5,-13.2,2.3,0],[1256,.5,-13.2,2.3,0],[1259,0,-10.5,3.14,0],[1291,0,-10.5,3.14,0],[1294,1.7,-10.35,3.0,0],[1300,1.7,-10.35,3.0,0],[1301.5,1.7,-10.3,3.0,1],[1303,1.7,-10.35,3.0,0],[1306,-.2,-11.6,3.14,0],[1393,-.2,-11.6,3.14,0],[1397,.5,-13.2,2.3,0],[1405,.5,-13.2,2.3,.5],[1409,0,-11.73,3.14,0],[1443,0,-11.73,3.14,0]];
-const usCue=(list,t)=>{let k=list.findLastIndex(c=>t>=c[0]);return k<0||k>=list.length-1?null:[list[k],list[k+1],(t-list[k][0])/(list[k+1][0]-list[k][0])]};
+const usMC=[[1192,.5,-13.2,2.3,0],[1236,.5,-13.2,2.3,0],[1241,.3,-10.9,3.14,0],[1243,.3,-10.9,3.14,0],[1247,.5,-13.2,2.3,0],[1256,.5,-13.2,2.3,0],[1259,0,-10.5,3.14,0],[1291,0,-10.5,3.14,0],[1294,1.7,-10.35,3.0,0],[1300,1.7,-10.35,3.0,0],[1301.5,1.7,-10.3,3.0,1],[1303,1.7,-10.35,3.0,0],[1306,-.2,-11.6,3.14,0],[1393,-.2,-11.6,3.14,0],[1397,.5,-13.2,2.3,0],[1405,.5,-13.2,2.3,.5],[1409,0,-11.73,3.14,0],[1443,0,-11.73,3.14,-1],
+ // 54:29 to 55:52: seen once, at the stage front with the mic up at about 55:10.
+ [1620,0,-11.73,3.14,0],[1626,-.8,-10.5,3.14,0],[1640,-.8,-10.5,3.14,0],[1646,0,-11.73,3.14,0],[1675,0,-11.73,3.14,-1]];
+const usCue=(list,t)=>{let k=list.findLastIndex(c=>t>=c[0]);return k<0||k>=list.length-1||list[k][1]<0&&list[k].length===4||list[k][4]<0?null:[list[k],list[k+1],(t-list[k][0])/(list[k+1][0]-list[k][0])]};
 let usSpread=1.9;const dancers=[],unitY=new THREE.Vector3(0,1,0),ballGeo=new THREE.SphereGeometry(1,14,10),linkGeo=new THREE.CylinderGeometry(.83,1,1,12);
 // UltraSonic's two dancers in white, mapped from tape 2 at about 22:00 to 26:40. The tape is
 // 256 by 192 and the shots are short, so this follows the moves that can be made out, in
