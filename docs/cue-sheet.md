@@ -57,3 +57,7 @@ UltraSonic entrance: Mal says that at 32:40 overall (tape 2 04:42) Mallorca Lee,
 ## Stage wash and crowd layering (tape 3, 01:47 to 03:00)
 
 Filmed from the back of the room, panning left and right across the whole crowd. The stage end swells between near darkness and a flood of bright blue-white haze. Against the flood the crowd reads as dark shapes with raised arms, with only the front rows and people under a moving beam lit. A dancer on a raised platform stands out above the crowd, right of centre. The model follows this: crowd brightness depends on distance from the stage and on the beam pools, and the Back of room view pans slowly until the visitor looks around. Swell timing is not synchronised to the tape.
+
+## Camera movement
+
+No viewpoint is static. The opening view is the fly-through, which takes three flight patterns in turn: a race track circuit over the crowd, a figure 8 across the dance floor, and a run from the stage to the back of the room and back. The other viewpoints pan, sway and ease in and out, and the front row, DJ box and back of room views punch in and out with a fast zoom. Movement stops when the visitor looks around or walks, and is left out under reduced motion. These are presentation choices, not a record of where the camera was.

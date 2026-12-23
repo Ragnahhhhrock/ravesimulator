@@ -20,27 +20,63 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWid
 const cam=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.07,68);cam.rotation.order='YXZ';let yaw=0,pitch=.045,free=false,house=false,safe=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const poses={floor:[0,1.89,4,0,.062],front:[0,1.82,-8.35,0,.09],side:[-6.05,2.52,-10.32,-1.34,-.13],booth:[-9.54,3.51,-7.94,0,-.56],duo:[0,2.45,-6.84,0,-.138],back:[0,3.35,10.9,0,-.19],bar:[1.55,1.79,9.96,Math.PI,-.025],wall:[0,2.39,9.26,0,-.014],audience:[.45,2.65,-10.088,Math.PI,-.104],tattoo:[15.29,1.41,12.54,Math.PI,-.235],tech:[9.5,2.47,-10.51,.12,-.49],massage:[13.79,1.62,12.95,-.47,-.22],rail:[1.76,1.7,12.63,.205,-.249],street:[-9.48,1.75,30.85,0,.027],tickets:[-8.61,1.69,25.65,-.27,.025],room:[-12.8,1.72,-12.51,-.69,-.19],after:[1.54,2.31,-7.02,.09,-.115],rig:[.14,2.34,-5.66,-.88,.105],synth:[-3.64,3.41,-14.81,Math.PI,-.66],high:[-5,3.9,7.5,-.26,-.16],fly:[4.2,3.9,5,0,-.3]};
 // Camcorder-style zoom: 1x is the normal 72 degree view.
-let zoom=1;function setZoom(z){zoom=clamp(z,.6,5);cam.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(Math.PI/5)/zoom));cam.updateProjectionMatrix();const l=document.getElementById('zoomLevel');if(l)l.textContent=(zoom<9.95?zoom.toFixed(1):zoom.toFixed(0))+'×'}
+let zoom=1,autoZ=1;function applyFov(){cam.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(Math.PI/5)/(zoom*autoZ)));cam.updateProjectionMatrix()}function setZoom(z){zoom=clamp(z,.6,5);applyFov();const l=document.getElementById('zoomLevel');if(l)l.textContent=(zoom<9.95?zoom.toFixed(1):zoom.toFixed(0))+'×'}
 // Fly-through view (Mal): the camera flies a race track circuit over the crowd, two straights down the sides of the
 // dancefloor joined by a banked turn at the stage end and another at the rear. It looks where it is going; dragging
 // turns the head without leaving the circuit, and walking takes over as a free camera from where it is.
-const flyR=4.2,flyZ0=-4.5,flyZ1=5,flyLap=2*(flyZ1-flyZ0)+2*Math.PI*flyR,flyOff=[0,0];let flyS=0,flyRoll=0,flySet=null;
-function flyPoint(u){
- u=(u%flyLap+flyLap)%flyLap;const st=flyZ1-flyZ0,arc=Math.PI*flyR;
- if(u<st)return [flyR,flyZ1-u];u-=st;
- if(u<arc){const a=u/flyR;return [flyR*Math.cos(a),flyZ0-flyR*Math.sin(a)]}u-=arc;
- if(u<st)return [-flyR,flyZ0+u];u-=st;
- const a=u/flyR;return [-flyR*Math.cos(a),flyZ1+flyR*Math.sin(a)]
+// Fly-through: three flight patterns that take turns, one lap each. A race track circuit over the crowd, a
+// figure 8 across the dance floor, and a run from the stage to the back of the room that turns round and
+// comes back. Each pattern is a closed line of points walked by distance; a change of pattern is blended.
+const flyOff=[0,0];let flyRoll=0,flySet=null,flyPat=0,flyS=0,flyPrev=null,flyMix=1;
+function flyTrack(R,z0,z1,n=240){ // stadium: down the room at x=R, round the stage end, back at x=-R, round the rear
+ const st=z1-z0,arc=Math.PI*R,L=2*st+2*arc,pts=[];
+ for(let i=0;i<n;i++){let u=i/n*L;
+  if(u<st)pts.push([R,z1-u]);
+  else if((u-=st)<arc)pts.push([R*Math.cos(u/R),z0-R*Math.sin(u/R)]);
+  else if((u-=arc)<st)pts.push([-R,z0+u]);
+  else{u-=st;pts.push([-R*Math.cos(u/R),z1+R*Math.sin(u/R)])}}
+ return pts}
+const flyPaths=[flyTrack(4.2,-4.5,5),
+ Array.from({length:240},(_,i)=>{const a=i/240*2*Math.PI;return [4.3*Math.sin(2*a),.3-5.4*Math.sin(a)]}),
+ flyTrack(1.15,-8.2,10.6)
+].map(pts=>{const cum=[0];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];cum.push(cum[i]+Math.hypot(b[0]-a[0],b[1]-a[1]))}return {pts,cum,len:cum[pts.length]}});
+function flyAt(k,u){
+ const {pts,cum,len}=flyPaths[k],n=pts.length;u=(u%len+len)%len;let lo=0,hi=n;
+ while(hi-lo>1){const m=lo+hi>>1;if(cum[m]<=u)lo=m;else hi=m}
+ const f=(u-cum[lo])/(cum[lo+1]-cum[lo]||1),a=pts[lo],b=pts[(lo+1)%n];return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]
+}
+function flyPoint(d){
+ const p=flyAt(flyPat,flyS+d);if(!flyPrev||flyMix>=1)return p;
+ const q=flyAt(flyPrev[0],flyPrev[1]+d),e=flyMix*flyMix*(3-2*flyMix);return [q[0]+(p[0]-q[0])*e,q[1]+(p[1]-q[1])*e]
 }
 function flyStep(dt){
  if(flySet){flyOff[0]+=yaw-flySet[0];flyOff[1]=clamp(flyOff[1]+pitch-flySet[1],-.7,.9)}
- flyS+=dt*(safe?1.4:4.6);const [x,z]=flyPoint(flyS),[ax,az]=flyPoint(flyS+1.8),[bx,bz]=flyPoint(flyS+3.6);
+ const v=dt*(safe?1.4:4.6);flyS+=v;if(flyPrev){flyPrev[1]+=v;flyMix=Math.min(1,flyMix+dt/(safe?9:3.2))}
+ if(flyS>=flyPaths[flyPat].len&&flyMix>=1){flyPrev=[flyPat,flyS];flyPat=(flyPat+1)%flyPaths.length;flyS=0;flyMix=0}
+ const [x,z]=flyPoint(0),[ax,az]=flyPoint(1.8),[bx,bz]=flyPoint(3.6);
  const h0=Math.atan2(-(ax-x),-(az-z)),h1=Math.atan2(-(bx-ax),-(bz-az)),turn=Math.atan2(Math.sin(h1-h0),Math.cos(h1-h0));
- cam.position.set(x,3.75+.3*Math.cos(4*Math.PI*flyS/flyLap),z);flyRoll+=((safe?0:clamp(turn*.55,-.3,.3))-flyRoll)*Math.min(1,dt*3);
+ cam.position.set(x,3.75+.3*Math.cos(4*Math.PI*flyS/flyPaths[flyPat].len),z);flyRoll+=((safe?0:clamp(turn*.55,-.3,.3))-flyRoll)*Math.min(1,dt*3);
  yaw=h0+flyOff[0];pitch=-.3+flyOff[1];flySet=[yaw,pitch]
 }
-let activeView='floor';function setView(key){const p=poses[key];if(!p)return;if(zoom!==1)setZoom(1);activeView=key;flyOff[0]=flyOff[1]=0;free=['tech','high','booth','side','synth','audience','back'].includes(key);document.body.classList.toggle('free',free);cam.position.set(...p.slice(0,3));yaw=p[3];pitch=p[4];document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===key));}
-setView('floor');
+// No viewpoint stands still: each one pans, sways and eases in and out around its position, and some punch
+// in and out with a fast zoom like the camcorder did. The movement stops as soon as the visitor looks around
+// or walks, and is left out under reduced motion.
+const camMoves={floor:{pan:.34,sway:.7,dolly:.9},front:{pan:.42,sway:.9,dolly:.25,zoom:2},audience:{pan:.38,sway:.7,dolly:.3},booth:{pan:.24,sway:.12,dolly:.1,zoom:1.8},back:{pan:.52,sway:.5,dolly:.4,zoom:2.4},high:{pan:.34,sway:.8,dolly:.8},rig:{pan:.3,sway:.4,dolly:.3}};
+let mvKey=null,mvOn=true,mvT=0,mvBase=null,mvSet=[0,0];
+function camDrift(dt,walking){
+ if(activeView==='fly'||!entered||safe){mvKey=null;if(autoZ!==1){autoZ=1;applyFov()}return}
+ const m=camMoves[activeView]??camMoves.rig;
+ if(mvKey!==activeView){mvKey=activeView;mvT=0;mvOn=true;mvBase=[cam.position.x,cam.position.z,yaw,pitch]}
+ else if(yaw!==mvSet[0]||pitch!==mvSet[1]||walking)mvOn=false;
+ let z=1;
+ if(mvOn){mvT+=dt;const [bx,bz,by,bp]=mvBase,sw=Math.sin(mvT*.23)*m.sway,dl=Math.sin(mvT*.17)*m.dolly;
+  yaw=by+Math.sin(mvT*.33)*m.pan;pitch=bp+Math.sin(mvT*.27)*.035;mvSet=[yaw,pitch];
+  cam.position.x=bx+Math.cos(by)*sw-Math.sin(by)*dl;cam.position.z=bz-Math.sin(by)*sw-Math.cos(by)*dl;
+  if(m.zoom&&zoom===1){const ph=mvT%8.5,k=ph<3?0:ph<3.5?(ph-3)/.5:ph<5.6?1:ph<6?1-(ph-5.6)/.4:0;z=1+(m.zoom-1)*k*k*(3-2*k)}}
+ if(z!==autoZ){autoZ=z;applyFov()}
+}
+let activeView='fly';function setView(key){const p=poses[key];if(!p)return;mvKey=null;if(zoom!==1)setZoom(1);activeView=key;flyOff[0]=flyOff[1]=0;free=['tech','high','booth','side','synth','audience','back'].includes(key);document.body.classList.toggle('free',free);cam.position.set(...p.slice(0,3));yaw=p[3];pitch=p[4];document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===key));}
+setView('fly');
 const ambient=new THREE.HemisphereLight(0xc3b5ff,0x9c4424,.7);scene.add(ambient);
 const fill=new THREE.DirectionalLight(0x8876cd,1.15);fill.position.set(0,5,8);scene.add(fill);
 const stageFill=new THREE.DirectionalLight(0xffa6d4,1.8);stageFill.position.set(3,4,-9);scene.add(stageFill);
@@ -1046,13 +1082,13 @@ function audioSetup(){if(ac){if(ac.state==='suspended')ac.resume().catch(()=>{})
 function format(t){if(!Number.isFinite(t))return '0:00';let s=Math.floor(t),h=Math.floor(s/3600);return (h?h+':':'')+String(Math.floor(s/60)%60).padStart(h?2:1,'0')+':'+String(s%60).padStart(2,'0')}
 const monitor=cameraMonitor(video,format);
 function tapeLabel(c){let tape=c.file.match(/_(\d)\.avi/)[1];return (c.file.startsWith('disc2')?'Disc 2':'Disc 1')+' · Tape '+tape}
-function selectClip(i,play=entered&&!video.paused,seek=null){if(!clips.length)return;if(vimeo)exitDirect();let length=mode==='full'?7:clips.length;current=(i+length)%length;let c=clips[current],full=mode==='full'&&c.fullPath;pendingSeek=seek;sourceSec=(seek??0)+(full?0:c.offset);video.src=full?c.fullPath:c.path;if(full)video.removeAttribute('poster');else video.poster=c.poster;video.classList.toggle('audioOnly',!!full);video.load();$('clipCount').textContent=full?'NIGHT':String(current+1).padStart(2,'0')+' / '+String(clips.length).padStart(2,'0');$('scrub').value=0;$('currentTime').textContent='0:00';$('duration').textContent=full?format(c.fullDuration):format(c.duration);$('archiveCaption').textContent=full?'The small screen follows '+tapeLabel(c)+'. Close the archive to see the 3D scene and the original camera angle together.':tapeLabel(c)+' · from '+format(c.offset)+' in the original file. Original camera angle; movement in the ballroom is independent.';$('clipList').querySelectorAll('button').forEach((b,k)=>b.classList.toggle('active',k===current));if(play){audioSetup();video.play().catch(()=>toast('Press play to start the tape.'))}}
+function selectClip(i,play=entered&&!video.paused,seek=null){if(!clips.length)return;if(vimeo)exitDirect();let length=mode==='full'?7:clips.length;current=(i+length)%length;let c=clips[current],full=mode==='full'&&c.fullPath;pendingSeek=seek;sourceSec=(seek??0)+(full?0:c.offset);video.src=full?c.fullPath:c.path;if(full)video.removeAttribute('poster');else video.poster=c.poster;video.classList.toggle('audioOnly',!!full);video.load();$('clipCount').textContent=full?'NIGHT':String(current+1).padStart(2,'0')+' / '+String(clips.length).padStart(2,'0');$('scrub').value=0;$('currentTime').textContent='0:00';$('duration').textContent=full?format(c.fullDuration):format(c.duration);if(play){audioSetup();video.play().catch(()=>toast('Press play to start the tape.'))}}
 function toggleMode(){if(!clips.length)return;if(extended){let at=vimeo?directScene(vTime):starts[current]+video.currentTime;jumpTime(at,true);return}if(vimeo){exitDirect();selectClip(current,true,video.currentTime);return}let c=clips[current];if(!c.fullPath){toast('Full audio is not yet available.');return}let pt=video.currentTime,play=!video.paused;mode=mode==='full'?'excerpt':'full';let excerpt=mode==='excerpt'?clips.findIndex(r=>r.file===c.file&&pt>=r.offset&&pt<r.offset+r.duration):-1;
  selectClip(mode==='full'?(c.tape??(current===7?1:current)):excerpt>=0?excerpt:current,play,mode==='full'?c.offset+pt:excerpt>=0?pt-clips[excerpt].offset:0);toast(mode==='full'?'Playing the complete original tape':'Showing the original video excerpt')}
 
-fetch('archive/clips.json').then(r=>r.json()).then(c=>{clips=c;let par=$('clipList');c.forEach((item,i)=>{let btn=document.createElement('button');btn.className='clip-row';let im=new Image();im.src=item.poster;im.alt='';let info=document.createElement('div'),strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=item.title;small.textContent=tapeLabel(item)+' · '+format(item.offset);info.append(strong,small);btn.append(im,info);btn.onclick=()=>{const tape=+(item.fullPath||'').replace(/\D/g,'')-1;if(!(tape>=0)){toast('This moment is not on the tapes yet.');return}if(i===7)chooseView('duo');else if(item.view)chooseView(item.view);jumpTime(starts[tape]+Math.min(item.offset,clips[tape].fullDuration-60),true);$('archivePanel').hidden=true};par.append(btn)});setTimeline();if(entered)jumpTime(0,true);else selectClip(0,false)}).catch(e=>toast('Archive clips unavailable.'));
+fetch('archive/clips.json').then(r=>r.json()).then(c=>{clips=c;setTimeline();if(entered)jumpTime(0,true);else selectClip(0,false)}).catch(e=>toast('The recordings are unavailable.'));
 function viewHint(){toast(matchMedia('(pointer:coarse)').matches?'Tap the scene to change view':'Click the scene to change view')}
-function begin(){entered=true;$('intro').hidden=true;audioSetup();chooseView('floor');roamAt=performance.now();if(clips.length){jumpTime(0,true);viewHint()}else toast('Loading the original recordings…')}
+function begin(){entered=true;$('intro').hidden=true;audioSetup();chooseView('fly');roamAt=performance.now();if(clips.length){jumpTime(0,true);viewHint()}else toast('Loading the original recordings…')}
 function togglePlay(){if(vimeo){vSend(vRun?'pause':'play');return}if(nightOver){if(extended)jumpExtended(0);else jumpTime(0);return}if(!entered){begin();return}audioSetup();if(video.paused){video.play().catch(()=>toast('Press play to start the tape.'))}else video.pause()}
 $('playBtn').onclick=togglePlay;$('prevBtn').onclick=()=>extended?skipExtended(-1):vimeo?vSend('setCurrentTime',Math.max(0,vTime-60)):selectClip(current-1,true);$('nextBtn').onclick=()=>extended?skipExtended(1):vimeo?vSend('setCurrentTime',Math.min(vDuration,vTime+60)):selectClip(current+1,true);
 video.addEventListener('play',()=>{entered=true;paused=false;$('intro').hidden=true;$('playBtn').textContent='Ⅱ';$('playStatus').textContent='Playing original tape';audioSetup()});
@@ -1180,19 +1216,6 @@ function positionClock(){
 let lastAct=null,lastClock='',lastSetContext='';
 const setButtons=[];
 const trackButtons=[];let lastTrack,lastId;
-function buildTracklist(){
- $('trackTotal').textContent=trackCount+' tracks';
- tracks.forEach((tape,k)=>tape.forEach(track=>{
-  const button=document.createElement('button'),num=document.createElement('b'),when=document.createElement('time'),name=document.createElement('strong'),info=document.createElement('small');
-  const at=starts[k]+track.sec,act=currentSet(k,track.sec);
-  num.textContent=String(track.number).padStart(2,'0');when.textContent=format(at);
-  name.textContent=trackName(track);name.classList.toggle('unknown',!track.artist&&!track.title);
-  info.textContent=act.name+' · Tape '+(k+1)+' '+format(track.sec)+(track.by?' · ID: '+track.by:'');
-  button.append(num,when,name,info);
-  button.onclick=()=>{entered=true;$('intro').hidden=true;$('archivePanel').hidden=true;jumpTime(at)};
-  $('trackList').append(button);trackButtons.push({button,track});
- }));
-}
 function updateTrack(i,sec){
  const track=entered&&!vimeo&&mode==='full'?currentTrack(i,sec):null,id=entered&&!vimeo?playlistAt(i,sec):null;
  if(track===lastTrack&&id===lastId)return;
@@ -1288,14 +1311,14 @@ function setTimeline(){
  // The night ends when the music stops on tape 7; the silent lights-on footage after that is left out (Mal).
  clips[6].fullDuration=Math.min(clips[6].fullDuration,nightEnd);
  starts=[];total=0;for(let c of clips.slice(0,7)){starts.push(total);total+=c.fullDuration}
- buildLineup();buildTracklist();
+ buildLineup();
  initComments({jump:(k,sec)=>{entered=true;$('intro').hidden=true;$('archivePanel').hidden=true;const ext=extended&&tapeOnAxis(k,sec);if(ext!==false&&ext!==null)jumpExtended(ext);else{if(extended)toast('Switched to the camera tapes to play this moment. Their timeline runs '+format(total)+'.');jumpTime(starts[k]+sec)}},pause:()=>{if(!vimeo&&!video.paused)video.pause()},toast});
  for(let [i,t,label,view] of chapters){
  let btn=document.createElement('button');btn.textContent=label;let sm=document.createElement('span');sm.textContent=format(starts[i]+t);btn.prepend(sm);btn.onclick=()=>{jumpTime(starts[i]+t);$('archivePanel').hidden=true;if(view)chooseView(view);else if(label.includes('dancers'))chooseView('duo')};$('chapters').append(btn)}
 }
 // Roaming camera: on by default, it moves to the next viewpoint inside the ballroom every
 // 25 seconds until the visitor picks a view, looks around or walks.
-const roamViews=['floor','front','audience','booth','fly','high','back','rig'];
+const roamViews=['fly','floor','front','audience','booth','high','back','rig'];
 let roam=true,roamAt=performance.now(),roamIndex=0;
 function setRoam(on,quiet){if(roam===on)return;roam=on;roamAt=performance.now();const b=$('roamBtn');b.setAttribute('aria-pressed',String(on));b.textContent='Roam camera · '+(on?'on':'off');if(!on&&!quiet)toast('Roaming camera off · select Roam camera to resume')}
 $('roamBtn').onclick=()=>setRoam(!roam,true);
@@ -1337,14 +1360,14 @@ if(safe){$('strobeBtn').disabled=true;$('strobeBtn').title='Off because this dev
 if(strobeOn){$('strobeBtn').classList.add('active');$('strobeBtn').setAttribute('aria-pressed','true');$('strobeBtn').textContent='⚡ Strobe effect · on'}
 $('strobeBtn').onclick=()=>{strobeOn=!strobeOn;$('strobeBtn').classList.toggle('active',strobeOn);$('strobeBtn').setAttribute('aria-pressed',String(strobeOn));$('strobeBtn').textContent='⚡ Strobe effect · '+(strobeOn?'on':'off');if(strobeOn)toast('Strobe effect on · flashing lights')};
 // One timeline (Mal, 2026-12-22): the start button plays the seven camera tapes, 2:33:57.
-$('extendedBtn').onclick=()=>{chooseView('floor');jumpTime(0);viewHint()};
+$('extendedBtn').onclick=()=>{chooseView('fly');jumpTime(0);viewHint()};
 // Camera tapes only (Mal, 2026-12-22): the Vimeo direct recording and the extended
 // replay were removed, so `vimeo` and `extended` stay false and their branches are idle.
 function vSend(){}
 function exitDirect(){}
 
 fetch('archive/cues.json').then(r=>r.json()).then(d=>cues=d).catch(()=>{});
-const hazeCol=new THREE.Color();let panSet=null,panOn=true,panT=0;const clock=new THREE.Clock();let time=0,lastMap=0,lastProjection=-1,animT=0;const down=new THREE.Vector3(0,-1,0),target=new THREE.Vector3();function animate(){
+const hazeCol=new THREE.Color();const clock=new THREE.Clock();let time=0,lastMap=0,lastProjection=-1,animT=0;const down=new THREE.Vector3(0,-1,0),target=new THREE.Vector3();function animate(){
  requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.05);time+=dt;
  if(!entered)animT+=dt;else if(vimeo)animT=vTime+(vRun?clamp((performance.now()-vSample)/1000,0,.36):0);else if(clips.length)animT=video.currentTime+(mode==='full'?0:clips[current].offset);
  if(!entered){cam.position.y=2.4;pitch=.01}else if(!free&&cam.position.y===2.4)cam.position.y=1.89;
@@ -1352,12 +1375,10 @@ const hazeCol=new THREE.Color();let panSet=null,panOn=true,panT=0;const clock=ne
  updateStory(animT);
  if(analyser&&bins&&!paused){analyser.getByteFrequencyData(bins);let sum=0;for(let j=1;j<28;j++)sum+=bins[j];energy=THREE.MathUtils.lerp(energy,sum/(27*255),.18);low=THREE.MathUtils.lerp(low,(bins[1]+bins[2]+bins[3])/765,.23)}else {energy=THREE.MathUtils.lerp(energy,paused&&entered?.08:.53,.06);low=THREE.MathUtils.lerp(low,.4,.06);}
  let dx=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0),dz=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0);
- if(dx||dz){if(activeView==='fly'){setView('high');cam.position.set(...flyPoint(flyS).toSpliced(1,0,3.75))}if(['duo','after','rig'].includes(activeView)){activeView='floor';cam.position.y=1.9}if(!entered){entered=true;$('intro').hidden=true;audioSetup();if(!vimeo)video.play().catch(()=>{})}let len=Math.hypot(dx,dz),speed=(keys.has('ShiftLeft')||keys.has('ShiftRight')?5.2:2.45)*dt;move((Math.cos(yaw)*dx-Math.sin(yaw)*dz)/len*speed,(-Math.sin(yaw)*dx-Math.cos(yaw)*dz)/len*speed);}
+ if(dx||dz){if(activeView==='fly'){setView('high');cam.position.set(...flyPoint(0).toSpliced(1,0,3.75))}if(['duo','after','rig'].includes(activeView)){activeView='floor';cam.position.y=1.9}if(!entered){entered=true;$('intro').hidden=true;audioSetup();if(!vimeo)video.play().catch(()=>{})}let len=Math.hypot(dx,dz),speed=(keys.has('ShiftLeft')||keys.has('ShiftRight')?5.2:2.45)*dt;move((Math.cos(yaw)*dx-Math.sin(yaw)*dz)/len*speed,(-Math.sin(yaw)*dx-Math.cos(yaw)*dz)/len*speed);}
  if(free){cam.position.y=clamp(cam.position.y+((keys.has('KeyE')?1:0)-(keys.has('KeyQ')?1:0))*dt*1.75,1.1,4.8)}
  if(activeView==='fly')flyStep(dt);else{flySet=null;flyRoll*=.8}
- // Back of room: the camera pans slowly left and right across the whole crowd, as on tape 3 from 01:47 (Mal),
- // until the visitor looks around or walks.
- if(activeView==='back'&&entered&&!safe){if(panSet===null)panT=0;else if(yaw!==panSet||dx||dz)panOn=false;if(panOn){panT+=dt;yaw=Math.sin(panT*.33)*.52;panSet=yaw}}else{panSet=null;panOn=true}
+ camDrift(dt,!!(dx||dz));
  cam.rotation.set(pitch,yaw,flyRoll,'YXZ');
  const t=animT, slow=safe?.15:5.4, pulse=safe?.25:Math.max(.13,low,.45*Math.pow(Math.abs(Math.cos(beatTime*Math.PI)),6));scene.fog.color.set(house?0x9c675d:0x181325);scene.fog.density=house?.017:.054;scene.background.set(house?0x4f3736:0x17101f);
  stageHaze(t,pulse);
@@ -1373,7 +1394,7 @@ const hazeCol=new THREE.Color();let panSet=null,panOn=true,panT=0;const clock=ne
 }
 window.addEventListener('resize',()=>{renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
 // Test hook for automated playtests.
-window.raveDebug={cam(x,y,z,a=0,b=0,f=72){setRoam(false,true);free=true;cam.position.set(x,y,z);yaw=a;pitch=b;cam.fov=f;cam.updateProjectionMatrix()},get zoom(){return zoom},get fov(){return cam.fov},get time(){return animT},get people(){return people.length},set whistleHold(v){whistleHold=!!v},get whistlers(){return allGuests.filter(p=>p.whistle&&p.lift>0).map(p=>[p.x,p.z,p.lift])},fps:()=>new Promise(r=>{let n=0,t0=performance.now();(function f(){n++;performance.now()-t0<3000?requestAnimationFrame(f):r(n/3)})()})};
+window.raveDebug={get pose(){return [cam.position.x,cam.position.y,cam.position.z,yaw,cam.fov,flyPat].map(v=>+v.toFixed(2))},cam(x,y,z,a=0,b=0,f=72){setRoam(false,true);free=true;cam.position.set(x,y,z);yaw=a;pitch=b;cam.fov=f;cam.updateProjectionMatrix()},get zoom(){return zoom},get fov(){return cam.fov},get time(){return animT},get people(){return people.length},set whistleHold(v){whistleHold=!!v},get whistlers(){return allGuests.filter(p=>p.whistle&&p.lift>0).map(p=>[p.x,p.z,p.lift])},fps:()=>new Promise(r=>{let n=0,t0=performance.now();(function f(){n++;performance.now()-t0<3000?requestAnimationFrame(f):r(n/3)})()})};
 animate();
 // Canvas software 3D view: perspective-project the same world coordinates, useful in
 // browser/VM environments without hardware acceleration. No pre-rendered viewpoints.
