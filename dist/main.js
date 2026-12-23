@@ -433,12 +433,12 @@ into=scene;
  tiles(14.6,Z-1,5,7,mat(0x8f8f8c,.95));
  for(const k of [-1,1]){const r=box(steel,13.3,1.4,Z+.9+k*.2,.04,2.9,.04);r.rotation.z=.2}for(let k=0;k<7;k++)box(steel,13.05+k*.08,.35+k*.38,Z+.9,.03,.03,.4)}
 // Tape 1 01:53: Mallorca Lee spraying the concrete of the car park at the rear of the venue in fluoro green. It
-// read ML (Mallorca Lee) US (Ultra-Sonic) '97 with a smiley face, their signature (Mal). Placed on the concrete
+// read, on three lines: a smiley face and ML (Mallorca Lee), US/OZ (Ultra-Sonic, Australian tour), 97 (Mal). Placed on the concrete
 // about halfway along the edge of the car park beside the building (Mal, from a present-day aerial photo). The
 // car park is taken to be on the fire exit side; that side is an estimate.
 tiles(15.6,1.5,7,29,mat(0x8f8f8c,.95));
-{const gf=canvasTexture(paint(512,256,(g,w,h)=>{g.clearRect(0,0,w,h);g.strokeStyle=g.fillStyle='#8dff3a';g.lineWidth=9;g.lineCap='round';g.font='italic bold 92px Arial';g.fillText('ML',24,104);g.fillText('US',200,112);g.font='italic bold 78px Arial';g.fillText("'97",80,214);g.beginPath();g.arc(400,150,62,0,7);g.stroke();g.beginPath();g.arc(400,156,34,.25,2.9);g.stroke();for(const x of [378,422]){g.beginPath();g.arc(x,128,7,0,7);g.fill()}}));
- const m=mesh(new THREE.PlaneGeometry(2.4,1.2),new THREE.MeshBasicMaterial({map:gf,transparent:true,toneMapped:false}),13.9,.012,0);m.rotation.x=-Math.PI/2;m.rotation.z=Math.PI/2}
+{const gf=canvasTexture(paint(512,384,(g,w,h)=>{g.clearRect(0,0,w,h);g.strokeStyle=g.fillStyle='#8dff3a';g.lineWidth=8;g.lineCap='round';g.beginPath();g.arc(120,70,48,0,7);g.stroke();g.beginPath();g.arc(120,74,27,.25,2.9);g.stroke();for(const x of [103,137]){g.beginPath();g.arc(x,54,6,0,7);g.fill()}g.font='italic bold 96px Arial';g.fillText('ML',210,106);g.fillText('US/OZ',70,230);g.fillText('97',190,350)}));
+ const m=mesh(new THREE.PlaneGeometry(2.0,1.5),new THREE.MeshBasicMaterial({map:gf,transparent:true,toneMapped:false}),13.9,.012,0);m.rotation.x=-Math.PI/2;m.rotation.z=Math.PI/2}
 // A scan light sat on top of each speaker stack beside the stage (tape 1 00:41, Mal).
 for(const s of [-1,1]){box(black,s*7.55,3.56,-10.02,.5,.22,.4);const h=box(black,s*7.55,3.86,-9.98,.36,.42,.5);h.rotation.x=.35;box(litFace(0xbfe4ff),s*7.55,3.8,-9.72,.2,.2,.03).rotation.x=.35;box(litFace(0xff5030),s*7.55+.16,3.6,-9.81,.04,.04,.02)}
 // A low brick wall, about one brick wide.
