@@ -10,7 +10,8 @@ const API='/api/comments',LOCAL='ravesim-comments',NAME='ravesim-comment-name';
 let comments=[],shared=true,starts=[],total=0,axis=()=>null,axisMax=0,axisKey='',tape=0,sec=0,lastShown=null,opts={};
 const $=id=>document.getElementById(id);
 const format=t=>{let s=Math.max(0,Math.floor(t)),h=Math.floor(s/3600);return (h?h+':':'')+String(Math.floor(s/60)%60).padStart(h?2:1,'0')+':'+String(s%60).padStart(2,'0')};
-const where=c=>'Tape '+(c.tape+1)+' '+format(c.sec);
+// Every time shown is the position on the whole night's timeline, never a tape and its own clock.
+const where=c=>format((starts.length?starts[c.tape]:0)+c.sec);
 
 function local(){try{return JSON.parse(localStorage.getItem(LOCAL)||'[]')}catch{return []}}
 async function load(){
@@ -81,7 +82,7 @@ function sorted(){return [...comments].sort((a,b)=>a.tape-b.tape||a.sec-b.sec)}
 function line(c,withWhen=true){
  const b=document.createElement('button');b.type='button';b.className='comment-item';
  const when=document.createElement('time'),who=document.createElement('strong'),text=document.createElement('span');
- when.textContent=withWhen?(starts.length?format(starts[c.tape]+c.sec):'')+' · '+where(c):where(c);
+ when.textContent=where(c);
  who.textContent=c.name;text.textContent=c.body;
  b.append(when,who,text);b.onclick=()=>opts.jump?.(c.tape,c.sec);
  return b;
@@ -92,7 +93,7 @@ function line(c,withWhen=true){
 // them. Starts and ends found in the audio are estimates and marked with ~.
 const FEED_SECONDS=10;
 let list=[],lastNow;
-const sure={id:'placed by a track ID',idonly:'placed by a track ID, with no change heard in the audio',set:'a set change',tape:'start of a camera tape',strong:'estimated, clear change in the audio',weak:'estimated, smaller change in the audio'};
+const sure={id:'placed by a track ID',idonly:'placed by a track ID, with no change heard in the audio',set:'a set change',tape:'a break in the footage',strong:'estimated, clear change in the audio',weak:'estimated, smaller change in the audio'};
 const estimate=k=>k==='strong'||k==='weak'||k==='idonly';
 function buildPlaylist(){
  list=tracks.flatMap((tape,k)=>tape.map((t,j)=>{
@@ -119,7 +120,7 @@ export function playlistAt(t,s){
 }
 const span=e=>{const a=starts.length?starts[e.tape]:0;return (estimate(e.start)?'~':'')+format(a+e.sec)+' – '+(estimate(e.stop)?'~':'')+format(a+e.end)};
 const dur=e=>{const s=Math.round(e.end-e.sec);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-const how=e=>'Start: '+sure[e.start]+'. End: '+(e.stop==='tape'?'end of the camera tape':sure[e.stop])+'.'+(e.mix?' Mixed in over '+Math.round(e.mix)+' s.':'');
+const how=e=>'Start: '+sure[e.start]+'. End: '+(e.stop==='tape'?'a break in the footage':sure[e.stop])+'.'+(e.mix?' Mixed in over '+Math.round(e.mix)+' s.':'');
 // Pins the comment bar to a track with no ID so the next comment names it.
 function nameTrack(e){
  track('name_track_start',{set_name:e.set.name});
@@ -151,7 +152,7 @@ function renderPlaylist(){
    row.classList.toggle('unknown',!e.known);
    num.textContent=String(++n).padStart(2,'0');t.textContent=span(e)+' · '+dur(e);t.title=how(e);
    title.textContent=e.title;
-   by.textContent='Tape '+(e.tape+1)+' '+format(e.sec)+(e.known?' · ID by '+e.by:e.hint?' · '+e.hint:'')+(e.mix?' · mixed in':'');
+   by.textContent=[e.known?'ID by '+e.by:e.hint,e.mix?'mixed in':''].filter(Boolean).join(' · ');
    b.append(num,t,title,by);b.onclick=()=>{track('track_select',{set_name:e.set.name,identified:e.known?'yes':'no'});opts.jump?.(e.tape,e.sec);if(innerWidth<=800)$('closePlaylist').click()};e.button=b;
    row.append(b);
    if(e.known){const a=youtubeAnchor(e);if(a)row.append(a)}

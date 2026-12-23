@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#100e18"><title>Entropy III — Embassy Ballroom, 1997</title>
-<meta name="description" content="Step back into Entropy III, a Perth rave at the Embassy Ballroom on 20 December 1997. Explore a 3D reconstruction synced to the original camera tapes.">
+<meta name="description" content="Step back into Entropy III, a Perth rave at the Embassy Ballroom on 20 December 1997. Explore a 3D reconstruction synced to the original camera footage.">
 <link rel="canonical" href="https://ravesim.30products30days.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Entropy III Rave Simulator">
 <meta property="og:url" content="https://ravesim.30products30days.com/">
 <meta property="og:title" content="Entropy III — Embassy Ballroom, 1997">
-<meta property="og:description" content="Step back into Entropy III, a Perth rave at the Embassy Ballroom on 20 December 1997. Explore a 3D reconstruction synced to the original camera tapes.">
+<meta property="og:description" content="Step back into Entropy III, a Perth rave at the Embassy Ballroom on 20 December 1997. Explore a 3D reconstruction synced to the original camera footage.">
 <meta property="og:image" content="https://ravesim.30products30days.com/og-image.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -17,10 +17,10 @@
 <meta property="og:locale" content="en_AU">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Entropy III — Embassy Ballroom, 1997">
-<meta name="twitter:description" content="Step back into Entropy III, a Perth rave at the Embassy Ballroom on 20 December 1997. Explore a 3D reconstruction synced to the original camera tapes.">
+<meta name="twitter:description" content="Step back into Entropy III, a Perth rave at the Embassy Ballroom on 20 December 1997. Explore a 3D reconstruction synced to the original camera footage.">
 <meta name="twitter:image" content="https://ravesim.30products30days.com/og-image.jpg">
 <meta name="twitter:image:alt" content="Entropy III title over a packed 3D crowd and lasers in the Embassy Ballroom">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Entropy III Rave Simulator","url":"https://ravesim.30products30days.com/"},{"@type":"WebApplication","name":"Entropy III Rave Simulator","url":"https://ravesim.30products30days.com/","image":"https://ravesim.30products30days.com/og-image.jpg","description":"Step back into Entropy III, a Perth rave at the Embassy Ballroom on 20 December 1997. Explore a 3D reconstruction synced to the original camera tapes.","applicationCategory":"EntertainmentApplication","operatingSystem":"Any (WebGL browser)","isPartOf":{"@type":"CreativeWorkSeries","name":"30 Products 30 Days","url":"https://30products30days.com/"},"about":{"@type":"MusicEvent","name":"Entropy III","startDate":"1997-12-20","endDate":"1997-12-21","location":{"@type":"Place","name":"Embassy Ballroom","address":{"@type":"PostalAddress","addressLocality":"Perth","addressRegion":"WA","addressCountry":"AU"}}}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Entropy III Rave Simulator","url":"https://ravesim.30products30days.com/"},{"@type":"WebApplication","name":"Entropy III Rave Simulator","url":"https://ravesim.30products30days.com/","image":"https://ravesim.30products30days.com/og-image.jpg","description":"Step back into Entropy III, a Perth rave at the Embassy Ballroom on 20 December 1997. Explore a 3D reconstruction synced to the original camera footage.","applicationCategory":"EntertainmentApplication","operatingSystem":"Any (WebGL browser)","isPartOf":{"@type":"CreativeWorkSeries","name":"30 Products 30 Days","url":"https://30products30days.com/"},"about":{"@type":"MusicEvent","name":"Entropy III","startDate":"1997-12-20","endDate":"1997-12-21","location":{"@type":"Place","name":"Embassy Ballroom","address":{"@type":"PostalAddress","addressLocality":"Perth","addressRegion":"WA","addressCountry":"AU"}}}}]}</script>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="camera.css">
 <link rel="stylesheet" href="launch.css">
@@ -57,10 +57,10 @@
   <video id="handheldA" muted playsinline disablepictureinpicture preload="auto" hidden></video>
   <video id="handheldB" muted playsinline disablepictureinpicture preload="auto" hidden></video>
   <canvas id="excerptMirror" width="512" height="384" hidden></canvas>
-  <span id="cameraNotice" role="status" aria-live="polite" aria-atomic="true">Loading tape…</span>
+  <span id="cameraNotice" role="status" aria-live="polite" aria-atomic="true">Loading footage…</span>
  </button>
  <span id="camPosition"></span>
- <span id="cameraApprox" hidden title="Estimated tape position. The camera stopped between shots.">Approximate match</span>
+ <span id="cameraApprox" hidden title="Estimated position. The camera stopped between shots.">Approximate match</span>
 </aside>
 <button id="cameraShow" hidden title="Show original camera footage, including flashing lights">Show footage</button>
 <div id="intro" class="intro">
@@ -83,11 +83,11 @@
 </aside>
 <div id="commentFeed" class="comment-feed" hidden aria-live="polite"></div>
 <div id="nowTrack" class="now-track" hidden aria-live="polite"><span class="now-label">♪ NOW PLAYING</span><strong id="nowTrackTitle"></strong><small id="nowTrackBy"></small></div>
-<aside id="playlistPanel" class="playlist-panel" aria-label="Tracklist" hidden><div class="playlist-head"><h2>Tracklist</h2><button id="closePlaylist" class="square" aria-label="Close tracklist">×</button></div><p class="playlist-note">Every track on the tapes, under each DJ’s set. Select a set or a track to jump to it. Starts and ends come from the tape audio; times marked ~ are estimates. Know an unknown track? Choose Name it.</p><p id="playlistEmpty" class="playlist-note">No tracks named yet.</p><div id="playlist"></div></aside>
+<aside id="playlistPanel" class="playlist-panel" aria-label="Tracklist" hidden><div class="playlist-head"><h2>Tracklist</h2><button id="closePlaylist" class="square" aria-label="Close tracklist">×</button></div><p class="playlist-note">Every track played on the night, under each DJ’s set. Select a set or a track to jump to it. Starts and ends come from the audio; times marked ~ are estimates. Know an unknown track? Choose Name it.</p><p id="playlistEmpty" class="playlist-note">No tracks named yet.</p><div id="playlist"></div></aside>
 <div id="toast" role="status"></div>
 <section class="transport">
- <button id="setInfo" class="track-info" title="Open the lineup" aria-controls="archivePanel"><div class="artwork"><img src="flyer.webp" alt="Original Entropy III event flyer"></div><div class="track-text"><div class="track-overline"><span id="playingLabel">ORIGINAL RECORDING</span> <span id="clipCount">08 / 15</span></div><strong id="trackTitle" aria-live="polite" aria-atomic="true">UltraSonic · dancers</strong><small id="trackRef">Disc 1 · Tape 2 excerpt</small><small id="trackNow" hidden></small></div></button>
- <div class="player"><div class="player-controls"><button id="prevBtn" title="Previous tape">|◀</button><button id="back30" class="skip30" title="Back 30 seconds" aria-label="Back 30 seconds">−30</button><button id="playBtn" class="play" title="Play or pause">▶</button><button id="fwd30" class="skip30" title="Forward 30 seconds" aria-label="Forward 30 seconds">+30</button><button id="nextBtn" title="Next tape">▶|</button><span id="currentTime">0:00</span><span class="scrub-wrap"><input type="range" id="scrub" min="0" max="60" step=".1" value="0" aria-label="Playback position"><span id="trackSegments" hidden></span><span id="commentMarks" hidden></span><span id="segmentTip" hidden></span></span><span id="duration">1:00</span></div><form id="commentForm" class="comment-bar" autocomplete="off"><label for="commentText" class="comment-at" title="Your comment is pinned to this moment">💬 at <span id="commentAt">0:00</span></label><input id="commentName" maxlength="40" placeholder="Your name" autocomplete="nickname" aria-label="Your name"><input id="commentText" maxlength="280" placeholder="Add a track ID or comment at this moment…" aria-label="Comment at this moment"><input id="commentSite" name="website" tabindex="-1" class="hp" aria-hidden="true"><label class="comment-kind" title="Track IDs go in the tracklist and get a YouTube link"><input type="checkbox" id="commentIsId" checked> Track ID</label><button id="commentSend" class="primary">Post</button><p id="commentError" role="alert"></p></form><div class="player-note"><span id="playStatus">Ready to play</span><span id="reconstructionNote">Camera time · gaps between shots</span></div></div>
+ <button id="setInfo" class="track-info" title="Open the lineup" aria-controls="archivePanel"><div class="artwork"><img src="flyer.webp" alt="Original Entropy III event flyer"></div><div class="track-text"><div class="track-overline"><span id="playingLabel">ORIGINAL RECORDING</span> <span id="clipCount">08 / 15</span></div><strong id="trackTitle" aria-live="polite" aria-atomic="true">UltraSonic · dancers</strong><small id="trackRef">Original footage</small><small id="trackNow" hidden></small></div></button>
+ <div class="player"><div class="player-controls"><button id="prevBtn" title="Back to the previous part" aria-label="Back to the previous part">|◀</button><button id="back30" class="skip30" title="Back 30 seconds" aria-label="Back 30 seconds">−30</button><button id="playBtn" class="play" title="Play or pause">▶</button><button id="fwd30" class="skip30" title="Forward 30 seconds" aria-label="Forward 30 seconds">+30</button><button id="nextBtn" title="Skip to the next part" aria-label="Skip to the next part">▶|</button><span id="currentTime">0:00</span><span class="scrub-wrap"><input type="range" id="scrub" min="0" max="60" step=".1" value="0" aria-label="Playback position"><span id="trackSegments" hidden></span><span id="commentMarks" hidden></span><span id="segmentTip" hidden></span></span><span id="duration">1:00</span></div><form id="commentForm" class="comment-bar" autocomplete="off"><label for="commentText" class="comment-at" title="Your comment is pinned to this moment">💬 at <span id="commentAt">0:00</span></label><input id="commentName" maxlength="40" placeholder="Your name" autocomplete="nickname" aria-label="Your name"><input id="commentText" maxlength="280" placeholder="Add a track ID or comment at this moment…" aria-label="Comment at this moment"><input id="commentSite" name="website" tabindex="-1" class="hp" aria-hidden="true"><label class="comment-kind" title="Track IDs go in the tracklist and get a YouTube link"><input type="checkbox" id="commentIsId" checked> Track ID</label><button id="commentSend" class="primary">Post</button><p id="commentError" role="alert"></p></form><div class="player-note"><span id="playStatus">Ready to play</span><span id="reconstructionNote">Camera time · gaps between shots</span></div></div>
  <div class="volume"><button id="soundBtn" class="mute" title="Mute sound" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5h3.5L11 5.5v13l-4.5-4H3z" fill="currentColor"/><g class="waves"><path d="M14.5 9a4 4 0 0 1 0 6"/><path d="M17.5 6.5a7.5 7.5 0 0 1 0 11"/></g><g class="cross"><path d="M15 9.5l5 5M20 9.5l-5 5"/></g></svg></button><label for="vol">VOL</label><input id="vol" type="range" min="0" max="1" step=".01" value=".8"></div>
  <nav id="mobileBar" aria-label="Lineup, tracklist and view"><button id="lineupTab" class="main">Lineup</button><button id="playlistTab">Tracklist</button><button id="viewTab">View</button></nav>
 </section>
@@ -97,7 +97,7 @@
  <div class="drawer-head"><div><div class="tool-label">ENTROPY III</div><h2>The night</h2></div><button id="closeArchive" class="square" aria-label="Close The Night">×</button></div>
  <p class="archive-caption">Recorded time · 2 h 39 min. The camera stopped between shots. Set changes and mic handovers are estimates.</p>
  <section class="drawer-section" id="runningOrder">
- <h3>Lineup <span id="setClock">Camera tapes</span></h3>
+ <h3>Lineup <span id="setClock">Set times</span></h3>
  <p id="setHelp">The advertised start was 8 pm. Select an act to jump to an estimated point in the replay. The camera stopped between shots, so these times don’t show actual set lengths.</p>
  <button type="button" id="labelToggle" class="pill" aria-pressed="true">Name labels on</button>
  <div id="setList"></div>
@@ -105,7 +105,7 @@
  </section>
  <section class="drawer-section" id="commentSection">
  <h3>Comments <span id="commentTotal"></span></h3>
- <p>Type in the comment bar under the timeline to pin a comment to that moment, like on SoundCloud. Comments mark the timeline and pop up as the tape plays. <span id="commentNote"></span></p>
+ <p>Type in the comment bar under the timeline to pin a comment to that moment, like on SoundCloud. Comments mark the timeline and pop up as the night plays. <span id="commentNote"></span></p>
  <p id="commentEmpty" class="set-source">No comments yet.</p>
  <div id="commentList"></div>
  </section><h3>Camera chapters</h3><div id="chapters"></div><video id="recording" playsinline preload="metadata" crossorigin="anonymous" hidden></video>
