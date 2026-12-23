@@ -239,18 +239,30 @@ for(let s of [-1,1]){
  if(s<0)booth(1.77*s,1.38,.82,.08,1.09,.07,steel);
  booth(gx,1.435,.817,1.6-cut,.74,.045,mat(0x201929));booth(gx,1.45,.848,1.47-cut,.63,.025,grilleMat);
  for(let a of [-1,1])booth(gx+a*(.76-cut/2),1.45,.864,.025,.66,.025,silver);
- booth(s*1.46,2.107,.15,.32,.49,.38,black);booth(s*1.46,2.105,.351,.285,.435,.025,grilleMat);
- for(let i=0;i<2;i++){let r=i?.09:.055,dr=disc(s*1.46,2.18-i*.17,.369,r,.021,rimMat);dr.rotation.x=Math.PI/2}
- let x=s*.83;booth(x,1.91,.18,.85,.08,.63,silver);disc(x,1.967,.18,.296,.051,steel);disc(x,2,.18,.28,.022,wooferMat);disc(x,2.018,.18,.085,.012,s===1?amberLed:redLed);
- let needle=booth(x+.238,2.039,.17,.018,.022,.33,silver);needle.rotation.y=.36;disc(x+.30,2.02,.36,.043,.055,black);
- let marker=booth(x,2.03,.18,.12,.007,.012,litFace(0xffffff));vinyl.push(marker);
- booth(x-.354,1.957,.19,.024,.015,.36,black);booth(x-.354,1.974,.22,.052,.025,.044,silver);
- booth(x+.344,1.96,-.063,.06,.015,.06,amberLed)
+ if(s<0){booth(s*1.46,2.107,.15,.32,.49,.38,black);booth(s*1.46,2.105,.351,.285,.435,.025,grilleMat);
+  for(let i=0;i<2;i++){let r=i?.09:.055,dr=disc(s*1.46,2.18-i*.17,.369,r,.021,rimMat);dr.rotation.x=Math.PI/2}}
 }
-booth(0,1.927,.18,.70,.13,.66,black);
-for(let k=-2;k<=2;k++){let x=k*.12;for(let i=0;i<4;i++)disc(x,2.02,.4-i*.074,.023,.052,i?steel:amberLed);
- booth(x,2.004,.014,.024,.018,.18,steel);booth(x,2.017,.02+.05*Math.sin(k),.072,.028,.027,silver);
- for(let j=0;j<5;j++)deckLamps.push(booth(x+.037,2.003,.17+j*.04,.015,.01,.025,litFace(j<4?0x50ff76:0xff763a)))}
+// Desk layout from the lights-on walk-through at the start of tape 1 (Mal's timestamps). The camera pans along the
+// desk from the DJ's left to right at 00:24 to 00:26: bare desk and cables, the black mixer, then two Technics
+// SL-1200s side by side with red spiral slipmats, then the end of the desk. At 00:20 to 00:21 one deck is seen from
+// its left with a black control panel in a timber surround beyond its tonearm side (Mal: the PA system controller
+// with microphone), so that panel is to the right of the right-hand deck, which is one of the pair. Two decks in all.
+{const red=mat(0xc23a4a,.7),blue=mat(0x4a5fb8,.7);
+ for(const x of [.36,-.3]){booth(x,1.91,.18,.62,.08,.5,mat(0x8b8c80,.45,.4));disc(x+.05,1.967,.2,.225,.051,steel);disc(x+.05,2,.2,.212,.022,wooferMat);
+  disc(x+.05,2.016,.2,.2,.006,red);for(const r of [.155,.095])disc(x+.05,2.02,.2,r,.004,r>.12?blue:red);disc(x+.05,2.022,.2,.045,.004,blue);disc(x+.05,2.03,.2,.012,.02,steel);
+  let needle=booth(x-.2,2.039,.2,.016,.022,.27,silver);needle.rotation.y=-.36;disc(x-.25,2.02,.05,.036,.055,black);
+  let marker=booth(x+.05,2.027,.2,.1,.004,.01,litFace(0xffffff));vinyl.push(marker);
+  booth(x+.26,1.957,.36,.07,.015,.05,black);booth(x+.27,1.96,.0,.05,.015,.05,amberLed);booth(x-.27,1.957,.3,.03,.015,.2,black)}
+ // Black mixer on the DJ's left of the decks (00:24, 00:30): rows of knobs over short faders.
+ booth(.98,1.935,.18,.5,.15,.56,black);
+ for(let k=-2;k<=2;k++){let x=.98+k*.09;for(let i=0;i<4;i++)disc(x,2.03,.02+i*.07,.02,.045,i?steel:amberLed);
+  booth(x,2.014,.33,.02,.018,.16,steel);booth(x,2.027,.33+.04*Math.sin(k),.06,.026,.025,silver);
+  for(let j=0;j<5;j++)deckLamps.push(booth(x+.03,2.013,-.06+j*.02,.013,.01,.014,litFace(j<4?0x50ff76:0xff763a)))}
+ // PA system controller with microphone on the DJ's right of the decks (00:20 to 00:21): a black panel with rows of
+ // small buttons, set in a raised timber surround and tilted towards the DJ.
+ {const g=new THREE.Group();g.position.set(boothX-.98,1.93,boxZ+.22);g.rotation.x=-.22;scene.add(g);box(terracotta,0,0,0,.62,.1,.46,g);box(black,0,.052,0,.52,.012,.36,g);
+  for(let a=0;a<6;a++)for(let b=0;b<3;b++)box(a%3?steel:litFace(0xd8d4c8),-.2+a*.08,.064,-.11+b*.07,.03,.012,.022,g);box(litFace(0x9dffb0),0,.064,.13,.16,.012,.03,g)}
+ booth(-1.0,1.99,-.1,.05,.03,.05,black);const gn=booth(-1.0,2.12,-.07,.014,.26,.014,steel);gn.rotation.x=.25;const mic=booth(-1.0,2.25,-.02,.04,.04,.1,black);mic.rotation.x=.5}
 for(let i=0;i<17;i++)booth(-1.52+i*.032,1.6,-1.45,.025,.49,.54,mat([0x666262,0x392f51,0x973348,0xd0b883][i%4]));
 booth(-1.25,1.23,-1.45,.7,.63,.69,black);
 // DJ box details from the lights-on walk-through at the start of tape 1 (00:16 to 00:30, 03:36 to 03:44):
@@ -258,12 +270,12 @@ booth(-1.25,1.23,-1.45,.7,.63,.69,black);
 // telephone on the bench, an amplifier set into the back panel, a shelf with small pale boxes, a wedge
 // monitor, a blacklight tube above, and a UV-painted cloth hung over the front.
 {const red=mat(0xc23a4a,.7),blue=mat(0x4a5fb8,.7),creamP=mat(0xe6dcc0,.6);
- disc(-.83,2.024,.18,.262,.006,red);for(const r of [.2,.12])disc(-.83,2.028,.18,r,.004,r>.15?blue:red);disc(-.83,2.03,.18,.06,.004,blue);
  for(const x of [-1.25,-.2,.95]){booth(x,2.05,.6,.05,.13,.05,black);booth(x,2.13,.5,.07,.05,.2,black);booth(x,2.1,.4,.06,.02,.05,litFace(0xffd9a0))}
  booth(1.42,1.89,-.05,.2,.05,.3,creamP);booth(1.37,1.93,-.05,.06,.045,.27,creamP);booth(1.47,1.92,-.02,.09,.012,.13,mat(0x6b6a58));
  booth(.55,1.72,-1.52,1.0,.36,.3,terracotta);booth(.55,1.72,-1.36,.86,.24,.03,black);for(let k=0;k<6;k++)disc(.2+k*.14,1.72,-1.34,.022,.02,silver).rotation.x=Math.PI/2;booth(.55,1.8,-1.34,.5,.03,.012,litFace(0x9dffb0));
  booth(.2,2.32,-1.6,2.4,.05,.34,terracotta);for(let k=0;k<4;k++)booth(-.6+k*.3,2.42,-1.6,.2,.15,.18,creamP);
- const wedge=booth(1.2,2.5,-1.58,.42,.36,.3,black);wedge.rotation.x=-.3;booth(1.2,2.5,-1.42,.36,.3,.02,grilleMat).rotation.x=-.3;
+ // 00:28 to 00:30 (Mal): a second monitor speaker sits on the floor of the box in the corner, angled up.
+ {const g=new THREE.Group();g.position.set(boothX+1.3,1.1,boxZ-1.5);g.rotation.set(-.45,-.6,0,'YXZ');scene.add(g);box(black,0,0,0,.42,.56,.36,g);box(grilleMat,0,0,.185,.36,.5,.02,g);const c=cylinder(rimMat,0,-.06,.2,.13,.012,.13,g);c.rotation.x=Math.PI/2}
  // Tape 1 04:02, from the floor in front of the box: two violet neon tubes end to end across the back of the box
  // at head height, with the DJ silhouetted against them (Mal: the neon backlight).
  // Mal, 04:01: the tube light is fixed to the wall behind the DJ, at the rear of the box, behind his face.
@@ -834,7 +846,7 @@ function whistleCue(p,t,dx,dz,d2){
 }
 const nearLimit=64;
 for(let i=0;i<nearLimit;i++)people.push(allGuests[i]);
-people.push(makePerson(0,-11.73,'mc',{skin:0xf4c8a8,cap:true,shirt:0x20202a,pants:0x394056,hair:0x382118,phase:.3,scale:1.03}),makePerson(1.2,-13.96,'keys',{shirt:0x171723,pants:0x424951,phase:1.4}),makePerson(-3.65,-13.68,'keys',{shirt:0xe5e1e0,pants:0x303141,phase:2.6}),makePerson(boothX,-10.61,'dj',{y:.86,shirt:0x313348,pants:0x383a49,phase:1.6,scale:.984}));
+people.push(makePerson(0,-11.73,'mc',{skin:0xf4c8a8,cap:true,shirt:0x20202a,pants:0x394056,hair:0x382118,phase:.3,scale:1.03}),makePerson(1.2,-13.96,'keys',{shirt:0x171723,pants:0x424951,phase:1.4}),makePerson(-3.65,-13.68,'keys',{shirt:0xe5e1e0,pants:0x303141,phase:2.6}),makePerson(boothX+.35,-10.61,'dj',{y:.86,shirt:0x313348,pants:0x383a49,phase:1.6,scale:.984}));
 const distant=[],farBody=new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true});
 if(!software){
  for(let k=0;k<15;k++){let g=k===0?new THREE.CylinderGeometry(.24,.19,.68,7):[1,2,10].includes(k)?new THREE.SphereGeometry(1,7,5):k>8?new THREE.BoxGeometry(1,1,1):new THREE.CylinderGeometry(1,1,1,5);
