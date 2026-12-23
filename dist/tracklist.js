@@ -121,9 +121,8 @@ export const tracks=[
   {sec:1358,end:1431,start:'weak'},
   {sec:1431,end:1511,start:'strong'},
   {sec:1511,end:1687,start:'weak'}],
- // Tape 7 · last tracks
- [{sec:0,end:129,start:'tape'},
-  {sec:122,end:155.9,mix:7,start:'strong',hint:'“Straight Outta Compton” vocal heard from 03:00'}]
+ // Tape 7 · last track. Mal had the short track that followed it (from 02:02) removed, so this one runs to the end.
+ [{sec:0,end:155.9,start:'tape'}]
 
 ];
 // Numbered across the night so a track can be referred to as "track 23".

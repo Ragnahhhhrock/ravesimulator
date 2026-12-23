@@ -20,6 +20,7 @@ MUSIC_START={0:60.0}                      # first minute of tape 1 is setup, no 
                                           # the tape 1 track that ran from 109 s is moved to 207 s by hand in dist/tracklist.js.
 SET_CHANGES={1:[272.5],2:[356.0]}         # UltraSonic in and out (Mal)
 TAPE_END={6:155.9}                        # the music stops at 2:33:57 (Mal)
+REMOVED={6:[122.0]}                       # tracks Mal had removed from the playlist: tape index -> start seconds
 
 def features(i):
     y=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',AUDIO.format(i),'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,dtype=np.float32)
@@ -107,6 +108,13 @@ for k in range(7):
             N['sec']=float(t0); A['end']=float(t1); N['in']=float(t1-t0)
     out.append(tracks)
 
+# Tracks Mal had removed: the track before takes over their time.
+for k,secs in REMOVED.items():
+    for s0 in secs:
+        for j,t in enumerate(out[k]):
+            if j and abs(t['sec']-s0)<10:
+                out[k][j-1]['end']=t['end']; del out[k][j]; break
+
 conf={'high':None,'medium':'strong','low':'weak','cut':'tape'}
 lines=[]
 for k,tape in enumerate(out):
@@ -120,7 +128,6 @@ for k,tape in enumerate(out):
         o=f"{{sec:{t['sec']:g},end:{t['end']:g}"
         if 'in' in t: o+=f",mix:{t['in']:g}"
         o+=f",start:'{s}'"
-        if k==6 and t['sec']<=130<t['end']: o+=",hint:'“Straight Outta Compton” vocal heard from 03:00'"
         items.append(o+'}')
     lines.append(items)
 heads=['Tape 1 · doors, Mr.T, DJ Hutcho, DJ Kev','Tape 2 · Paul Holden, UltraSonic','Tape 3 · UltraSonic, Greg Packer, Daz Willott','Tape 4 · late night','Tape 5 · Greg Packer, old school','Tape 6 · final sets','Tape 7 · last tracks']

@@ -239,8 +239,6 @@ for(let s of [-1,1]){
  if(s<0)booth(1.77*s,1.38,.82,.08,1.09,.07,steel);
  booth(gx,1.435,.817,1.6-cut,.74,.045,mat(0x201929));booth(gx,1.45,.848,1.47-cut,.63,.025,grilleMat);
  for(let a of [-1,1])booth(gx+a*(.76-cut/2),1.45,.864,.025,.66,.025,silver);
- if(s<0){booth(-1.5,2.28,.62,.3,.46,.3,black);booth(-1.5,2.28,.465,.26,.4,.02,grilleMat);
-  for(let i=0;i<2;i++){let r=i?.08:.05,dr=disc(-1.5,2.35-i*.16,.45,r,.02,rimMat);dr.rotation.x=Math.PI/2}}
 }
 // Desk layout from the lights-on walk-through at the start of tape 1, with Mal's corrections. Three Technics
 // SL-1200s in all. The two seen side by side at 00:24 to 00:26 stood at the right edge of the desk, with the black
@@ -266,9 +264,15 @@ for(let s of [-1,1]){
   const needle=box(silver,-.2,2.039,.02,.016,.022,.27,g);needle.rotation.y=-.36;cylinder(black,-.25,2.02,-.13,.036,.055,.036,g);
   const marker=box(litFace(0xffffff),.05,2.027,.02,.1,.004,.01,g);vinyl.push(marker);box(amberLed,.27,1.96,-.18,.05,.015,.05,g)}
  // Mal: the PA control and its microphone were beige.
- {const beigeP=mat(0xd9c9a0,.65);const g=new THREE.Group();g.position.set(boothX+1.2,1.87,boxZ+.08);g.rotation.y=Math.PI/4;scene.add(g);box(beigeP,0,.09,0,.5,.18,.36,g);box(mat(0x3a372f,.6),0,.185,0,.42,.012,.28,g);
-  for(let a=0;a<6;a++)for(let b=0;b<3;b++)box(a%3?steel:litFace(0xd8d4c8),-.17+a*.068,.197,-.08+b*.06,.026,.012,.02,g);box(litFace(0x9dffb0),0,.197,.1,.14,.012,.025,g);
-  box(beigeP,.17,.36,-.12,.016,.36,.016,g);const mic=box(beigeP,.17,.56,-.1,.045,.045,.12,g);mic.rotation.x=.5}}
+ // Mal, 00:20: the PA controller sat in a birch-look box with a black control panel and switches, angled up towards
+ // the user. The tape shows rows of small knobs, a display in the middle, two white switches along the bottom and a
+ // dark microphone on a stem beside it.
+ {const birch=mat(0xd8b98a,.6),pb=mat(0x17171a,.5);const g=new THREE.Group();g.position.set(boothX+1.2,1.87,boxZ+.08);g.rotation.y=Math.PI/4;scene.add(g);
+  box(birch,0,.06,0,.56,.12,.4,g);box(birch,0,.17,-.14,.56,.1,.12,g);const t=new THREE.Group();t.position.set(0,.2,.01);t.rotation.x=.42;g.add(t);
+  box(birch,0,0,0,.56,.04,.42,t);box(pb,0,.022,0,.47,.012,.33,t);box(mat(0x2a3038,.3),0,.03,-.01,.14,.004,.09,t);
+  for(let r=0;r<4;r++)for(let c=0;c<6;c++){if(c>1&&c<4&&r>0&&r<3)continue;box(litFace(0xbfc3c8),-.19+c*.076,.034,-.12+r*.058,.014,.012,.014,t)}
+  for(const x of [-.06,.07])box(litFace(0xf2f0ea),x,.034,.125,.035,.012,.022,t);
+  box(pb,-.33,.3,-.1,.014,.6,.014,g);const mic=box(pb,-.33,.62,-.06,.04,.04,.13,g);mic.rotation.x=.5;box(pb,-.33,.01,-.1,.1,.02,.1,g)}}
 for(let i=0;i<17;i++)booth(-1.52+i*.032,1.6,-1.45,.025,.49,.54,mat([0x666262,0x392f51,0x973348,0xd0b883][i%4]));
 booth(-1.25,1.23,-1.45,.7,.63,.69,black);
 // DJ box details from the lights-on walk-through at the start of tape 1 (00:16 to 00:30, 03:36 to 03:44):
@@ -277,11 +281,16 @@ booth(-1.25,1.23,-1.45,.7,.63,.69,black);
 // monitor, a blacklight tube above, and a UV-painted cloth hung over the front.
 {const red=mat(0xc23a4a,.7),blue=mat(0x4a5fb8,.7),creamP=mat(0xe6dcc0,.6);
  for(const x of [-.55,.3,.95]){booth(x,2.05,.6,.05,.13,.05,black);booth(x,2.13,.5,.07,.05,.2,black);booth(x,2.1,.4,.06,.02,.05,litFace(0xffd9a0))}
- booth(.55,1.89,.05,.2,.05,.3,creamP);booth(.5,1.93,.05,.06,.045,.27,creamP);booth(.6,1.92,.08,.09,.012,.13,mat(0x6b6a58));
+ // Mal, 00:26 to 00:27: the landline phone sat on a shelf to the right of the DJ, and next to it a large black
+ // monitor speaker angled towards the DJ. The shelf is lower than the desk on the tape; its length is an estimate.
+ booth(-1.5,1.6,-.68,.42,.06,.95,terracotta);booth(-1.5,1.66,-.38,.2,.05,.3,creamP);booth(-1.55,1.7,-.38,.06,.045,.27,creamP);booth(-1.45,1.69,-.35,.09,.012,.13,mat(0x6b6a58));
+ {const g=new THREE.Group();g.position.set(boothX-1.5,1.95,boxZ-.9);g.rotation.y=1.14;scene.add(g);box(black,0,0,0,.38,.62,.32,g);box(grilleMat,0,0,.165,.33,.56,.02,g);
+  for(const [y,r] of [[-.1,.13],[.18,.06]]){const c=cylinder(rimMat,0,y,.18,r,.012,r,g);c.rotation.x=Math.PI/2}}
  booth(.55,1.72,-1.52,1.0,.36,.3,terracotta);booth(.55,1.72,-1.36,.86,.24,.03,black);for(let k=0;k<6;k++)disc(.2+k*.14,1.72,-1.34,.022,.02,silver).rotation.x=Math.PI/2;booth(.55,1.8,-1.34,.5,.03,.012,litFace(0x9dffb0));
  booth(.2,2.32,-1.6,2.4,.05,.34,terracotta);for(let k=0;k<4;k++)booth(-.6+k*.3,2.42,-1.6,.2,.15,.18,creamP);
- // 00:28 to 00:30 (Mal): a second monitor speaker sits on the floor of the box in the corner, angled up.
- {const g=new THREE.Group();g.position.set(boothX+1.3,1.1,boxZ-1.5);g.rotation.set(-.45,-.6,0,'YXZ');scene.add(g);box(black,0,0,0,.42,.56,.36,g);box(grilleMat,0,0,.185,.36,.5,.02,g);const c=cylinder(rimMat,0,-.06,.2,.13,.012,.13,g);c.rotation.x=Math.PI/2}
+ // 00:29 to 00:30 (Mal): a second, smaller monitor speaker sits on the floor, angled up towards where the DJ stands
+ // at the turntables. The tape shows it by the desk edge with a red badge on its grille.
+ {const g=new THREE.Group();g.position.set(boothX-.9,1.05,boxZ-.02);g.rotation.set(.5,Math.PI,0,'YXZ');scene.add(g);box(black,0,0,0,.32,.44,.28,g);box(grilleMat,0,0,.145,.28,.4,.02,g);const c=cylinder(rimMat,0,.02,.16,.11,.012,.11,g);c.rotation.x=Math.PI/2;box(litFace(0xd0303a),0,-.17,.158,.04,.02,.005,g)}
  // Tape 1 04:02, from the floor in front of the box: two violet neon tubes end to end across the back of the box
  // at head height, with the DJ silhouetted against them (Mal: the neon backlight).
  // Mal, 04:01: the tube light is fixed to the wall behind the DJ, at the rear of the box, behind his face.
@@ -632,7 +641,8 @@ for(let z of [9.26]){
 // table is out in the room and the tattoo artist sits with his back to the angled section of wall, so the tattoo
 // setup is in the flanged corner. RM places the massage setup and RT the tattoo setup.
 const RM=[-29.8,5.56],roomG=new THREE.Group();roomG.position.set(RM[0],0,RM[1]);scene.add(roomG);into=roomG;
-const RT=[-33.57,-.46],roomT=new THREE.Group();roomT.position.set(RT[0],0,RT[1]);scene.add(roomT);
+// The tattoo setup is turned an eighth of a turn so the artist's back is square to the angled wall (Mal).
+const RT=[-33.57,-.46],roomT=new THREE.Group();roomT.position.set(-19.4,0,-6.74);roomT.rotation.y=-Math.PI/4;scene.add(roomT);
 const rust=mat(0x954941,.8,0,{emissive:0x321919}),linen=mat(0xe2dfd3,.9,0,{emissive:0x423c39}),towelling=mat(0x96b1c9);
 strip(15,2.99,10.51,1.23);
 // Tape 1 02:12: turning right from the bar end of the dance floor shows the room with fold out tables at the
@@ -1109,8 +1119,8 @@ add(-16.9,-3.05,'staff',{shirt:0xf4f2ee,hair:0xd9c07a,fem:true,scale:.92,y:0,ang
 add(-19.3,2.75,'staff',{shirt:0x17120f,pants:0x1c1c22,top:'long',scale:1.04,y:0,ang:Math.PI/2+.3});add(-19.3,.55,'staff',{shirt:0x1b1b20,pants:0x1c1c22,scale:1.03,y:0,ang:Math.PI/2-.3});// A second bouncer in a leather jacket outside the entrance (Mal, tape 1 02:57).
 add(14.68+RM[0],10.066+RM[1],'therapist',{ang:Math.PI,skin:0xe7ba96,scale:.976,shirt:0x7f8468,hair:0xc9a970,pants:0x37373b,y:0});
 add(15.9+RM[0],10.74+RM[1],'client',{ang:0,scale:.93,shirt:0xc4cbdc,pants:0x23232b,skin:0xe2b190,hair:0x2a1f1c,y:.961,fem:true,long:true});
-add(15.88+RT[0],13.96+RT[1],'seated',{ang:Math.PI/2,shirt:0xe9ac86,pants:0x506890,y:0,sit:1,scale:1,skin:0xe9ac86,style:4});
-add(14.67+RT[0],13.96+RT[1],'seated',{ang:-Math.PI/2,shirt:0x141419,pants:0x292733,y:0,sit:1,artist:true,skin:0xe2ac87,hair:0xe2ac87,scale:1,style:4});
+add(-18.04,14.36,'seated',{ang:Math.PI/4,shirt:0xe9ac86,pants:0x506890,y:0,sit:1,scale:1,skin:0xe9ac86,style:4});
+add(-18.9,13.5,'seated',{ang:-3*Math.PI/4,shirt:0x141419,pants:0x292733,y:0,sit:1,artist:true,skin:0xe2ac87,hair:0xe2ac87,scale:1,style:4});
 for(const [k,x] of [-11.9,-11.0,-10.1].entries())add(x,17.1+.2*(k%2),'patron',{ang:-Math.PI/2+(k-1)*.3,y:0,number:k+7,scale:.93+.03*k,style:4});
 // Tape 1 02:11: Daz Willott, the promoter, at the end of the dance floor by the bar with a drink, in a dark
 // football shirt with a pale chest band (Mal).
@@ -1385,7 +1395,7 @@ function walkable(x,z){
  if(!free&&danceBoxes.some(([bx,bz])=>Math.abs(x-bx)<.85&&Math.abs(z-bz)<.85))return false;
  // The room at the rear left, with the massage table and the tattooist's corner kept clear.
  if(x< -20.1&&z>14.5&&z<22)return x> -20.9?Math.abs(z-18.25)<.75:x> -25.3;
- if(x< -7.3&&z>11.4){const a=x-RM[0],b=z-RM[1];if(z>=22.7)return false;return x> -20.1&&x+z> -6.5&&!(x> -12.3&&x< -9.2&&z>13.7&&z<16.4)&&!(a>13.55&&a<16.45&&b>9.64&&b<11.53)&&!(x-RT[0]>13.6&&x-RT[0]<17.3&&z-RT[1]>13.2&&z-RT[1]<14.6)&&!(a>16.12&&a<17.4&&b<10.28&&b>8.2)}
+ if(x< -7.3&&z>11.4){const a=x-RM[0],b=z-RM[1];if(z>=22.7)return false;return x> -20.1&&x+z> -6.5&&!(x> -12.3&&x< -9.2&&z>13.7&&z<16.4)&&!(a>13.55&&a<16.45&&b>9.64&&b<11.53)&&!(Math.hypot(x+18.4,z-14)<1.45)&&!(a>16.12&&a<17.4&&b<10.28&&b>8.2)}
  // Entry: lobby, angled passage and forecourt, in the coordinates they were built in before the quarter turn.
  if(x< -11.6){const ox=z-11.2,oz=4-x;
   if(oz>=22.57)return oz<31.54&&ox> -15&&ox< -.6;
