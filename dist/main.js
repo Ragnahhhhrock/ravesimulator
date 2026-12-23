@@ -771,7 +771,7 @@ for(let s of [-1,1]){
   }
  }
 }
-let strobeOn=!matchMedia('(prefers-reduced-motion: reduce)').matches,flash=0,showColor=0x4288ff,attendance=1500,livePA=true,paT=99,beatTime=0,closing=false;
+let strobeOn=!matchMedia('(prefers-reduced-motion: reduce)').matches,flash=0,strobeDim=1,showColor=0x4288ff,attendance=1500,livePA=true,paT=99,beatTime=0,closing=false;
 const dimLight=new THREE.Color(),hueColor=new THREE.Color(),scanDir=new THREE.Vector3();
 // Tape 4, 19:54–20:02. Four samples a second of the colour changes at the stack.
 const colours={w:0xffefc0,p:0xff2273,r:0xff4727,o:0xff8e27,b:0x306aff,v:0x9a3bff,y:0xffdf26,c:0x28dfff,g:0x18fa92};
@@ -805,15 +805,19 @@ function rig(t,pulse){
  // Short blackouts between hits, as on tape 4 around 19:54. Never in reduced effects.
  const dark=!safe&&!house&&!seq&&(tt*.31+Math.sin(tt*.07)*2)%1<.11;
  for(let h of hazeBanks){h.s.position.set(h.x+Math.sin(t*.05*h.k+h.ph)*2.2,h.y+Math.sin(t*.08+h.ph)*.3,h.z+Math.cos(t*.04*h.k+h.ph)*1.8);h.s.material.color.set(hue);h.s.material.opacity=house?.012:dark?.012:(.034+.03*pulse)*h.k}
- flash=(!safe&&strobeOn&&!house&&entered&&!paused&&gate%16<7&&t*2.65%1<.207)?1:0;
- for(let st of flashUnits){st.m.color.set(flash?0xffffff:0x242839);st.h.material.opacity=flash?1:.012}
+ // Strobe as on the tape from 6:12 to 6:18, filmed from the centre of the stage facing the crowd: about three hard
+ // blue-white hits a second that light the nearest dancers white, a blue haze afterglow with the crowd in silhouette,
+ // then near black. Held to 2.8 hits a second (never more than three), and off under reduced motion.
+ {const run=!safe&&strobeOn&&!house&&entered&&!paused&&(gate%16<7||tapeNow===0&&localSec>=372&&localSec<378.5),hit=run&&t*2.8%1<.17;
+  flash=hit?1:run?flash*.72:flash*.5;if(flash<.02)flash=0;strobeDim+=((run?.12+.88*flash:1)-strobeDim)*(run?.6:.15)}
+ for(let st of flashUnits){st.m.color.set(flash>.5?0xe6edff:0x242839);st.h.material.opacity=flash>.5?1:.012+.3*flash}
  for(let m of tubeGroup)m.color.set(house?0x55444f:livePA?0xff7a28:accent);
  sideLens.color.set(house?0x3a3840:hue);sideBeam.color.set(hue);sideBeam.opacity=house||dark?0:.05+.07*pulse;for(const h of sideHalos){h.material.color.set(hue);h.material.opacity=house?0:.35+.4*pulse}
  for(const b of backlights)b.material.opacity=house||dark?0:(livePA?.3+.38*pulse:.07+.1*pulse)+flash*.4;
  if(bubbleMesh){let n=0;for(const [bx,by,bz] of bubbleTubes)for(let k=0;k<perTube;k++){const u=(t*(.16+.05*(k%5))+k*.137)%1,a=k*2.4+t*1.3,r=.055*(.4+.6*((k*7)%5)/4),sz=.012+.006*(k%3);
   bubbleObj.position.set(bx+Math.cos(a)*r,by+u*1.46,bz+Math.sin(a)*r);bubbleObj.scale.setScalar(sz);bubbleObj.updateMatrix();bubbleMesh.setMatrixAt(n++,bubbleObj.matrix)}
   bubbleMesh.instanceMatrix.needsUpdate=true}
- for(let l of rims){l.color.set(flash?0xffffff:hue);l.intensity=house?2:6+pulse*8+flash*29}
+ for(let l of rims){l.color.set(flash>.5?0xe6edff:hue);l.intensity=house?2:6+pulse*8+flash*29}
  for(let marker of vinyl)marker.rotation.y=t*3.491;
  deckLamps.forEach((l,i)=>l.material.color.set((i%5)<1+(safe?2:pulse*4+Math.sin(t*6+i*.4))?(i%5<4?0x61ff77:0xff7034):0x102223));
  for(let a of rays){
@@ -834,8 +838,8 @@ function rig(t,pulse){
  }
  screen.visible=!closing;neon.color.set(closing?0x434051:0x9670ff);
  if(!house){
- ambient.intensity=.2+.24*pulse+flash*.9;fill.color.set(hue);fill.intensity=.62+.9*pulse+flash*1.8;
- stageFill.color.set(hue).lerp(dimLight.set(0xffe8d8),.61);stageFill.intensity=1.6+pulse+flash*3;
+ ambient.intensity=(.2+.24*pulse)*strobeDim+flash*.9;fill.color.set(hue);fill.intensity=(.62+.9*pulse)*strobeDim+flash*1.8;
+ stageFill.color.set(hue).lerp(dimLight.set(0xffe8d8),.61);stageFill.intensity=(1.6+pulse)*strobeDim+flash*3;
  stageBack.color.set(accent);scene.fog.color.set(hue).multiplyScalar(dark?.03:.075+.05*pulse);scene.fog.density=.058;
  for(let st of spots){let co=st.i%4===0?accent:hue;for(let obj of [st.lens,st.cone,st.tight,st.glowSprite])obj.material.color.set(co);
  st.cone.material.opacity*=.35;st.tight.material.opacity*=1.6}
@@ -943,7 +947,7 @@ function whistleCue(p,t,dx,dz,d2){
 }
 const nearLimit=64;
 for(let i=0;i<nearLimit;i++)people.push(allGuests[i]);
-people.push(makePerson(0,-11.73,'mc',{skin:0xf4c8a8,cap:true,shirt:0x20202a,pants:0x394056,hair:0x382118,phase:.3,scale:1.03}),makePerson(1.2,-13.96,'keys',{shirt:0x171723,pants:0x424951,phase:1.4}),makePerson(-3.65,-13.68,'keys',{shirt:0xe5e1e0,pants:0x303141,phase:2.6}),makePerson(boothX-.5,-10.61,'dj',{y:.86,shirt:0x313348,pants:0x383a49,phase:1.6,scale:.984}));
+people.push(makePerson(0,-11.73,'mc',{skin:0xf4c8a8,cap:true,shirt:0x20202a,pants:0x394056,hair:0x382118,phase:.3,scale:1.03}),makePerson(1.2,-13.96,'keys',{shirt:0x171723,pants:0x424951,phase:1.4}),makePerson(-3.65,-13.68,'keys',{shirt:0xe5e1e0,pants:0x303141,phase:2.6}),makePerson(boothX-.5,-10.61,'dj',{y:.86,skin:0xe7ba97,shirt:0x313348,pants:0x383a49,phase:1.6,scale:.984}));
 const distant=[],farBody=new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true});
 if(!software){
  for(let k=0;k<15;k++){let g=k===0?new THREE.CylinderGeometry(.24,.19,.68,7):[1,2,10].includes(k)?new THREE.SphereGeometry(1,7,5):k>8?new THREE.BoxGeometry(1,1,1):new THREE.CylinderGeometry(1,1,1,5);
@@ -975,7 +979,7 @@ function lumAt(p,pulse){
  if(house||closing)return 1;if(p.z>9.6)return .5;
  let wash=clamp(1-(p.z+9.6)/6.5,0,1),pool=0;wash*=wash;
  for(let k=0;k<pools.length;k+=2){const dx=p.x-pools[k],dz=p.z-pools[k+1];pool+=Math.exp(-(dx*dx+dz*dz)/1.9)}
- pool=Math.min(1,pool);return Math.min(1.3,.035+wash*(.2+.95*stageGlow+.25*pulse)+pool*pool*.95+flash*.4)
+ pool=Math.min(1,pool);return Math.min(1.3,(.035+wash*(.2+.95*stageGlow+.25*pulse)+pool*pool*.95)*strobeDim+flash*.55)
 }
 function fillFloor(t){
  let stickCount=0;nearN=0;farVisible.length=0;const cs=Math.cos(yaw),sn=Math.sin(yaw);crowdLight(t);
@@ -1118,9 +1122,10 @@ for(let [i,x] of [-4.25,-2.64,-1.04,1.03,2.48,4.21,-3.3,-1.82,.35,1.83,3.59].ent
  let mal=i===5;
  add(mal?5.5:x,i<6?-10.63:-11.96,'guestStage',{shirt:[0x221833,0xf5efe2,0x4b576c,0x17182a,0x303644,0xa9abae,0xd5d2c9,0xfcbe3f,0xeeeeef,0x583438,0x292433][i],pants:mal?0x42689f:pick(trousers),skin:mal?0xe7ba97:pick(skins),ang:Math.PI+range(-.48,.48),style:mal?1:i%5,scale:mal?1:.89+rand()*.15,hair:mal?0x56382a:pick(hairColors),number:i,mal})
 }
+// Skin tones: DJ Kev is white (Mal). Kev and Daz Willott at 05:49, DJ Hutcho at 06:01 and Rob Fender at 27:22 are light skinned on tape.
 // 0 MC Preecha: red shirt, jeans. 1 DJ Kev: white shirt, black jeans. 4 Rob Fender: look unknown.
 for(let [k,[x,z]] of danceBoxes.entries())for(let j=0;j<2;j++)add(x+(j?.3:-.3),z+(j?.18:-.18),'podium',{y:1.23,shirt:[0xf3f1ea,0xd85a9a,0x39a7e0,0x15161b,0xe9c02a,0x8fd32a][k*2+j],pants:pick(trousers),ang:range(-.7,.7),style:j,scale:.93+j*.06,number:k*2+j});
-for(let [number,shirt] of [0xf12c26,0xf6f3e8,0x1c2133,0xa6a6b3,0x3b3f4c].entries())add(0,-10.45,'host',{number,shirt,pants:[0x91b7db,0x141418][number]??0x344052,hair:0x211d1e,scale:.995+number*.016});
+for(let [number,shirt] of [0xf12c26,0xf6f3e8,0x1c2133,0xa6a6b3,0x3b3f4c].entries())add(0,-10.45,'host',{number,shirt,...(number===1||number===4?{skin:0xe7ba97}:{}),pants:[0x91b7db,0x141418][number]??0x344052,hair:0x211d1e,scale:.995+number*.016});
 // Tape 1 22:28 to 23:02 (Mal): a long line waits out the front, two bouncers at its head by the double doors. It
 // runs out from the doors and back along the frontage past the white lattice of the chillout area. Its exact
 // length and path are estimates.
@@ -1156,9 +1161,9 @@ add(-7.36,-14.3,'seated',{dress:true,ang:Math.PI/2,sit:1,y:0,shirt:0x1b2140,pant
 add(-9.9,-14.2,'staff',{dress:true,ang:.4,y:0,shirt:0x15151a,pants:0x23252e,cap:true,top:'long',print:'band',printColor:0xcfcfd6,scale:1.02,style:4,drink:true});
 add(-9.1,-14.0,'staff',{dress:true,ang:-.5,y:0,shirt:0x15151a,pants:0x23252e,hair:0xe2ac87,scale:1,style:4});
 add(-8.3,-14.4,'staff',{dress:true,ang:.9,y:0,shirt:0xf1eee6,pants:0x2a3550,cap:true,scale:.98,style:4});
-add(-10.8,-14.3,'staff',{dress:true,ang:-.9,y:0,shirt:0x15151a,pants:0x1c1c22,cap:true,beard:true,glasses:true,top:'long',print:'band',printColor:0xf1eee6,scale:1,style:4});
-add(boothX+1.05,boxZ-1.0,'staff',{boxGuest:true,ang:Math.PI-.3,shirt:0xf2efe8,pants:0x141418,hair:0x2a211c,scale:1.02,style:4});
-add(boothX+.25,boxZ-1.25,'staff',{boxGuest:true,ang:Math.PI+.2,shirt:0x1b2140,pants:0x23252e,top:'long',print:'band',printColor:0xf1eee6,hair:0x2a211c,scale:1,style:4,drink:true});
+add(-10.8,-14.3,'staff',{dress:true,skin:0xe7ba97,ang:-.9,y:0,shirt:0x15151a,pants:0x1c1c22,cap:true,beard:true,glasses:true,top:'long',print:'band',printColor:0xf1eee6,scale:1,style:4});
+add(boothX+1.05,boxZ-1.0,'staff',{boxGuest:true,skin:0xe7ba97,ang:Math.PI-.3,shirt:0xf2efe8,pants:0x141418,hair:0x2a211c,scale:1.02,style:4});
+add(boothX+.25,boxZ-1.25,'staff',{boxGuest:true,skin:0xe4b38f,ang:Math.PI+.2,shirt:0x1b2140,pants:0x23252e,top:'long',print:'band',printColor:0xf1eee6,hair:0x2a211c,scale:1,style:4,drink:true});
 // The outdoor chillout area (tape 1 05:33): a few people sitting out.
 for(const [k,[x,z,a]] of [[-22.8,16.05,1.2],[-23.9,17.05,2.6],[-23.1,20.65,-1.4],[-24.2,19.85,3.3]].entries())add(x,z,k%2?'patron':'seated',k%2?{ang:a,y:0,number:k+11,scale:.95,style:4,drink:true}:{ang:a,y:0,sit:1,scale:1,style:4});
 add(9.82,-13.37,'staff',{ang:Math.PI,shirt:0x16171d,pants:0x242430,y:0,scale:1,engineer:true});
@@ -1689,7 +1694,7 @@ function drawSoftware(g,w,h){
  function clipped(points){let out=[];for(let j=0;j<points.length;j++){let a=points[j],b=points[(j+1)%points.length],aIn=a[2]>=near,bIn=b[2]>=near;if(aIn)out.push(a);if(aIn!==bIn){let t=(near-a[2])/(b[2]-a[2]);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,near])}}return out.map(project)}
  function poly(ps,color,stroke=null){let p=clipped(ps);if(p.length<3)return;g.beginPath();g.moveTo(p[0][0],p[0][1]);for(let k=1;k<p.length;k++)g.lineTo(p[k][0],p[k][1]);g.closePath();g.fillStyle=color;g.fill();if(stroke){g.strokeStyle=stroke;g.stroke()}}
  function face(coords,color,stroke=null){poly(coords.map(p=>view(...p)),color,stroke)}
- function shade(hex,z=0,m=1){let r=(hex>>>16)&255,gg=(hex>>>8)&255,b=hex&255;let light=house||cam.position.x>11.95||cam.position.z>16||cam.position.z< -12&&cam.position.x< -8.4?1.07:(.64+.1*energy+flash*.21);let haze=house?Math.min(.27,z*.009):Math.min(.58,z*.021);let tint=house?[124,77,65]:[(showColor>>16)*.32,((showColor>>8)&255)*.32,(showColor&255)*.43];let v=[r,gg,b].map((k,i)=>Math.round(Math.min(255,k*light*m*(1-haze)+tint[i]*haze)));return 'rgb('+v.join(',')+')'}
+ function shade(hex,z=0,m=1){let r=(hex>>>16)&255,gg=(hex>>>8)&255,b=hex&255;let light=house||cam.position.x>11.95||cam.position.z>16||cam.position.z< -12&&cam.position.x< -8.4?1.07:((.64+.1*energy)*strobeDim+flash*.3);let haze=house?Math.min(.27,z*.009):Math.min(.58,z*.021);let tint=house?[124,77,65]:[(showColor>>16)*.32,((showColor>>8)&255)*.32,(showColor&255)*.43];let v=[r,gg,b].map((k,i)=>Math.round(Math.min(255,k*light*m*(1-haze)+tint[i]*haze)));return 'rgb('+v.join(',')+')'}
  const bg=g.createLinearGradient(0,0,0,h);bg.addColorStop(0,house?'#62494c':'#1b1726');bg.addColorStop(.54,house?'#79504b':'#251c39');bg.addColorStop(1,house?'#8c5b40':'#2d1b27');g.fillStyle=bg;g.fillRect(0,0,w,h);
  // Room shell - line pattern and timber parquet, perspective clipped against spectator plane.
  face([[-12,0,-16],[12,0,-16],[12,0,16],[-12,0,16]],shade(0x8d5e39,8,.9));
@@ -1766,7 +1771,7 @@ function drawSoftware(g,w,h){
  if(!a.j&&A[2]>.2){spotGlow(A,hex,2.14,safe?.35:.77);spotGlow(A,0xfffaf5,.43,safe?.29:.91)}
  }
  for(let l of rims)spotGlow(view(l.position.x,3.4,-11.7),showColor,5,.26);
- if(flash){for(let f of flashUnits){let p=f.h.position;spotGlow(view(p.x,p.y,p.z),0xffffff,4.1,.98)}}
+ if(flash>.5){for(let f of flashUnits){let p=f.h.position;spotGlow(view(p.x,p.y,p.z),0xffffff,4.1,.98)}}
 for(const st of spots){let start=st.origin.clone(),dir=down.clone().applyQuaternion(st.group.quaternion),end=start.clone().addScaledVector(dir,17),a=view(start.x,start.y,start.z),b=view(end.x,end.y,end.z);let hex=st.lens.material.color.getHex();let right=new THREE.Vector3().crossVectors(dir,new THREE.Vector3(0,1,0)).normalize().multiplyScalar(safe?.28:.95),t1=end.clone().add(right),t2=end.clone().sub(right);let col='#'+hex.toString(16).padStart(6,'0');poly([a,view(t1.x,t1.y,t1.z),view(t2.x,t2.y,t2.z)],col+(safe?'08':'12'));if(a[2]>.2)spotGlow(a,hex,1.05,safe?.37:.7);if(a[2]>.15&&b[2]>.15){let u=project(a),v=project(b);let grad=g.createLinearGradient(u[0],u[1],v[0],v[1]);grad.addColorStop(0,col+'b9');grad.addColorStop(1,col+'00');g.strokeStyle=grad;g.lineWidth=safe?.9:1.4;g.beginPath();g.moveTo(u[0],u[1]);g.lineTo(v[0],v[1]);g.stroke()}}
  if(!safe)for(const laser of lasers){if(!laser.l.visible)continue;
   let css='#'+laser.l.material.color.getHexString();
