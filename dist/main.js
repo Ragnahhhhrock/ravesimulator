@@ -947,7 +947,7 @@ function whistleCue(p,t,dx,dz,d2){
 }
 const nearLimit=64;
 for(let i=0;i<nearLimit;i++)people.push(allGuests[i]);
-people.push(makePerson(0,-11.73,'mc',{skin:0xf4c8a8,cap:true,shirt:0x20202a,pants:0x394056,hair:0x382118,phase:.3,scale:1.03}),makePerson(1.2,-13.96,'keys',{shirt:0x171723,pants:0x424951,phase:1.4}),makePerson(-3.65,-13.68,'keys',{shirt:0xe5e1e0,pants:0x303141,phase:2.6}),makePerson(boothX-.5,-10.61,'dj',{y:.86,skin:0xe7ba97,shirt:0x313348,pants:0x383a49,phase:1.6,scale:.984}));
+people.push(makePerson(0,-11.73,'mc',{skin:0xf4c8a8,cap:true,shirt:0x20202a,pants:0x394056,hair:0x382118,phase:.3,scale:1.03}),makePerson(1.2,-13.96,'keys',{skin:0xe7ba97,shirt:0x171723,pants:0x424951,phase:1.4}),makePerson(-3.65,-13.68,'keys',{skin:0xe4b38f,shirt:0xe5e1e0,pants:0x303141,phase:2.6}),makePerson(boothX-.5,-10.61,'dj',{y:.86,skin:0xe7ba97,shirt:0x313348,pants:0x383a49,phase:1.6,scale:.984}));
 const distant=[],farBody=new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true});
 if(!software){
  for(let k=0;k<15;k++){let g=k===0?new THREE.CylinderGeometry(.24,.19,.68,7):[1,2,10].includes(k)?new THREE.SphereGeometry(1,7,5):k>8?new THREE.BoxGeometry(1,1,1):new THREE.CylinderGeometry(1,1,1,5);
@@ -1122,10 +1122,10 @@ for(let [i,x] of [-4.25,-2.64,-1.04,1.03,2.48,4.21,-3.3,-1.82,.35,1.83,3.59].ent
  let mal=i===5;
  add(mal?5.5:x,i<6?-10.63:-11.96,'guestStage',{shirt:[0x221833,0xf5efe2,0x4b576c,0x17182a,0x303644,0xa9abae,0xd5d2c9,0xfcbe3f,0xeeeeef,0x583438,0x292433][i],pants:mal?0x42689f:pick(trousers),skin:mal?0xe7ba97:pick(skins),ang:Math.PI+range(-.48,.48),style:mal?1:i%5,scale:mal?1:.89+rand()*.15,hair:mal?0x56382a:pick(hairColors),number:i,mal})
 }
-// Skin tones: DJ Kev is white (Mal). Kev and Daz Willott at 05:49, DJ Hutcho at 06:01 and Rob Fender at 27:22 are light skinned on tape.
+// Skin tones: DJ Kev, Mr.T, Paul Holden, Greg Packer, MC Preecha and the Ultra-Sonic keyboard player are white (Mal). Kev and Daz Willott at 05:49, DJ Hutcho at 06:01 and Rob Fender at 27:22 are light skinned on tape.
 // 0 MC Preecha: red shirt, jeans. 1 DJ Kev: white shirt, black jeans. 4 Rob Fender: look unknown.
 for(let [k,[x,z]] of danceBoxes.entries())for(let j=0;j<2;j++)add(x+(j?.3:-.3),z+(j?.18:-.18),'podium',{y:1.23,shirt:[0xf3f1ea,0xd85a9a,0x39a7e0,0x15161b,0xe9c02a,0x8fd32a][k*2+j],pants:pick(trousers),ang:range(-.7,.7),style:j,scale:.93+j*.06,number:k*2+j});
-for(let [number,shirt] of [0xf12c26,0xf6f3e8,0x1c2133,0xa6a6b3,0x3b3f4c].entries())add(0,-10.45,'host',{number,shirt,...(number===1||number===4?{skin:0xe7ba97}:{}),pants:[0x91b7db,0x141418][number]??0x344052,hair:0x211d1e,scale:.995+number*.016});
+for(let [number,shirt] of [0xf12c26,0xf6f3e8,0x1c2133,0xa6a6b3,0x3b3f4c].entries())add(0,-10.45,'host',{number,shirt,...(number===0||number===1||number===4?{skin:0xe7ba97}:{}),pants:[0x91b7db,0x141418][number]??0x344052,hair:0x211d1e,scale:.995+number*.016});
 // Tape 1 22:28 to 23:02 (Mal): a long line waits out the front, two bouncers at its head by the double doors. It
 // runs out from the doors and back along the frontage past the white lattice of the chillout area. Its exact
 // length and path are estimates.
