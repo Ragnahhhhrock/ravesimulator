@@ -256,7 +256,7 @@ booth(-1.25,1.23,-1.45,.7,.63,.69,black);
  booth(.55,1.72,-1.52,1.0,.36,.3,terracotta);booth(.55,1.72,-1.36,.86,.24,.03,black);for(let k=0;k<6;k++)disc(.2+k*.14,1.72,-1.34,.022,.02,silver).rotation.x=Math.PI/2;booth(.55,1.8,-1.34,.5,.03,.012,litFace(0x9dffb0));
  booth(.2,2.32,-1.6,2.4,.05,.34,terracotta);for(let k=0;k<4;k++)booth(-.6+k*.3,2.42,-1.6,.2,.15,.18,creamP);
  const wedge=booth(1.2,2.5,-1.58,.42,.36,.3,black);wedge.rotation.x=-.3;booth(1.2,2.5,-1.42,.36,.3,.02,grilleMat).rotation.x=-.3;
- const uvTube=booth(1.5,3.05,-1.3,.07,.07,1.1,uvMat);glow(boothX+1.5,3.05,boxZ-1.3,0x7737ff,1.5,.6);
+ const uvTube=booth(1.5,3.05,-1.3,.07,.07,1.1,uvMat);uvTube.rotation.x=.5;glow(boothX+1.5,3.05,boxZ-1.3,0x7737ff,1.5,.6);
  const cloth=canvasTexture(paint(256,128,(g,w,h)=>{const r=rng(1997);g.fillStyle='#0a1c33';g.fillRect(0,0,w,h);g.globalAlpha=.5;for(let i=0;i<70;i++){g.strokeStyle=['#2aa9c9','#2456b8','#2fb98a','#6f9a3a','#1a7f99','#3b3f9a'][i%6];g.lineWidth=5+r()*12;g.beginPath();const x=r()*w,y=r()*h,q=8+r()*26;g.arc(x,y,q,r()*6,r()*6+2.2+r()*3);g.stroke()}}));
  const drape=mesh(new THREE.PlaneGeometry(2.3,.92),new THREE.MeshBasicMaterial({map:cloth,toneMapped:false}),boothX-.5,1.42,boxZ+.885);drape.userData.cloth=true}
 const boothGlow=new THREE.PointLight(0x94baff,4.4,4);boothGlow.position.set(boothX,3.05,-9.88);scene.add(boothGlow);
@@ -375,19 +375,41 @@ for(let z of [25,27,29,31])box(steel,-5,.012,z,28,.015,.033);
 for(let z of [24,26,28,30]){box(steel,-8.16,.48,z,.057,.96,.057);box(steel,-8.16,.044,z,.33,.065,.33)}
 box(rail,-8.16,.91,27,.045,.068,6.06);
 
-// Left wall. Mal: the dressing room was reached by a passage whose entrance was up at the stage end, to the left
-// of the stage, past the way into the DJ box. Only that doorway is shown; where the room itself stood is not known.
+// Left wall. The dressing room model is removed (Mal): only the way to it is shown.
 for(let k=0;k<6;k++)slab(-12,2.7,-4.58+k*3.77,.35,5.4,3.77,mat(0x7d3e43));slab(-12,2.7,-11.25,.35,5.4,9.5,wallMat);
-// The first seconds of tape 1 show it from the stage: a tall, narrow opening, brightly lit in warm orange, and
-// orange passage walls beyond (00:08 to 00:10).
-{const lit=litFace(0xe58a4c);box(lit,-11.8,1.12,-13.6,.06,2.24,1.0);box(litFace(0xffd9a0),-11.79,1.9,-13.6,.07,.5,.5);box(rail,-11.78,2.28,-13.6,.1,.09,1.18);for(const z of [-14.15,-13.05])box(rail,-11.78,1.14,z,.1,2.28,.09);glow(-11.6,1.6,-13.6,0xffb070,2.4,.5);fillLamp(-11.2,1.8,-13.6,0xffb070,6,4)}
+// Mal: tape 1 00:07 to 00:08 is the passage at the rear of the DJ box that led to the dressing room. It shows
+// orange walls lit warm. A wall closes the back of the DJ box, with the lit passage mouth at its left end.
+{const lit=litFace(0xe58a4c),Z=-12.72;slab(-9.25,2.2,Z,3.3,4.4,.16,mat(0x6a2b3a));slab(-11.35,3.35,Z,.95,2.1,.16,mat(0x6a2b3a));
+ box(lit,-11.35,1.15,Z-.5,.95,2.3,.06);box(litFace(0xffd9a0),-11.35,1.9,Z-.46,.5,.5,.05);box(lit,-10.9,1.15,Z-.25,.06,2.3,.5);
+ box(rail,-11.35,2.32,Z+.06,1.05,.09,.1);box(rail,-10.86,1.16,Z+.06,.09,2.32,.1);glow(-11.35,1.6,Z-.2,0xffb070,2.2,.5);fillLamp(-11.3,1.8,Z+.6,0xffb070,5,3.5)}
+// The venue's own CD collection, in a cabinet at the rear of the DJ box (tape 1 00:42 to 00:47, identified by
+// Mal). It was for balls and dance events and was not used on the night.
+{const cd=canvasTexture(paint(512,256,(g,w,h)=>{const r=rng(45);g.fillStyle='#15121c';g.fillRect(0,0,w,h);for(let j=0;j<4;j++){const y=6+j*62;for(let x=6;x<w-6;){const t=3+r()*4;g.fillStyle=r()<.62?['#e9e6ee','#cfd3e6','#f4f1e4'][Math.floor(r()*3)]:['#39305c','#7a3148','#2b4a6b','#111'][Math.floor(r()*4)];if(r()>.08)g.fillRect(x,y+r()*4,t,52);x+=t+1.5}g.fillStyle='#2b2433';g.fillRect(0,y+55,w,7)}}));
+ mesh(new THREE.PlaneGeometry(2.3,1.25),new THREE.MeshBasicMaterial({map:cd,toneMapped:false,color:0x8f8fb8}),boothX+.55,2.95,-12.62);
+ booth(.55,2.95,-2.5,2.42,1.37,.06,black)}
 
-// The section in front of the DJ box, beside the dance floor, was separated by a low wall with a metal tube
-// railing on top (Mal). It runs along the line where the carpet meets the parquet; its length is an estimate.
-{const X=-8.88,Z0=-7.6,L=4.0,lw=mat(0x5e222c,.9),cap=mat(0x2a1a20,.6);
+// Mal, from tape 1 00:31: a low wall with a metal tube railing on top separated the dance floor from the carpeted
+// section on the left. It ran along almost all of that side and opened to an entrance at the rear.
+{const X=-8.88,Z0=-7.6,Z1=7.3,L=Z1-Z0,lw=mat(0x3a3038,.9),cap=mat(0x2a1a20,.6),tube=mat(0xc98a4a,.35,.7);
  box(lw,X,.36,Z0+L/2,.22,.72,L);box(cap,X,.735,Z0+L/2,.28,.03,L+.04);
- for(let k=0;k<=4;k++)cylinder(steel,X,.9,Z0+.08+k*(L-.16)/4,.022,.3,.022);
- const r=cylinder(steel,X,1.05,Z0+L/2,.025,L,.025);r.rotation.x=Math.PI/2}
+ for(let k=0;k<=12;k++)cylinder(tube,X,.9,Z0+.08+k*(L-.16)/12,.022,.3,.022);
+ const r=cylinder(tube,X,1.05,Z0+L/2,.028,L,.028);r.rotation.x=Math.PI/2}
+// Hand painted banners hung high on the left wall, each above a wall light (tape 1 00:47 to 00:50, filmed from
+// the left rear; Mal). Painted from those frames: the artwork is a best reading of blurred footage.
+{const P=[
+ [8.2,3.2,2.3,0x2a2a8c,(g,w,h)=>{const r=rng(7);g.fillStyle='#5f9a35';g.fillRect(0,0,w,h);for(let i=0;i<60;i++){g.strokeStyle=['#c9d84a','#3f7a2c','#9fc43c','#e6e36a'][i%4];g.lineWidth=6+r()*14;g.beginPath();const x=r()*w,y=r()*h*.8;g.moveTo(x,y);g.bezierCurveTo(x+r()*90-45,y+r()*70,x+r()*120-60,y+r()*60-30,x+r()*160-80,y+r()*110);g.stroke()}
+   g.fillStyle='#26248f';for(let k=0;k<7;k++){const an=Math.PI*(.06+k*.147),L=h*(k%2?.78:.92);g.save();g.translate(w/2,h*1.02);g.rotate(an-Math.PI/2);g.beginPath();g.ellipse(0,-L/2,w*.085,L/2,0,0,7);g.fill();g.restore()}
+   g.fillStyle='#e3dc52';for(const sx of [-1,1]){g.beginPath();g.moveTo(w/2+sx*w*.2,h*.62);g.lineTo(w/2+sx*w*.44,h*.3);g.lineTo(w/2+sx*w*.3,h*.66);g.fill()}
+   g.fillStyle='#17134f';g.beginPath();g.ellipse(w/2,h*.36,w*.085,h*.2,0,0,7);g.fill();g.fillStyle='#26248f';g.fillRect(0,h*.9,w,h*.1)}],
+ [3.6,2.3,2.6,0x6c55c8,(g,w,h)=>{g.fillStyle='#d98a5e';g.fillRect(0,0,w,h);g.fillStyle='#6a55cf';g.beginPath();g.moveTo(w*.2,h*.3);g.quadraticCurveTo(w*.5,h*.12,w*.84,h*.3);g.lineTo(w*.9,h);g.lineTo(w*.24,h);g.fill();
+   g.fillStyle='#8a70e0';g.beginPath();g.moveTo(w*.34,h*.6);g.lineTo(w*.74,h*.6);g.lineTo(w*.8,h);g.lineTo(w*.32,h);g.fill();g.fillStyle='#3c3fb6';g.beginPath();g.ellipse(w*.52,h*.2,w*.1,h*.09,0,0,7);g.fill();
+   g.fillStyle='#2a2140';g.fillRect(w*.27,h*.52,w*.09,h*.4);g.fillRect(w*.72,h*.52,w*.09,h*.4);g.strokeStyle='#4a3aa8';g.lineWidth=5;for(let k=0;k<5;k++){g.beginPath();g.moveTo(w*(.3+k*.11),h*.34);g.lineTo(w*(.36+k*.1),h*.58);g.stroke()}}],
+ [-.6,1.6,2.0,0x8aa6b8,(g,w,h)=>{g.fillStyle='#8fb0c2';g.fillRect(0,0,w,h);g.fillStyle='#5f8fa8';g.fillRect(0,0,w,h*.3);g.fillStyle='#15151c';g.beginPath();g.moveTo(w*.3,h*.25);g.lineTo(w*.62,h*.2);g.lineTo(w*.7,h*.62);g.lineTo(w*.5,h*.86);g.lineTo(w*.34,h*.6);g.fill();g.fillStyle='#e8e2a0';g.beginPath();g.ellipse(w*.56,h*.8,w*.1,h*.09,0,0,7);g.fill()}]];
+ for(const [z,w,h,c,draw] of P){const y=3.75;box(litFace(c),-11.8,y,z,.03,h,w);box(black,-11.79,y+h/2+.03,z,.05,.05,w+.1);
+  const m=mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:canvasTexture(paint(384,Math.round(384*h/w),draw)),toneMapped:false,color:0xb8b8c8}),-11.775,y,z);m.rotation.y=Math.PI/2;
+  glow(-11.6,2.3,z,0xff7a4a,1.6,.35)}}
+// A scan light sat on top of each speaker stack beside the stage (tape 1 00:41, Mal).
+for(const s of [-1,1]){box(black,s*7.55,3.56,-10.02,.5,.22,.4);const h=box(black,s*7.55,3.86,-9.98,.36,.42,.5);h.rotation.x=.35;box(litFace(0xbfe4ff),s*7.55,3.8,-9.72,.2,.2,.03).rotation.x=.35;box(litFace(0xff5030),s*7.55+.16,3.6,-9.81,.04,.04,.02)}
 // A low brick wall, about one brick wide.
 const brickCanvas=paint(1024,256,(g,w,h)=>{
  let r=rng(171);g.fillStyle='#b99984';g.fillRect(0,0,w,h);
@@ -1147,6 +1169,7 @@ function walkable(x,z){
  if(z>15.6){const sh=19.75-z;return x> -10.85+sh&&x< -8.75+sh}
  if(z>12.76)return x> -11.32&&x< -5.9+(z-12.76)*.25;
  if(x>9.7&&z>9.75)return false;
+ if(!free&&Math.abs(x+8.88)<.3&&z> -7.7&&z<7.4)return false;
  return x> -11.37&&x<11.37&&z>(free?-15.16:-9.36)&&!(z< -8.98&&x< -7.37&&!free)
 }
 function move(dx,dz){

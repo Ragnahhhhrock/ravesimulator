@@ -69,7 +69,10 @@ Mal described the layout from memory; the model follows it, with the footage whe
 - The entrance did not open onto the dance floor. The ticket box was to the left of the entrance. From there an angled passage led out to the main room, where you came out facing the bar. Tape 1 02:10 to 02:30 shows the red lobby, timber doors, the lit ticket window, a bench, a plant and white-framed glass cabinets (ballroom dancing gear, per Mal).
 - The bar ran along the back of the room with a flanged section on the corner, and wrapped round to run along a small room in the rear right.
 - That rear right room was rectangular with a flanged corner and held the tattooist and the masseuse (tape 1 05:09 to 05:22). The toilets entrance was to the right of the bar.
-- The section in front of the DJ box, beside the dance floor, was divided off by a low wall with a metal tube railing. The DJ box was raised.
-- The dressing room model is removed. Its passage entrance was at the stage end, left of the stage, past the way into the DJ box; the first seconds of tape 1 show a tall lit orange opening beside the stage.
+- A low wall with a metal tube railing divided the dance floor from the carpeted section on the left. It ran along almost all of that side and opened at the rear (tape 1 00:31). The DJ box was raised.
+- The dressing room model is removed. The passage to it was at the rear of the DJ box (tape 1 00:07 to 00:08, orange walls).
+- Tape 1 00:42 to 00:47 is the venue's own CD collection in a cabinet at the rear of the DJ box, not a balustrade as first read. It was not used on the night.
+- A blue-purple neon bar hung at the rear of the DJ box (00:16). A scan light sat on top of the speaker stack on each side of the stage (00:41).
+- Hand painted banners hung on the left wall, each above a wall light (00:47 to 00:50, filmed from the left rear). Three are painted from those frames; the artwork is a best reading of blurred footage.
 
-Estimates, not confirmed: the angle and length of the passage, where it meets the back wall, which corner of the bar and of the room is flanged, the room's door, the exact place of the toilets doorway and of the dressing room passage entrance.
+Estimates, not confirmed: the angle and length of the passage, where it meets the back wall, which corner of the bar and of the room is flanged, the room's door, the exact place of the toilets doorway, and how far the low wall stood from the left wall.
