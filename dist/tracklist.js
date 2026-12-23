@@ -18,7 +18,8 @@
 export const tracks=[
  // Tape 1 · doors, Mr.T, DJ Hutcho, DJ Kev
  [{sec:60,end:109,start:'set'},
-  {sec:109,end:252,start:'weak'},
+  // Mal: the first set starts at 3:27, so this track is started there by hand.
+  {sec:207,end:252,start:'set'},
   {sec:252,end:368,start:'weak'},
   {sec:368,end:489,start:'strong'},
   {sec:466,end:527,mix:23,start:'id'},

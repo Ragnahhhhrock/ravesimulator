@@ -141,7 +141,7 @@ function renderPlaylist(){
   when.textContent=starts.length?format(starts[set.tape]+set.sec)+(next?' – '+format(starts[next.tape]+next.sec):''):'';
   const named=items.filter(e=>e.known).length;
   name.textContent=set.name;info.textContent=set.intro?set.detail:set.detail+' · '+items.length+' track'+(items.length===1?'':'s')+', '+(named?named+' named':'none named yet');
-  go.type='button';go.className='set-jump';go.textContent=set.intro?'▶ Play':'▶ Play set';go.title=set.intro?'Jump to the intro':'Jump to the start of '+set.name+'’s set';
+  go.type='button';go.className='set-jump';go.textContent=set.intro?'▶ Play':'▶ Play set';go.title=set.intro?'Jump to '+set.name:'Jump to the start of '+set.name+'’s set';
   go.onclick=ev=>{ev.preventDefault();ev.stopPropagation();track('set_select',{set_name:set.name});opts.jump?.(set.tape,set.sec);if(innerWidth<=800)$('closePlaylist').click()};
   head.append(when,name,go,info);group.append(head);
   for(const e of items){

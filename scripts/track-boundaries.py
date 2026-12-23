@@ -16,7 +16,8 @@ import json, subprocess, sys
 import numpy as np, librosa
 SR=22050; HOP=1024; HT=HOP/SR
 AUDIO='dist/audio/tape{}.ogg'
-MUSIC_START={0:60.0}                      # first minute of tape 1 is setup, no music (Mal)
+MUSIC_START={0:60.0}                      # first minute of tape 1 is setup, no music (Mal). The first set starts at 207 s (Mal);
+                                          # the tape 1 track that ran from 109 s is moved to 207 s by hand in dist/tracklist.js.
 SET_CHANGES={1:[272.5],2:[356.0]}         # UltraSonic in and out (Mal)
 TAPE_END={6:155.9}                        # the music stops at 2:33:57 (Mal)
 
