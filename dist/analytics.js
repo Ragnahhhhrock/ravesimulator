@@ -22,7 +22,7 @@ video.addEventListener('pause',()=>{
 });
 
 // Clicks that need nothing from the rest of the site. Buttons have already changed state here.
-const toggles={roamBtn:'roam_camera',soundBtn:'mute'};
+const toggles={roamBtn:'roam_camera',strobeBtn:'strobe',soundBtn:'mute'};
 const panels={playlistBtn:['playlist','playlistPanel'],archiveBtn:['archive','archivePanel']};
 addEventListener('click',e=>{
  const el=e.target.closest?.('a,button');if(!el)return;
