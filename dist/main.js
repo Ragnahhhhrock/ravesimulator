@@ -438,7 +438,7 @@ into=scene;
 // car park is taken to be on the fire exit side; that side is an estimate.
 tiles(15.6,1.5,7,29,mat(0x8f8f8c,.95));
 {const gf=canvasTexture(paint(512,256,(g,w,h)=>{g.clearRect(0,0,w,h);g.strokeStyle=g.fillStyle='#8dff3a';g.lineWidth=9;g.lineCap='round';g.font='italic bold 92px Arial';g.fillText('ML',24,104);g.fillText('US',200,112);g.font='italic bold 78px Arial';g.fillText("'97",80,214);g.beginPath();g.arc(400,150,62,0,7);g.stroke();g.beginPath();g.arc(400,156,34,.25,2.9);g.stroke();for(const x of [378,422]){g.beginPath();g.arc(x,128,7,0,7);g.fill()}}));
- const m=mesh(new THREE.PlaneGeometry(2.4,1.2),new THREE.MeshBasicMaterial({map:gf,transparent:true,toneMapped:false}),13.9,.012,0);m.rotation.x=-Math.PI/2;m.rotation.z=-Math.PI/2}
+ const m=mesh(new THREE.PlaneGeometry(2.4,1.2),new THREE.MeshBasicMaterial({map:gf,transparent:true,toneMapped:false}),13.9,.012,0);m.rotation.x=-Math.PI/2;m.rotation.z=Math.PI/2}
 // A scan light sat on top of each speaker stack beside the stage (tape 1 00:41, Mal).
 for(const s of [-1,1]){box(black,s*7.55,3.56,-10.02,.5,.22,.4);const h=box(black,s*7.55,3.86,-9.98,.36,.42,.5);h.rotation.x=.35;box(litFace(0xbfe4ff),s*7.55,3.8,-9.72,.2,.2,.03).rotation.x=.35;box(litFace(0xff5030),s*7.55+.16,3.6,-9.81,.04,.04,.02)}
 // A low brick wall, about one brick wide.
