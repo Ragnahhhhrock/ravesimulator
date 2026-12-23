@@ -151,8 +151,13 @@ const backdrop=paint(1024,512,(g,w,h)=>{}), projectionTex=canvasTexture(backdrop
 const projectionMat=new THREE.MeshBasicMaterial({map:projectionTex,color:0xc7b4ff});
 box(mat(0x11101c),0,3.1,-15.67,14.5,4.3,.10);// Mal, tape 1 01:16: the banner is fixed to the ceiling in front of the rear wall and falls back to the wall, where
 // its lower edge is fixed, so it hangs at an angle rather than flat against a straight wall.
-const screen=mesh(new THREE.PlaneGeometry(11.9,4.12),projectionMat,0,3.3,-15.07);screen.rotation.x=Math.atan2(.95,4);
-for(const x of [-5.9,-2.95,0,2.95,5.9])box(steel,x,5.34,-14.6,.02,.12,.02);
+// Mal, 01:06 to 01:16: it is loosely tied to the ceiling and dragged back so that it meets the wall in its lower
+// half. So the cloth is slack, not a flat sheet: the lower half lies on the wall, the upper half sweeps forward to
+// the ties and droops between them. How far forward the ties are is an estimate.
+const screen=mesh(new THREE.PlaneGeometry(11.9,4.12,24,14),projectionMat,0,3.3,-15.56);screen.material.side=THREE.DoubleSide;
+{const q=screen.geometry.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i),t=Math.max(0,((y+2.06)/4.12-.45)/.55),sag=Math.sin(Math.PI*(x+5.95)/2.975)**2;
+  q.setZ(i,1.75*t**1.6+.05*Math.sin(x*2.1)*t);q.setY(i,y-.38*t*t-.2*sag*t*t)}q.needsUpdate=true;screen.geometry.computeVertexNormals()}
+for(const x of [-5.95,-2.975,0,2.975,5.95])box(steel,x,5.17,-13.81,.015,.46,.015);
 // Painted fluoro banner behind the stage, after tape 2 at 05:00 and tape 4 at 27:45: a dark
 // cloth with a ringed mandala of blue crackle cells and red-orange flame shapes, and pale
 // mottled lobes either side. No lettering can be read on the tapes, so none is drawn.
@@ -232,6 +237,9 @@ function disc(x,y,z,r,h,m){let d=cylinder(m,boothX+x,y,boxZ+z,r,h,r);boothDiscs.
 // Mal, tape 1 04:06: the corner of the DJ box is not square but cut off at 45 degrees. On the tape it is the
 // front corner at the stage end of the painted cloth, beside the gap.
 booth(-.3,.43,-.6,3.05,.86,2.83,stageMat);booth(1.525,.43,-.905,.6,.86,2.22,stageMat);
+// Steps up into the DJ box at its rear, on the stage side (Mal points to tape 1 15:08 for the steps to the DJ box).
+// The tape does not show the steps themselves, so their number and exact spot are estimates.
+for(let k=0;k<3;k++){const h=.86-.215*(k+1);box(stageMat,-8.0+k*.3,h/2,-11.75,.3,h,.85)}
 booth(-.3,1.39,.71,3.06,1.14,.18,terracotta);
 booth(0,1.81,.1,3.54,.12,.68,terracotta);booth(-.3,1.81,.6,2.94,.12,.36,terracotta);
 booth(-.3,1.99,.7,3.1,.09,.22,lip);
@@ -1723,7 +1731,7 @@ function drawSoftware(g,w,h){
  queue.push({z:(a[2]+b[2])*.5-.14,draw:()=>{g.save();g.transform((b[0]-a[0])/panel.width,(b[1]-a[1])/panel.width,(c[0]-a[0])/panel.height,(c[1]-a[1])/panel.height,a[0],a[1]);g.drawImage(panel,0,0);g.restore()}})
  }
 
- if(!closing&&cam.position.x<12&&cam.position.z<16&&!(cam.position.x< -8.45&&cam.position.z< -12)){let sp=[[-5.95,1.3,-15.54],[5.95,1.3,-15.54],[5.95,5.3,-14.6],[-5.95,5.3,-14.6]].map(v=>view(...v));queue.push({z:sp.reduce((s,p)=>s+p[2],0)/4,draw:()=>{let arr=clipped(sp);if(arr.length<3)return;g.save();g.beginPath();arr.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.clip();let xs=arr.map(p=>p[0]),ys=arr.map(p=>p[1]);let x=Math.min(...xs),y=Math.min(...ys),ww=Math.max(...xs)-x,hh=Math.max(...ys)-y;g.globalAlpha=.93;g.drawImage(backdrop,x,y,ww,hh);g.restore()}})}
+ if(!closing&&cam.position.x<12&&cam.position.z<16&&!(cam.position.x< -8.45&&cam.position.z< -12)){let sp=[[-5.95,1.3,-15.54],[5.95,1.3,-15.54],[5.95,4.95,-13.85],[-5.95,4.95,-13.85]].map(v=>view(...v));queue.push({z:sp.reduce((s,p)=>s+p[2],0)/4,draw:()=>{let arr=clipped(sp);if(arr.length<3)return;g.save();g.beginPath();arr.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.clip();let xs=arr.map(p=>p[0]),ys=arr.map(p=>p[1]);let x=Math.min(...xs),y=Math.min(...ys),ww=Math.max(...xs)-x,hh=Math.max(...ys)-y;g.globalAlpha=.93;g.drawImage(backdrop,x,y,ww,hh);g.restore()}})}
  const im=new THREE.Matrix4(),color=new THREE.Color();
  // Project the animated human mesh segments, preserving individual pose and relative depth.
  for(const [name,part] of Object.entries(parts)){let ob=part.ob;for(let i=0;i<ob.count;i++){ob.getMatrixAt(i,im);let el=im.elements,x=el[12],y=el[13],z=el[14];if(y<-2||cam.position.x>12&&x<8||cam.position.z>16.2&&z<12||cam.position.z< -12&&cam.position.x< -8.45&&(z> -12||x> -8.4))continue;let p=view(x,y,z);if(p[2]<.13)continue;let q=project(p);if(q[0]<-300||q[0]>w+300||q[1]<-400||q[1]>h+400)continue;ob.getColorAt(i,color);let hex=color.getHex(),sX=Math.hypot(el[0],el[1],el[2]),sY=Math.hypot(el[4],el[5],el[6]),sZ=Math.hypot(el[8],el[9],el[10]),dep=p[2],scale=F/dep;
