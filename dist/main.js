@@ -18,7 +18,7 @@ if(software){const c=document.createElement('canvas');const g=c.getContext('2d')
 
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;$('venue').appendChild(renderer.domElement);
 const cam=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.07,68);cam.rotation.order='YXZ';let yaw=0,pitch=.045,free=false,house=false,safe=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const poses={floor:[0,1.89,4,0,.062],front:[0,1.82,-8.35,0,.09],side:[-4.3,2.52,-10.32,-1.34,-.13],booth:[-9.975,3.51,-7.94,0,-.56],duo:[0,2.45,-6.84,0,-.138],back:[0,3.35,10.9,0,-.19],bar:[1.55,1.79,9.96,Math.PI,-.025],wall:[0,2.39,9.26,0,-.014],audience:[.45,2.65,-10.088,Math.PI,-.104],tattoo:[-17.71,1.41,19.54,Math.PI,-.235],tech:[9.5,2.47,-10.51,.12,-.49],massage:[-19.4,1.62,19.3,-.75,-.22],rail:[1.76,1.7,12.63,.205,-.249],street:[-26.85,1.75,1.72,-Math.PI/2,.027],tickets:[-17.3,1.69,2.2,-.25,.0],room:[-12.8,1.72,-12.51,-.69,-.19],after:[1.54,2.31,-7.02,.09,-.115],rig:[.14,2.34,-5.66,-.88,.105],synth:[-3.64,3.41,-14.81,Math.PI,-.66],high:[-5,3.9,7.5,-.26,-.16],fly:[4.2,3.9,5,0,-.3]};
+const poses={floor:[0,1.89,4,0,.062],front:[0,1.82,-8.35,0,.09],side:[-4.3,2.52,-10.32,-1.34,-.13],booth:[-9.975,3.51,-7.94,0,-.56],duo:[0,2.45,-6.84,0,-.138],back:[0,3.35,10.9,0,-.19],bar:[1.55,1.79,9.96,Math.PI,-.025],wall:[0,2.39,9.26,0,-.014],audience:[.45,2.65,-10.088,Math.PI,-.104],tattoo:[-18.0,1.41,15.6,0,-.235],tech:[9.5,2.47,-10.51,.12,-.49],massage:[-16.2,1.62,17.86,-.75,-.22],rail:[1.76,1.7,12.63,.205,-.249],street:[-26.85,1.75,1.72,-Math.PI/2,.027],tickets:[-17.3,1.69,2.2,-.25,.0],room:[-12.8,1.72,-12.51,-.69,-.19],after:[1.54,2.31,-7.02,.09,-.115],rig:[.14,2.34,-5.66,-.88,.105],synth:[-3.64,3.41,-14.81,Math.PI,-.66],high:[-5,3.9,7.5,-.26,-.16],fly:[4.2,3.9,5,0,-.3]};
 // Camcorder-style zoom: 1x is the normal 72 degree view.
 let zoom=1,autoZ=1;function applyFov(){cam.fov=THREE.MathUtils.radToDeg(2*Math.atan(Math.tan(Math.PI/5)/(zoom*autoZ)));cam.updateProjectionMatrix()}function setZoom(z){zoom=clamp(z,.6,5);applyFov();const l=document.getElementById('zoomLevel');if(l)l.textContent=(zoom<9.95?zoom.toFixed(1):zoom.toFixed(0))+'×'}
 // Fly-through view (Mal): the camera flies a race track circuit over the crowd, two straights down the sides of the
@@ -347,7 +347,8 @@ placard(11.25,2.85,15.82,1.3,.3,'TOILETS','#261e2a','#ffe7ae',true);
    const u=new THREE.Mesh(new THREE.TorusGeometry(.16,.035,8,20,Math.PI*1.35),litFace(0xd8ff7a));u.position.set(0,.02,-.035);u.rotation.z=Math.PI*1.33;q.add(u);
    const m=cylinder(litFace(0xe8482e),0,-.4,.02,.2,.04,.1,q);m.rotation.x=Math.PI/2}}
  // Mal: the octopus had a lighter underside and long, thick tentacles. Their placement (Mal): the ends of the two
- // front tentacles hung from the ceiling on wire, longer than the rest and jutting out over the dance floor (04:56);
+ // front tentacles hung from the ceiling on wire, longer than the rest and jutting out over the dance floor (04:56),
+ // slumped in the middle where they partly touch the floor;
  // three at the rear dangle to the floor and one on its right is propped up by scaffolding (05:06). The last two are
  // not clear on the tape and are guesses.
  const seg=(x,y,z,nx,ny,nz,r)=>{const g=new THREE.Group();g.position.set((x+nx)/2,(y+ny)/2,(z+nz)/2);g.lookAt(nx,ny,nz);scene.add(g);const L=Math.hypot(nx-x,ny-y,nz-z);
@@ -355,7 +356,7 @@ placard(11.25,2.85,15.82,1.3,.3,'TOILETS','#261e2a','#ffe7ae',true);
  for(const [k,[a,kind]] of [[-2.4,'front'],[-1.7,'front'],[Math.PI,'prop'],[.85,'hang'],[1.57,'hang'],[2.25,'hang'],[0,'hang'],[-.75,'hang']].entries()){
   let x=OX+Math.cos(a)*.8,y=H+.5,z=OZ+Math.sin(a)*.8;const n=kind==='front'?13:12;
   for(let j=0;j<n;j++){const r=(kind==='front'?.42:.4)-(kind==='front'?.022:.025)*j,b=a+(kind==='hang'?.3:.12)*Math.sin(k*1.7+j*.6);let out,dy;
-   if(kind==='front'){out=.46;dy=j<2?.3:j<5?.12:j<9?-.06:j<12?-.02:.12}
+   if(kind==='front'){out=j<2?.5:j<7?.34:.46;dy=j<2?.15:j<7?-.72:j<9?0:.5} // Mal: slumped in the middle, partly on the floor
    else if(kind==='prop'){out=j<5?.45:j<10?.1:.4;dy=j===0?.12:j<5?0:j<10?-.5:-.06}
    else{out=j<2?.5:j<3?.45:j<9?.13:.45;dy=j===0?.12:j===1?0:j===2?-.2:j<9?-.44*(1+.1*Math.sin(k*2.1)):-.08}
    const nx=Math.min(11.72,x+Math.cos(b)*out),ny=Math.max(.14,y+dy),nz=z+Math.sin(b)*out;seg(x,y,z,nx,ny,nz,r);x=nx;y=ny;z=nz}
@@ -395,7 +396,10 @@ placard(3.1,3.26,13.69,3.45,.47,'B A R   /   COLD DRINKS','#32212b','#ffe3ac',tr
  // 04:14 and 05:26: red lit coolers stand on the counter; 05:29: a till at the far end.
  for(const [x,z] of [[1.6,13.75],[6.2,13.75]]){box(litFace(0xdc3327),x,1.36,z,.95,.34,.42);box(litFace(0xf6efe6),x,1.34,z-.215,.8,.05,.01);glow(x,1.4,z-.3,0xff4030,1.3,.35)}
  for(const z of [16.2,20.3]){box(litFace(0xdc3327),-3.38,1.36,z,.42,.34,.95);glow(-3.75,1.4,z,0xff4030,1.3,.35)}
- box(mat(0x8a7a6a,.7),-3.35,1.33,22.5,.4,.3,.45);box(litFace(0x9dffb0),-3.16,1.44,22.5,.01,.06,.2);fillLamp(-3.2,2.4,16,0xffe0c8,5,4)}
+ // Mal, 05:24 to 05:30, shot from the small room facing the bar: a grey cash register near the end of the run, a
+ // rack of glassware against the wall, and a woman leaning on the wall behind the register, smoking.
+ box(mat(0xa9a79f,.6),-3.3,1.4,22.3,.5,.42,.5);box(mat(0x8d8b84,.6),-3.42,1.66,22.3,.2,.12,.4);box(mat(0xa9a79f,.6),-3.2,1.24,22.3,.62,.1,.56);
+ for(let k=0;k<4;k++){box(steel,-2.2,.95+k*.42,22.85,1.1,.02,.34);for(let j=0;j<6;j++)box(litFace(0xcfd8e6),-2.65+j*.18,1.05+k*.42,22.85,.09,.16,.09)}for(const a of [-.55,.55])box(steel,-2.2+a,1.35,22.85,.03,1.9,.03);fillLamp(-3.2,2.4,16,0xffe0c8,5,4)}
 // Entry lobby and window. The frontage follows the photograph on the venue's own old website
 // (The Embassy Ballroom, 115 President Street): a white rendered wall, timber double doors in a
 // dark glazed surround, stepped slit windows either side, a steel space-frame canopy on tall
@@ -603,7 +607,11 @@ for(let z of [9.26]){
  for(const k of [-1,1]){const d=box(mat(0xd9d6cf,.7),-21.1,1.05,18.25+k*1.2,.9,2.05,.05);d.rotation.y=k*.25}}
 // The tattooist and the masseuse, seen on tape 1 at 05:09 to 05:22, in the room at the rear left. Their places
 // inside the room are estimates.
-const RM=[-33,7],roomG=new THREE.Group();roomG.position.set(RM[0],0,RM[1]);scene.add(roomG);into=roomG;
+// Mal, tape 1 05:09 to 05:23, shot from the top right of the room facing the doors to the courtyard: the massage
+// table is out in the room and the tattoo artist sits with his back to the angled section of wall, so the tattoo
+// setup is in the flanged corner. RM places the massage setup and RT the tattoo setup.
+const RM=[-29.8,5.56],roomG=new THREE.Group();roomG.position.set(RM[0],0,RM[1]);scene.add(roomG);into=roomG;
+const RT=[-33.57,-.46],roomT=new THREE.Group();roomT.position.set(RT[0],0,RT[1]);scene.add(roomT);
 const rust=mat(0x954941,.8,0,{emissive:0x321919}),linen=mat(0xe2dfd3,.9,0,{emissive:0x423c39}),towelling=mat(0x96b1c9);
 strip(15,2.99,10.51,1.23);
 // Tape 1 02:12: turning right from the bar end of the dance floor shows the room with fold out tables at the
@@ -617,11 +625,12 @@ box(black,15,.677,10.74,2.19,.147,.84);box(linen,15,.773,10.74,1.69,.071,.831);
 box(linen,14.172,.819,10.74,.395,.112,.55);box(linen,15,.626,11.159,1.69,.345,.026);
 box(towelling,15.55,.941,10.74,.86,.308,.67);box(towelling,15.55,.76,11.095,.86,.47,.065);
 for(let z of [9.08,13.72]){
- let x=z<10?16.79:16.81;box(walnut,x,.788,z,.96,.076,1.73);
+ into=z<10?roomG:roomT;let x=z<10?16.79:16.81;box(walnut,x,.788,z,.96,.076,1.73);
  for(let a of [-.35,.35])for(let b of [-.61,.61])box(steel,x+a,.391,z+b,.045,.78,.045);
  for(let k=0;k<4;k++)box([cream,brass,chalk,shadeBlue][k],x-.12,.926,z-.4+k*.225,.12,.192,.126)
 }
-for(let k=0;k<3;k++)box(linen,16.76,.892+k*.099,9.61,.68,.094,.37);
+into=roomG;for(let k=0;k<3;k++)box(linen,16.76,.892+k*.099,9.61,.68,.094,.37);
+into=roomT;
 // The work light, white chairs and green cup appear in the pan at 05:13.
 for(const x of [14.67,15.88]){
  const back=x+(x<15?-.24:.24);
@@ -1069,14 +1078,15 @@ for(let [n,x] of [-1.3,.6,2.5,4.4,6.3].entries()){
  add(x+.02,12.74,'patron',{ang:Math.PI,y:0,bar:true,number:n,scale:.92+.03*(n%4),style:4});
  if(n%3===1){box(brass,x+.2,1.37,13.72,.05,.36,.05);box(brass,x+.2,1.54,13.68,.05,.04,.15);box(black,x+.2,1.62,13.63,.035,.13,.035)}
 }
-for(const [n,z] of [15.6,17.5,19.4,21.6].entries()){add(-2.75,z,'staff',{ang:Math.PI/2,shirt:0xf8ebdf,y:0,scale:.97,bar:n<3,number:n+6});if(n<3)add(-4.3,z,'patron',{ang:-Math.PI/2,y:0,bar:true,number:n+6,scale:.94,style:4})}
+add(-1.55,22.2,'staff',{ang:Math.PI/2,shirt:0xe8e2d4,pants:0x2a2a30,hair:0x1c1614,fem:true,y:0,scale:.95});
+for(const [n,z] of [15.6,17.5,19.4,20.9].entries()){add(-2.75,z,'staff',{ang:Math.PI/2,shirt:0xf8ebdf,y:0,scale:.97,bar:n<3,number:n+6});if(n<3)add(-4.3,z,'patron',{ang:-Math.PI/2,y:0,bar:true,number:n+6,scale:.94,style:4})}
 for(let [n,x] of [-.4,1.6,3.6,5.6].entries())add(x,12.55+.1*(n%2),'patron',{ang:Math.PI+(n%2?.5:-.4),y:0,number:n,scale:.9+.03*n,style:4});
 add(-16.9,-3.05,'staff',{shirt:0x355688,scale:.92,y:0,ang:-Math.PI});add(-16.6,1.9,'staff',{shirt:0x17120f,pants:0x1c1c22,top:'long',scale:1.05,y:0,ang:Math.PI/2});// Security at the doors in a leather jacket (Mal, tape 1 02:35).
 add(-19.3,3.0,'staff',{shirt:0x17120f,pants:0x1c1c22,top:'long',scale:1.04,y:0,ang:Math.PI/2+.3});// A second bouncer in a leather jacket outside the entrance (Mal, tape 1 02:57).
 add(14.68+RM[0],10.066+RM[1],'therapist',{ang:Math.PI,skin:0xe7ba96,scale:.976,shirt:0x7f8468,hair:0xc9a970,pants:0x37373b,y:0});
 add(15.9+RM[0],10.74+RM[1],'client',{ang:0,scale:.93,shirt:0xc4cbdc,pants:0x23232b,skin:0xe2b190,hair:0x2a1f1c,y:.961,fem:true,long:true});
-add(15.88+RM[0],13.96+RM[1],'seated',{ang:Math.PI/2,shirt:0xe9ac86,pants:0x506890,y:0,sit:1,scale:1,skin:0xe9ac86,style:4});
-add(14.67+RM[0],13.96+RM[1],'seated',{ang:-Math.PI/2,shirt:0x141419,pants:0x292733,y:0,sit:1,artist:true,skin:0xe2ac87,hair:0xe2ac87,scale:1,style:4});
+add(15.88+RT[0],13.96+RT[1],'seated',{ang:Math.PI/2,shirt:0xe9ac86,pants:0x506890,y:0,sit:1,scale:1,skin:0xe9ac86,style:4});
+add(14.67+RT[0],13.96+RT[1],'seated',{ang:-Math.PI/2,shirt:0x141419,pants:0x292733,y:0,sit:1,artist:true,skin:0xe2ac87,hair:0xe2ac87,scale:1,style:4});
 for(const [k,x] of [-11.9,-11.0,-10.1].entries())add(x,17.1+.2*(k%2),'patron',{ang:-Math.PI/2+(k-1)*.3,y:0,number:k+7,scale:.93+.03*k,style:4});
 // Tape 1 02:11: Daz Willott, the promoter, at the end of the dance floor by the bar with a drink, in a dark
 // football shirt with a pale chest band (Mal).
@@ -1263,7 +1273,7 @@ function animatePeople(t,energy){
   }else{elbow=[-.29,sh-.28,-.12];hand=[-.25,1.23,-.42]}
  }
  else if(p.drink){if(j===1){const sip=Math.max(0,Math.sin(t*.55+1))**8;elbow=[.3,sh-.3+.1*sip,-.18];hand=[.2-.13*sip,1.22+.3*sip,-.42+.2*sip];segment('cup',[hand[0],hand[1]-.03,hand[2]-.05],[hand[0],hand[1]+.1,hand[2]-.05],.04,0xd9a441)}else{elbow=[-.29,sh-.28,-.12];hand=[-.25,1.23,-.42]}}
- else if(p.sit&&p.x-RM[0]>15&&j===1){elbow=[.21,.93,-.28];hand=[.16,.965,-.6]}
+ else if(p.sit&&p.x-RT[0]>15&&p.z<15&&j===1){elbow=[.21,.93,-.28];hand=[.16,.965,-.6]}
  else if(p.sit){elbow=[side*.29,.794,-.055];hand=[side*.177,.637,-.315]}
  else if(p.engineer){elbow=[side*.29,1.14,-.24];hand=[side*.252+.038*Math.sin(t*1.35+j),1.085+.049*beat,-.568]}
  else if(press){elbow=[side*.225,1.23-.05*knead,-.31];hand=[side*.098+.059*Math.sin(t*1.65+j),1.135-.035*knead,-.526+.048*side]}
@@ -1342,7 +1352,7 @@ function walkable(x,z){
  if(!free&&danceBoxes.some(([bx,bz])=>Math.abs(x-bx)<.85&&Math.abs(z-bz)<.85))return false;
  // The room at the rear left, with the massage table and the tattooist's corner kept clear.
  if(x< -20.1&&z>14.5&&z<22)return x> -20.9?Math.abs(z-18.25)<.75:x> -25.3;
- if(x< -7.3&&z>11.4){const a=x-RM[0],b=z-RM[1];if(z>=22.7)return false;return x> -20.1&&x+z> -6.5&&!(x> -12.3&&x< -9.2&&z>13.7&&z<16.4)&&!(a>13.55&&a<16.45&&b>9.64&&b<11.53)&&!(a>14&&a<17.2&&b>13.38&&b<14.6)&&!(a>16.12&&a<17.4&&b<10.28&&b>8.2)}
+ if(x< -7.3&&z>11.4){const a=x-RM[0],b=z-RM[1];if(z>=22.7)return false;return x> -20.1&&x+z> -6.5&&!(x> -12.3&&x< -9.2&&z>13.7&&z<16.4)&&!(a>13.55&&a<16.45&&b>9.64&&b<11.53)&&!(x-RT[0]>13.6&&x-RT[0]<17.3&&z-RT[1]>13.2&&z-RT[1]<14.6)&&!(a>16.12&&a<17.4&&b<10.28&&b>8.2)}
  // Entry: lobby, angled passage and forecourt, in the coordinates they were built in before the quarter turn.
  if(x< -11.6){const ox=z-11.2,oz=4-x;
   if(oz>=22.57)return oz<31.54&&ox> -15&&ox< -.6;
