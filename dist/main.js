@@ -325,9 +325,14 @@ placard(11.25,2.85,15.82,1.3,.3,'TOILETS','#261e2a','#ffe7ae',true);
  for(const a of [-.75,.75]){const d=box(steel,OX+a,1.3,OZ,.04,.04,1.75);d.rotation.x=.5}
  box(mat(0x2a2a2e,.9),OX,H+.04,OZ,1.6,.06,1.6);sphere(skin2,OX,H+1.0,OZ,.95,.85,.95);sphere(skin2,OX,H+1.75,OZ-.1,.8,.95,.85);
  for(const e of [-.3,.3]){sphere(litFace(0xf4efe2),OX+e,H+1.25,OZ-.82,.13,.13,.08);sphere(black,OX+e,H+1.25,OZ-.88,.06,.07,.04)}
- for(let k=0;k<8;k++){const a=k/8*Math.PI*2+.2;let x=OX+Math.cos(a)*.7,y=H+.55,z=OZ+Math.sin(a)*.7;
-  for(let j=0;j<6;j++){const r=.24-.03*j,nx=x+Math.cos(a+.25*Math.sin(k+j))*.36,ny=y-(j<2?-.05+j*.2:.42)*(1+.15*Math.sin(k*2.1)),nz=z+Math.sin(a+.25*Math.sin(k+j))*.36;
-   const g=new THREE.Group();g.position.set((x+nx)/2,(y+ny)/2,(z+nz)/2);g.lookAt(nx,ny,nz);scene.add(g);box(j%2?skin2:pale,0,-r*.3,0,r*.9,r*.5,Math.hypot(nx-x,ny-y,nz-z)+.1,g);box(skin2,0,0,0,r,r,Math.hypot(nx-x,ny-y,nz-z)+.1,g);x=nx;y=ny;z=nz}}
+ // Mal: the tentacles were longer and thicker. On the tape (04:54 to 05:07) each is about as thick as a person's
+ // thigh and they drape down over the scaffold tubes towards the floor, curling out at the ends.
+ for(let k=0;k<8;k++){const a=k/8*Math.PI*2+.2;let x=OX+Math.cos(a)*.75,y=H+.7,z=OZ+Math.sin(a)*.75;
+  for(let j=0;j<10;j++){const r=.4-.03*j,b=a+.35*Math.sin(k*1.7+j*.6),out=j<2?.5:j<7?.16:.42,nx=Math.min(11.75,x+Math.cos(b)*out),ny=Math.max(.16,y-(j<2?.02+j*.22:j<7?.5:.1)*(1+.12*Math.sin(k*2.1))),nz=z+Math.sin(b)*out;
+   const g=new THREE.Group();g.position.set((x+nx)/2,(y+ny)/2,(z+nz)/2);g.lookAt(nx,ny,nz);scene.add(g);const L=Math.hypot(nx-x,ny-y,nz-z);
+   const c=cylinder(skin2,0,0,0,r,L+.06,r,g);c.rotation.x=Math.PI/2;sphere(skin2,x,y,z,r*1.04,r*1.04,r*1.04);
+   if(j>1)for(const u of [-.25,.25])sphere(pale,0,-r*.82,u*L,r*.3,r*.2,r*.3,g);x=nx;y=ny;z=nz}
+  sphere(skin2,x,y,z,.11,.11,.11)}
  fillLamp(OX-.8,3.6,OZ-1.2,0x8a5cff,7,5)}
 // Mal: neon tubes ran under the lip of the bar counter and lit its front from above. Tape 1 02:11 shows the
 // front glowing warm white, so that colour is used.
@@ -1313,7 +1318,7 @@ function walkable(x,z){
  // Behind the bar line: the recess by the angled end of the bar, and the passage to the toilets.
  if(z>12.76){if(x>10.35)return x<11.6&&z<16.95;return x> -7.3&&z<17.2&&x< -2.0-(z-12.76)}
  if(!free&&Math.abs(x+8.88)<.3&&z> -7.7&&z<7.4)return false;
- if(!free&&x>9.5&&z>9.8&&z<11.6)return false;
+ if(!free&&x>8.7&&z>9.0&&z<12.4)return false;
  if(!free&&x>8.5&&x<10.5&&z< -14.8)return false;
  if(!free&&z< -8.98&&x< -6.9)return x> -8.0&&z> -13.1||z< -12.4&&z> -13.1&&x> -11.6;
  return x> -11.37&&x<11.37&&z>(free?-15.16:-9.36)
