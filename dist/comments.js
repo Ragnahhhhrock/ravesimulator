@@ -5,6 +5,7 @@
 // unavailable, such as a local server or the preview, they are kept on this device.
 import {tracks} from './tracklist.js';
 import {sets} from './lineup.js';
+import {track} from './track.js';
 const API='/api/comments',LOCAL='ravesim-comments',NAME='ravesim-comment-name';
 let comments=[],shared=true,starts=[],total=0,axis=()=>null,axisMax=0,axisKey='',tape=0,sec=0,lastShown=null,opts={};
 const $=id=>document.getElementById(id);
@@ -73,6 +74,7 @@ export function youtubeLink(e){
 function youtubeAnchor(e){
  const d=youtubeLink(e);if(!d)return null;
  const a=document.createElement('a');a.href=d.href;a.target='_blank';a.rel='noopener noreferrer';a.className='yt'+(d.exact?'':' search');a.textContent=d.label;
+ if(d.exact)a.dataset.track=String(e.title??e.body);
  a.title=d.exact?'Play this track on YouTube':'Search YouTube for this track';return a;
 }
 function sorted(){return [...comments].sort((a,b)=>a.tape-b.tape||a.sec-b.sec)}
@@ -120,6 +122,7 @@ const dur=e=>{const s=Math.round(e.end-e.sec);return Math.floor(s/60)+':'+String
 const how=e=>'Start: '+sure[e.start]+'. End: '+(e.stop==='tape'?'end of the camera tape':sure[e.stop])+'.'+(e.mix?' Mixed in over '+Math.round(e.mix)+' s.':'');
 // Pins the comment bar to a track with no ID so the next comment names it.
 function nameTrack(e){
+ track('name_track_start',{set_name:e.set.name});
  opts.jump?.(e.tape,e.sec+(e.mix||0)+1);
  held={tape:e.tape,sec:e.sec+(e.mix||0)+1};stamp();
  $('commentIsId').checked=true;const t=$('commentText');t.dataset.prompt??=t.placeholder;t.placeholder='Name this track: Artist – Title';t.focus();
@@ -139,7 +142,7 @@ function renderPlaylist(){
   const named=items.filter(e=>e.known).length;
   name.textContent=set.name;info.textContent=set.intro?set.detail:set.detail+' · '+items.length+' track'+(items.length===1?'':'s')+', '+(named?named+' named':'none named yet');
   go.type='button';go.className='set-jump';go.textContent=set.intro?'▶ Play':'▶ Play set';go.title=set.intro?'Jump to the intro':'Jump to the start of '+set.name+'’s set';
-  go.onclick=ev=>{ev.preventDefault();ev.stopPropagation();opts.jump?.(set.tape,set.sec);if(innerWidth<=800)$('closePlaylist').click()};
+  go.onclick=ev=>{ev.preventDefault();ev.stopPropagation();track('set_select',{set_name:set.name});opts.jump?.(set.tape,set.sec);if(innerWidth<=800)$('closePlaylist').click()};
   head.append(when,name,go,info);group.append(head);
   for(const e of items){
    const row=document.createElement('div');row.className='playlist-row';
@@ -149,7 +152,7 @@ function renderPlaylist(){
    num.textContent=String(++n).padStart(2,'0');t.textContent=span(e)+' · '+dur(e);t.title=how(e);
    title.textContent=e.title;
    by.textContent='Tape '+(e.tape+1)+' '+format(e.sec)+(e.known?' · ID by '+e.by:e.hint?' · '+e.hint:'')+(e.mix?' · mixed in':'');
-   b.append(num,t,title,by);b.onclick=()=>{opts.jump?.(e.tape,e.sec);if(innerWidth<=800)$('closePlaylist').click()};e.button=b;
+   b.append(num,t,title,by);b.onclick=()=>{track('track_select',{set_name:e.set.name,identified:e.known?'yes':'no'});opts.jump?.(e.tape,e.sec);if(innerWidth<=800)$('closePlaylist').click()};e.button=b;
    row.append(b);
    if(e.known){const a=youtubeAnchor(e);if(a)row.append(a)}
    else{const ask=document.createElement('button');ask.type='button';ask.className='name-it';ask.textContent='Name it';ask.title='Know this track? Add its name';ask.onclick=()=>nameTrack(e);row.append(ask)}
@@ -244,7 +247,11 @@ export function initComments(options){
   if(!body){$('commentError').textContent='Write a comment first.';$('commentText').focus();return}
   if(!name){$('commentError').textContent='Add your name so others know who named it.';$('commentName').focus();return}
   const at=held||{tape,sec};btn.disabled=true;$('commentError').textContent='';
-  try{await post(body,name,at);localStorage.setItem(NAME,name);$('commentText').value='';$('commentText').blur();release();$('commentForm').dispatchEvent(new Event('posted'));opts.toast?.('Comment added at '+where(at))}
+  const isTrack=$('commentIsId').checked;
+  try{await post(body,name,at);
+   track('comment_submit',{comment_type:isTrack?'track_id':'comment',set_name:setOf(at.tape,at.sec).name});
+   if(isTrack)track('track_id_submit',{set_name:setOf(at.tape,at.sec).name});
+   localStorage.setItem(NAME,name);$('commentText').value='';$('commentText').blur();release();$('commentForm').dispatchEvent(new Event('posted'));opts.toast?.('Comment added at '+where(at))}
   catch(err){$('commentError').textContent=err.message}
   btn.disabled=false;
  };
