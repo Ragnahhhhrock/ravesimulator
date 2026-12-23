@@ -244,10 +244,10 @@ for(let s of [-1,1]){
 }
 // Desk layout from the lights-on walk-through at the start of tape 1, with Mal's corrections. Three Technics
 // SL-1200s in all. The two seen side by side at 00:24 to 00:26 stood at the right edge of the desk, with the black
-// mixer to their left (Mal). The sole deck at 00:20 to 00:21 was on the left hand side of the box, and to its right,
-// on the corner of the box, was the PA control with a microphone jutting out of its top (Mal).
+// mixer to their left (Mal). The sole deck at 00:20 to 00:21 was on the left hand side of the box, on the desk facing the
+// stage, and to its right, on the desk at the corner, was the PA control with a microphone jutting out of its top (Mal).
 {const red=mat(0xc23a4a,.7),blue=mat(0x4a5fb8,.7);
- for(const x of [1.12,-.56,-1.22]){booth(x,1.91,.18,.62,.08,.5,mat(0x8b8c80,.45,.4));disc(x+.05,1.967,.2,.225,.051,steel);disc(x+.05,2,.2,.212,.022,wooferMat);
+ for(const x of [-.56,-1.22]){booth(x,1.91,.18,.62,.08,.5,mat(0x8b8c80,.45,.4));disc(x+.05,1.967,.2,.225,.051,steel);disc(x+.05,2,.2,.212,.022,wooferMat);
   disc(x+.05,2.016,.2,.2,.006,red);for(const r of [.155,.095])disc(x+.05,2.02,.2,r,.004,r>.12?blue:red);disc(x+.05,2.022,.2,.045,.004,blue);disc(x+.05,2.03,.2,.012,.02,steel);
   let needle=booth(x-.2,2.039,.2,.016,.022,.27,silver);needle.rotation.y=-.36;disc(x-.25,2.02,.05,.036,.055,black);
   let marker=booth(x+.05,2.027,.2,.1,.004,.01,litFace(0xffffff));vinyl.push(marker);
@@ -257,11 +257,17 @@ for(let s of [-1,1]){
  for(let k=-2;k<=2;k++){let x=.06+k*.09;for(let i=0;i<4;i++)disc(x,2.03,.02+i*.07,.02,.045,i?steel:amberLed);
   booth(x,2.014,.33,.02,.018,.16,steel);booth(x,2.027,.33+.04*Math.sin(k),.06,.026,.025,silver);
   for(let j=0;j<5;j++)deckLamps.push(booth(x+.03,2.013,-.06+j*.02,.013,.01,.014,litFace(j<4?0x50ff76:0xff763a)))}
- // PA control on the angled front corner at the left of the box, beside the sole deck: a black panel with rows of
- // small buttons in a raised timber surround, tilted towards the DJ, with the microphone jutting out of its top.
- {const g=new THREE.Group();g.position.set(boothX+1.47,2.12,boxZ+.44);g.rotation.set(-.6,Math.PI/4,0,'YXZ');scene.add(g);box(terracotta,0,0,0,.62,.1,.46,g);box(black,0,.052,0,.52,.012,.36,g);
-  for(let a=0;a<6;a++)for(let b=0;b<3;b++)box(a%3?steel:litFace(0xd8d4c8),-.2+a*.08,.064,-.11+b*.07,.03,.012,.022,g);box(litFace(0x9dffb0),0,.064,.13,.16,.012,.03,g);
-  box(steel,.2,.2,.2,.014,.3,.014,g);const mic=box(black,.2,.38,.17,.04,.04,.11,g);mic.rotation.x=-.5}}
+ // Mal: the sole turntable was on the desk facing the stage, so the desk returns along the stage side of the box and
+ // that deck is turned to face the stage. The PA controller box and microphone sat on the desk at the corner where
+ // the two runs of desk meet, flat on the desktop rather than up on the edge.
+ booth(1.37,1.81,-.72,.62,.12,1.0,terracotta);
+ {const g=new THREE.Group();g.position.set(boothX+1.36,0,boxZ-.78);g.rotation.y=-Math.PI/2;scene.add(g);
+  box(mat(0x8b8c80,.45,.4),0,1.91,0,.62,.08,.5,g);for(const [m,y,r,h] of [[steel,1.967,.225,.051],[wooferMat,2,.212,.022],[red,2.016,.2,.006],[blue,2.02,.155,.004],[red,2.021,.095,.004],[blue,2.022,.045,.004]]){const d=cylinder(m,.05,y,.02,r,h,r,g);boothDiscs.push(d)}
+  const needle=box(silver,-.2,2.039,.02,.016,.022,.27,g);needle.rotation.y=-.36;cylinder(black,-.25,2.02,-.13,.036,.055,.036,g);
+  const marker=box(litFace(0xffffff),.05,2.027,.02,.1,.004,.01,g);vinyl.push(marker);box(amberLed,.27,1.96,-.18,.05,.015,.05,g)}
+ {const g=new THREE.Group();g.position.set(boothX+1.2,1.87,boxZ+.08);g.rotation.y=Math.PI/4;scene.add(g);box(terracotta,0,.09,0,.5,.18,.36,g);box(black,0,.185,0,.42,.012,.28,g);
+  for(let a=0;a<6;a++)for(let b=0;b<3;b++)box(a%3?steel:litFace(0xd8d4c8),-.17+a*.068,.197,-.08+b*.06,.026,.012,.02,g);box(litFace(0x9dffb0),0,.197,.1,.14,.012,.025,g);
+  box(steel,.17,.36,-.12,.014,.36,.014,g);const mic=box(black,.17,.56,-.1,.04,.04,.11,g);mic.rotation.x=.5}}
 for(let i=0;i<17;i++)booth(-1.52+i*.032,1.6,-1.45,.025,.49,.54,mat([0x666262,0x392f51,0x973348,0xd0b883][i%4]));
 booth(-1.25,1.23,-1.45,.7,.63,.69,black);
 // DJ box details from the lights-on walk-through at the start of tape 1 (00:16 to 00:30, 03:36 to 03:44):
