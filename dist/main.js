@@ -1051,7 +1051,16 @@ function floorCanvas(queue,view,project,g,F,shade,w,h){
  }
 }
 // Joint positions drive both the solid stage meshes and the compatibility renderer.
-const dancers=[],unitY=new THREE.Vector3(0,1,0),ballGeo=new THREE.SphereGeometry(1,14,10),linkGeo=new THREE.CylinderGeometry(.83,1,1,12);
+// Ultra-Sonic from 47:50 to 52:00 on the night's timeline (tape 2, 1192 to 1443 s), logged from the footage one
+// frame a second. The camera is on the stage and cuts between Mallorca Lee and the dancers, so each is only seen part
+// of the time: unseen stretches hold the last seen place, and positions across the stage are estimates.
+// Dancer cues: [start second, move, distance from centre, bend]. Moves: 0 running step, 1 arms overhead,
+// 2 one arm straight out, 3 low crouch, 4 hands on hips.
+const usDance=[[1192,1,1.9,0],[1203,4,2.2,0],[1262,1,3.3,0],[1305,1,1.9,0],[1314,0,1.7,0],[1332,1,1.0,0],[1346,1,1.0,1],[1354,0,1.6,0],[1377,1,1.6,0],[1383,2,1.7,0],[1394,4,2.2,0],[1406,1,1.5,0],[1413,3,1.3,1],[1424,3,1.5,.4],[1432,0,1.6,0],[1438,2,1.8,0],[1443,-1,1.9,0]];
+// Mallorca Lee cues: [second, x, z, facing, crouch]. He works between the keyboard rack by the banner and the stage front.
+const usMC=[[1192,.5,-13.2,2.3,0],[1236,.5,-13.2,2.3,0],[1241,.3,-10.9,3.14,0],[1243,.3,-10.9,3.14,0],[1247,.5,-13.2,2.3,0],[1256,.5,-13.2,2.3,0],[1259,0,-10.5,3.14,0],[1291,0,-10.5,3.14,0],[1294,1.7,-10.35,3.0,0],[1300,1.7,-10.35,3.0,0],[1301.5,1.7,-10.3,3.0,1],[1303,1.7,-10.35,3.0,0],[1306,-.2,-11.6,3.14,0],[1393,-.2,-11.6,3.14,0],[1397,.5,-13.2,2.3,0],[1405,.5,-13.2,2.3,.5],[1409,0,-11.73,3.14,0],[1443,0,-11.73,3.14,0]];
+const usCue=(list,t)=>{let k=list.findLastIndex(c=>t>=c[0]);return k<0||k>=list.length-1?null:[list[k],list[k+1],(t-list[k][0])/(list[k+1][0]-list[k][0])]};
+let usSpread=1.9;const dancers=[],unitY=new THREE.Vector3(0,1,0),ballGeo=new THREE.SphereGeometry(1,14,10),linkGeo=new THREE.CylinderGeometry(.83,1,1,12);
 // UltraSonic's two dancers in white, mapped from tape 2 at about 22:00 to 26:40. The tape is
 // 256 by 192 and the shots are short, so this follows the moves that can be made out, in
 // eight-beat phrases: a high-knee running step with pumping arms, both arms overhead, one arm
@@ -1069,10 +1078,10 @@ for(let i=0;i<2;i++){
  function bar(a,b,w,d,color){let obj=piece('bar',color),diff=b.clone().sub(a);obj.position.copy(a).lerp(b,.5);obj.scale.set(w,diff.length(),d);obj.quaternion.setFromUnitVectors(unitY,diff.normalize())}
  function update(b,t){
  root.visible=livePA&&!closing&&paT>=paEnter;if(!root.visible)return;
- const V=(x,y,z)=>new THREE.Vector3(x,y,z),sin=Math.sin,cos=Math.cos,ph=Math.PI*b+mirror*.11,step=sin(ph*.5),wave=sin(ph*.25),bounce=.032*cos(2*ph),section=(Math.floor(b/8)%6+6)%6;
+ const V=(x,y,z)=>new THREE.Vector3(x,y,z),sin=Math.sin,cos=Math.cos,ph=Math.PI*b+mirror*.11,step=sin(ph*.5),wave=sin(ph*.25),bounce=.032*cos(2*ph),cue=usCue(usDance,t),section=cue?cue[0][1]:(Math.floor(b/8)%6+6)%6;
  let dip=section===3?.55+.45*Math.pow((1-cos(ph*.5))*.5,1.7):0;
- if(t>1346&&t<1354)dip=Math.sin((t-1346)*Math.PI/8)**2;
- index=0;root.position.set(mirror*(1.92+.33*wave),.902,-10.66-.12*step);if(paT<paEnter+11){const w=paWalk(3.1+(mirror>0?0:.9));root.position.x=paDoor[0]+(root.position.x-paDoor[0])*w;root.position.z=paDoor[1]+(root.position.z-paDoor[1])*w}root.rotation.y=mirror*(.32*wave-.14)+(section===5?Math.PI*(1-cos(ph*.25)):0);
+ if(cue&&cue[0][3])dip=cue[0][3]*Math.sin(Math.min(1,cue[2]*1.2)*Math.PI)**(section===3?.35:2);
+ index=0;if(cue){usSpread+=(cue[0][2]-usSpread)*.04;root.position.set(mirror*(usSpread+.2*wave)+(t>=1203&&t<1208&&mirror>0?.8:0),.902,-10.66-.12*step-(t>=1203&&t<1208&&mirror>0?2.4*Math.sin((t-1203)/5*Math.PI):0))}else root.position.set(mirror*(1.92+.33*wave),.902,-10.66-.12*step);if(paT<paEnter+11){const w=paWalk(3.1+(mirror>0?0:.9));root.position.x=paDoor[0]+(root.position.x-paDoor[0])*w;root.position.z=paDoor[1]+(root.position.z-paDoor[1])*w}root.rotation.y=mirror*(.32*wave-.14)+(section===5?Math.PI*(1-cos(ph*.25)):0);
  const hip=V(step*.096,.893+bounce-.197*dip,.02-.12*dip),chest=hip.clone().add(V(-step*.12,.406-.14*dip,.043+.306*dip)),neck=chest.clone().add(V(-.017*step,.119-.053*dip,.062*dip)),head=neck.clone().add(V(.012*wave,.145-.045*dip,.026+.051*dip));
  const waist=hip.clone().lerp(chest,.34),rib=hip.clone().lerp(chest,.62);
  bar(hip,waist,.142,.118,skin);bar(rib,waist,.16,.122,skin);bar(chest,rib,.183,.13,kit);blob(chest,.192,.093,.119,kit);blob(hip,.177,.124,.134,kit);bar(waist,waist.clone().add(V(0,.034,0)),.144,.12,trim);
@@ -1236,6 +1245,7 @@ function animatePeople(t,energy){
  const dip=p.artist?.5+.5*Math.cos(2.8*(t-316.75)):0;
  if(p.sit||p.engineer){px=p.x;pz=p.z;co=Math.cos(p.ang);si=Math.sin(p.ang);bodyQ.setFromAxisAngle(Y,p.ang);sway*=.23;bob*=.15}
  if((p.role==='mc'||p.role==='keys')&&paT<paEnter+10){const w=paWalk(p.role==='mc'?0:p.x>0?1.1:2.2);px=paDoor[0]+(px-paDoor[0])*w;pz=paDoor[1]+(pz-paDoor[1])*w;if(w<1)bob+=.03*Math.sin(t*9)}
+ if(p.role==='mc'&&tapeNow===1){const c=usCue(usMC,localSec);if(c){const e=c[2]*c[2]*(3-2*c[2]),L=(k)=>c[0][k]+(c[1][k]-c[0][k])*e,moving=Math.hypot(c[1][1]-c[0][1],c[1][2]-c[0][2])>.5;px=L(1);pz=L(2);a=moving?Math.atan2(-(c[1][1]-c[0][1]),-(c[1][2]-c[0][2])):L(3);co=Math.cos(a);si=Math.sin(a);bodyQ.setFromAxisAngle(Y,a);bob-=.2*L(4);if(moving)bob+=.03*Math.sin(t*9)}}
  if(press){px=14.68+RM[0]+.07*Math.sin(t*1.65);pz=10.075+RM[1];bob=-.088-.051*knead;co=-1;si=0}
  if(prone){bob=.005*Math.sin(t*2);sway=0;bodyQ.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,0,1),new THREE.Vector3(-1,0,0),new THREE.Vector3(0,1,0)))}
  const pt=(x,y,z)=>prone?new THREE.Vector3(p.x-y*scale,p.y+z*scale,p.z+x*scale):new THREE.Vector3(px+(x*co+z*si)*scale,rootY+y*scale,pz+(-x*si+z*co)*scale+(press?.31*clamp((y-.76)/.75,0,1):0));
