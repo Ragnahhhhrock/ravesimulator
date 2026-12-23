@@ -959,7 +959,7 @@ for(let [n,x] of [-1.3,.6,2.5,4.4,6.3,8.2].entries()){
  if(n%3===1){box(brass,x+.2,1.37,13.72,.05,.36,.05);box(brass,x+.2,1.54,13.68,.05,.04,.15);box(black,x+.2,1.62,13.63,.035,.13,.035)}
 }
 for(let [n,x] of [-.4,1.6,3.6,5.6,7.6].entries())add(x,12.55+.1*(n%2),'patron',{ang:Math.PI+(n%2?.5:-.4),y:0,number:n,scale:.9+.03*n,style:4});
-add(-16.9,-1.55,'staff',{shirt:0x355688,scale:.92,y:0,ang:-Math.PI});add(-16.6,1.9,'staff',{shirt:0x232430,scale:1.05,y:0,ang:Math.PI/2});
+add(-16.9,-1.55,'staff',{shirt:0x355688,scale:.92,y:0,ang:-Math.PI});add(-16.6,1.9,'staff',{shirt:0x17120f,pants:0x1c1c22,top:'long',scale:1.05,y:0,ang:Math.PI/2});// Security at the doors in a leather jacket (Mal, tape 1 02:35).
 add(14.68+RM[0],10.066+RM[1],'therapist',{ang:Math.PI,skin:0xe7ba96,scale:.976,shirt:0x9d9a91,hair:0xb59469,pants:0x37373b,y:0});
 add(15.9+RM[0],10.74+RM[1],'client',{ang:0,scale:.963,shirt:0x242134,pants:0x7084a0,skin:0xc48766,hair:0x261e1b,y:.961});
 add(15.88+RM[0],13.96+RM[1],'seated',{ang:Math.PI/2,shirt:0xe9ac86,pants:0x506890,y:0,sit:1,scale:1,skin:0xe9ac86,style:4});
@@ -1379,7 +1379,7 @@ function updateStory(t){
   monitor.update(i,sec,clips[i],!vimeo&&mode==='excerpt',vimeo,moving,rate,hasCoverage);
  }
  closing=i===6&&sec>=157;cast(i,sec,t);tapeNow=i;localSec=sec;
- let crowd=i===0?(sec<60?6:72+1428*clamp((sec-60)/1180,0,1)):i<3?1500:i===3?1410:i===4?1220:i===5?1190-425*sec/1688:Math.max(6,750-290*clamp(sec/145,0,1)-250*clamp((sec-145)/27,0,1)-205*clamp((sec-172)/265,0,1));
+ let crowd=i===0?(sec<150?6:6+1494*clamp((sec-150)/1090,0,1)):i<3?1500:i===3?1410:i===4?1220:i===5?1190-425*sec/1688:Math.max(6,750-290*clamp(sec/145,0,1)-250*clamp((sec-145)/27,0,1)-205*clamp((sec-172)/265,0,1));
  attendance=clamp(Math.round(crowd),0,1500);
  if(closing!==autoHouse){autoHouse=closing;manualHouse=false}
  house=manualHouse?!autoHouse:autoHouse;
