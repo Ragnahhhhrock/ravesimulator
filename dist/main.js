@@ -506,6 +506,10 @@ fillLamp(14.42,1.79,13.75,0xffdda0,3.5,2.8);
 box(steel,16.38,1.29,13.51,.043,1.41,.043);box(softWhite,16.38,1.97,13.51,.23,.19,.2);glow(16.38,1.97,13.51,0xffd4ab,1.27,.59);
 
 
+// Tape 1 01:26 to 01:33 (Mal: the sound engineer testing the equipment). Beside the racks stand tall pale speaker
+// cabinets and a darker cabinet, and two warm-lit steps lead up to the stage.
+{const pale=mat(0xd6cdb8,.8);box(pale,10.95,1.05,-10.75,.62,2.1,.6);box(pale,10.95,2.02,-10.44,.5,.1,.02);box(mat(0x4a4640,.8),10.2,.75,-10.75,.8,1.5,.7);for(const [dx,dy] of [[-.2,.3],[.2,.3],[-.2,-.2],[.2,-.2]])cylinder(black,10.2+dx,.8+dy,-10.39,.07,.02,.07).rotation.x=Math.PI/2;
+ for(let j=0;j<2;j++){box(stageMat,9.0,.15+j*.29,-10.55-j*.32,1.0,.3+j*.58,.34);box(litFace(0xf0a050),9.0,.15+j*.29+.0+j*.14,-10.375-j*.32,.92,.2,.02)}glow(9,.5,-10.2,0xf0a050,1.2,.3)}
 // Audience-right rack faces and console. Relative sizes estimated from tape 1, 01:06.
 for(let x of [8.67,9.29]){
  box(black,x,.85,-12.11,.61,1.64,.68);
