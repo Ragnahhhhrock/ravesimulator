@@ -287,7 +287,8 @@ slab(4.75,2.7,16,11.5,5.4,.32,wallMat);slab(11.25,4.0,16,1.5,2.8,.32,darkWall);
 {const d=slab(-2.75,2.7,18.25,5.7,5.4,.32,wallMat);d.rotation.y=-2.232;slab(-5.75,2.7,20.5,2.5,5.4,.32,wallMat);
  box(ceilingMat,-3,5.42,18.4,9,.28,4.6);tiles(-3.2,18.3,8,4.7,carpetMat);
  // Passage to the toilets, lit red (tape 1 01:35 shows a lit red doorway with a figure in it).
- slab(10.5,1.3,17.4,.15,2.6,2.8,coral);slab(12,1.3,17.4,.15,2.6,2.8,coral);box(litFace(0xb8403a),11.25,1.3,18.8,1.5,2.6,.1);box(darkWall,11.25,2.65,17.4,1.6,.12,2.9);tiles(11.25,17.4,1.5,2.8,cream);fillLamp(11.25,2.2,17.6,0xff6a50,7,4);glow(11.25,1.5,18.6,0xff6a50,2.2,.35);
+ // Tape 1 01:37, from the left of the stage: the doorway glows red at the far end, to the left of the bar.
+ box(litFace(0xd2483a),11.25,1.3,17.25,1.5,2.6,.08);glow(11.25,1.4,16.3,0xff5a40,3,.5);slab(10.5,1.3,17.4,.15,2.6,2.8,coral);slab(12,1.3,17.4,.15,2.6,2.8,coral);box(litFace(0xb8403a),11.25,1.3,18.8,1.5,2.6,.1);box(darkWall,11.25,2.65,17.4,1.6,.12,2.9);tiles(11.25,17.4,1.5,2.8,cream);fillLamp(11.25,2.2,17.6,0xff6a50,7,4);glow(11.25,1.5,18.6,0xff6a50,2.2,.35);
  // The room at the rear left.
  const dk=mat(0x3a2a33,.9);slab(-7,1.6,21.75,.3,3.2,2.5,dk);slab(-13.75,1.6,23,13.5,3.2,.3,dk);slab(-20.5,1.6,18.25,.3,3.2,9.5,dk);slab(-15,1.6,11,6,3.2,.3,dk);
  const f=slab(-19.25,1.6,12.25,3.54,3.2,.3,dk);f.rotation.y=Math.PI/4;
@@ -971,8 +972,8 @@ for(const [k,x] of [-11.9,-11.0,-10.1].entries())add(x,17.1+.2*(k%2),'patron',{a
 add(-3.2,11.7,'patron',{ang:.25,y:0,number:3,scale:1,style:4,drink:true,shirt:0x1b2140,pants:0x23252e,top:'long',print:'band',printColor:0xf1eee6,hair:0x2a211c});
 add(9.82,-13.37,'staff',{ang:Math.PI,shirt:0x16171d,pants:0x242430,y:0,scale:1,engineer:true});
 function cast(tape,sec,t){
- afterPA=!closing&&(vimeo?t>=packerIn:tape===2&&sec>=sets[6].sec||tape>2);
- crewCount=afterPA?clamp(5+Math.floor((vimeo?t-packerIn:tape===2?sec-sets[6].sec:600)/32),5,tape>=5?7:11):0;
+ afterPA=!closing&&(vimeo?t>=packerIn:tape===2&&sec>=sets[9].sec||tape>2);
+ crewCount=afterPA?clamp(5+Math.floor((vimeo?t-packerIn:tape===2?sec-sets[9].sec:600)/32),5,tape>=5?7:11):0;
  prep=!livePA&&!closing&&(tape<2||tape===2&&sec<780);
  // Mal: tape 1 01:00 to 01:20 is UltraSonic's sound test before doors, Mallorca Lee testing the microphone.
  soundTest=!vimeo&&tape===0&&sec>=60&&sec<80;
@@ -1229,7 +1230,7 @@ function walkable(x,z){
   if(oz>19.75)return ox> -13.3&&ox< -8.75&&!(ox< -12.2&&(oz>20.6||oz<20.25));
   const sh=19.75-oz;return ox> -10.85+sh&&ox< -8.75+sh}
  // Behind the bar line: the recess by the angled end of the bar, and the passage to the toilets.
- if(z>12.76){if(x>10.35)return x<11.6&&z<18.4;return x> -7.3&&z<20.1&&x< -3.1-(z-12.76)*.78}
+ if(z>12.76){if(x>10.35)return x<11.6&&z<16.95;return x> -7.3&&z<20.1&&x< -3.1-(z-12.76)*.78}
  if(!free&&Math.abs(x+8.88)<.3&&z> -7.7&&z<7.4)return false;
  return x> -11.37&&x<11.37&&z>(free?-15.16:-9.36)&&!(z< -8.98&&x< -7.37&&!free)
 }
@@ -1246,7 +1247,7 @@ function move(dx,dz){
 }
 
 const chapters=[
- [0,0,'Intro · venue setup','street'],[0,64,'Stage equipment','tech'],[0,145,'Ticket office','tickets'],[0,237,'Rear bar','bar'],[0,311,'Massage table','massage'],[0,313,'Temporary tattoos','tattoo'],[0,324,'Behind the bar','bar'],[0,370,'Early dancefloor','floor'],[0,880,'Floor fills'],[1,0,'Main room','floor'],[1,435,'Projection & scans'],[1,1030,'Live PA · estimated start'],[1,1296,'UltraSonic · dancers'],[1,1420,'From the brick wall','wall'],[1,1530,'From the stage','audience'],[1,1655,'Green wash'],[2,25,'Live PA · crowd'],[2,356,'Greg Packer · estimated','after'],[2,488,'MC Preecha','after'],[2,1640,'Daz Willott · estimated','after'],[3,0,'Late night','floor'],[3,400,'On stage · grey shirt','after'],[3,1194,'Scanner fans','rig'],[4,130,'Greg Packer · old school','after'],[5,0,'Final sets'],[6,0,'Last tracks']
+ [0,0,'Pre-event · venue setup','street'],[0,64,'Stage equipment','tech'],[0,145,'Ticket office','tickets'],[0,237,'Rear bar','bar'],[0,311,'Massage table','massage'],[0,313,'Temporary tattoos','tattoo'],[0,324,'Behind the bar','bar'],[0,370,'Early dancefloor','floor'],[0,880,'Floor fills'],[1,0,'Main room','floor'],[1,435,'Projection & scans'],[1,1030,'Live PA · estimated start'],[1,1296,'UltraSonic · dancers'],[1,1420,'From the brick wall','wall'],[1,1530,'From the stage','audience'],[1,1655,'Green wash'],[2,25,'Live PA · crowd'],[2,356,'Greg Packer · estimated','after'],[2,488,'MC Preecha','after'],[2,1640,'Daz Willott · estimated','after'],[3,0,'Late night','floor'],[3,400,'On stage · grey shirt','after'],[3,1194,'Scanner fans','rig'],[4,130,'Greg Packer · old school','after'],[5,0,'Final sets'],[6,0,'Last tracks']
 ];
 let cues=[],total=0,starts=[],manualHouse=false,autoHouse=false,nightOver=false,selectedChapter=-1,sourceSec=0;
 let extended=false,vSeek=null,autoDirect=false,autoPlayV=false;
@@ -1326,7 +1327,7 @@ function buildLineup(){
    const long=false,at=cueTime(act,starts,long,vDuration);
    $('archivePanel').hidden=true;entered=true;$('intro').hidden=true;
    if(long)jumpExtended(at);else jumpTime(at);
-   if(act===sets[5])chooseView('duo');else if(['tech','tattoo','room','street','tickets','massage','after'].includes(activeView))chooseView('floor');
+   if(act===sets[8])chooseView('duo');else if(['tech','tattoo','room','street','tickets','massage','after'].includes(activeView))chooseView('floor');
   };
   $('setList').append(button);setButtons.push({button,when,act});
   const mini=document.createElement('button'),miniWhen=document.createElement('time'),miniName=document.createElement('strong');
@@ -1354,11 +1355,11 @@ function updateLineup(i,sec,ch){
   if(item===act)button.setAttribute('aria-current','true');else button.removeAttribute('aria-current');
  }
  $('setInfo').classList.toggle('onAir',!!act);
- $('playingLabel').textContent=!act?'ORIGINAL RECORDING':act.intro?'BEFORE THE EVENT':act.break?'SET UPDATE':'NOW PLAYING · EST.';
+ $('playingLabel').textContent=!act?'ORIGINAL RECORDING':act.intro?(act.sec<126?'BEFORE THE EVENT':'DOORS OPEN'):act.break?'SET UPDATE':'NOW PLAYING · EST.';
  const name=act?.name;
- $('trackTitle').textContent=!act?clips[current].title:act===sets[5]?'UltraSonic · Live PA':act===sets[8]?'Greg Packer · Old school':act===sets[9]?'Mr.T · Closing mix':name;
+ $('trackTitle').textContent=!act?clips[current].title:act===sets[8]?'UltraSonic · Live PA':act===sets[11]?'Greg Packer · Old school':act===sets[12]?'Mr.T · Closing mix':name;
  const detail=act?.detail;
- $('trackRef').textContent=!act?tapeLabel(clips[current])+' excerpt':act.break?detail:act===sets[9]?'Brian Gee unconfirmed':(act===sets[5]?'Main stage · ':'DJ box · ')+context;
+ $('trackRef').textContent=!act?tapeLabel(clips[current])+' excerpt':act.break?detail:act===sets[12]?'Brian Gee unconfirmed':(act===sets[8]?'Main stage · ':'DJ box · ')+context;
  $('setInfo').title=($('trackRef').textContent||'')+' — Open lineup';
 }
 function updateStory(t){
@@ -1368,9 +1369,9 @@ function updateStory(t){
  const mapped=directScene(t);
  i=mapped<starts[2]?1:2;sec=mapped-starts[i];
  }
- livePA=vimeo?t>=paIn&&t<paOut:(i===1&&sec>=sets[5].sec)||(i===2&&sec<sets[6].sec);
+ livePA=vimeo?t>=paIn&&t<paOut:(i===1&&sec>=sets[8].sec)||(i===2&&sec<sets[9].sec);
  // Seconds since UltraSonic's part began. Kev introduces them from the stage mic, and the group walks on ten seconds in (Mal; tape 2 04:41).
- paT=vimeo?t-paIn:i===1?sec-sets[5].sec:99;
+ paT=vimeo?t-paIn:i===1?sec-sets[8].sec:99;
  if(entered&&clips.length){
   // Use the same tape and seconds as the scene, including the estimated Vimeo mapping.
   const rate=vimeo?Math.round(clamp((directScene(t+.1)-directScene(t))*10,.25,2)*1000)/1000:video.playbackRate;
@@ -1438,7 +1439,7 @@ can.addEventListener('pointerup',e=>{
 });
 can.addEventListener('pointercancel',()=>tap=null);
 // The opening screen's UltraSonic button starts at the beginning of their part, 32:30 (Mal).
-function jumpDuo(){if(!clips.length)return;track('set_select',{set_name:sets[5].name});chooseView('floor');jumpTime(starts[sets[5].tape]+sets[5].sec);$('archivePanel').hidden=true}
+function jumpDuo(){if(!clips.length)return;track('set_select',{set_name:sets[8].name});chooseView('floor');jumpTime(starts[sets[8].tape]+sets[8].sec);$('archivePanel').hidden=true}
 function previewMoment(key,i,t){
  if(!clips.length)return;entered=true;$('intro').hidden=true;$('archivePanel').hidden=true;chooseView(key);jumpTime(starts[i]+t)
 }
