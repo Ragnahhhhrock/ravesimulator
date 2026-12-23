@@ -400,7 +400,8 @@ placard(3.1,3.26,13.69,3.45,.47,'B A R   /   COLD DRINKS','#32212b','#ffe3ac',tr
  // Mal, 05:24 to 05:30, shot from the small room facing the bar: a grey cash register near the end of the run, a
  // rack of glassware against the wall, and a woman leaning on the wall behind the register, smoking.
  box(mat(0xa9a79f,.6),-3.3,1.4,22.3,.5,.42,.5);box(mat(0x8d8b84,.6),-3.42,1.66,22.3,.2,.12,.4);box(mat(0xa9a79f,.6),-3.2,1.24,22.3,.62,.1,.56);
- for(let k=0;k<4;k++){box(steel,-2.2,.95+k*.42,22.85,1.1,.02,.34);for(let j=0;j<6;j++)box(litFace(0xcfd8e6),-2.65+j*.18,1.05+k*.42,22.85,.09,.16,.09)}for(const a of [-.55,.55])box(steel,-2.2+a,1.35,22.85,.03,1.9,.03);fillLamp(-3.2,2.4,16,0xffe0c8,5,4)}
+ for(let k=0;k<4;k++){box(steel,-2.2,.95+k*.42,22.85,1.1,.02,.34);for(let j=0;j<6;j++)box(litFace(0xcfd8e6),-2.65+j*.18,1.05+k*.42,22.85,.09,.16,.09)}for(const a of [-.55,.55])box(steel,-2.2+a,1.35,22.85,.03,1.9,.03);
+ box(mat(0xf4f1e8,.8),-1.70,1.48,22.2,.08,.014,.014);box(litFace(0xff6a2a),-1.745,1.48,22.2,.014,.016,.016); /* her cigarette, held at the mouth */fillLamp(-3.2,2.4,16,0xffe0c8,5,4)}
 // Entry lobby and window. The frontage follows the photograph on the venue's own old website
 // (The Embassy Ballroom, 115 President Street): a white rendered wall, timber double doors in a
 // dark glazed surround, stepped slit windows either side, a steel space-frame canopy on tall
