@@ -11,7 +11,9 @@ export const sets = [
  {name:'Event start',detail:'Doors open',tape:0,sec:126,break:true,intro:true},
  {name:'First arrivals',detail:'The first ravers file in through the main entrance',tape:0,sec:150,break:true,intro:true},
  {name:'Mr.T',detail:'Opening jungle set · first set',tape:0,sec:207},
- {name:'DJ Hutcho',detail:'Techno / trancecore',tape:0,sec:460},
+ // Mal: DJ Hutcho is in the DJ box mixing at 6:00 (seen there from 5:53); Mr.T is still playing at 4:02. The
+ // changeover is not on the tape, so 5:50 is an estimate.
+ {name:'DJ Hutcho',detail:'Techno / trancecore',tape:0,sec:350},
  {name:'DJ Kev',detail:'Jump-up, happy hardcore, trancecore · 2 hr set',tape:0,sec:1030},
  {name:'DJ Paul Holden',detail:'Likely hard house / hardcore',tape:1,sec:0,direct:0},
  // The MC introduces "the one and only Ultra-Sonic" on tape 2 at 04:40 to 05:00.
