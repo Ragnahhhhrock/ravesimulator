@@ -265,9 +265,10 @@ for(let s of [-1,1]){
   box(mat(0x8b8c80,.45,.4),0,1.91,0,.62,.08,.5,g);for(const [m,y,r,h] of [[steel,1.967,.225,.051],[wooferMat,2,.212,.022],[red,2.016,.2,.006],[blue,2.02,.155,.004],[red,2.021,.095,.004],[blue,2.022,.045,.004]]){const d=cylinder(m,.05,y,.02,r,h,r,g);boothDiscs.push(d)}
   const needle=box(silver,-.2,2.039,.02,.016,.022,.27,g);needle.rotation.y=-.36;cylinder(black,-.25,2.02,-.13,.036,.055,.036,g);
   const marker=box(litFace(0xffffff),.05,2.027,.02,.1,.004,.01,g);vinyl.push(marker);box(amberLed,.27,1.96,-.18,.05,.015,.05,g)}
- {const g=new THREE.Group();g.position.set(boothX+1.2,1.87,boxZ+.08);g.rotation.y=Math.PI/4;scene.add(g);box(terracotta,0,.09,0,.5,.18,.36,g);box(black,0,.185,0,.42,.012,.28,g);
+ // Mal: the PA control and its microphone were beige.
+ {const beigeP=mat(0xd9c9a0,.65);const g=new THREE.Group();g.position.set(boothX+1.2,1.87,boxZ+.08);g.rotation.y=Math.PI/4;scene.add(g);box(beigeP,0,.09,0,.5,.18,.36,g);box(mat(0x3a372f,.6),0,.185,0,.42,.012,.28,g);
   for(let a=0;a<6;a++)for(let b=0;b<3;b++)box(a%3?steel:litFace(0xd8d4c8),-.17+a*.068,.197,-.08+b*.06,.026,.012,.02,g);box(litFace(0x9dffb0),0,.197,.1,.14,.012,.025,g);
-  box(steel,.17,.36,-.12,.014,.36,.014,g);const mic=box(black,.17,.56,-.1,.04,.04,.11,g);mic.rotation.x=.5}}
+  box(beigeP,.17,.36,-.12,.016,.36,.016,g);const mic=box(beigeP,.17,.56,-.1,.045,.045,.12,g);mic.rotation.x=.5}}
 for(let i=0;i<17;i++)booth(-1.52+i*.032,1.6,-1.45,.025,.49,.54,mat([0x666262,0x392f51,0x973348,0xd0b883][i%4]));
 booth(-1.25,1.23,-1.45,.7,.63,.69,black);
 // DJ box details from the lights-on walk-through at the start of tape 1 (00:16 to 00:30, 03:36 to 03:44):
@@ -284,7 +285,9 @@ booth(-1.25,1.23,-1.45,.7,.63,.69,black);
  // Tape 1 04:02, from the floor in front of the box: two violet neon tubes end to end across the back of the box
  // at head height, with the DJ silhouetted against them (Mal: the neon backlight).
  // Mal, 04:01: the tube light is fixed to the wall behind the DJ, at the rear of the box, behind his face.
- booth(0,2.3,-1.95,3.66,2.9,.1,mat(0x6a2b3a));for(const x of [-.5,.72])booth(x,2.62,-1.86,1.12,.07,.07,uvMat);glow(boothX+.1,2.62,boxZ-1.75,0x7737ff,2.6,.7);fillLamp(boothX+.1,2.7,boxZ-1.2,0x6a3cff,5,3.5);
+ // Mal, 04:03: the neon tube was directly above the CD storage on the rear wall. The tape shows two tubes end to end
+ // with the rows of CD spines beneath them.
+ booth(0,2.3,-1.95,3.66,2.9,.1,mat(0x6a2b3a));for(const x of [.4,1.4])booth(x,3.3,-1.86,.9,.07,.07,uvMat);glow(boothX+.9,3.3,boxZ-1.75,0x7737ff,2.6,.7);fillLamp(boothX+.1,2.7,boxZ-1.2,0x6a3cff,5,3.5);
  // The cloth over the front is hand painted: pale blue with a red spiral on a stalk and red flame shapes (tape 1 04:02, tape 4 03:48).
  const cloth=canvasTexture(paint(512,256,(g,w,h)=>{const r=rng(1997);g.fillStyle='#7fb4c4';g.fillRect(0,0,w,h);g.globalAlpha=.35;for(let i=0;i<40;i++){g.fillStyle=['#5f9db5','#9fd0d8','#6aa7a0'][i%3];g.beginPath();g.ellipse(r()*w,r()*h,20+r()*50,8+r()*18,r()*3,0,7);g.fill()}g.globalAlpha=1;
   g.strokeStyle='#b5552e';g.lineWidth=20;g.lineCap='round';g.beginPath();g.moveTo(w*.06,h*.98);g.quadraticCurveTo(w*.22,h*.7,w*.4,h*.42);g.stroke();
@@ -331,19 +334,24 @@ placard(11.25,2.85,15.82,1.3,.3,'TOILETS','#261e2a','#ffe7ae',true);
  for(const a of [-.75,.75]){const d=box(steel,OX+a,1.3,OZ,.04,.04,1.75);d.rotation.x=.5}
  box(mat(0x2a2a2e,.9),OX,H+.04,OZ,1.6,.06,1.6);sphere(skin2,OX,H+1.0,OZ,.95,.85,.95);sphere(skin2,OX,H+1.75,OZ-.1,.8,.95,.85);
  for(const e of [-.3,.3]){sphere(litFace(0xf4efe2),OX+e,H+1.25,OZ-.82,.13,.13,.08);sphere(black,OX+e,H+1.25,OZ-.88,.06,.07,.04)}
+ // Mal: the octopus seemed to have a lighter coloured underside.
+ sphere(pale,OX,H+.72,OZ,.86,.5,.86);
  // Mal: the tentacles were longer and thicker. On the tape (04:54 to 05:07) each is about as thick as a person's
  // thigh and they drape down over the scaffold tubes towards the floor, curling out at the ends.
  for(let k=0;k<8;k++){const a=k/8*Math.PI*2+.2;let x=OX+Math.cos(a)*.75,y=H+.7,z=OZ+Math.sin(a)*.75;
   for(let j=0;j<10;j++){const r=.4-.03*j,b=a+.35*Math.sin(k*1.7+j*.6),out=j<2?.5:j<7?.16:.42,nx=Math.min(11.75,x+Math.cos(b)*out),ny=Math.max(.16,y-(j<2?.02+j*.22:j<7?.5:.1)*(1+.12*Math.sin(k*2.1))),nz=z+Math.sin(b)*out;
    const g=new THREE.Group();g.position.set((x+nx)/2,(y+ny)/2,(z+nz)/2);g.lookAt(nx,ny,nz);scene.add(g);const L=Math.hypot(nx-x,ny-y,nz-z);
    const c=cylinder(skin2,0,0,0,r,L+.06,r,g);c.rotation.x=Math.PI/2;sphere(skin2,x,y,z,r*1.04,r*1.04,r*1.04);
-   if(j>1)for(const u of [-.25,.25])sphere(pale,0,-r*.82,u*L,r*.3,r*.2,r*.3,g);x=nx;y=ny;z=nz}
+   const u2=cylinder(pale,0,-r*.3,0,r*.78,L+.05,r*.78,g);u2.rotation.x=Math.PI/2;if(j>1)for(const u of [-.25,.25])sphere(mat(0xf0c8a8,.8,0,{emissive:0x3a2414}),0,-r*1.0,u*L,r*.26,r*.16,r*.26,g);x=nx;y=ny;z=nz}
   sphere(skin2,x,y,z,.11,.11,.11)}
  fillLamp(OX-.8,3.6,OZ-1.2,0x8a5cff,7,5)}
 // Mal: neon tubes ran under the lip of the bar counter and lit its front from above. Tape 1 02:11 shows the
 // front glowing warm white, so that colour is used.
-const barFront=litFace(0xe6dcc6),barNeon=new THREE.MeshBasicMaterial({color:0xfff4d8});for(const x of [1,4.5,8])glow(x,.9,13.15,0xfff0cc,3.2,.3);
-for(let i=2;i<6;i++){
+const barFront=litFace(0xe6dcc6),barNeon=new THREE.MeshBasicMaterial({color:0xfff4d8});for(const x of [1,4.5])glow(x,.9,13.15,0xfff0cc,3.2,.3);
+// Mal: the bar wrapped around two walls at right angles and was not as long as first built. It is now one run along
+// the rear wall, a short 45 degree corner, and a second run at right angles to the first. Lengths are estimates.
+slab(8.4,1.6,13.45,3.1,3.2,.2,mat(0x3a2a33,.9));
+for(let i=2;i<5;i++){
  let x=-6.9+i*3.10;
  box(rail,x,.57,13.64,3.105,1.14,.61);box(barFront,x,.57,13.317,3.055,.84,.05);box(barNeon,x,.95,13.285,3.04,.078,.025);
  box(brass,x,.13,13.253,3.1,.05,.055);box(rail,x,1.14,13.58,3.11,.105,.94);box(brass,x,1.116,13.101,3.1,.028,.014);
@@ -364,14 +372,12 @@ placard(3.1,3.26,13.69,3.45,.47,'B A R   /   COLD DRINKS','#32212b','#ffe3ac',tr
   box(rail,0,.57,0,len,1.14,.61,g);box(barFront,0,.57,-.323,len-.05,.84,.05,g);box(barNeon,0,.95,-.355,len-.06,.078,.025,g);box(brass,0,.13,-.387,len,.05,.055,g);box(rail,0,1.14,-.06,len+.04,.105,.94,g)};
  // Mal, tape 1 04:20 and 05:25: the corner is not rounded but set at 45 degrees, roughly at the centre of the
  // bar, which carries on from there into the small room at the rear. Lengths are estimates.
- flange(-4.19,15.69,5.5,Math.PI/4);flange(-9.5,17.85,7,0);
- const dk2=mat(0x3a2a33,.9);slab(-10.1,1.6,20.5,6.5,3.2,.3,dk2);slab(-13.2,1.6,19.3,.3,3.2,2.7,dk2);box(rail,-13.0,.57,18.6,.61,1.14,1.5);
- for(const x of [-8.2,-10.6]){box(black,x,1.45,20.2,1.3,1.9,.3);box(litFace(0xeaf2ff),x,1.5,20.04,1.1,1.5,.03);for(let k=0;k<3;k++)box(black,x,1.05+k*.45,20.02,1.1,.03,.03)}
- fillLamp(-9.5,2.4,19.2,0xffe0c8,7,5);
- // 04:14 and 05:26: red lit coolers stand on the counter; 05:29: a till at the far end with shelves of glasses behind.
- for(const [x,z] of [[1.6,13.75],[6.6,13.75],[-8.3,17.95]]){box(litFace(0xdc3327),x,1.36,z,.95,.34,.42);box(litFace(0xf6efe6),x,1.34,z-.215,.8,.05,.01);glow(x,1.4,z-.3,0xff4030,1.3,.35)}
- box(mat(0x8a7a6a,.7),-12.2,1.33,17.95,.45,.3,.4);box(litFace(0x9dffb0),-12.2,1.44,17.76,.2,.06,.01);
- for(let k=0;k<4;k++){box(steel,-12.6,1.0+k*.4,20.25,1.0,.02,.3);for(let j=0;j<6;j++)box(litFace(0xcfd8e6),-13.0+j*.16,1.08+k*.4,20.25,.07,.12,.07)}}
+ flange(-2.83,14.17,1.75,Math.PI/4);flange(-3.45,16.05,2.9,Math.PI/2);
+ const dk2=mat(0x3a2a33,.9);slab(-10.1,1.6,20.5,6.5,3.2,.3,dk2);slab(-13.2,1.6,19.3,.3,3.2,2.7,dk2);
+ // 04:14 and 05:26: red lit coolers stand on the counter; 05:29: a till at the far end.
+ for(const [x,z] of [[1.6,13.75],[6.2,13.75]]){box(litFace(0xdc3327),x,1.36,z,.95,.34,.42);box(litFace(0xf6efe6),x,1.34,z-.215,.8,.05,.01);glow(x,1.4,z-.3,0xff4030,1.3,.35)}
+ box(litFace(0xdc3327),-3.38,1.36,15.4,.42,.34,.95);glow(-3.75,1.4,15.4,0xff4030,1.3,.35);
+ box(mat(0x8a7a6a,.7),-3.35,1.33,17.1,.4,.3,.45);box(litFace(0x9dffb0),-3.16,1.44,17.1,.01,.06,.2);fillLamp(-3.2,2.4,16,0xffe0c8,5,4)}
 // Entry lobby and window. The frontage follows the photograph on the venue's own old website
 // (The Embassy Ballroom, 115 President Street): a white rendered wall, timber double doors in a
 // dark glazed surround, stepped slit windows either side, a steel space-frame canopy on tall
@@ -482,7 +488,7 @@ into=scene;
 // The venue's own CD collection, in a cabinet at the rear of the DJ box (tape 1 00:42 to 00:47, identified by
 // Mal). It was for balls and dance events and was not used on the night.
 {const cd=canvasTexture(paint(512,256,(g,w,h)=>{const r=rng(45);g.fillStyle='#15121c';g.fillRect(0,0,w,h);for(let j=0;j<4;j++){const y=6+j*62;for(let x=6;x<w-6;){const t=3+r()*4;g.fillStyle=r()<.62?['#e9e6ee','#cfd3e6','#f4f1e4'][Math.floor(r()*3)]:['#39305c','#7a3148','#2b4a6b','#111'][Math.floor(r()*4)];if(r()>.08)g.fillRect(x,y+r()*4,t,52);x+=t+1.5}g.fillStyle='#2b2433';g.fillRect(0,y+55,w,7)}}));
- mesh(new THREE.PlaneGeometry(1.9,.8),new THREE.MeshBasicMaterial({map:cd,toneMapped:false,color:0x8f8fb8}),boothX+.9,3.25,boxZ-1.89);
+ mesh(new THREE.PlaneGeometry(1.9,.8),new THREE.MeshBasicMaterial({map:cd,toneMapped:false,color:0x8f8fb8}),boothX+.9,2.78,boxZ-1.89);
  booth(.9,3.25,-1.91,2.0,.9,.03,black)}
 
 // Mal, from tape 1 00:31: a low wall with a metal tube railing on top separated the dance floor from the carpeted
@@ -1022,7 +1028,7 @@ function stageCanvas(queue,view,project,g,F,shade,poly){
  for(let o of boothDiscs)surface(o,true)
 }
 // Guests on the riser, audience right is positive x.
-let kevPlaying=false,soundTest=false,boxGuests=false,malOn=false,malFigure=null,afterPA=false,crewCount=0,host=-1,prior=-1,change=1,waiting=0,prep=false;
+let kevPlaying=false,soundTest=false,boxGuests=false,hutchoVisit=false,malOn=false,malFigure=null,afterPA=false,crewCount=0,host=-1,prior=-1,change=1,waiting=0,prep=false;
 const add=(x,z,role,opts)=>people.push(makePerson(x,z,role,opts));
 for(let [i,x] of [-4.25,-2.64,-1.04,1.03,2.48,4.21,-3.3,-1.82,.35,1.83,3.59].entries()){
  // Mal, who filmed the tapes: dancing at either side of the stage for most of the night (which
@@ -1037,13 +1043,13 @@ for(let [number,shirt] of [0xf12c26,0xf6f3e8,0x1c2133,0xa6a6b3,0x3b3f4c].entries
 for(let j=0;j<17;j++)add(4-(21.57+j*.55),-9.97+(j%2)*.84+Math.sin(j*4)*.09+11.2,'line',{number:j,y:0,scale:range(.88,1.02),ang:(j%2?.47:-.38)-Math.PI/2});
 // Bar service all night: each bartender serves the customer opposite on a nine second loop.
 // By position they hand over bottled water, pour and serve a beer, or hand over a bottled drink.
-for(let [n,x] of [-1.3,.6,2.5,4.4,6.3,8.2].entries()){
+for(let [n,x] of [-1.3,.6,2.5,4.4,6.3].entries()){
  add(x,14.26,'staff',{ang:0,shirt:0xf8ebdf,y:0,scale:.97,bar:true,number:n});
  add(x+.02,12.74,'patron',{ang:Math.PI,y:0,bar:true,number:n,scale:.92+.03*(n%4),style:4});
  if(n%3===1){box(brass,x+.2,1.37,13.72,.05,.36,.05);box(brass,x+.2,1.54,13.68,.05,.04,.15);box(black,x+.2,1.62,13.63,.035,.13,.035)}
 }
-for(const [n,x] of [-7.4,-9.6,-11.9].entries()){add(x,18.72,'staff',{ang:0,shirt:0xf8ebdf,y:0,scale:.97,bar:n<2,number:n+6});if(n<2)add(x+.02,17.0,'patron',{ang:Math.PI,y:0,bar:true,number:n+6,scale:.94,style:4})}
-for(let [n,x] of [-.4,1.6,3.6,5.6,7.6].entries())add(x,12.55+.1*(n%2),'patron',{ang:Math.PI+(n%2?.5:-.4),y:0,number:n,scale:.9+.03*n,style:4});
+add(-2.75,16.2,'staff',{ang:Math.PI/2,shirt:0xf8ebdf,y:0,scale:.97,bar:true,number:6});add(-4.3,16.2,'patron',{ang:-Math.PI/2,y:0,bar:true,number:6,scale:.94,style:4});
+for(let [n,x] of [-.4,1.6,3.6,5.6].entries())add(x,12.55+.1*(n%2),'patron',{ang:Math.PI+(n%2?.5:-.4),y:0,number:n,scale:.9+.03*n,style:4});
 add(-16.9,-3.05,'staff',{shirt:0x355688,scale:.92,y:0,ang:-Math.PI});add(-16.6,1.9,'staff',{shirt:0x17120f,pants:0x1c1c22,top:'long',scale:1.05,y:0,ang:Math.PI/2});// Security at the doors in a leather jacket (Mal, tape 1 02:35).
 add(-19.3,3.0,'staff',{shirt:0x17120f,pants:0x1c1c22,top:'long',scale:1.04,y:0,ang:Math.PI/2+.3});// A second bouncer in a leather jacket outside the entrance (Mal, tape 1 02:57).
 add(14.68+RM[0],10.066+RM[1],'therapist',{ang:Math.PI,skin:0xe7ba96,scale:.976,shirt:0x7f8468,hair:0xc9a970,pants:0x37373b,y:0});
@@ -1057,6 +1063,8 @@ add(-3.2,11.7,'patron',{ang:.25,y:0,number:3,scale:1,style:4,drink:true,shirt:0x
 add(10.58,-7.9,'staff',{ang:Math.PI/2,shirt:0x1f6f6a,pants:0x242430,y:0,scale:1,engineer:true,sit:1});
 // Tape 1 05:41 to 05:51 (Mal: DJ Kev and Daz Willott in the DJ box). Kev in a white T-shirt, Daz in the navy
 // football shirt, both with lanyards; they stand behind the decks for those seconds only.
+// Mal, tape 1 04:42: DJ Hutcho is behind the decks in the DJ box (black cap, glasses, goatee, black printed top at 04:38).
+add(boothX-1.15,boxZ-.5,'staff',{boxGuest:2,ang:Math.PI,cap:true,beard:true,glasses:true,shirt:0x16161c,pants:0x23252e,top:'long',print:'band',printColor:0xd8d8d8,hair:0x1c1614,scale:1.02,style:4});
 add(boothX+1.05,boxZ-1.0,'staff',{boxGuest:true,ang:Math.PI-.3,shirt:0xf2efe8,pants:0x141418,hair:0x2a211c,scale:1.02,style:4});
 add(boothX+.25,boxZ-1.25,'staff',{boxGuest:true,ang:Math.PI+.2,shirt:0x1b2140,pants:0x23252e,top:'long',print:'band',printColor:0xf1eee6,hair:0x2a211c,scale:1,style:4,drink:true});
 // The outdoor chillout area (tape 1 05:33): a few people sitting out.
@@ -1067,7 +1075,7 @@ function cast(tape,sec,t){
  crewCount=afterPA?clamp(5+Math.floor((vimeo?t-packerIn:tape===2?sec-sets[9].sec:600)/32),5,tape>=5?7:11):0;
  prep=!livePA&&!closing&&(tape<2||tape===2&&sec<780);
  // Mal: tape 1 01:00 to 01:20 is UltraSonic's sound test before doors, Mallorca Lee testing the microphone.
- soundTest=!vimeo&&tape===0&&sec>=60&&sec<80;boxGuests=!vimeo&&tape===0&&sec>=338&&sec<353;
+ soundTest=!vimeo&&tape===0&&sec>=60&&sec<80;boxGuests=!vimeo&&tape===0&&sec>=338&&sec<353;hutchoVisit=!vimeo&&tape===0&&sec>=274&&sec<288;
  malOn=!closing&&!livePA&&tape>=1;malFigure??=people.find(p=>p.mal);if(malFigure)malFigure.x=Math.floor(t/300)%2?-5.5:5.5;
  waiting=tape===0?Math.round(17*clamp(1-(sec-225)/900,0,1)):0;
  // Clothing and positions follow the tape cuts. The intervening changes are estimated.
@@ -1089,7 +1097,7 @@ function onStage(p){
  switch(p.role){
  case 'line':return p.number<waiting;
  case 'crew':return prep;
- case 'staff':if(p.boxGuest)return boxGuests;
+ case 'staff':if(p.boxGuest)return p.boxGuest===2?hutchoVisit:boxGuests;
  case 'client':case 'seated':case 'therapist':return !closing;
  case 'patron':return !closing&&(p.bar||p.drink||attendance>200);
  case 'podium':return !closing&&attendance>120;
@@ -1314,7 +1322,7 @@ function walkable(x,z){
  if(Math.abs(z-9.26)<.39&&Math.abs(x)<9.33&&!free)return false;
  if(!free&&danceBoxes.some(([bx,bz])=>Math.abs(x-bx)<.85&&Math.abs(z-bz)<.85))return false;
  // The room at the rear left, with the massage table and the tattooist's corner kept clear.
- if(x< -7.3&&z>11.4){const a=x-RM[0],b=z-RM[1];if(z>=22.6)return z<23.3?Math.abs(x+15)<.7:x> -18.7&&x< -11.3&&z<27.9;return x> -20.1&&x+z> -6.5&&!(x> -13.5&&z>17.35&&z<20.8)&&!(x> -12.3&&x< -9.2&&z>13.7&&z<16.4)&&!(a>13.55&&a<16.45&&b>9.64&&b<11.53)&&!(a>14&&a<17.2&&b>13.38&&b<14.6)&&!(a>16.12&&a<17.4&&b<10.28&&b>8.2)}
+ if(x< -7.3&&z>11.4){const a=x-RM[0],b=z-RM[1];if(z>=22.6)return z<23.3?Math.abs(x+15)<.7:x> -18.7&&x< -11.3&&z<27.9;return x> -20.1&&x+z> -6.5&&!(x> -13.5&&z>20.2&&z<20.8)&&!(x> -12.3&&x< -9.2&&z>13.7&&z<16.4)&&!(a>13.55&&a<16.45&&b>9.64&&b<11.53)&&!(a>14&&a<17.2&&b>13.38&&b<14.6)&&!(a>16.12&&a<17.4&&b<10.28&&b>8.2)}
  // Entry: lobby, angled passage and forecourt, in the coordinates they were built in before the quarter turn.
  if(x< -11.6){const ox=z-11.2,oz=4-x;
   if(oz>=22.57)return oz<31.54&&ox> -15&&ox< -.6;
@@ -1322,7 +1330,7 @@ function walkable(x,z){
   if(oz>19.75)return ox> -13.3&&ox< -8.75&&!(ox< -12.2&&(oz>20.6||oz<20.25));
   const sh=19.75-oz;return ox> -10.85+sh&&ox< -8.75+sh}
  // Behind the bar line: the recess by the angled end of the bar, and the passage to the toilets.
- if(z>12.76){if(x>10.35)return x<11.6&&z<16.95;return x> -7.3&&z<17.2&&x< -2.0-(z-12.76)}
+ if(z>12.76){if(x>10.35)return x<11.6&&z<16.95;return x> -7.3&&z<17.2&&x<Math.max(-3.9,-1.9-(z-12.76))}
  if(!free&&Math.abs(x+8.88)<.3&&z> -7.7&&z<7.4)return false;
  if(!free&&x>8.7&&z>9.0&&z<12.4)return false;
  if(!free&&x>8.5&&x<10.5&&z< -14.8)return false;
