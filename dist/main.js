@@ -267,7 +267,7 @@ for(let s of [-1,1]){
  // Mal, 00:20: the PA controller sat in a birch-look box with a black control panel and switches, angled up towards
  // the user. The tape shows rows of small knobs, a display in the middle, two white switches along the bottom and a
  // dark microphone on a stem beside it.
- {const birch=mat(0xd8b98a,.6),pb=mat(0x17171a,.5);const g=new THREE.Group();g.position.set(boothX+1.2,1.87,boxZ+.08);g.rotation.y=Math.PI/4;scene.add(g);
+ {const birch=mat(0xd8b98a,.6),pb=mat(0x17171a,.5);const g=new THREE.Group();g.position.set(boothX+1.2,1.87,boxZ+.08);g.rotation.y=Math.PI*1.25;scene.add(g); // low edge of the panel towards the DJ (Mal)
   box(birch,0,.06,0,.56,.12,.4,g);box(birch,0,.17,-.14,.56,.1,.12,g);const t=new THREE.Group();t.position.set(0,.2,.01);t.rotation.x=.42;g.add(t);
   box(birch,0,0,0,.56,.04,.42,t);box(pb,0,.022,0,.47,.012,.33,t);box(mat(0x2a3038,.3),0,.03,-.01,.14,.004,.09,t);
   for(let r=0;r<4;r++)for(let c=0;c<6;c++){if(c>1&&c<4&&r>0&&r<3)continue;box(litFace(0xbfc3c8),-.19+c*.076,.034,-.12+r*.058,.014,.012,.014,t)}
@@ -1346,17 +1346,17 @@ const toast=(s)=>{$('toast').textContent=s;$('toast').classList.add('show');clea
 function audioSetup(){if(ac){if(ac.state==='suspended')ac.resume().catch(()=>{});return;}try{ac=new (window.AudioContext||window.webkitAudioContext)();mediaSource=ac.createMediaElementSource(video);gain=ac.createGain();gain.gain.value=muted?0:Number($('vol').value);analyser=ac.createAnalyser();analyser.fftSize=512;analyser.smoothingTimeConstant=.7;bins=new Uint8Array(analyser.frequencyBinCount);mediaSource.connect(analyser);analyser.connect(gain);gain.connect(ac.destination);recordDestination=ac.createMediaStreamDestination();gain.connect(recordDestination);ac.resume().catch(()=>{});}catch(e){console.warn('Audio analysis unavailable',e)}}
 function format(t){if(!Number.isFinite(t))return '0:00';let s=Math.floor(t),h=Math.floor(s/3600);return (h?h+':':'')+String(Math.floor(s/60)%60).padStart(h?2:1,'0')+':'+String(s%60).padStart(2,'0')}
 const monitor=cameraMonitor(video,format);
-function tapeLabel(c){let tape=c.file.match(/_(\d)\.avi/)[1];return (c.file.startsWith('disc2')?'Disc 2':'Disc 1')+' · Tape '+tape}
-function selectClip(i,play=entered&&!video.paused,seek=null){if(!clips.length)return;if(vimeo)exitDirect();let length=mode==='full'?7:clips.length;current=(i+length)%length;let c=clips[current],full=mode==='full'&&c.fullPath;pendingSeek=seek;sourceSec=(seek??0)+(full?0:c.offset);video.src=full?c.fullPath:c.path;if(full)video.removeAttribute('poster');else video.poster=c.poster;video.classList.toggle('audioOnly',!!full);video.load();$('clipCount').textContent=full?'NIGHT':String(current+1).padStart(2,'0')+' / '+String(clips.length).padStart(2,'0');$('scrub').value=0;$('currentTime').textContent='0:00';$('duration').textContent=full?format(c.fullDuration):format(c.duration);if(play){audioSetup();video.play().catch(()=>toast('Press play to start the tape.'))}}
+function tapeLabel(c){let tape=c.file.match(/_(\d)\.avi/)[1];return 'Original footage'}
+function selectClip(i,play=entered&&!video.paused,seek=null){if(!clips.length)return;if(vimeo)exitDirect();let length=mode==='full'?7:clips.length;current=(i+length)%length;let c=clips[current],full=mode==='full'&&c.fullPath;pendingSeek=seek;sourceSec=(seek??0)+(full?0:c.offset);video.src=full?c.fullPath:c.path;if(full)video.removeAttribute('poster');else video.poster=c.poster;video.classList.toggle('audioOnly',!!full);video.load();$('clipCount').textContent=full?'NIGHT':String(current+1).padStart(2,'0')+' / '+String(clips.length).padStart(2,'0');$('scrub').value=0;$('currentTime').textContent='0:00';$('duration').textContent=full?format(c.fullDuration):format(c.duration);if(play){audioSetup();video.play().catch(()=>toast('Press play to start.'))}}
 function toggleMode(){if(!clips.length)return;if(extended){let at=vimeo?directScene(vTime):starts[current]+video.currentTime;jumpTime(at,true);return}if(vimeo){exitDirect();selectClip(current,true,video.currentTime);return}let c=clips[current];if(!c.fullPath){toast('Full audio is not yet available.');return}let pt=video.currentTime,play=!video.paused;mode=mode==='full'?'excerpt':'full';let excerpt=mode==='excerpt'?clips.findIndex(r=>r.file===c.file&&pt>=r.offset&&pt<r.offset+r.duration):-1;
- selectClip(mode==='full'?(c.tape??(current===7?1:current)):excerpt>=0?excerpt:current,play,mode==='full'?c.offset+pt:excerpt>=0?pt-clips[excerpt].offset:0);toast(mode==='full'?'Playing the complete original tape':'Showing the original video excerpt')}
+ selectClip(mode==='full'?(c.tape??(current===7?1:current)):excerpt>=0?excerpt:current,play,mode==='full'?c.offset+pt:excerpt>=0?pt-clips[excerpt].offset:0);toast(mode==='full'?'Playing the original footage':'Showing the original video excerpt')}
 
 fetch('archive/clips.json').then(r=>r.json()).then(c=>{clips=c;setTimeline();if(entered)jumpTime(0,true);else selectClip(0,false)}).catch(e=>toast('The recordings are unavailable.'));
 function viewHint(){toast(matchMedia('(pointer:coarse)').matches?'Tap the scene to change view':'Click the scene to change view')}
 function begin(){entered=true;$('intro').hidden=true;audioSetup();chooseView('fly');roamAt=performance.now();if(clips.length){jumpTime(0,true);viewHint()}else toast('Loading the original recordings…')}
-function togglePlay(){if(vimeo){vSend(vRun?'pause':'play');return}if(nightOver){if(extended)jumpExtended(0);else jumpTime(0);return}if(!entered){begin();return}audioSetup();if(video.paused){video.play().catch(()=>toast('Press play to start the tape.'))}else video.pause()}
+function togglePlay(){if(vimeo){vSend(vRun?'pause':'play');return}if(nightOver){if(extended)jumpExtended(0);else jumpTime(0);return}if(!entered){begin();return}audioSetup();if(video.paused){video.play().catch(()=>toast('Press play to start.'))}else video.pause()}
 $('playBtn').onclick=togglePlay;$('prevBtn').onclick=()=>extended?skipExtended(-1):vimeo?vSend('setCurrentTime',Math.max(0,vTime-60)):selectClip(current-1,true);$('nextBtn').onclick=()=>extended?skipExtended(1):vimeo?vSend('setCurrentTime',Math.min(vDuration,vTime+60)):selectClip(current+1,true);
-video.addEventListener('play',()=>{entered=true;paused=false;$('intro').hidden=true;$('playBtn').textContent='Ⅱ';$('playStatus').textContent='Playing original tape';audioSetup()});
+video.addEventListener('play',()=>{entered=true;paused=false;$('intro').hidden=true;$('playBtn').textContent='Ⅱ';$('playStatus').textContent='Playing original footage';audioSetup()});
 video.addEventListener('pause',()=>{if(vimeo)return;paused=true;$('playBtn').textContent='▶';$('playStatus').textContent=nightOver?'End of the night':'Paused'});
 video.addEventListener('ended',()=>{if(vimeo)return;if(extended&&current===0){jumpExtended(starts[1]);return}if(mode==='full'&&current===6){nightOver=true;paused=true;$('playStatus').textContent='End of the night';return}selectClip(current+1,true)});
 video.addEventListener('loadedmetadata',()=>{if(pendingSeek!==null){video.currentTime=clamp(pendingSeek,0,Math.max(0,video.duration-.2));pendingSeek=null}positionClock()});
@@ -1516,7 +1516,7 @@ $('setInfo').onclick=()=>{
  $('archivePanel').scrollTop=$('runningOrder').offsetTop-12;
 };
 function updateLineup(i,sec,ch){
- const long=false,clock='Camera tapes';
+ const long=false,clock='Set times';
  const clockKey=clock+' '+vDuration;
  if(lastClock!==clockKey){
   lastClock=clockKey;$('setClock').textContent=clock;
@@ -1554,7 +1554,7 @@ function updateStory(t){
   const moving=vimeo?vRun&&performance.now()-vSample<600:!video.paused&&!video.seeking&&video.readyState>=3;
   // The direct recording includes a changeover with no matching tape segment.
   const hasCoverage=!vimeo||t<paOut||t>=packerIn;
-  monitor.update(i,sec,clips[i],!vimeo&&mode==='excerpt',vimeo,moving,rate,hasCoverage);
+  monitor.update(i,sec,clips[i],!vimeo&&mode==='excerpt',vimeo,moving,rate,hasCoverage,starts[i]+sec);
  }
  closing=i===6&&sec>=157;cast(i,sec,t);tapeNow=i;localSec=sec;
  let crowd=i===0?(sec<150?6:6+1494*clamp((sec-150)/1090,0,1)):i<3?1500:i===3?1410:i===4?1220:i===5?1190-425*sec/1688:Math.max(6,750-290*clamp(sec/145,0,1)-250*clamp((sec-145)/27,0,1)-205*clamp((sec-172)/265,0,1));
@@ -1577,7 +1577,7 @@ function setTimeline(){
  clips[6].fullDuration=Math.min(clips[6].fullDuration,nightEnd);
  starts=[];total=0;for(let c of clips.slice(0,7)){starts.push(total);total+=c.fullDuration}
  buildLineup();
- initComments({jump:(k,sec)=>{entered=true;$('intro').hidden=true;$('archivePanel').hidden=true;const ext=extended&&tapeOnAxis(k,sec);if(ext!==false&&ext!==null)jumpExtended(ext);else{if(extended)toast('Switched to the camera tapes to play this moment. Their timeline runs '+format(total)+'.');jumpTime(starts[k]+sec)}},pause:()=>{if(!vimeo&&!video.paused)video.pause()},toast});
+ initComments({jump:(k,sec)=>{entered=true;$('intro').hidden=true;$('archivePanel').hidden=true;const ext=extended&&tapeOnAxis(k,sec);if(ext!==false&&ext!==null)jumpExtended(ext);else{if(extended)toast('Switched to the main footage to play this moment. Its timeline runs '+format(total)+'.');jumpTime(starts[k]+sec)}},pause:()=>{if(!vimeo&&!video.paused)video.pause()},toast});
  for(let [i,t,label,view] of chapters){
  let btn=document.createElement('button');btn.textContent=label;let sm=document.createElement('span');sm.textContent=format(starts[i]+t);btn.prepend(sm);btn.onclick=()=>{jumpTime(starts[i]+t);$('archivePanel').hidden=true;if(view)chooseView(view);else if(label.includes('dancers'))chooseView('duo')};$('chapters').append(btn)}
 }

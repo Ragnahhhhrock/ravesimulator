@@ -32,7 +32,7 @@ export function cameraMonitor(recording, format) {
  zoom.onclick=resize;
  viewport.onclick=()=>{
   if(!retry){resize();return}
-  blocked=false;waitingSince=null;active.load();notice('Loading tape…');
+  blocked=false;waitingSince=null;active.load();notice('Loading footage…');
  };
  function notice(text='',canRetry=false){
   if(retry!==canRetry){
@@ -68,10 +68,10 @@ export function cameraMonitor(recording, format) {
   blocked=false;
   if(active.dataset.file!==url)load(active,url);
  }
- function update(i,sec,clip,fromExcerpt,estimated,running,rate,hasCoverage=true){
+ function update(i,sec,clip,fromExcerpt,estimated,running,rate,hasCoverage=true,at=sec){
   if(!started){started=true;layout()}
   if(!open)return;
-  const stamp=hasCoverage&&clip?.file&&Number.isFinite(sec)&&sec>=0?stampFor(clip,sec):'';
+  const stamp=hasCoverage&&clip?.file&&Number.isFinite(sec)&&sec>=0?format(at):''; // the time on the whole night's timeline, the same as the player shows
   if(badge.textContent!==stamp)badge.textContent=stamp;
   if(!stamp||
      (!fromExcerpt&&(!Number.isFinite(clip.pictureDuration)||sec>=clip.pictureDuration))){
@@ -101,7 +101,7 @@ export function cameraMonitor(recording, format) {
   const url=src(i,part);
   select(url);
   if(blocked||active.error){blocked=true;unavailable(true);return}
-  if(active.readyState<1){waiting(url,'Loading tape…',true);return}
+  if(active.readyState<1){waiting(url,'Loading footage…',true);return}
   if(target>=active.duration){active.pause();unavailable();return}
   if(active.playbackRate!==rate)active.playbackRate=rate;
   if(!running&&!active.paused)active.pause();
@@ -125,10 +125,6 @@ export function cameraMonitor(recording, format) {
    const spare=players.find(p=>p!==active),next=src(i,part+1);
    if(spare.dataset.file!==next)load(spare,next)
   }
- }
- function stampFor(clip,sec){
-  const label=clip.file.startsWith('disc2')?'D2':'D1';
-  return label+' · T'+clip.file.match(/_(\d)\.avi/)[1]+'   '+format(sec);
  }
  return {update,setOpen};
 }
