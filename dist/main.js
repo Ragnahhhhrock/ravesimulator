@@ -595,7 +595,9 @@ into=scene;
 {const X=9.75,Z=-7.9,crt=mat(0xcfc8b6,.7);box(black,X,.74,Z,.95,.05,2.5);for(const dz of [-1.15,1.15])for(const dx of [-.4,.4])box(steel,X+dx,.36,Z+dz,.05,.72,.05);
  // 03:49: a desk lamp, a CRT with a blue screen beside it and the operator standing at the desk. 03:51: a second
  // CRT in a pale case at the other end, the console with rows of lit buttons between them, and the dance floor beyond.
- for(const [dz,c] of [[-.85,0x6aa8ff],[.95,0x58d0c0]]){box(crt,X-.18,1.0,Z+dz,.46,.42,.44);box(litFace(c),X+.055,1.01,Z+dz,.02,.3,.34);glow(X+.2,1.0,Z+dz,c,.9,.3)}
+ // Mal: the CRTs sit at 45 degrees, turned in towards the operator, who sits at the centre of the desk.
+ for(const [dz,c] of [[-.85,0x6aa8ff],[.95,0x58d0c0]]){const g=new THREE.Group();g.position.set(X-.12,0,Z+dz);g.rotation.y=dz<0?-Math.PI/4:Math.PI/4;scene.add(g);box(crt,0,1.0,0,.46,.42,.44,g);box(litFace(c),.235,1.01,0,.02,.3,.34,g);glow(X+.25,1.0,Z+dz*.8,c,.9,.3)}
+ box(black,X+.85,.45,Z,.45,.06,.45);box(black,X+1.06,.75,Z,.05,.6,.45);
  const desk=box(mat(0x23232a,.6),X+.05,.83,Z+.05,.7,.06,1.1);desk.rotation.z=-.16;for(let k=0;k<18;k++)box(litFace([0xff5040,0xffc040,0x60ff80][k%3]),X-.15+(k%3)*.2,.86-(k%3)*.03,Z-.4+Math.floor(k/3)*.17,.035,.012,.035);
  sphere(litFace(0xffd9a0),X-.15,1.2,Z-1.15,.07,.07,.07);glow(X-.15,1.2,Z-1.15,0xffc080,1.4,.5);fillLamp(X+.3,1.5,Z-.8,0xffc890,4,3)}
 // Audience-right rack faces and console. Relative sizes estimated from tape 1, 01:06.
@@ -1019,7 +1021,7 @@ for(const [k,x] of [-11.9,-11.0,-10.1].entries())add(x,17.1+.2*(k%2),'patron',{a
 // Tape 1 02:11: Daz Willott, the promoter, at the end of the dance floor by the bar with a drink, in a dark
 // football shirt with a pale chest band (Mal).
 add(-3.2,11.7,'patron',{ang:.25,y:0,number:3,scale:1,style:4,drink:true,shirt:0x1b2140,pants:0x23252e,top:'long',print:'band',printColor:0xf1eee6,hair:0x2a211c});
-add(10.55,-8.35,'staff',{ang:Math.PI/2,shirt:0x1f6f6a,pants:0x242430,y:0,scale:1,engineer:true});
+add(10.58,-7.9,'staff',{ang:Math.PI/2,shirt:0x1f6f6a,pants:0x242430,y:0,scale:1,engineer:true,sit:1});
 // Tape 1 05:41 to 05:51 (Mal: DJ Kev and Daz Willott in the DJ box). Kev in a white T-shirt, Daz in the navy
 // football shirt, both with lanyards; they stand behind the decks for those seconds only.
 add(boothX+1.05,boxZ-1.0,'staff',{boxGuest:true,ang:Math.PI-.3,shirt:0xf2efe8,pants:0x141418,hair:0x2a211c,scale:1.02,style:4});
