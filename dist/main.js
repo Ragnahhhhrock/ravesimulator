@@ -1506,9 +1506,6 @@ function previewMoment(key,i,t){
 }
 $('ultraBtn').onclick=jumpDuo;
 
-if(safe){$('strobeBtn').disabled=true;$('strobeBtn').title='Off because this device asks for reduced motion'}
-if(strobeOn){$('strobeBtn').classList.add('active');$('strobeBtn').setAttribute('aria-pressed','true');$('strobeBtn').textContent='⚡ Strobe effect · on'}
-$('strobeBtn').onclick=()=>{strobeOn=!strobeOn;$('strobeBtn').classList.toggle('active',strobeOn);$('strobeBtn').setAttribute('aria-pressed',String(strobeOn));$('strobeBtn').textContent='⚡ Strobe effect · '+(strobeOn?'on':'off');if(strobeOn)toast('Strobe effect on · flashing lights')};
 // One timeline (Mal, 2026-12-22): the start button plays the seven camera tapes, 2:33:57.
 $('extendedBtn').onclick=()=>{chooseView('fly');jumpTime(0);viewHint()};
 // Camera tapes only (Mal, 2026-12-22): the Vimeo direct recording and the extended
