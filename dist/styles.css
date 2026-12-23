@@ -191,3 +191,5 @@ button.name-it:hover,button.name-it:focus-visible{background:#cdf64d22}
 .ravers strong{font:700 17px/1 ui-monospace,monospace;color:var(--lime)}
 /* Room for the logo, counter, links and buttons in one row. */
 @media(min-width:1240px) and (max-width:1380px){.event-mark{font-size:44px}.mark-row{gap:12px}}
+
+#recording[hidden]{display:none}
