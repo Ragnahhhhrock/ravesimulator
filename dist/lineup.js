@@ -15,7 +15,9 @@ export const sets = [
  // Willott stood in the DJ box. The DJ on the decks at 3:37 to 3:45 wears a pale top and a cap turned backwards
  // (Mr.T); Hutcho is first seen at 4:34. The changeover is not on the tape, so 4:34 is used.
  {name:'DJ Hutcho',detail:'Techno / trancecore',tape:0,sec:274},
- {name:'DJ Kev',detail:'Jump-up, happy hardcore, trancecore · 2 hr set',tape:0,sec:1030},
+ // Mal: DJ Kev is on the decks at 8:46, 9:24 and 9:48, with Hutcho standing behind him at 9:24. Hutcho is last
+ // seen mixing at 6:00 and the changeover is not on camera, so Kev's first sighting at 8:46 is used.
+ {name:'DJ Kev',detail:'Jump-up, happy hardcore, trancecore · 2 hr set',tape:0,sec:526},
  {name:'DJ Paul Holden',detail:'Likely hard house / hardcore',tape:1,sec:0,direct:0},
  // The MC introduces "the one and only Ultra-Sonic" on tape 2 at 04:40 to 05:00.
  // UltraSonic's part starts at 32:30 overall (tape 2 04:32), where the camera moves to the stage (Mal).

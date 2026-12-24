@@ -508,6 +508,9 @@ booth(-1.25,1.23,-1.45,.7,.63,.69,black);
   g.fillStyle='#e8c25a';for(let i=0;i<5;i++){g.beginPath();g.arc(w*(.1+r()*.8),h*(.1+r()*.3),4+r()*5,0,7);g.fill()}}));
  const drape=mesh(new THREE.PlaneGeometry(2.3,.92),new THREE.MeshBasicMaterial({map:cloth,toneMapped:false}),boothX-.5,1.42,boxZ+.885);drape.userData.cloth=true;
  // Tape 1 00:16 to 00:19, from the stage: the painted cloth is also seen on the side of the box that faces the stage.
+ // 8:46 (Mal): a giant can of Dr Pepper sitting on the edge of the DJ box, facing the crowd. How long it stayed there is not known.
+ {const t=canvasTexture(paint(512,256,(g,w,h)=>{g.fillStyle='#5a1420';g.fillRect(0,0,w,h);g.fillStyle='#b9bcc4';g.fillRect(0,0,w,14);g.fillRect(0,h-14,w,14);g.save();g.translate(w*.5,h*.5);g.rotate(-Math.PI/2);g.textAlign='center';g.textBaseline='middle';g.font='italic bold 64px Georgia,serif';g.fillStyle='#e9e2d6';g.fillText('Dr Pepper',0,0);g.restore()}));
+  const can=mesh(cylGeo,new THREE.MeshStandardMaterial({map:t,roughness:.45,metalness:.3}),boothX-1.15,1.9+.39,boxZ+.82,.2,.78,.2);can.rotation.y=Math.PI;mesh(cylGeo,mat(0xb9bcc4,.4),boothX-1.15,1.9+.785,boxZ+.82,.19,.012,.19)}
  const drape2=mesh(new THREE.PlaneGeometry(1.6,.92),drape.material,boothX+1.83,1.42,boxZ-.15);drape2.rotation.y=Math.PI/2;drape2.userData.cloth=true}
 const boothGlow=new THREE.PointLight(0x94baff,4.4,4);boothGlow.position.set(boothX,3.05,-9.88);scene.add(boothGlow);
 // Rear service counter, a side passage to the street and the room behind the decks.
@@ -1009,7 +1012,9 @@ function rig(t,pulse){
   bubbleObj.position.set(bx+Math.cos(a)*r,by+u*1.46,bz+Math.sin(a)*r);bubbleObj.scale.setScalar(sz);bubbleObj.updateMatrix();bubbleMesh.setMatrixAt(n++,bubbleObj.matrix)}
   bubbleMesh.instanceMatrix.needsUpdate=true}
  for(let l of rims){l.color.set(flash>.5?0xe6edff:hue);l.intensity=house?2:6+pulse*8+flash*29}
- for(let marker of vinyl)marker.rotation.y=t*3.491;
+ // 10:04 to 10:14 (Mal): DJ Kev hits stop on the playing turntable by accident; the record winds down, he starts it again
+ // and it is back at speed by 10:14. The moment the platter is fully still is an estimate.
+ {const n=eyeAt??nightNow(),w=n>=604&&n<614,u=n-604,turn=w?(u<5?u-u*u/10:u<7?2.5:2.5+(u-7)*(u-7)/6)*3.491:t*3.491;for(let marker of vinyl)marker.rotation.y=turn}
  deckLamps.forEach((l,i)=>l.material.color.set((i%5)<1+(safe?2:pulse*4+Math.sin(t*6+i*.4))?(i%5<4?0x61ff77:0xff7034):0x102223));
  for(let a of rays){
   const {s,r,j,origin,shaft,halo,tip}=a;
@@ -1366,6 +1371,8 @@ add(-9.9,-14.2,'staff',{dress:true,ang:.4,y:0,shirt:0x15151a,pants:0x23252e,cap:
 add(-9.1,-14.0,'staff',{dress:true,ang:-.5,y:0,shirt:0x15151a,pants:0x23252e,hair:0xe2ac87,scale:1,style:4});
 add(-8.3,-14.4,'staff',{dress:true,ang:.9,y:0,shirt:0xf1eee6,pants:0x2a3550,cap:true,scale:.98,style:4});
 add(-10.8,-14.3,'staff',{dress:true,skin:0xe7ba97,ang:-.9,y:0,shirt:0x15151a,pants:0x1c1c22,cap:true,beard:true,glasses:true,top:'long',print:'band',printColor:0xf1eee6,scale:1,style:4});
+// 9:24 (Mal): Kev is on the decks and Hutcho is at the back of the DJ box, at the top of the steps, behind Kev.
+add(boothX+1.3,boxZ-1.5,'staff',{when:[556,574],skin:0xe7ba97,ang:Math.PI-.5,cap:true,capColor:0x15161c,beard:true,glasses:true,shirt:0x1d1d24,pants:0x2b2e38,top:'tee',print:'logo',printColor:0xc9a23a,scale:1.02,style:4});
 add(boothX+1.05,boxZ-1.0,'staff',{boxGuest:true,skin:0xe7ba97,ang:Math.PI-.3,shirt:0xf2efe8,pants:0x141418,hair:0x2a211c,scale:1.02,style:4});
 add(boothX+.25,boxZ-1.25,'staff',{boxGuest:true,skin:0xe4b38f,ang:Math.PI+.2,shirt:0x1b2140,pants:0x23252e,top:'long',print:'band',printColor:0xf1eee6,hair:0x2a211c,scale:1,style:4,drink:true});
 // The outdoor chillout area (tape 1 05:33): a few people sitting out.
@@ -1403,8 +1410,11 @@ const blk=0x17171c,wht=0xf2efe8,jeans=0x2f456e,dkj=0x23252e,blond=0xd9b877,brn=0
 // 6:00 to 12:00
 castAt(389,393,{d:2.4,side:-.5,shirt:0x2a2c36,pants:dkj,hair:brn,amp:.1});castAt(389,393,{d:2.4,side:.6,shirt:0x8a8f99,pants:jeans,hair:drk,amp:.1});
 castAt(461,463,{d:2.3,shirt:wht,pants:dkj,hair:brn,vest:0x1b1b20});castAt(464,466,{d:2.3,side:.3,fem:true,long:true,shirt:blk,pants:blk,hair:drk});
-castAt(485,491,{d:2.6,shirt:wht,pants:jeans,hair:brn,amp:1});castAt(520,525,{d:2.3,back:true,shirt:wht,pants:jeans,hair:brn,print:'band',printColor:0x1b1b20,amp:.3});
-castAt(526,526.9,{d:2.3,side:.4,shirt:0x2a2c36,pants:dkj,hair:brn,amp:.2});
+castAt(485,491,{d:2.6,shirt:wht,pants:jeans,hair:brn,amp:1});// 8:34 to 8:45 (Mal): a Dutch raver gets out his custom made t-shirt and holds it up to the camera. It reads THUNDERDOME (green), DUTCH (yellow), RAVER.
+castAt(514,516,{d:2.3,shirt:wht,pants:jeans,hair:drk,amp:.1});castAt(519.5,526.9,{d:2.3,shirt:wht,pants:jeans,hair:drk,amp:.1});
+{const e=eyePose(522.5),tex=new THREE.CanvasTexture(paint(512,448,(g,w,h)=>{g.fillStyle='#efece4';g.fillRect(0,0,w,h);g.textAlign='center';g.font='bold 50px "Comic Sans MS","Marker Felt",cursive';g.fillStyle='#1f9a55';g.fillText('THUNDERDOME',w*.5,150);g.fillStyle='#e8e13a';g.fillText('DUTCH',w*.42,250);g.fillStyle='#16382c';g.fillText('RAVER',w*.6,345)}));tex.colorSpace=THREE.SRGBColorSpace;
+ const sh=mesh(new THREE.PlaneGeometry(.66,.58),new THREE.MeshBasicMaterial({map:tex,toneMapped:false,side:THREE.DoubleSide}),e[1]-Math.sin(e[4])*1.15,e[2]-.06,e[3]-Math.cos(e[4])*1.15);sh.rotation.y=e[4];sh.visible=false;
+ const was=scene.onBeforeRender;scene.onBeforeRender=function(){was.apply(this,arguments);const n=eyeAt??nightNow();sh.visible=n>=519.5&&n<525.2}}
 castAt(547,561,{d:2.3,side:-.5,fem:true,long:true,shirt:wht,pants:blk,hair:brn,amp:1});castAt(547,561,{d:2.5,side:.6,fem:true,long:true,shirt:blk,pants:blk,hair:blond,amp:1});
 castAt(576,577.9,{d:2.3,shirt:0x2a2c36,pants:dkj,hair:brn,amp:.1});
 castAt(583,587,{d:2.3,side:-.5,shirt:0xb3202a,pants:jeans,hair:0x8f8f96,amp:.05});castAt(583,587,{d:2.3,side:.1,shirt:wht,pants:dkj,hair:blond,print:'band',printColor:0x15161c,amp:.05});castAt(583,587,{d:2.4,side:.7,shirt:blk,pants:dkj,hair:brn,top:'long',amp:.05});
