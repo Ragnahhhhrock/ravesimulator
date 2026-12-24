@@ -66,6 +66,8 @@ MC Preecha wore a red shirt and jeans. DJ Kev wore a white shirt and black jeans
 
 ## Camera map
 
+The main page has its own small venue map (`dist/nightmap.js`, `dist/nightmap.css`), which shows the camcorder's place in `eyePath` as the night plays. It is on by default and remembers being hidden. The outline comes from `dist/plan.js`, shared with the page below; the main page must not link to that page.
+
 `dist/camera-map` is an unlisted page: a floor plan showing where the camcorder is placed at each moment in the "Sync to video" path, beside the footage. Nothing links to it, and `dist/_headers` tells search engines not to index it, but anyone with the address can look. Mal's own link carries a key that also lets them correct each spot; `camera-map-api.mjs` checks the key and stores corrections in the `camera_corrections` table of the same D1 database.
 
 The footage steps one frame at a time (15 a second). The map has top-down, isometric and 3D views; `views.js` builds the last two from the same plan paths (`PLAN` in `index.html`), so change the layout there. Furniture is placed separately in each file. Behind camera shows the full recreation through the camcorder's lens: the page loads the site itself in a frame as `/?shot`, where `dist/main.js` hides the controls and takes the moment and camera from the map through `window.raveShot`. That frame is not counted as a visit.

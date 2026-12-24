@@ -3,6 +3,7 @@ import {sets,currentSet,cueTime,paIn,paOut,packerIn} from './lineup.js';
 import {tracks,trackCount,trackName,currentTrack} from './tracklist.js';
 import {initComments,commentsTick,playlistAt} from './comments.js';
 import {cameraMonitor} from './camera.js';
+import {nightMap} from './nightmap.js';
 import * as THREE from './vendor/three.module.js';
 import {track} from './track.js';
 import {placed,carry,same} from './objects.js';
@@ -1991,7 +1992,7 @@ const video=$('recording');let clips=[],current=0,mode='full',pendingSeek=null,e
 const toast=(s)=>{$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),2800)};
 function audioSetup(){if(ac){if(ac.state==='suspended')ac.resume().catch(()=>{});return;}try{ac=new (window.AudioContext||window.webkitAudioContext)();mediaSource=ac.createMediaElementSource(video);gain=ac.createGain();gain.gain.value=muted?0:Number($('vol').value);analyser=ac.createAnalyser();analyser.fftSize=512;analyser.smoothingTimeConstant=.7;bins=new Uint8Array(analyser.frequencyBinCount);mediaSource.connect(analyser);analyser.connect(gain);gain.connect(ac.destination);recordDestination=ac.createMediaStreamDestination();gain.connect(recordDestination);ac.resume().catch(()=>{});}catch(e){console.warn('Audio analysis unavailable',e)}}
 function format(t){if(!Number.isFinite(t))return '0:00';let s=Math.floor(t),h=Math.floor(s/3600);return (h?h+':':'')+String(Math.floor(s/60)%60).padStart(h?2:1,'0')+':'+String(s%60).padStart(2,'0')}
-const monitor=cameraMonitor(video,format);
+const monitor=cameraMonitor(video,format),venueMap=nightMap(venueItems);
 function tapeLabel(c){let tape=c.file.match(/_(\d)\.avi/)[1];return 'Original footage'}
 function selectClip(i,play=entered&&!video.paused,seek=null){if(!clips.length)return;if(vimeo)exitDirect();let length=mode==='full'?7:clips.length;current=(i+length)%length;let c=clips[current],full=mode==='full'&&c.fullPath;pendingSeek=seek;sourceSec=(seek??0)+(full?0:c.offset);video.src=full?c.fullPath:c.path;if(full)video.removeAttribute('poster');else video.poster=c.poster;video.classList.toggle('audioOnly',!!full);video.load();$('clipCount').textContent=full?'NIGHT':String(current+1).padStart(2,'0')+' / '+String(clips.length).padStart(2,'0');$('scrub').value=0;$('currentTime').textContent='0:00';$('duration').textContent=full?format(c.fullDuration):format(c.duration);if(play){audioSetup();video.play().catch(()=>toast('Press play to start.'))}}
 function toggleMode(){if(!clips.length)return;if(extended){let at=vimeo?directScene(vTime):starts[current]+video.currentTime;jumpTime(at,true);return}if(vimeo){exitDirect();selectClip(current,true,video.currentTime);return}let c=clips[current];if(!c.fullPath){toast('Full audio is not yet available.');return}let pt=video.currentTime,play=!video.paused;mode=mode==='full'?'excerpt':'full';let excerpt=mode==='excerpt'?clips.findIndex(r=>r.file===c.file&&pt>=r.offset&&pt<r.offset+r.duration):-1;
@@ -2305,7 +2306,7 @@ const hazeCol=new THREE.Color();const clock=new THREE.Clock();let time=0,lastMap
  for(let k=0;k<movingLights.length;k++){let ss=spots[k*4],l=movingLights[k];l.color.copy(ss.lens.material.color);l.target.position.copy(ss.origin).addScaledVector(down.clone().applyQuaternion(ss.group.quaternion),16);l.intensity=house?0:19+pulse*22;}
  projectionMat.color.set(house?0x8b8a9c:0xe2c8ff);downMat.color.set(house?0xfff1d8:0x2c2a30);for(const o of houseOnly)o.visible=house;if(Math.floor(t*12)!==lastProjection){project(safe?t*.15:t);lastProjection=Math.floor(t*12)}uvMat.color.set(house?0x68528b:0x7c39ff);
  rig(t,pulse);fillFloor(t);animatePeople(t,energy);dustPts.rotation.y=Math.sin(t*.03)*.02;dustPts.visible=!house;
- if(time-lastMap>.055){positionClock();lastMap=time}renderer.render(scene,cam);labels.draw();
+ if(time-lastMap>.055){positionClock();if(entered&&!shotView)venueMap.update(eyePose(nightNow()));lastMap=time}renderer.render(scene,cam);labels.draw();
 }
 window.addEventListener('resize',()=>{renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
 // The camera map's lens. pose is an eyePath row: [night second, x, y, z, yaw, pitch, vertical field of view].
