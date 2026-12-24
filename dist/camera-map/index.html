@@ -361,6 +361,7 @@ const zoomLens=k=>set({vfov:2*Math.atan(Math.tan(pose(t).vfov/D/2)/k)*D});
 const modes=[...document.querySelectorAll('[data-mode]')],HINT={iso:'Drag to turn the venue, scroll or pinch to zoom.','3d':'Drag to turn and tilt, scroll or pinch to zoom.',lens:window.mapKey?'Drag the picture to aim, scroll or pinch to zoom. With the picture selected, W A S D moves, Q and E lower and raise, arrows aim, and Shift goes faster. Then press Save correction.':'The recreation from the camera\u2019s spot. Slide to lay the footage over it.'};
 let wanted='top';
 async function setMode(m){wanted=m;for(const b of modes)b.setAttribute('aria-pressed',b.dataset.mode===m);
+ if(!shots.length)return; // start() comes back to this once the camera path is here
  const isLens=m==='lens';lens.on=isLens;$('lens').hidden=!isLens;$('zoom').hidden=isLens;
  if(isLens){map.setAttribute('hidden','');$('solid').hidden=true;$('hint').hidden=false;$('hint').textContent=HINT.lens;fitLens();lensLoad();show();lensFilm();try{localStorage.setItem('cameraMapView',m)}catch{}return}
  if(m!=='top'&&!solid){$('hint').hidden=false;$('hint').textContent='Loading the model…';
@@ -383,7 +384,8 @@ async function start(){
  try{data=await (await fetch('path.json')).json()}catch(e){$('progress').textContent='The camera path did not load. Reload the page to try again.';return}
  prepare();$('scrub').max=data.end;drawPlan();t=229;
  refresh();sync();requestAnimationFrame(tick);
- try{const m=localStorage.getItem('cameraMapView');if(['iso','3d','lens'].includes(m))setMode(m)}catch{}
+ let m=wanted;if(m==='top')try{m=localStorage.getItem('cameraMapView')}catch{}
+ if(['iso','3d','lens'].includes(m))setMode(m);
  const ro=new ResizeObserver(()=>drawLanes());ro.observe($('lanes').parentNode);
  if(!window.mapKey)return;
  try{saved=(await api('GET')).corrections;db=true;refresh()}
