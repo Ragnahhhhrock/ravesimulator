@@ -7,6 +7,7 @@ const TABLE =
   'CREATE TABLE IF NOT EXISTS camera_corrections (id TEXT PRIMARY KEY, data TEXT NOT NULL, saved_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)'
 const ID = /^c[0-9a-z]{6,24}$/
 const NUMBERS = ['start', 'end', 't', 'sx', 'sz', 'dx', 'dz', 'dd', 'at']
+const LENS = ['dy', 'dp', 'df'] // height, tilt and zoom, absent from the first corrections
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -34,6 +35,7 @@ export async function cameraMap(request, env) {
     const valid =
       c && typeof c === 'object' && ID.test(c.id) && ['move', 'ok', 'note'].includes(c.kind) &&
       ['shot', 'spot'].includes(c.scope) && NUMBERS.every((k) => Number.isFinite(c[k])) &&
+      LENS.every((k) => c[k] === undefined || Number.isFinite(c[k])) &&
       typeof c.note === 'string' && c.note.length <= 1000
     const data = valid ? JSON.stringify(c) : ''
     if (!valid || data.length > 4000) return json({ error: 'The correction could not be read.' }, 400)

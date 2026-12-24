@@ -33,6 +33,7 @@ addEventListener('click',e=>{
 });
 
 try{
+ if(document.body.classList.contains('shotView'))throw 0; // the lens inside the camera map is not a visit
  const r=await fetch('/api/analytics');
  const found=r.ok?(await r.json()).id:'';
  if(/^G-[A-Z0-9]+$/.test(found||'')){

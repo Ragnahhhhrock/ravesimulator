@@ -5,6 +5,9 @@ import {initComments,commentsTick,playlistAt} from './comments.js';
 import {cameraMonitor} from './camera.js';
 import * as THREE from './vendor/three.module.js';
 import {track} from './track.js';
+// Opened inside the camera map (/?shot in a frame), the page is only a lens: no controls, sound or footage, and
+// the map sets the moment and the camera through window.raveShot below.
+const shotView=self!==parent&&new URLSearchParams(location.search).has('shot');let shot=null;document.body.classList.toggle('shotView',shotView);
 const launchLinks=document.querySelector('.launch-links');
 document.getElementById('intro').append(launchLinks.cloneNode(true));
 document.querySelector('.drawer-head').after(launchLinks.cloneNode(true));
@@ -348,7 +351,7 @@ let eyeAt=null;const eyeEnd=9237.4,nightNow=()=>(starts[tapeNow]??0)+localSec,ey
 function eyePose(t){let k=eyePath.findLastIndex(r=>t>=r[0]);if(k<0)k=0;const a=eyePath[k],b=eyePath[k+1];if(!b||b[7])return a;const u=(t-a[0])/(b[0]-a[0]),e=u*u*(3-2*u);return a.map((v,i)=>v+(b[i]-v)*e)}
 let mvKey=null,mvOn=true,mvT=0,mvBase=null,mvSet=[0,0];
 function camDrift(dt,walking){
- if(activeView==='eye'&&entered){if(eyeAt==null&&!eyeOn()){chooseView('fly');return}const e=eyePose(eyeAt??nightNow());cam.position.set(e[1],e[2],e[3]);yaw=e[4];pitch=e[5];const z=Math.tan(Math.PI/5)/Math.tan(e[6]*Math.PI/360);mvKey=null;if(z!==autoZ){autoZ=z;applyFov()}return}
+ if(activeView==='eye'&&entered){if(eyeAt==null&&!eyeOn()){chooseView('fly');return}const e=shot?.pose??eyePose(eyeAt??nightNow());cam.position.set(e[1],e[2],e[3]);yaw=e[4];pitch=e[5];const z=Math.tan(Math.PI/5)/Math.tan(e[6]*Math.PI/360);mvKey=null;if(z!==autoZ){autoZ=z;applyFov()}return}
  if(activeView==='fly'||!entered||safe){mvKey=null;if(autoZ!==1){autoZ=1;applyFov()}return}
  const m=camMoves[activeView]??camMoves.rig;
  if(mvKey!==activeView){mvKey=activeView;mvT=0;mvOn=true;mvBase=[cam.position.x,cam.position.z,yaw,pitch]}
@@ -1865,7 +1868,7 @@ function selectClip(i,play=entered&&!video.paused,seek=null){if(!clips.length)re
 function toggleMode(){if(!clips.length)return;if(extended){let at=vimeo?directScene(vTime):starts[current]+video.currentTime;jumpTime(at,true);return}if(vimeo){exitDirect();selectClip(current,true,video.currentTime);return}let c=clips[current];if(!c.fullPath){toast('Full audio is not yet available.');return}let pt=video.currentTime,play=!video.paused;mode=mode==='full'?'excerpt':'full';let excerpt=mode==='excerpt'?clips.findIndex(r=>r.file===c.file&&pt>=r.offset&&pt<r.offset+r.duration):-1;
  selectClip(mode==='full'?(c.tape??(current===7?1:current)):excerpt>=0?excerpt:current,play,mode==='full'?c.offset+pt:excerpt>=0?pt-clips[excerpt].offset:0);toast(mode==='full'?'Playing the original footage':'Showing the original video excerpt')}
 
-fetch('archive/clips.json').then(r=>r.json()).then(c=>{clips=c;setTimeline();if(entered)jumpTime(0,true);else selectClip(0,false)}).catch(e=>toast('The recordings are unavailable.'));
+fetch('archive/clips.json').then(r=>r.json()).then(c=>{clips=c;setTimeline();if(shotView)return;if(entered)jumpTime(0,true);else selectClip(0,false)}).catch(e=>toast('The recordings are unavailable.'));
 function viewHint(){toast(matchMedia('(pointer:coarse)').matches?'Tap the scene to change view':'Click the scene to change view')}
 function begin(){entered=true;$('intro').hidden=true;audioSetup();chooseView('fly');roamAt=performance.now();if(clips.length){jumpTime(0,true);viewHint()}else toast('Loading the original recordings…')}
 function togglePlay(){if(vimeo){vSend(vRun?'pause':'play');return}if(nightOver){if(extended)jumpExtended(0);else jumpTime(0);return}if(!entered){begin();return}audioSetup();if(video.paused){video.play().catch(()=>toast('Press play to start.'))}else video.pause()}
@@ -2062,7 +2065,7 @@ function updateStory(t){
  livePA=vimeo?t>=paIn&&t<paOut:(i===1&&sec>=sets[8].sec)||(i===2&&sec<sets[9].sec);
  // Seconds since UltraSonic's part began. Kev introduces them from the stage mic, and the group walks on ten seconds in (Mal; tape 2 04:41).
  paT=vimeo?t-paIn:i===1?sec-sets[8].sec:99;
- if(entered&&clips.length){
+ if(entered&&clips.length&&!shotView){
   // Use the same tape and seconds as the scene, including the estimated Vimeo mapping.
   const rate=vimeo?Math.round(clamp((directScene(t+.1)-directScene(t))*10,.25,2)*1000)/1000:video.playbackRate;
   const moving=vimeo?vRun&&performance.now()-vSample<600:!video.paused&&!video.seeking&&video.readyState>=3;
@@ -2074,7 +2077,7 @@ function updateStory(t){
  let crowd=i===0?(sec<150?6:6+1494*clamp((sec-150)/1090,0,1)):i<3?1500:i===3?1410:i===4?1220:i===5?1190-425*sec/1688:Math.max(6,750-290*clamp(sec/145,0,1)-250*clamp((sec-145)/27,0,1)-205*clamp((sec-172)/265,0,1));
  attendance=clamp(Math.round(crowd),0,1500);
  if(closing!==autoHouse){autoHouse=closing;manualHouse=false}
- house=manualHouse?!autoHouse:autoHouse;
+ house=shot?.lights||(manualHouse?!autoHouse:autoHouse);
  let data=cues[i],k=Math.floor(sec/10),frac=sec/10-k;
  let b=data?.b;beatTime=!entered?t*2.85:vimeo?t*(livePA?171:165)/60:b&&k+1<b.length?b[k]*(1-frac)+b[k+1]*frac:sec*2.7;
  let rgb=data?.c[Math.floor(sec*2)]||[60,112,240],max=Math.max(...rgb),min=Math.min(...rgb);
@@ -2154,6 +2157,7 @@ const hazeCol=new THREE.Color();const clock=new THREE.Clock();let time=0,lastMap
  if(!entered)animT+=dt;else if(vimeo)animT=vTime+(vRun?clamp((performance.now()-vSample)/1000,0,.36):0);else if(clips.length)animT=video.currentTime+(mode==='full'?0:clips[current].offset);
  if(!entered){cam.position.y=2.4;pitch=.01}else if(!free&&cam.position.y===2.4)cam.position.y=1.89;
  if(!vimeo&&clips.length&&pendingSeek===null)sourceSec=video.currentTime+(mode==='full'?0:clips[current].offset);
+ if(shot){current=shot.tape;sourceSec=animT=shot.sec}
  updateStory(animT);
  if(analyser&&bins&&!paused){analyser.getByteFrequencyData(bins);let sum=0;for(let j=1;j<28;j++)sum+=bins[j];energy=THREE.MathUtils.lerp(energy,sum/(27*255),.18);low=THREE.MathUtils.lerp(low,(bins[1]+bins[2]+bins[3])/765,.23)}else {energy=THREE.MathUtils.lerp(energy,paused&&entered?.08:.53,.06);low=THREE.MathUtils.lerp(low,.4,.06);}
  let dx=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0),dz=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0);
@@ -2175,6 +2179,14 @@ const hazeCol=new THREE.Color();const clock=new THREE.Clock();let time=0,lastMap
  if(time-lastMap>.055){positionClock();lastMap=time}renderer.render(scene,cam);labels.draw();
 }
 window.addEventListener('resize',()=>{renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
+// The camera map's lens. pose is an eyePath row: [night second, x, y, z, yaw, pitch, vertical field of view].
+if(shotView){
+ entered=true;roam=false;$('intro').hidden=true;setView('eye');
+ window.raveShot={get ready(){return clips.length>0&&cues.length>0},set({t,pose,lights=false,people:show=true}){
+  const tape=Math.max(0,starts.findLastIndex(s=>t>=s));eyeAt=t;shot={tape,sec:t-starts[tape],pose,lights};
+  for(const m of [...distant,...Object.values(parts).map(p=>p.ob)])m.visible=show;
+ }};
+}
 // Test hook for automated playtests.
 window.raveDebug={get collideMs(){let t=performance.now();for(let i=0;i<200;i++)yieldCrowd();const a=(performance.now()-t)/200;t=performance.now();for(let i=0;i<200;i++){peopleFrame--;for(const p of seenNow)p.seen=peopleFrame;separatePeople()}return [+a.toFixed(3),+((performance.now()-t)/200).toFixed(3),seenNow.length,yielding.size]},get overlaps(){const L=[...seenNow.map(p=>[p.fx,p.fz,p.fy,p.role,p.rank]),...allGuests.slice(0,attendance).map(g=>[g.x,g.z,0,'guest',0,g.hx,g.hz,g.tx,g.tz])],out=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(Math.abs(a[2]-b[2])<.5&&Math.hypot(a[0]-b[0],a[1]-b[1])<.38)out.push([a[3],a[4],b[3],b[4],+Math.hypot(a[0]-b[0],a[1]-b[1]).toFixed(2),+a[0].toFixed(1),+a[1].toFixed(1),a.slice(5).map(v=>+(+v).toFixed(2)).join(','),b.slice(5).map(v=>+(+v).toFixed(2)).join(',')])}return out},get scene(){return scene},view:k=>chooseView(k),eye:t=>{eyeAt=t;chooseView('eye')},get clock(){return [tapeNow,localSec,boxGuests,people.filter(p=>p.boxGuest).map(p=>[p.x,p.y,p.z,onStage(p)])]},walkable,get pose(){return [cam.position.x,cam.position.y,cam.position.z,yaw,cam.fov,flyPat].map(v=>+v.toFixed(2))},cam(x,y,z,a=0,b=0,f=72){setRoam(false,true);setView('high');mvKey='high';mvOn=false;free=true;cam.position.set(x,y,z);yaw=a;pitch=b;mvSet=[a,b];cam.fov=f;cam.updateProjectionMatrix()},get zoom(){return zoom},get fov(){return cam.fov},get time(){return animT},get people(){return people.length},set whistleHold(v){whistleHold=!!v},get whistlers(){return allGuests.filter(p=>p.whistle&&p.lift>0).map(p=>[p.x,p.z,p.lift])},fps:()=>new Promise(r=>{let n=0,t0=performance.now();(function f(){n++;performance.now()-t0<3000?requestAnimationFrame(f):r(n/3)})()})};
 animate();

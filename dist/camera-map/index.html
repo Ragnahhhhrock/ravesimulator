@@ -20,8 +20,13 @@ p{margin:0}.dim{color:var(--dim)}.small{font-size:14px}
 .top{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(270px,1fr);gap:16px;align-items:start}
 .plan{position:relative;background:var(--deep);border-radius:6px;overflow:hidden}
 .plan svg{display:block;width:100%;height:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.modes{display:flex;gap:6px;padding:8px;background:var(--bg)}.modes button{flex:1 1 auto;padding:0 6px;font-size:15px}.modes [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--deep)}.modes #zoom{margin-left:auto;flex:0 1 auto;padding:0 12px}
+.modes{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:var(--bg)}.modes button{flex:1 1 auto;padding:0 6px;font-size:15px}.modes [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--deep)}.modes #zoom{margin-left:auto;flex:0 1 auto;padding:0 12px}
 #solid{display:block;width:100%;aspect-ratio:43.4/41.6;touch-action:pan-y;cursor:move}
+.view{position:relative;aspect-ratio:4/3;overflow:hidden;background:#000}.view iframe{position:absolute;left:0;top:0;width:960px;height:720px;border:0;transform-origin:0 0;pointer-events:none}
+#over{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}#grip{position:absolute;inset:0;touch-action:none;cursor:grab}#grip:active{cursor:grabbing}#grip:focus-visible{outline-offset:-3px}#lensMsg{position:absolute;left:0;right:0;bottom:0;padding:8px 12px;background:#000b;font-size:14px}
+.mix{display:flex;gap:10px;align-items:center;padding:6px 12px 0;font-size:14px}.mix input{flex:1}#lens .lit{margin:6px 12px 0}.lit [aria-pressed=true]{background:var(--ink);color:var(--deep)}
+.rig{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;padding:12px}.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-content:start}.pad button{padding:0 4px;font-size:15px;touch-action:manipulation;background:var(--bg)}
+.dials label{display:grid;grid-template-columns:48px 1fr 64px;gap:8px;align-items:center;font-size:14px}.dials output{text-align:right;font-variant-numeric:tabular-nums}
 .plan p{padding:8px 12px;color:var(--dim)}
 svg text{font-family:inherit;font-weight:500}
 .grab{cursor:grab;touch-action:none}.grab:active{cursor:grabbing}
@@ -59,9 +64,16 @@ li>div{flex:1}li button{flex:none}
 </style></head><body><main>
 <header><h1>Entropy III camera map</h1><p class="dim" id="progress">Loading the camera path…</p></header>
 <div class="top">
- <div class="plan"><div class="modes" role="group" aria-label="Map view"><button data-mode="top" aria-pressed="true">Top down</button><button data-mode="iso" aria-pressed="false">Isometric</button><button data-mode="3d" aria-pressed="false">3D</button><button id="zoom" aria-pressed="false">Zoom in</button></div>
+ <div class="plan"><div class="modes" role="group" aria-label="Map view"><button data-mode="top" aria-pressed="true">Top down</button><button data-mode="iso" aria-pressed="false">Isometric</button><button data-mode="3d" aria-pressed="false">3D</button><button data-mode="lens" aria-pressed="false">Behind camera</button><button id="zoom" aria-pressed="false">Zoom in</button></div>
   <svg id="map" viewBox="-28.6 -17.4 43.4 41.6" role="img" aria-label="Floor plan of the venue with the camera's position"></svg>
   <canvas id="solid" hidden tabindex="0" role="img" aria-label="Model of the venue with the camera's position and direction. Arrow keys turn the view."></canvas>
+  <div id="lens" hidden>
+   <div class="view"><iframe id="scene" title="The recreation, seen through the camera" tabindex="-1"></iframe><canvas id="over" width="256" height="192"></canvas><div id="grip" tabindex="0" role="application" aria-label="View through the camera. Arrow keys aim, W A S D move, Q and E lower and raise, plus and minus zoom."></div><span id="lensMsg">Loading the venue…</span></div>
+   <label class="mix" for="mix">Recreation <input type="range" id="mix" min="0" max="100" value="0" aria-label="Lay the footage over the recreation"> Footage</label>
+   <div class="row lit"><button id="lights" aria-pressed="false">House lights</button><button id="crowd" aria-pressed="false">Hide crowd</button></div>
+   <div class="edit rig"><div class="pad" role="group" aria-label="Move the camera"><button data-go="0,0,1">Raise</button><button data-go="0,1,0">Forward</button><button data-go="0,0,-1">Lower</button><button data-go="-1,0,0">Left</button><button data-go="0,-1,0">Back</button><button data-go="1,0,0">Right</button></div>
+    <div class="dials"><label for="dDir">Turn <input type="range" id="dDir" min="-180" max="180" step=".5"><output id="oDir"></output></label><label for="dTilt">Tilt <input type="range" id="dTilt" min="-80" max="80" step=".5"><output id="oTilt"></output></label><label for="dZoom">Zoom <input type="range" id="dZoom" min="0" max="100" step=".5"><output id="oZoom"></output></label><label for="dY">Height <input type="range" id="dY" min=".2" max="5" step=".02"><output id="oY"></output></label></div></div>
+  </div>
   <p id="hint" class="small" hidden></p></div>
  <section aria-label="Current shot">
   <div class="film"><video id="film" muted playsinline></video><span id="filmMsg">Loading footage…</span></div>
@@ -75,7 +87,7 @@ li>div{flex:1}li button{flex:none}
   <p id="where"></p><p id="shot" class="dim small"></p>
   <p id="mal" class="small" hidden></p>
   <div class="row edit"><button class="save" id="right">Looks right</button><button id="nextOpen">Skip to next unchecked</button></div>
-  <div class="edit"><p class="small dim" style="margin-top:10px">Wrong? Drag the orange dot to where you were standing, and the small circle to turn the camera. Or just write a note.</p>
+  <div class="edit"><p class="small dim" style="margin-top:10px">Wrong? Drag the orange dot to where you were standing, and the small circle to turn the camera. Or press Behind camera to look through the lens and set the shot. You can also just write a note.</p>
   <textarea id="note" rows="2" maxlength="1000" placeholder="Note, such as: I was on the other side of the stage" aria-label="Note"></textarea>
   <div class="row"><select id="scope" aria-label="What this applies to"></select></div>
   <div class="row" id="span"><label for="from">From <input id="from" inputmode="numeric"></label><label for="to">to <input id="to" inputmode="numeric"></label></div>
@@ -121,13 +133,16 @@ let data,shots=[],spots=[],t=0,playing=false,draft=null,saved=[],db=null,close=f
 const ground=(x,z)=>x>-6.8&&x<8.4&&z<-9.9&&z>-15.8?.93:x<-8.15&&x>-11.8&&z>-12.1&&z<-9.35?.9:0;
 const pose=(t,fix=true)=>{const R=data.rows;let lo=0,hi=R.length-1;while(lo<hi){const m=(lo+hi+1)>>1;R[m][0]<=t?lo=m:hi=m-1}
  const a=R[lo],b=R[lo+1];let r=a;if(b&&!b[7]){const u=(t-a[0])/(b[0]-a[0]),e=u*u*(3-2*u);r=a.map((v,i)=>v+(b[i]-v)*e)}
- const p={x:r[1],y:r[2],z:r[3],pitch:r[5],dir:-r[4]*D,fov:2*Math.atan(Math.tan(r[6]/D/2)*4/3)*D};
- if(fix){const c=fixAt(t);if(c){const g=ground(p.x,p.z);p.x+=c.dx;p.z+=c.dz;p.y+=ground(p.x,p.z)-g;p.dir+=c.dd;p.fixed=true}}return p};
+ const p={x:r[1],y:r[2],z:r[3],pitch:r[5],dir:-r[4]*D,vfov:r[6]};
+ if(fix){const c=fixAt(t);if(c){const g=ground(p.x,p.z);p.x+=c.dx;p.z+=c.dz;p.y+=ground(p.x,p.z)-g+(c.dy??0);
+  // A correction to every shot from a spot moves them all, but only re-aims the shot it was made on.
+  if(c.scope!=='spot'||t>=c.start-.01&&t<c.end){p.dir+=c.dd;p.pitch+=(c.dp??0)/D;p.vfov+=c.df??0}p.fixed=true}}
+ p.fov=2*Math.atan(Math.tan(p.vfov/D/2)*4/3)*D;return p};
 const shotAt=t=>shots[Math.max(0,shots.findLastIndex(s=>t>=s.a))];
 const covers=(c,t)=>c.scope==='spot'?shotAt(t).spot.x===c.sx&&shotAt(t).spot.z===c.sz:t>=c.start-.01&&t<c.end;
 const recent=(t,f)=>saved.filter(c=>f(c)&&covers(c,t)).sort((a,b)=>b.at-a.at)[0];
 const fixAt=t=>draft&&covers(draft,t)&&moved(draft)?draft:recent(t,c=>c.kind==='move');
-const moved=c=>Math.hypot(c.dx,c.dz)>.05||Math.abs(c.dd)>.5;
+const moved=c=>Math.hypot(c.dx,c.dz)>.03||Math.abs(c.dd)>.2||Math.abs(c.dy??0)>.01||Math.abs(c.dp??0)>.2||Math.abs(c.df??0)>.2;
 const checked=s=>!!recent((s.a+s.b)/2,()=>true);
 
 function prepare(){
@@ -190,17 +205,21 @@ function drag(node,read){let s=null;
 // ---- a correction being made
 function begin(){if(draft&&covers(draft,t))return;
  if(draft)save();
- const s=shotAt(t),old=recent(t,c=>c.kind==='move');
- draft={kind:'move',scope:'shot',start:s.a,end:s.b,t,sx:s.spot.x,sz:s.spot.z,dx:old?.dx??0,dz:old?.dz??0,dd:old?.dd??0,note:''}}
+ const s=shotAt(t),p=pose(t),o=pose(t,false);
+ draft={kind:'move',scope:'shot',start:s.a,end:s.b,t,sx:s.spot.x,sz:s.spot.z,dx:p.x-o.x,dz:p.z-o.z,dy:p.y-o.y-ground(p.x,p.z)+ground(o.x,o.z),dd:p.dir-o.dir,dp:(p.pitch-o.pitch)*D,df:p.vfov-o.vfov,note:''}}
 function change(v){begin();const o=pose(t,false);
  if(v.x!=null){draft.dx=Math.min(14.5,Math.max(-28,v.x))-o.x;draft.dz=Math.min(23.8,Math.max(-17,v.z))-o.z}
  if(v.dir!=null)draft.dd=norm(v.dir-o.dir);
+ if(v.y!=null)draft.dy=Math.min(5.2,Math.max(.2,v.y))-o.y-ground(o.x+draft.dx,o.z+draft.dz)+ground(o.x,o.z);
+ if(v.tilt!=null)draft.dp=Math.min(80,Math.max(-80,v.tilt))-o.pitch*D;
+ if(v.vfov!=null)draft.df=Math.min(90,Math.max(5,v.vfov))-o.vfov;
  draft.t=t;show()}
 function save(){if(!draft)return;const c={...draft};
  c.note=c.note.trim();if(!moved(c)&&!c.note)return;
  c.kind=moved(c)?'move':'note';
- const o=pose(c.t,false);Object.assign(c,{was:{x:+o.x.toFixed(2),z:+o.z.toFixed(2),dir:Math.round(norm(o.dir))},now:{x:+(o.x+c.dx).toFixed(2),z:+(o.z+c.dz).toFixed(2),dir:Math.round(norm(o.dir+c.dd))},time:fmt(c.t)});
- put(c);draft=null;$('note').value=''}
+ const at=p=>({x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),dir:+norm(p.dir).toFixed(1),tilt:+(p.pitch*D).toFixed(1),fov:+p.vfov.toFixed(1)});
+ Object.assign(c,{was:at(pose(c.t,false)),now:at(pose(c.t)),time:fmt(c.t)});
+ draft=null;$('note').value='';put(c)}
 async function put(c){c.at=Date.now();c.id='c'+c.at.toString(36)+Math.random().toString(36).slice(2,6);
  if(!db){say('Not saved. Reload the page and try again.');return}
  saved.push(c);refresh();
@@ -243,7 +262,7 @@ function show(){const p=pose(t),o=pose(t,false),s=shotAt(t),h=p.fov/2/D,r=11,min
  const col=p.fixed?'var(--fix)':'var(--cam)';G.dot.setAttribute('fill',col);G.turn.setAttribute('stroke',col);G.stem.setAttribute('stroke',col);
  G.ghost.style.display=p.fixed?'':'none';if(p.fixed){G.ghostDot.setAttribute('cx',o.x);G.ghostDot.setAttribute('cy',o.z);for(const [k,v] of [['x1',o.x],['y1',o.z],['x2',p.x],['y2',p.z]])G.ghostLine.setAttribute(k,v)}
  G.trail.setAttribute('d','M'+s.rows.map(r=>r[1]+' '+r[3]).join('L'));
- solid?.show(p,o);
+ solid?.show(p,o);lensShow(p);
  if(!dragging)map.setAttribute('viewBox',close?`${Math.min(1,Math.max(-28.6,p.x-9))} ${Math.min(7,Math.max(-17.4,p.z-9))} 18.8 18.02`:'-28.6 -17.4 43.4 41.6');
  $('clock').textContent=fmt(t);$('frame').textContent='frame '+(Math.floor((t%1)*FPS+.01)+1)+' of 15';{const f=$('fine');f.max=Math.max(1,Math.ceil((s.b-s.a)*FPS)-1);if(document.activeElement!==f||playing)f.value=Math.floor((t-s.a)*FPS+.01);f.setAttribute('aria-valuetext',fmt(t)+', '+$('frame').textContent)}$('scrub').value=t;$('scrub').setAttribute('aria-valuetext',fmt(t));
  $('where').textContent=place(p.x,p.z)+', facing '+facing(p.dir)+'.';
@@ -254,7 +273,7 @@ function show(){const p=pose(t),o=pose(t,false),s=shotAt(t),h=p.fov/2/D,r=11,min
  form(s,mine);
  if(G.head){const x=laneX+t*laneK;G.head.setAttribute('x1',x);G.head.setAttribute('x2',x)}}
 function form(s,mine){const sel=$('scope'),k=s.spot.x+','+s.spot.z+','+s.a;
- if(sel.dataset.k!==k){sel.dataset.k=k;const keepV=mine?draft.scope:'shot';sel.replaceChildren(...[['shot','Applies to this shot, or the times below'],...(s.spot.n>1?[['spot',`Applies to all ${s.spot.n} shots from this spot (${fmt(s.spot.t)})`]]:[])].map(([v,x])=>new Option(x,v)));sel.value=keepV}
+ if(sel.dataset.k!==k){sel.dataset.k=k;const keepV=mine?draft.scope:'shot';sel.replaceChildren(...[['shot','Applies to this shot, or the times below'],...(s.spot.n>1?[['spot',`Moves all ${s.spot.n} shots from this spot (${fmt(s.spot.t)}); aim, tilt and zoom change this shot only`]]:[])].map(([v,x])=>new Option(x,v)));sel.value=keepV}
  if(mine)sel.value=draft.scope;
  for(const [id,v] of [['from',mine?draft.start:s.a],['to',mine?draft.end:s.b]])if(document.activeElement!==$(id))$(id).value=fmt(v);
  $('span').hidden=sel.value==='spot';
@@ -276,7 +295,7 @@ function refresh(){const done=shots.filter(checked).reduce((a,s)=>a+s.b-s.a,0);
   const m=document.createElement('div');m.className='meter'+(d?' ok':'');const i=document.createElement('i');i.style.width=(d?d/p.t:p.t/top[0].t)*100+'%';m.append(i);li.firstChild.append(m);return li}));
  const L=[...saved].sort((a,b)=>b.at-a.at);
  $('list').replaceChildren(...L.map(c=>{const span=c.scope==='spot'?'Every shot from this spot':fmt(c.start)+' to '+fmt(c.end);
-  const what=c.kind==='ok'?'Looks right':c.kind==='note'?c.note:`Moved to: ${place(c.now.x,c.now.z).toLowerCase()}, facing ${facing(c.now.dir)}${c.note?'. '+c.note:''}`;
+  const what=c.kind==='ok'?'Looks right':c.kind==='note'?c.note:`Set to: ${place(c.now.x,c.now.z).toLowerCase()}, facing ${facing(c.now.dir)}${c.now.y!=null?`, ${c.now.y.toFixed(1)} m high`:''}${c.note?'. '+c.note:''}`;
   return line(what,span,['Show',()=>seek(c.t)],['Remove',()=>remove(c)])}));
  if(db)$('saveState').textContent=L.length?'Saved. Claude reads these to fix the recreation.':'Nothing yet. What you save here is what Claude will use to fix the recreation.';
  drawLanes();show()}
@@ -305,9 +324,45 @@ $('jump').onsubmit=e=>{e.preventDefault();const v=parse($('at').value);v==null||
 $('lanes').onpointerdown=e=>{const x=e.clientX-$('lanes').getBoundingClientRect().left;if(x>=laneX)seek((x-laneX)/laneK)};
 $('zoom').onclick=()=>{close=!close;$('zoom').textContent=close?'Whole venue':'Zoom in';$('zoom').setAttribute('aria-pressed',close);solid?.follow(close);show()};
 // ---- top-down, isometric and 3D. The model loads the first time it is asked for.
-const modes=[...document.querySelectorAll('[data-mode]')],HINT={iso:'Drag to turn the venue, scroll or pinch to zoom.','3d':'Drag to turn and tilt, scroll or pinch to zoom.'};
+// ---- behind the camera: the full recreation in a frame, seen from the camera's spot, with the footage laid over it
+const lens={on:false,win:null,lights:false,people:true,sent:''};
+function lensShow(p){if(!lens.on)return;
+ const k=Math.tan(p.vfov/D/2);for(const [id,v,s] of [['Dir',norm(p.dir),norm(p.dir).toFixed(1)+'°'],['Tilt',p.pitch*D,(p.pitch*D).toFixed(1)+'°'],['Zoom',Math.log(1/k)/Math.log(Math.tan(45/D)/Math.tan(2.5/D))*100,(Math.tan(36/D)/k).toFixed(2)+'×'],['Y',p.y,p.y.toFixed(2)+' m']]){if(document.activeElement!==$('d'+id))$('d'+id).value=v;$('o'+id).textContent=s;$('d'+id).setAttribute('aria-valuetext',s)}
+ if(!lens.win)return;
+ // The frame may be closed and reloaded by the browser, so ask for its hook each time.
+ lens.win.raveShot?.set({t,pose:[t,p.x,p.y,p.z,-p.dir/D,p.pitch,p.vfov],lights:lens.lights,people:lens.people})}
+function lensFilm(){if(!lens.on||+$('mix').value===0||film.readyState<2)return;$('over').getContext('2d').drawImage(film,0,0,256,192)}
+async function lensLoad(){if(lens.win)return;const f=$('scene');f.src='../?shot';$('lensMsg').hidden=false;$('lensMsg').textContent='Loading the venue…';
+ for(let i=0;i<300;i++){await new Promise(r=>setTimeout(r,200));if(f.contentWindow?.raveShot?.ready){lens.win=f.contentWindow;$('lensMsg').hidden=true;show();return}}
+ $('lensMsg').textContent='The venue did not load. Reload the page to try again.'}
+const fitLens=()=>{$('scene').style.transform=`scale(${$('scene').parentNode.clientWidth/960})`};
+const lensSize=new ResizeObserver(fitLens);lensSize.observe($('scene').parentNode);
+$('mix').oninput=()=>{$('over').style.opacity=$('mix').value/100;lensFilm()};
+for(const e of ['seeked','loadeddata','timeupdate'])film.addEventListener(e,lensFilm);
+$('lights').onclick=()=>{lens.lights=!lens.lights;$('lights').setAttribute('aria-pressed',lens.lights);show()};
+$('crowd').onclick=()=>{lens.people=!lens.people;$('crowd').setAttribute('aria-pressed',!lens.people);show()};
+const set=v=>{if(window.mapKey){if(playing)stop();change(v)}};
+// Metres to the right, forward and up, as seen from behind the camera
+const walk=(r,f,u,k=1)=>{const p=pose(t),a=p.dir/D;set(u?{y:p.y+u*k*.05}:{x:p.x+(Math.cos(a)*r+Math.sin(a)*f)*k*.1,z:p.z+(Math.sin(a)*r-Math.cos(a)*f)*k*.1})};
+for(const b of document.querySelectorAll('[data-go]')){const g=b.dataset.go.split(',').map(Number);let timer=0;const end=()=>{clearTimeout(timer);clearInterval(timer)};
+ b.onpointerdown=e=>{if(e.button)return;walk(...g);end();timer=setTimeout(()=>{timer=setInterval(()=>walk(...g),60)},350)};b.onpointerup=b.onpointerleave=b.onpointercancel=end;b.oncontextmenu=e=>e.preventDefault();b.onclick=e=>{if(!e.detail)walk(...g)}}
+$('dDir').oninput=()=>set({dir:+$('dDir').value});$('dTilt').oninput=()=>set({tilt:+$('dTilt').value});$('dY').oninput=()=>set({y:+$('dY').value});
+// Zoom runs evenly from a 90 degree view to a 5 degree one
+$('dZoom').oninput=()=>set({vfov:2*Math.atan((Math.tan(2.5/D)/Math.tan(45/D))**($('dZoom').value/100))*D});
+const zoomLens=k=>set({vfov:2*Math.atan(Math.tan(pose(t).vfov/D/2)/k)*D});
+{const g=$('grip'),pts=new Map();let gap=0;const far=()=>{const [a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+ g.onpointerdown=e=>{g.setPointerCapture(e.pointerId);g.focus({preventScroll:true});pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2)gap=far()};
+ g.onpointermove=e=>{const a=pts.get(e.pointerId);if(!a)return;const b={x:e.clientX,y:e.clientY};pts.set(e.pointerId,b);
+  if(pts.size===2){const n=far();zoomLens(n/gap);gap=n;return}
+  const p=pose(t),k=p.vfov/g.clientHeight;set({dir:p.dir-(b.x-a.x)*k,tilt:p.pitch*D+(b.y-a.y)*k})};
+ g.onpointerup=g.onpointercancel=e=>pts.delete(e.pointerId);
+ g.addEventListener('wheel',e=>{if(!window.mapKey)return;e.preventDefault();zoomLens(Math.exp(-e.deltaY*.001))},{passive:false});
+ g.onkeydown=e=>{const k=e.shiftKey?5:1,p=pose(t),f={w:()=>walk(0,1,0,k),s:()=>walk(0,-1,0,k),a:()=>walk(-1,0,0,k),d:()=>walk(1,0,0,k),e:()=>walk(0,0,1,k),q:()=>walk(0,0,-1,k),arrowleft:()=>set({dir:p.dir-.5*k}),arrowright:()=>set({dir:p.dir+.5*k}),arrowup:()=>set({tilt:p.pitch*D+.5*k}),arrowdown:()=>set({tilt:p.pitch*D-.5*k}),'+':()=>zoomLens(1.03),'=':()=>zoomLens(1.03),'-':()=>zoomLens(1/1.03)}[e.key.toLowerCase()];if(f&&!e.ctrlKey&&!e.metaKey){e.preventDefault();e.stopPropagation();f()}}}
+const modes=[...document.querySelectorAll('[data-mode]')],HINT={iso:'Drag to turn the venue, scroll or pinch to zoom.','3d':'Drag to turn and tilt, scroll or pinch to zoom.',lens:window.mapKey?'Drag the picture to aim, scroll or pinch to zoom. With the picture selected, W A S D moves, Q and E lower and raise, arrows aim, and Shift goes faster. Then press Save correction.':'The recreation from the camera\u2019s spot. Slide to lay the footage over it.'};
 let wanted='top';
 async function setMode(m){wanted=m;for(const b of modes)b.setAttribute('aria-pressed',b.dataset.mode===m);
+ const isLens=m==='lens';lens.on=isLens;$('lens').hidden=!isLens;$('zoom').hidden=isLens;
+ if(isLens){map.setAttribute('hidden','');$('solid').hidden=true;$('hint').hidden=false;$('hint').textContent=HINT.lens;fitLens();lensLoad();show();lensFilm();try{localStorage.setItem('cameraMapView',m)}catch{}return}
  if(m!=='top'&&!solid){$('hint').hidden=false;$('hint').textContent='Loading the model…';
   try{const v=await import('./views.js');await document.fonts.ready;solid??=v.makeViews({canvas:$('solid'),plan:PLAN,spots,ground,canEdit:!!window.mapKey,on:{start:stop,move:change,spot:visit}});solid.follow(close)}
   catch(e){if(wanted!==m)return;await setMode('top');$('hint').hidden=false;$('hint').textContent='This browser could not draw the model, so here is the top-down map.';return}
@@ -328,7 +383,7 @@ async function start(){
  try{data=await (await fetch('path.json')).json()}catch(e){$('progress').textContent='The camera path did not load. Reload the page to try again.';return}
  prepare();$('scrub').max=data.end;drawPlan();t=229;
  refresh();sync();requestAnimationFrame(tick);
- try{const m=localStorage.getItem('cameraMapView');if(m==='iso'||m==='3d')setMode(m)}catch{}
+ try{const m=localStorage.getItem('cameraMapView');if(['iso','3d','lens'].includes(m))setMode(m)}catch{}
  const ro=new ResizeObserver(()=>drawLanes());ro.observe($('lanes').parentNode);
  if(!window.mapKey)return;
  try{saved=(await api('GET')).corrections;db=true;refresh()}

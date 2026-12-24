@@ -193,3 +193,6 @@ button.name-it:hover,button.name-it:focus-visible{background:#cdf64d22}
 @media(min-width:1240px) and (max-width:1380px){.event-mark{font-size:44px}.mark-row{gap:12px}}
 
 #recording[hidden]{display:none}
+/* Shown inside the camera map: the scene alone. */
+.shotView>*,.shotView main>*{visibility:hidden!important}.shotView #venue,.shotView #venue>canvas{visibility:visible!important}
+.shotView #venue>:not(canvas){display:none!important}

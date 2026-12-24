@@ -13,7 +13,8 @@ function show(total){
  document.getElementById('raverCount').textContent=total.toLocaleString('en-AU');
  box.hidden=false;
 }
-try{
+// The camera map shows this page in a frame, which is not a visit.
+if(!document.body.classList.contains('shotView'))try{
  const id=visitor();
  const r=await fetch(API,id?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({visitor:id})}:{});
  const {ravers}=await r.json();
