@@ -25,7 +25,7 @@ const clips = []
 let start = 0
 JSON.parse(read('dist/archive/clips.json')).slice(0, 7).forEach((c, i) => {
   for (let p = 0; p * 120 < c.pictureDuration - 0.5 && start + p * 120 < end; p++)
-    clips.push([+(start + p * 120).toFixed(2), 't' + (i + 1) + '-' + String(p).padStart(2, '0')])
+    clips.push([+(start + p * 120).toFixed(2), 't' + (i + 1) + '-' + String(p).padStart(2, '0'), +Math.min(120, c.pictureDuration - p * 120).toFixed(3)])
   start += c.fullDuration
 })
 writeFileSync(join(root, 'dist/camera-map/path.json'), JSON.stringify({ end, rows, guess, clips }))
