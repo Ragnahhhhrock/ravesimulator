@@ -11,7 +11,8 @@ second through `archive/cues` and needs no separate pass.
 | 1 | 0:00 to 6:00 | done | Guessed: 0:00 to 0:07 (close-ups of people), 4:20 to 4:32 (floor close-ups), 4:40 to 4:50 (dark) |
 | 2 | 6:00 to 12:00 | done | Guessed (crowd close-ups in haze, camera placed on the stage front or in the crowd): 7:12 to 7:59, 8:26 to 8:46, 8:59 to 9:22, 10:00 to 11:46 |
 | 3 | 12:00 to 18:00 | done | Guessed (crowd close-ups and haze): 12:00 to 12:19, 12:29 to 13:36, 14:36 to 14:48, 15:36 to 16:54. From the stage front (well placed, crowd itself estimated): 13:36 to 14:28, 14:48 to 15:04, 16:57 to 18:00 |
-| 4 onward | 18:00 to 2:33:57 | not started | |
+| 4 | 18:00 to 27:57 | done | Guessed (crowd close-ups, dark or hazy): 18:51 to 19:58, 20:13 to 20:28, 20:59 to 21:06, 24:17 to 24:31, 25:02 to 25:17. Outside in the queue, 22:28 to 23:02: the spot along the frontage is estimated. Dressing room 23:24 to 23:38: room size and spot are estimates |
+| 5 onward | 27:57 to 2:33:57 | not started | |
 
 People matched to the footage so far: Ultra-Sonic's dancers and Mallorca Lee, 47:50 to 52:00 and 54:29 to 55:52
 (`usDance`, `usMC`).
