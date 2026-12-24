@@ -45,3 +45,7 @@ People the camcorder picks out are placed with `castAt(start, end, look)` in `di
 - 9:24: Hutcho behind Kev at the top of the DJ box steps
 - 10:04 to 10:14: the record winds down and restarts
 - 41:29 to 41:33: Max opens his Reebok jacket to show his Perth Wildcats jersey and the VIP pass on his lanyard
+
+## MCs after 55:59
+
+`mcTrace` in `dist/main.js` places the MCs in red and white for the 39 spans where the footage shows them (for example red alone at the side of the stage from 1:10:21 to 1:11:11, both together from 1:17:47 to 1:18:23, white facing the crowd from 2:26:42 to 2:28:23). Where each stands across the stage is an estimate from which way the camera points. Their arm and body moves are not traced.
