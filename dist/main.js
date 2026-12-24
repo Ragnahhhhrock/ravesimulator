@@ -1353,6 +1353,11 @@ const usDance=[[1192,1,1.9,0],[1203,4,2.2,0],[1262,1,3.3,0],[1305,1,1.9,0],[1314
 const usMC=[[1192,.5,-13.2,2.3,0],[1236,.5,-13.2,2.3,0],[1241,.3,-10.9,3.14,0],[1243,.3,-10.9,3.14,0],[1247,.5,-13.2,2.3,0],[1256,.5,-13.2,2.3,0],[1259,0,-10.5,3.14,0],[1291,0,-10.5,3.14,0],[1294,1.7,-10.35,3.0,0],[1300,1.7,-10.35,3.0,0],[1301.5,1.7,-10.3,3.0,1],[1303,1.7,-10.35,3.0,0],[1306,-.2,-11.6,3.14,0],[1393,-.2,-11.6,3.14,0],[1397,.5,-13.2,2.3,0],[1405,.5,-13.2,2.3,.5],[1409,0,-11.73,3.14,0],[1443,0,-11.73,3.14,-1],
  // 54:29 to 55:52: seen once, at the stage front with the mic up at about 55:10.
  [1620,0,-11.73,3.14,0],[1626,-.8,-10.5,3.14,0],[1640,-.8,-10.5,3.14,0],[1646,0,-11.73,3.14,0],[1675,0,-11.73,3.14,-1]];
+// The MCs in red and white after 55:59, logged from the footage one frame a second: [from, to, MC, x, z, facing]. The camera is
+// on the stage beside them, so where each stands across the stage is an estimate from which way the camera points. Outside
+// these spans the stage MC follows the general schedule.
+const mcTrace=[[3849,3863,0,0,-10.5,3.14],[3883,3887,0,-4.2,-11.6,2.7],[3967,3971,0,-4.2,-11.6,2.7],[4121,4124,0,-4.2,-11.6,2.7],[4128,4131,0,-4.2,-11.6,2.7],[4137,4139,0,-4.2,-11.6,2.7],[4170,4172,0,-4.2,-11.6,2.7],[4179,4183,0,-4.2,-11.6,2.7],[4221,4271,0,-4.2,-11.6,2.7],[4295,4307,0,0,-10.5,3.14],[4307,4331,0,-4.2,-11.6,2.7],[4391,4403,0,-4.2,-11.6,2.7],[4487,4503,0,-4.2,-11.6,2.7],[4511,4514,0,-4.2,-11.6,2.7],[4667,4703,0,-3.2,-11,2.9],[4667,4703,1,-4.5,-12,2.6],[4799,4806,1,-4.2,-11.6,2.7],[4812,4813,1,-4.2,-11.6,2.7],[4824,4826,1,-4.2,-11.6,2.7],[5015,5019,1,-4.2,-11.6,2.7],[5108,5120,1,-4.2,-11.6,2.7],[5466,5494,1,-2.6,-10.8,3.14],[5503,5510,1,-2.6,-10.8,3.14],[5520,5535,1,-2.6,-10.8,3.14],[5538,5543,1,-2.6,-10.8,3.14],[5639,5648,0,-4.2,-11.6,2.7],[6003,6009,1,-4.2,-11.6,2.7],[7770,7780,1,-4.2,-11.6,2.7],[7887,7890,0,-4.2,-11.6,2.7],[7896,7898,0,-4.2,-11.6,2.7],[7915,7921,0,-4.2,-11.6,2.7],[7927,7929,0,-4.2,-11.6,2.7],[7934,7984,0,-4.2,-11.6,2.7],[8147,8157,1,-4.2,-11.6,2.7],[8163,8170,1,-4.2,-11.6,2.7],[8802,8903,1,-0.3,-10.6,3.14],[8906,8912,1,-4.2,-11.6,2.7],[8942,8948,0,-3.2,-11,2.9],[8942,8948,1,-4.5,-12,2.6]];
+const mcAt=(n,t)=>mcTrace.find(c=>c[2]===n&&t>=c[0]-.5&&t<c[1]+.5),mcAny=t=>mcTrace.some(c=>t>=c[0]-.5&&t<c[1]+.5);
 const usCue=(list,t)=>{let k=list.findLastIndex(c=>t>=c[0]);return k<0||k>=list.length-1||list[k][1]<0&&list[k].length===4||list[k][4]<0?null:[list[k],list[k+1],(t-list[k][0])/(list[k+1][0]-list[k][0])]};
 let usSpread=1.9;const dancers=[],unitY=new THREE.Vector3(0,1,0),ballGeo=new THREE.SphereGeometry(1,14,10),linkGeo=new THREE.CylinderGeometry(.83,1,1,12);
 // UltraSonic's two dancers in white, mapped from tape 2 at about 22:00 to 26:40. The tape is
@@ -1571,7 +1576,7 @@ function onStage(p){
  case 'patron':return !closing&&(p.bar||p.drink||attendance>200);
  case 'podium':return !closing&&attendance>120;
  case 'guestStage':return p.mal?malOn:p.number<crewCount;
- case 'host':return p.number===host||change<1&&p.number===prior;
+ case 'host':{const n=eyeAt??nightNow();if(mcAny(n))return !!mcAt(p.number,n);return p.number===host||change<1&&p.number===prior}
  case 'dj':return !closing;
  case 'mc':case 'keys':return livePA&&paT>=paEnter||soundTest;
  default:return true;
@@ -1602,6 +1607,7 @@ function animatePeople(t,energy){
  if(dance)bounce*=1.34;
  let px=p.x+(dance?sway*.175:st&&!dj&&!quiet?Math.sin(t*.68+p.phase)*.42:Math.sin(ph*.35)*.075),pz=p.z+(dance?.095*beat:st&&!dj&&!quiet?Math.sin(t*.36+p.phase)*.10:Math.cos(ph*.39)*.05);
  if(talk){const incoming=p.number===host;px=change<1?(incoming?1:-1)*(.37+4.1*Math.pow(incoming?Math.max(0,1-2*change):Math.max(0,2*change-1),2)):Math.sin(t*.49)*.32;pz=-10.41}
+ if(p.role==='host'){const m=mcAt(p.number,eyeAt??nightNow());p.ang0??=p.ang;if(m){px=m[3]+Math.sin(t*.9+p.phase)*.18;pz=m[4]+Math.cos(t*.7+p.phase)*.1;p.ang=m[5]}else p.ang=p.ang0}
  let a=p.ang+(talk&&change<1?(p.number===host?-1:1)*1.24:Math.sin(ph*.23)*(dj?.075:quiet?.125:dance?.42:.25+.07*energy)),co=Math.cos(a),si=Math.sin(a),rootY=p.y, bob=bounce-(dj?.015:0);let bodyQ=new THREE.Quaternion().setFromAxisAngle(Y,a);
  let tooClose=(!free&&Math.hypot(px-cam.position.x,pz-cam.position.z)<.78);
  let prone=p.role==='client',press=p.role==='therapist',knead=.5+.5*Math.sin(t*3.32);
