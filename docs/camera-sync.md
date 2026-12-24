@@ -1,0 +1,15 @@
+# Camera's eye: sync record
+
+The "Camera's eye" view follows the camcorder's own position, direction and zoom in time with the footage.
+The path is `eyePath` in `dist/main.js`: rows of `[night second, x, y, z, yaw, pitch, field of view, 1 at a cut]`.
+It was read from contact sheets of the footage at one frame a second, with Mal's notes on where each shot was taken.
+Positions are estimates to about a metre; hand shake is left out. Light colour already follows the footage twice a
+second through `archive/cues` and needs no separate pass.
+
+| Section | Night time | State | Notes |
+| --- | --- | --- | --- |
+| 1 | 0:00 to 6:00 | done | Guessed: 0:00 to 0:07 (close-ups of people), 4:20 to 4:32 (floor close-ups), 4:40 to 4:50 (dark) |
+| 2 onward | 6:00 to 2:33:57 | not started | |
+
+People matched to the footage so far: Ultra-Sonic's dancers and Mallorca Lee, 47:50 to 52:00 and 54:29 to 55:52
+(`usDance`, `usMC`).

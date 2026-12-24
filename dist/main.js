@@ -64,22 +64,42 @@ function flyStep(dt){
 // Mal: the DJ box and Ultra-Sonic views orbit the performers with rapid zooms in and out. Each orbit is an arc that
 // swings back and forth, because a full circle would pass through the box's rear wall or the stage banner.
 const camMoves={floor:{pan:.34,sway:.7,dolly:.9},front:{pan:.42,sway:.9,dolly:.25,zoom:2},audience:{pan:.38,sway:.7,dolly:.3},booth:{orbit:[-10.475,2.45,-10.61],r:3.3,h:3.15,mid:.5,amp:.74,w:.33,zoom:2.3},duo:{orbit:[0,2.3,-11.9],r:5.3,h:3.1,mid:0,amp:1.3,w:.27,zoom:2.4},back:{pan:.52,sway:.5,dolly:.4,zoom:2.4},high:{pan:.34,sway:.8,dolly:.8},rig:{pan:.3,sway:.4,dolly:.3}};
-// The camcorder's own path for the first 50 seconds of the night, worked out shot by shot from what each frame shows
+// The camcorder's own path, section by section (see docs/camera-sync.md for which sections are done), worked out shot by shot from what each frame shows
 // (stage edge, DJ box, turntables, phone shelf, CD cabinet, wall banners) and Mal's notes on where each shot was
 // taken. Each row is [second, x, y, z, yaw, pitch, field of view, 1 if the footage cuts here]. Positions are
 // estimates to about a metre; hand shake is left out.
 const eyePath=[[0,6,2.5,-12.4,-1.2,-.05,32,1],[4.5,6,2.5,-12.4,-1.25,-.05,32],[5.5,5.6,2.5,-12.2,-.7,-.03,32],[7,5.6,2.5,-12.2,-.6,0,32],
  [7.6,-9.6,2.45,-12.75,1.57,-.02,36,1],[9.6,-9.6,2.45,-12.75,1.5,-.02,36],[11,-6,2.5,-11.1,-2.15,-.2,56,1],[15.5,-6,2.5,-11.1,-2.05,-.14,56],
- [16,-5.4,2.5,-11.2,1.45,-.03,28,1],[19.6,-5.4,2.5,-11.2,1.42,-.03,26],[20,-9.25,2.75,-10.95,-2.7,-1.0,46,1],[21.8,-9.3,2.75,-10.95,-2.75,-1.02,44],
+ [16,-5.4,2.5,-11.2,1.45,-.03,28,1],[19.6,-5.4,2.5,-11.2,1.42,-.03,26],[20,-8.85,2.8,-11.45,-3.05,-1.1,46,1],[21.8,-8.9,2.8,-11.45,-3.08,-1.1,44],
  [24,-10.3,2.75,-11.0,2.95,-.95,44,1],[25.8,-10.45,2.75,-11.0,2.9,-.95,42],[26.4,-10.7,2.5,-10.9,1.57,-.8,40],[28.6,-10.7,2.5,-10.9,1.57,-.85,36],
- [29,-10.6,2.4,-11.0,2.8,-1.0,40],[29.8,-10.6,2.4,-11.0,2.8,-1.0,40],[30.2,-10.3,2.75,-11.0,2.95,-.95,44],[31,-10,2.7,-9.7,3.3,-.45,50],[33.6,-10,2.7,-9.7,3.45,-.5,50],
+ [29,-10.9,2.5,-11.2,2.64,-1.17,40],[29.8,-10.9,2.5,-11.2,2.64,-1.17,40],[30.2,-10.3,2.75,-11.0,2.95,-.95,44],[31,-10,2.7,-9.7,3.3,-.45,50],[33.6,-10,2.7,-9.7,3.45,-.5,50],
  [34,-9.5,2.6,-9.5,-2.6,-.15,52,1],[37,-9.5,2.6,-9.5,-2.3,-.16,48],[39.6,-9.5,2.6,-9.5,-1.95,-.12,46],[40,-9,2.6,-10.3,-1.7,.08,36,1],[41.8,-9,2.6,-10.3,-1.7,.1,36],
- [42,-10.4,2.5,-10.9,.05,-.02,30,1],[46.8,-10.2,2.5,-10.9,-.05,-.08,30],[47,-7.5,1.8,10.5,1.17,.3,22,1],[48.4,-7.5,1.8,10.5,1.17,.26,22],[49.2,-7.5,1.8,10.5,.47,.16,24],[50.5,-7.5,1.8,10.5,.3,.08,34]];
-let eyeAt=null;const eyeEnd=50.5,eyeOn=()=>tapeNow===0&&localSec<eyeEnd;
+ [42,-10.4,2.5,-10.9,.05,-.02,30,1],[46.8,-10.2,2.5,-10.9,-.05,-.08,30],[47,-7.5,1.8,10.5,1.17,.3,22,1],[48.4,-7.5,1.8,10.5,1.17,.26,22],[49.2,-7.5,1.8,10.5,.47,.16,24],[50.5,-7.5,1.8,10.5,.3,.08,34],
+ // 0:50 to 2:06, before doors: the empty hall, sound check at the stage, the generator outside the fire exit, the car park.
+ [50.6,-4,1.8,9.5,.1,0,56,1],[52.5,-4,1.8,9.5,0,0,56],[55,-3,1.8,8,-.6,0,52],[59.5,-2,1.8,6.5,-.9,0,50],[60,5,2.5,-11.5,-1.3,-.05,40,1],[65.8,5,2.5,-11.5,-1,-.05,40],
+ [66,7.5,2.5,-12,-.9,-.1,36,1],[67,7.5,2.5,-12.5,1.07,0,40],[71.8,7.5,2.5,-12.5,.3,0,40],[72,6.5,2.5,-11.5,1.2,-.05,45,1],[77.8,6.5,2.5,-11,1.35,-.08,45],
+ [78,12.6,1.7,-10.6,-.44,0,50,1],[80,12.6,1.7,-10.6,-.2,-.25,50],[81,13,1.7,-13.6,1.57,0,45],[83.8,11.9,1.7,-13.6,1.5,0,50],[84,11,2,-13.4,1.45,-.05,45],[87,9.8,2.4,-12.8,1.3,-.1,40],[91.8,9.5,2.5,-12,1,-.2,38],
+ [92,6.5,2.5,-10.8,3.3,-.1,55,1],[96,6.5,2.5,-10.8,2.9,-.08,55],[101.8,6.5,2.5,-10.8,3.6,-.08,55],[102,8.5,1.8,-8.5,.5,.05,45,1],[108.8,8.5,1.8,-8.8,.45,.05,40],
+ [109,13.9,1.7,1.6,0,-.9,50,1],[114,13.9,1.5,1,0,-1.1,45],[123.8,13.9,1.6,.9,0,-1.2,40],
+ // 2:04 to 3:25: the bar, the passage to the entrance, the lobby, the ticket window and the first arrivals at the doors.
+ [124,1.5,1.75,10.5,3.14,0,40,1],[131.8,1.2,1.75,10.8,3.3,0,36],[132,-9,1.75,11,1.9,-.05,50,1],[133.8,-9,1.75,11,2.1,-.05,50],
+ [134,-13,1.7,5.5,1.2,0,50,1],[137,-14.5,1.7,4,1.3,0,50],[141,-16,1.7,2.6,1.2,0,50],[144,-16.8,1.7,1.5,.6,0,45],[146,-17.5,1.7,1.5,1.57,0,50],[148.8,-18.8,1.7,1.6,1.57,0,50],
+ [149,-17.2,1.7,-.4,0,0,36,1],[150.8,-17.2,1.7,-.4,0,0,36],[151,-18.6,1.7,1.7,1.57,0,45,1],[160,-18.6,1.7,1.7,1.4,0,40],[170,-18.4,1.7,1.5,1,0,40],[175,-18.6,1.7,1.7,1.6,0,40],[198.8,-18.6,1.7,1.7,1.5,0,40],
+ [199,-17.4,1.7,-.2,.15,0,34,1],[203.8,-17.4,1.7,-.2,0,0,34],[204,-18.6,1.7,1.7,1.57,0,45,1],[205.8,-18.6,1.7,1.7,1.57,0,45],
+ // 3:26 to 6:00: Mr.T in the DJ box, the lighting desk, the floor, the bar, the octopus, the small room, the chillout
+ // area, DJ Kev and Daz Willott in the box, then DJ Hutcho at the decks.
+ [206,-9.9,2.6,-11.7,3,-.5,48,1],[208,-9.6,2.6,-11.6,2.9,-.8,44],[209,-9.6,2.6,-11.6,-2.2,-.2,48],[210.8,-9.6,2.6,-11.6,-2,-.1,48],[211.5,-9.6,2.6,-11.6,2.9,-.8,44],[213,-9.9,2.6,-11.5,3.14,-.2,48],[215.8,-9.9,2.6,-11.5,3.14,-.15,48],[216,-9.3,2.6,-11.6,3.3,-.45,46],[227.8,-9.3,2.6,-11.6,3.25,-.45,46],
+ [228,9.5,2.3,-9.6,.12,-.4,40,1],[231.8,9.5,2.3,-9.6,.3,-.45,40],[232,-2,1.75,-3,.2,.1,50,1],[240.8,-2,1.75,-3,.1,.1,50],[241,-10,1.7,-6.5,0,.2,28,1],[245.8,-10,1.7,-6.5,0,.12,30],[246,-6,1.75,0,-.6,0,50,1],[249.8,-6,1.75,0,-.2,0,50],
+ [250,-5.5,1.75,17,-1.57,0,42,1],[259.8,-5.5,1.75,18,-1.3,0,42],[260,-4,1.75,12,0,0,45,1],[272.8,-4,1.75,11,.3,0,40],[273,-8.6,2.4,-9,.9,0,34,1],[279.8,-8.8,2.4,-9.2,.8,0,30],[280,-9,1.7,-7,.2,.15,34,1],[284.8,-9,1.7,-7,.2,.15,34],[285,0,1.8,8,0,.05,55,1],[290.8,0,1.8,8,.15,.05,55],
+ [291,6.8,1.7,7.2,-2.35,.3,50,1],[294,6.8,1.7,7.2,-2.35,.36,45],[295,8,1.7,9,-.3,.1,55],[297.8,8,1.7,9,-.2,.1,55],[299,8.5,1.7,9.5,-2.3,.1,40],[301.8,8.5,1.7,9.5,-2.3,.1,40],[302,7,1.7,7.2,-2.35,.32,45],[307.8,7.6,1.7,7.8,-2.35,.42,45],
+ [309,-16.2,1.62,17.86,-.75,-.3,36,1],[311.8,-16.2,1.62,17.86,-.75,-.35,34],[312,-17.2,1.5,16.2,.4,-.2,45],[315,-18,1.41,16.3,0,-.2,40],[323.8,-18,1.41,16,0,-.22,36],
+ [324,-6,1.7,19.5,-2,-.05,45,1],[328,-5.5,1.7,20,-2.2,-.05,36],[330.8,-5.2,1.7,20.3,-2.2,-.05,30],[332,-18.6,1.6,18.25,1.57,.08,40,1],[338.8,-19.4,1.6,18.25,1.5,.1,36],[339,-17.4,1.5,15.2,.9,0,40,1],[340.8,-17.4,1.5,15.2,.9,0,40],
+ [341,-9.7,2.5,-9.9,-.35,0,38,1],[353.8,-9.7,2.5,-9.9,-.1,0,38],[354,-9.6,2.6,-11.7,3.1,-.45,44,1],[360,-9.4,2.6,-11.7,3.2,-.45,44]];
+let eyeAt=null;const eyeEnd=360,nightNow=()=>(starts[tapeNow]??0)+localSec,eyeOn=()=>nightNow()<eyeEnd;
 function eyePose(t){let k=eyePath.findLastIndex(r=>t>=r[0]);if(k<0)k=0;const a=eyePath[k],b=eyePath[k+1];if(!b||b[7])return a;const u=(t-a[0])/(b[0]-a[0]),e=u*u*(3-2*u);return a.map((v,i)=>v+(b[i]-v)*e)}
 let mvKey=null,mvOn=true,mvT=0,mvBase=null,mvSet=[0,0];
 function camDrift(dt,walking){
- if(activeView==='eye'&&entered){if(eyeAt==null&&!eyeOn()){chooseView('fly');return}const e=eyePose(eyeAt??localSec);cam.position.set(e[1],e[2],e[3]);yaw=e[4];pitch=e[5];const z=Math.tan(Math.PI/5)/Math.tan(e[6]*Math.PI/360);mvKey=null;if(z!==autoZ){autoZ=z;applyFov()}return}
+ if(activeView==='eye'&&entered){if(eyeAt==null&&!eyeOn()){chooseView('fly');return}const e=eyePose(eyeAt??nightNow());cam.position.set(e[1],e[2],e[3]);yaw=e[4];pitch=e[5];const z=Math.tan(Math.PI/5)/Math.tan(e[6]*Math.PI/360);mvKey=null;if(z!==autoZ){autoZ=z;applyFov()}return}
  if(activeView==='fly'||!entered||safe){mvKey=null;if(autoZ!==1){autoZ=1;applyFov()}return}
  const m=camMoves[activeView]??camMoves.rig;
  if(mvKey!==activeView){mvKey=activeView;mvT=0;mvOn=true;mvBase=[cam.position.x,cam.position.z,yaw,pitch]}
@@ -317,7 +337,7 @@ booth(-1.25,1.23,-1.45,.7,.63,.69,black);
  booth(.2,2.32,-1.6,2.4,.05,.34,terracotta);for(let k=0;k<4;k++)booth(-.6+k*.3,2.42,-1.6,.2,.15,.18,creamP);
  // 00:29 to 00:30 (Mal): a second, smaller monitor speaker sits on the floor, angled up towards where the DJ stands
  // at the turntables. The tape shows it by the desk edge with a red badge on its grille.
- {const g=new THREE.Group();g.position.set(boothX-.9,1.05,boxZ-.02);g.rotation.set(.5,Math.PI,0,'YXZ');scene.add(g);box(black,0,0,0,.32,.44,.28,g);box(grilleMat,0,0,.145,.28,.4,.02,g);const c=cylinder(rimMat,0,.02,.16,.11,.012,.11,g);c.rotation.x=Math.PI/2;box(litFace(0xd0303a),0,-.17,.158,.04,.02,.005,g)}
+ {const g=new THREE.Group();g.position.set(boothX-1.25,1.05,boxZ-.5);g.rotation.set(.5,Math.PI*.75,0,'YXZ');scene.add(g);box(black,0,0,0,.32,.44,.28,g);box(grilleMat,0,0,.145,.28,.4,.02,g);const c=cylinder(rimMat,0,.02,.16,.11,.012,.11,g);c.rotation.x=Math.PI/2;box(litFace(0xd0303a),0,-.17,.158,.04,.02,.005,g)}
  // Tape 1 04:02, from the floor in front of the box: two violet neon tubes end to end across the back of the box
  // at head height, with the DJ silhouetted against them (Mal: the neon backlight).
  // Mal, 04:01: the tube light is fixed to the wall behind the DJ, at the rear of the box, behind his face.
@@ -331,7 +351,9 @@ booth(-1.25,1.23,-1.45,.7,.63,.69,black);
   g.strokeStyle='#d8482f';g.lineWidth=7;g.beginPath();for(let k=0;k<70;k++){const an=k*.42,q=3+k*.95,x=w*.47+Math.cos(an)*q*1.5,y=h*.34+Math.sin(an)*q*.62;k?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
   g.fillStyle='#d93a35';for(let i=0;i<9;i++){const x=w*(.55+i*.05),t=h*(.5+r()*.25);g.beginPath();g.moveTo(x-w*.035,h);g.quadraticCurveTo(x-w*.01,t+h*.2,x,t);g.quadraticCurveTo(x+w*.02,t+h*.22,x+w*.04,h);g.fill()}
   g.fillStyle='#e8c25a';for(let i=0;i<5;i++){g.beginPath();g.arc(w*(.1+r()*.8),h*(.1+r()*.3),4+r()*5,0,7);g.fill()}}));
- const drape=mesh(new THREE.PlaneGeometry(2.3,.92),new THREE.MeshBasicMaterial({map:cloth,toneMapped:false}),boothX-.5,1.42,boxZ+.885);drape.userData.cloth=true}
+ const drape=mesh(new THREE.PlaneGeometry(2.3,.92),new THREE.MeshBasicMaterial({map:cloth,toneMapped:false}),boothX-.5,1.42,boxZ+.885);drape.userData.cloth=true;
+ // Tape 1 00:16 to 00:19, from the stage: the painted cloth is also seen on the side of the box that faces the stage.
+ const drape2=mesh(new THREE.PlaneGeometry(1.6,.92),drape.material,boothX+1.83,1.42,boxZ-.15);drape2.rotation.y=Math.PI/2;drape2.userData.cloth=true}
 const boothGlow=new THREE.PointLight(0x94baff,4.4,4);boothGlow.position.set(boothX,3.05,-9.88);scene.add(boothGlow);
 // Rear service counter, a side passage to the street and the room behind the decks.
 // The gaps between camera shots are filled in with estimated dimensions.
