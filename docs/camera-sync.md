@@ -1,6 +1,6 @@
-# Camera's eye: sync record
+# Sync to video: sync record
 
-The "Camera's eye" view follows the camcorder's own position, direction and zoom in time with the footage.
+The "Sync to video" view (first called "Camera's eye") follows the camcorder's own position, direction and zoom in time with the footage.
 The path is `eyePath` in `dist/main.js`: rows of `[night second, x, y, z, yaw, pitch, field of view, 1 at a cut]`.
 It was read from contact sheets of the footage at one frame a second, with Mal's notes on where each shot was taken.
 Positions are estimates to about a metre; hand shake is left out. Light colour already follows the footage twice a
@@ -36,7 +36,7 @@ People the camcorder picks out are placed with `castAt(start, end, look)` in `di
 
 ## Second pass on the camera, 55:59 onward
 
-55:59 to 1:25:03 has now been re-read at one frame a second (it was one frame every two seconds) and the shot list re-laid: 344 rows replace 169. From 1:25:03 to the end the path is still the coarser first pass.
+55:59 to 1:37:03 has now been re-read at one frame a second (it was one frame every two seconds) and the shot list re-laid. From 1:37:03 to the end the path is still the coarser first pass.
 
 ## Named moments from Mal
 
