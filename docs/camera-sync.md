@@ -36,7 +36,7 @@ People the camcorder picks out are placed with `castAt(start, end, look)` in `di
 
 ## Second pass on the camera, 55:59 onward
 
-55:59 to 1:37:03 has now been re-read at one frame a second (it was one frame every two seconds) and the shot list re-laid. From 1:37:03 to the end the path is still the coarser first pass.
+55:59 to 2:33:57 has been re-read at one frame a second (it was one frame every two seconds) and the shot list re-laid, so the whole night now rests on a second-by-second read. Shots are still snapped to a set of fixed spots (stage front, side of the stage, behind the performers, keyboards, banner, side wall, front rows, back of the room), with a slow drift inside each shot; the hand-held wobble and exact framing inside a shot are not copied. The opening of the sixth reel repeats about three minutes of the fifth, so those minutes use the same shots twice.
 
 ## Named moments from Mal
 
