@@ -804,7 +804,7 @@ for(let [x0,dir] of [[-14.6,1]]){
 // and a white van parked outside (Mal). Where each stood is an estimate.
 {const wp=litFace(0xf1f0ea);for(let k=0;k<5;k++){const z=23.4+k*1.7;cylinder(wp,-11.15,.48,z,.035,.96,.035);cylinder(wp,-11.15,.02,z,.16,.04,.16);
   if(k<4)for(let j=0;j<6;j++){const u=(j+.5)/6;box(wp,-11.15,.9-.22*Math.sin(u*Math.PI),z+u*1.7,.03,.035,.3)}}
- const X=.9,Z=27.2,dk=mat(0x15171c,.6);box(wp,X,1.15,Z,1.9,1.7,4.7);box(wp,X,.62,Z+2.6,1.85,.64,.6);box(dk,X,1.5,Z+2.37,1.7,.62,.05);
+ const X=.9,Z=26.2,dk=mat(0x15171c,.6);box(wp,X,1.15,Z,1.9,1.7,4.7);box(wp,X,.62,Z+2.6,1.85,.64,.6);box(dk,X,1.5,Z+2.37,1.7,.62,.05);
  for(const sx of [-.96,.96]){box(dk,X+sx,1.5,Z+1.7,.03,.5,.9);for(const dz of [-1.5,1.7])cylinder(dk,X+sx*.95,.34,Z+dz,.34,.68,.34).rotation.z=Math.PI/2}}
 // Globe lamps, palms, garden bed, lawn and the plinth sign.
 for(let x of [-13.6,-2.4]){cylinder(frameBlue,x,1.2,30.2,.045,2.4,.045);sphere(softWhite,x,2.52,30.2,.19,.19,.19);glow(x,2.52,30.2,0xfff1d0,2.2,.6);fillLamp(x,2.4,30,0xffe6c0,7,7)}
@@ -815,7 +815,7 @@ for(let x of [-13.6,-2.4]){cylinder(frameBlue,x,1.2,30.2,.045,2.4,.045);sphere(s
    const b1=box(frond,.75,.12,0,1.5,.04,.34,g);b1.rotation.z=.2;const b2=box(frond,1.9,-.22,0,1.2,.035,.26,g);b2.rotation.z=-.55}}}
 tiles(-1,37.5,48,11,mat(0x3f6a35));tiles(-5,31.5,29,1,mat(0x5a4a3a));
 for(let k=0;k<14;k++){let x=-18+k*2.05+(k%3)*.3;if(Math.abs(x+9.3)<2.2)continue;k%2?box(mat(0x6d6258,.95),x,.14,31.5,.5,.3,.42):sphere(mat(0x2e5a2c,.9),x,.25,31.45,.36,.3,.36)}
-{const pl=box(render,-.2,.6,30.6,2.3,1.2,.9);pl.rotation.x=-.12;for(let j=0;j<2;j++)box(pane,-.75+j*.5,.82,31.07,.34,.2,.03)}
+{const pl=box(render,-.2,.6,32.6,2.3,1.2,.9);pl.rotation.x=-.12;for(let j=0;j<2;j++)box(pane,-.75+j*.5,.82,33.07,.34,.2,.03)}
 for(let z of [25,27,29,31])box(steel,-5,.012,z,28,.015,.033);
 for(let z of [24,26,28,30]){box(steel,-8.16,.48,z,.057,.96,.057);box(steel,-8.16,.044,z,.33,.065,.33)}
 box(rail,-8.16,.91,27,.045,.068,6.06);
@@ -1278,18 +1278,67 @@ function lumAt(p,pulse){
 // guests never overlap each other at rest. Every other figure on the floor (people placed from the footage, staff, the queue)
 // is an obstacle: guests standing within reach step aside, and guests they would then bump step aside in turn. A guest eases
 // back to their own spot once the way is clear. Figures placed from the footage never move, so matched shots stay matched.
+// Solid objects (Mal, 24 December 2026): characters cannot stand in the middle of objects. Once the venue is built, every
+// solid mesh that crosses body height is drawn into a plan of blocked ground, one plan for the floor and one for the stage
+// and DJ box level, with a body's half width added all round. Figures are kept off blocked ground.
+const solid={x0:-37,z0:-19,nx:540,nz:560,c:.1,floor:null,raised:null};
+function buildSolid(){
+ const {x0,z0,nx,nz,c}=solid,bb=new THREE.Box3(),inv=new THREE.Matrix4(),v=new THREE.Vector3(),sc=new THREE.Vector3();scene.updateMatrixWorld(true);
+ const plans=[[solid.floor=new Uint8Array(nx*nz),[.45,.75,1.05]],[solid.raised=new Uint8Array(nx*nz),[1.36,1.66,1.96]]];
+ scene.traverse(o=>{
+  if(!o.isMesh||o.isInstancedMesh)return;for(let q=o;q;q=q.parent)if(!q.visible||q.userData.passable)return;
+  const m=o.material;if(!m||Array.isArray(m)||m.transparent||m.opacity<.9||m.depthWrite===false)return;
+  const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();const lb=g.boundingBox;if(!isFinite(lb.min.x))return;bb.copy(lb).applyMatrix4(o.matrixWorld);
+  if(bb.max.x-bb.min.x>30&&bb.max.z-bb.min.z>30)return;
+  sc.setFromMatrixScale(o.matrixWorld);const ex=.06/(sc.x||1),ez=.06/(sc.z||1),ey=.02/(sc.y||1);let ready=false;
+  for(const [plan,ys] of plans){if(bb.max.y<ys[0]||bb.min.y>ys[2])continue;if(!ready){inv.copy(o.matrixWorld).invert();ready=true}
+   const i0=Math.max(0,Math.floor((bb.min.x-.06-x0)/c)),i1=Math.min(nx-1,Math.ceil((bb.max.x+.06-x0)/c)),j0=Math.max(0,Math.floor((bb.min.z-.06-z0)/c)),j1=Math.min(nz-1,Math.ceil((bb.max.z+.06-z0)/c));
+   for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){if(plan[j*nx+i])continue;for(const y of ys){v.set(x0+(i+.5)*c,y,z0+(j+.5)*c).applyMatrix4(inv);if(v.x>=lb.min.x-ex&&v.x<=lb.max.x+ex&&v.y>=lb.min.y-ey&&v.y<=lb.max.y+ey&&v.z>=lb.min.z-ez&&v.z<=lb.max.z+ez){plan[j*nx+i]=1;break}}}}
+ });
+ for(const [plan] of plans){for(let pass=0;pass<2;pass++){const src=plan.slice();for(let j=1;j<nz-1;j++)for(let i=1;i<nx-1;i++)if(!src[j*nx+i]&&(src[j*nx+i-1]||src[j*nx+i+1]||src[(j-1)*nx+i]||src[(j+1)*nx+i]))plan[j*nx+i]=2}}
+}
+const inSolid=(x,z,y=0)=>{const plan=y<.4?solid.floor:y>.7&&y<1.15?solid.raised:null;if(!plan)return false;const i=Math.floor((x-solid.x0)/solid.c),j=Math.floor((z-solid.z0)/solid.c);return i>=0&&j>=0&&i<solid.nx&&j<solid.nz&&plan[j*solid.nx+i]>0};
+// Nearest clear ground to a spot, looking outward in rings; ok() can add a further test.
+function clearSpot(x,z,y,ok){if(!inSolid(x,z,y)&&(!ok||ok(x,z)))return [x,z];for(let r=.1;r<3;r+=.1)for(let k=0;k<16;k++){const a=k*Math.PI/8+r,cx=x+Math.cos(a)*r,cz=z+Math.sin(a)*r;if(!inSolid(cx,cz,y)&&(!ok||ok(cx,cz)))return [cx,cz]}return null}
+const solidLevel=(x,z,y)=>{const plan=y<.4?solid.floor:y>.7&&y<1.15?solid.raised:null;if(!plan)return 0;const i=Math.floor((x-solid.x0)/solid.c),j=Math.floor((z-solid.z0)/solid.c);if(i<0||j<0||i>=solid.nx||j>=solid.nz)return 0;const v=plan[j*solid.nx+i];return v===1?2:v?1:0};
+// One time, once the plan exists: anyone whose spot is inside an object moves to the nearest clear ground. People standing
+// at something (the bar, the decks, a desk) are only near it and stay; seated people stay on their seats. Shirt lettering
+// drawn for a moved figure moves with it.
+function settlePeople(){
+ for(const g of allGuests)if(inSolid(g.x,g.z,0)){const c=clearSpot(g.x,g.z,0,walkable);if(c){g.x=c[0];g.z=c[1]}}
+ const moves=[];for(let i=nearLimit;i<people.length;i++){const p=people[i];if(p.sit||p.role==='seated'||p.role==='keys'||p.role==='dj'||solidLevel(p.x,p.z,p.y)<2)continue;let c=null;if(p.when){for(let r=.05;r<2&&!c;r+=.05)for(let k=0;k<16;k++){const b=k*Math.PI/8,x=p.x+Math.cos(b)*r,z=p.z+Math.sin(b)*r;if(solidLevel(x,z,p.y)<2){c=[x+Math.cos(b)*.08,z+Math.sin(b)*.08];break}}}else c=clearSpot(p.x,p.z,p.y); // footage-placed figures move the least, to keep their shots matched
+  if(!c)continue;moves.push([p.x,p.z,c[0]-p.x,c[1]-p.z,p.y]);p.x=c[0];p.z=c[1]}
+ if(moves.length)scene.traverse(o=>{if(!o.userData.rider)return;for(const m of moves)if(Math.hypot(o.position.x-m[0],o.position.z-m[1])<.5&&o.position.y>m[4]&&o.position.y<m[4]+2){o.position.x+=m[2];o.position.z+=m[3];break}});
+ solid.moved=moves
+}
 const guestGrid=new Map(),gCell=.62,gKey=(x,z)=>Math.floor(x/gCell)*4096+Math.floor(z/gCell),yielding=new Set();let peopleFrame=0;
+// A guest pushed towards an object takes the clearest ground beside it instead: off the object, and as far as it can get
+// from the figure that pushed it and from the other guests giving way.
+const near=(x,z,fn)=>{const cx=Math.floor(x/gCell),cz=Math.floor(z/gCell);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const l=guestGrid.get((cx+a)*4096+cz+b);if(l)for(const g of l)fn(g)}};
+function slideGuest(g){
+ if(!(g.tx||g.tz)||!inSolid(g.hx+g.tx,g.hz+g.tz))return;let best=-1,ba=g.x-g.hx,bb=g.z-g.hz;
+ for(const r of [.45,.7,.95,1.3])for(let k=0;k<8;k++){const a=Math.cos(k*Math.PI/4)*r,b=Math.sin(k*Math.PI/4)*r,x=g.hx+a,z=g.hz+b;if(inSolid(x,z)||inSolid(g.hx+a*.5,g.hz+b*.5)||!walkable(x,z))continue;let dm=.5,taken=false;
+  near(x,z,o=>{if(o!==g&&Math.hypot(o.x-x,o.z-z)<.42)taken=true});if(taken)continue;
+  for(const p of seenNow)if(p.fy<.5){const d=Math.hypot(p.fx-x,p.fz-z);if(d<dm)dm=d}
+  for(const o of yielding)if(o!==g){const d=Math.hypot(o.hx+o.tx-x,o.hz+o.tz-z);if(d<dm)dm=d}
+  dm-=r*.01;if(dm>best){best=dm;ba=a;bb=b}}
+ g.tx=ba;g.tz=bb;if(best<0)g.gone=true // nowhere to go: this one steps out of sight until the spot is free again
+}
 function yieldCrowd(){
+ if(!solid.floor){buildSolid();settlePeople()}
  if(!guestGrid.size){ // one time: ease apart the few guests whose starting spots touch
-  for(let round=0;round<12;round++){let moved=0;for(let i=0;i<allGuests.length;i++){const a=allGuests[i];for(let j=i+1;j<allGuests.length;j++){const b=allGuests[j];let dx=b.x-a.x;if(dx>.46||dx< -.46)continue;let dz=b.z-a.z;if(dz>.46||dz< -.46)continue;let d=Math.hypot(dx,dz);if(d>=.46)continue;if(d<.02){dx=Math.cos(a.phase);dz=Math.sin(a.phase);d=1}const h=(.46-d)*.5+.004,ux=dx/d*h,uz=dz/d*h;if(walkable(a.x-ux,a.z-uz)){a.x-=ux;a.z-=uz}if(walkable(b.x+ux,b.z+uz)){b.x+=ux;b.z+=uz}moved++}}if(!moved)break}
+  for(let round=0;round<30;round++){let moved=0;for(let i=0;i<allGuests.length;i++){const a=allGuests[i];for(let j=i+1;j<allGuests.length;j++){const b=allGuests[j];let dx=b.x-a.x;if(dx>.46||dx< -.46)continue;let dz=b.z-a.z;if(dz>.46||dz< -.46)continue;let d=Math.hypot(dx,dz);if(d>=.46)continue;if(d<.02){dx=Math.cos(a.phase);dz=Math.sin(a.phase);d=1}const h=(.46-d)*.5+.004,ux=dx/d*h,uz=dz/d*h;const fa=walkable(a.x-ux,a.z-uz)&&!inSolid(a.x-ux,a.z-uz),fb=walkable(b.x+ux,b.z+uz)&&!inSolid(b.x+ux,b.z+uz),ka=fa?fb?1:2:0,kb=fb?fa?1:2:0;if(ka&&(ka<2||walkable(a.x-ux*2,a.z-uz*2)&&!inSolid(a.x-ux*2,a.z-uz*2))){a.x-=ux*ka;a.z-=uz*ka}if(kb&&(kb<2||walkable(b.x+ux*2,b.z+uz*2)&&!inSolid(b.x+ux*2,b.z+uz*2))){b.x+=ux*kb;b.z+=uz*kb}moved++}}if(!moved)break}
+  // anyone still wedged against a neighbour between objects takes the nearest free ground
+  for(const a of allGuests){if(!allGuests.some(b=>b!==a&&Math.abs(b.x-a.x)<.4&&Math.hypot(b.x-a.x,b.z-a.z)<.4))continue;const c=clearSpot(a.x,a.z,0,(x,z)=>walkable(x,z)&&!allGuests.some(b=>b!==a&&Math.abs(b.x-x)<.46&&Math.hypot(b.x-x,b.z-z)<.46));if(c){a.x=c[0];a.z=c[1]}}
  }
  if(!guestGrid.size)for(const g of allGuests){g.hx=g.x;g.hz=g.z;g.ox=g.oz=g.tx=g.tz=0;const k=gKey(g.x,g.z);(guestGrid.get(k)||guestGrid.set(k,[]).get(k)).push(g)}
- for(const g of yielding)g.tx=g.tz=0;
- const near=(x,z,fn)=>{const cx=Math.floor(x/gCell),cz=Math.floor(z/gCell);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const l=guestGrid.get((cx+a)*4096+cz+b);if(l)for(const g of l)fn(g)}};
+ for(const g of yielding){g.tx=g.tz=0;g.gone=false}
  const shove=(g,x,z,R)=>{let dx=g.hx+g.tx-x,dz=g.hz+g.tz-z,d=Math.hypot(dx,dz);if(d>=R)return;if(d<.02){dx=Math.cos(g.phase);dz=Math.sin(g.phase);d=1}g.tx+=dx/d*(R-d);g.tz+=dz/d*(R-d);yielding.add(g)};
  for(const p of seenNow)if(p.fy<.5)near(p.fx,p.fz,g=>shove(g,p.fx,p.fz,.5));
+ for(const g of yielding)slideGuest(g);
  for(const a of [...yielding])if(Math.abs(a.tx)+Math.abs(a.tz)>.04)near(a.hx+a.tx,a.hz+a.tz,g=>{if(g!==a&&Math.abs(g.tx)+Math.abs(g.tz)<.04)shove(g,a.hx+a.tx,a.hz+a.tz,.44)});
- for(const g of yielding){g.ox+=(g.tx-g.ox)*.25;g.oz+=(g.tz-g.oz)*.25;if(Math.abs(g.ox)+Math.abs(g.oz)+Math.abs(g.tx)+Math.abs(g.tz)<.004){g.ox=g.oz=0;yielding.delete(g)}g.x=g.hx+g.ox;g.z=g.hz+g.oz}
+ for(const g of yielding)slideGuest(g);
+ for(const g of yielding){g.ox+=(g.tx-g.ox)*.25;g.oz+=(g.tz-g.oz)*.25;if(Math.abs(g.ox)+Math.abs(g.oz)+Math.abs(g.tx)+Math.abs(g.tz)<.004){g.ox=g.oz=0;yielding.delete(g)}if(inSolid(g.hx+g.ox,g.hz+g.oz)){if(g.tx||g.tz){g.ox=g.x-g.hx;g.oz=g.z-g.hz}else{g.ox=g.oz=0;g.x=g.hx;g.z=g.hz}}else{g.x=g.hx+g.ox;g.z=g.hz+g.oz}}
 }
 // Figures other than the crowd: where two on the same level come closer than a body's width, the one of lower rank steps aside
 // (footage placed figures and performers rank highest and stay put; seated or working figures next; everyone else moves).
@@ -1313,7 +1362,7 @@ function fillFloor(t){
  let stickCount=0;nearN=0;farVisible.length=0;const cs=Math.cos(yaw),sn=Math.sin(yaw);crowdLight(t);
  const beat=safe?.25:Math.max(.13,.45*Math.pow(Math.abs(Math.cos(beatTime*Math.PI)),6));
  for(let i=0;i<attendance;i++){
- let p=allGuests[i],dx=p.x-cam.position.x,dz=p.z-cam.position.z,d2=dx*dx+dz*dz;
+ let p=allGuests[i],dx=p.x-cam.position.x,dz=p.z-cam.position.z,d2=dx*dx+dz*dz;if(p.gone)continue;
  if(d2<1.12&&cam.position.y<2.7)continue;
  const lum=p.lum=lumAt(p,beat);
  if(p.whistle)whistleCue(p,t,dx,dz,d2);
@@ -1557,7 +1606,7 @@ castAt(461,463,{d:2.3,shirt:wht,pants:dkj,hair:brn,vest:0x1b1b20});castAt(464,46
 castAt(485,491,{d:2.6,shirt:wht,pants:jeans,hair:brn,amp:1});// 8:34 to 8:45 (Mal): a Dutch raver gets out his custom made t-shirt and holds it up to the camera. It reads THUNDERDOME (green), DUTCH (yellow), RAVER.
 castAt(514,516,{d:2.3,shirt:wht,pants:jeans,hair:drk,amp:.1});castAt(519.5,526.9,{d:2.3,shirt:wht,pants:jeans,hair:drk,amp:.1});
 {const e=eyePose(522.5),tex=new THREE.CanvasTexture(paint(512,448,(g,w,h)=>{g.fillStyle='#efece4';g.fillRect(0,0,w,h);g.textAlign='center';g.font='bold 50px "Comic Sans MS","Marker Felt",cursive';g.fillStyle='#1f9a55';g.fillText('THUNDERDOME',w*.5,150);g.fillStyle='#e8e13a';g.fillText('DUTCH',w*.42,250);g.fillStyle='#16382c';g.fillText('RAVER',w*.6,345)}));tex.colorSpace=THREE.SRGBColorSpace;
- const sh=mesh(new THREE.PlaneGeometry(.66,.58),new THREE.MeshBasicMaterial({map:tex,toneMapped:false,side:THREE.DoubleSide}),e[1]-Math.sin(e[4])*1.15,e[2]-.06,e[3]-Math.cos(e[4])*1.15);sh.rotation.y=e[4];sh.visible=false;
+ const sh=mesh(new THREE.PlaneGeometry(.66,.58),new THREE.MeshBasicMaterial({map:tex,toneMapped:false,side:THREE.DoubleSide}),e[1]-Math.sin(e[4])*1.15,e[2]-.06,e[3]-Math.cos(e[4])*1.15);sh.rotation.y=e[4];sh.visible=false;sh.userData.rider=true;
  const was=scene.onBeforeRender;scene.onBeforeRender=function(){was.apply(this,arguments);const n=eyeAt??nightNow();sh.visible=n>=519.5&&n<525.2}}
 // 9:07 to 9:21 read at two frames a second: a man drinking from a bottle, a dark haired woman in a black top with a white chest band (cigarette, hands up by her chest), a red haired woman with her back to the camera, then four women dancing one after another.
 castAt(546.8,548,{d:2.3,side:-.3,shirt:blk,pants:dkj,hair:drk,drink:true,amp:.3});
@@ -1587,7 +1636,7 @@ castAt(792,796,{d:2.3,side:-.2,shirt:wht,pants:dkj,hair:brn,cap:true,capColor:0x
 castAt(905.5,906.4,{role:'staff',y:.95,d:1.7,shirt:blk,top:'long',pants:dkj,hair:drk,amp:.1,cues:[[905,907,5]]});castAt(907.5,908.9,{role:'staff',y:.95,d:1.7,side:.3,shirt:blk,top:'long',pants:dkj,hair:drk,amp:.1,cues:[[907,909.5,4]]});
 castAt(910.5,916.9,{role:'staff',y:.95,d:1.7,shirt:blk,pants:dkj,hair:drk,cap:true,capColor:0x15161c,beard:true,glasses:true,top:'long',amp:.15,cues:[[910,912.5,7],[912.5,917.5,6]]});castAt(917,919.4,{role:'staff',y:.95,d:1.7,side:-.2,shirt:blk,top:'long',pants:dkj,hair:0xb89a6a,amp:.2,cues:[[917.4,918.6,5]]});castAt(919.5,921,{role:'staff',y:.95,d:1.7,shirt:blk,pants:dkj,hair:drk,cap:true,capColor:0x15161c,beard:true,glasses:true,top:'long',amp:.15,cues:[[919,922,7]]});
 {const e=eyePose(913.7),tex=new THREE.CanvasTexture(paint(256,128,(g,w,h)=>{g.clearRect(0,0,w,h);g.textAlign='center';g.font='italic bold 44px Arial,sans-serif';g.fillStyle='#d6d6dc';g.fillText('STINGIN',w*.5,52);g.fillText('THE TAIL',w*.5,104)}));tex.colorSpace=THREE.SRGBColorSpace;
- const sh=mesh(new THREE.PlaneGeometry(.34,.17),new THREE.MeshBasicMaterial({map:tex,transparent:true,toneMapped:false}),e[1]-Math.sin(e[4])*1.46,2.17,e[3]-Math.cos(e[4])*1.46);sh.rotation.y=e[4];sh.visible=false;
+ const sh=mesh(new THREE.PlaneGeometry(.34,.17),new THREE.MeshBasicMaterial({map:tex,transparent:true,toneMapped:false}),e[1]-Math.sin(e[4])*1.46,2.17,e[3]-Math.cos(e[4])*1.46);sh.rotation.y=e[4];sh.visible=false;sh.userData.rider=true;
  const was=scene.onBeforeRender;scene.onBeforeRender=function(){was.apply(this,arguments);const n=eyeAt??nightNow();sh.visible=n>=910.5&&n<916.9||n>=919.5&&n<921}}
 castAt(934,935.9,{d:2.3,side:.4,shirt:0x8a8f99,pants:jeans,hair:blond,amp:.2});
 // 16:16 to 16:32 read at two frames a second: the man in the smiley tee again, a dark haired woman in a blue sequin halter top walking up smiling and joined by a friend (hands up by her chest at 16:22), then a man in a black shirt with his hair tied back dancing hard side on, with a woman in a black singlet dancing behind him.
@@ -1635,7 +1684,7 @@ castAt(2772,2774.4,{d:2.3,fem:true,shirt:wht,top:'singlet',pants:blk,hair:blond,
 castAt(2777,2780.6,{d:2.5,side:.2,shirt:0xe7ba97,pants:jeans,hair:drk,amp:1.1});castAt(2781,2782.6,{d:2.5,shirt:wht,pants:jeans,hair:drk,amp:1});castAt(2782.5,2783.4,{d:2.3,side:-.4,back:true,shirt:wht,top:'long',pants:jeans,hair:brn,amp:.6});castAt(2783,2783.9,{d:2.4,side:.4,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:.8});
 castAt(2785,2786.4,{d:2.3,fem:true,long:true,shirt:blk,pants:blk,hair:0x8a4a2a,amp:1.4});castAt(2787,2789.9,{d:2.3,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:.25,cues:[[2787,2790.5,7]]});
 {const e=eyePose(2788.45),tex=new THREE.CanvasTexture(paint(256,96,(g,w,h)=>{g.clearRect(0,0,w,h);g.textAlign='center';g.font='bold 70px Arial,sans-serif';g.fillStyle='#ecebe6';g.fillText('funky',w*.5,70)}));tex.colorSpace=THREE.SRGBColorSpace;
- const sh=mesh(new THREE.PlaneGeometry(.3,.11),new THREE.MeshBasicMaterial({map:tex,transparent:true,toneMapped:false}),e[1]-Math.sin(e[4])*2.06,1.25,e[3]-Math.cos(e[4])*2.06);sh.rotation.y=e[4];sh.visible=false;
+ const sh=mesh(new THREE.PlaneGeometry(.3,.11),new THREE.MeshBasicMaterial({map:tex,transparent:true,toneMapped:false}),e[1]-Math.sin(e[4])*2.06,1.25,e[3]-Math.cos(e[4])*2.06);sh.rotation.y=e[4];sh.visible=false;sh.userData.rider=true;
  const was=scene.onBeforeRender;scene.onBeforeRender=function(){was.apply(this,arguments);const n=eyeAt??nightNow();sh.visible=n>=2786.5&&n<2790.4}}
 castAt(3120,3122,{d:2.3,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:1});castAt(3136,3137.9,{d:2.3,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:.9});castAt(3141,3142.9,{d:2.3,fem:true,long:true,shirt:wht,pants:blk,hair:blond,amp:.9});castAt(3157,3157.9,{d:2.3,shirt:0x8a8f99,pants:jeans,hair:drk,amp:.8});
 // 55:59 onward
@@ -1663,7 +1712,7 @@ castAt(9005,9012.9,{d:2.3,fem:true,shirt:blk,top:'singlet',pants:blk,hair:brn,am
 // DJ Rousa (Mal): black Mossimo t-shirt, yellow lettering on the back reading SIGHT / FOR / SORE / EYES, the type slightly blurred as if seen through sore eyes.
 add(-1.1,-10.75,'crowd',{when:[8833.5,8904],y:.89,ang:Math.PI,amp:1,skin:0xe7ba97,scale:1,shirt:blk,pants:jeans,hair:drk,track:true});
 {const who=people[people.length-1],tex=new THREE.CanvasTexture(paint(256,300,(g,w,h)=>{g.clearRect(0,0,w,h);g.textAlign='center';g.font='bold 62px Arial,sans-serif';for(const [dx,dy,al] of [[-5,0,.16],[5,0,.16],[0,-4,.16],[0,4,.16],[-3,-2,.22],[3,2,.22],[0,0,.55]]){g.fillStyle=`rgba(236,200,48,${al})`;['SIGHT','FOR','SORE','EYES'].forEach((s,i)=>g.fillText(s,w*.5+dx,66+i*70+dy))}}));tex.colorSpace=THREE.SRGBColorSpace;
- const sh=mesh(new THREE.PlaneGeometry(.26,.305),new THREE.MeshBasicMaterial({map:tex,transparent:true,toneMapped:false}),-1.1,.89+1.22,-10.9);sh.visible=false;
+ const sh=mesh(new THREE.PlaneGeometry(.26,.305),new THREE.MeshBasicMaterial({map:tex,transparent:true,toneMapped:false}),-1.1,.89+1.22,-10.9);sh.visible=false;sh.userData.rider=true;
  const was=scene.onBeforeRender;scene.onBeforeRender=function(){was.apply(this,arguments);const n=eyeAt??nightNow();sh.visible=n>=8833&&n<8904.5&&who.px!=null;if(sh.visible){sh.position.set(who.px+Math.sin(who.pa)*.215,.89+1.2,who.pz+Math.cos(who.pa)*.215);sh.rotation.y=who.pa}}}
 // 1:17:47 to 1:18:23, read at two frames a second: the man in white raps at the stage front, the man in red joins him on his left at 1:17:57, and they face
 // the crowd side by side, red's arm up at 1:18:07 and white's at 1:18:13. 1:32:00: the man in white points out at the crowd at 1:32:09.
@@ -1715,7 +1764,7 @@ function animatePeople(t,energy){
  let px=p.x+(dance?sway*.175:st&&!dj&&!quiet?Math.sin(t*.68+p.phase)*.42:Math.sin(ph*.35)*.075),pz=p.z+(dance?.095*beat:st&&!dj&&!quiet?Math.sin(t*.36+p.phase)*.10:Math.cos(ph*.39)*.05);
  if(talk){const incoming=p.number===host;px=change<1?(incoming?1:-1)*(.37+4.1*Math.pow(incoming?Math.max(0,1-2*change):Math.max(0,2*change-1),2)):Math.sin(t*.49)*.32;pz=-10.41}
  if(p.role==='host'){const m=mcAt(p.number,eyeAt??nightNow());p.ang0??=p.ang;if(m){px=m[3]+Math.sin(t*.9+p.phase)*.18;pz=m[4]+Math.cos(t*.7+p.phase)*.1;p.ang=m[5]}else p.ang=p.ang0;p.mcUp=m&&m[6]||0}
- if(i>=nearLimit){px+=p.ox||0;pz+=p.oz||0;p.fx=px;p.fz=pz;p.fy=p.y;p.seen=peopleFrame}
+ if(i>=nearLimit){if(p.ox||p.oz){const l0=solid.floor?solidLevel(px,pz,p.y):9;if(solidLevel(px+p.ox,pz+p.oz,p.y)<=l0){px+=p.ox;pz+=p.oz}else{const ox=p.ox,oz=p.oz;p.ox=p.oz=0;for(const [a,b] of [[-oz,ox],[oz,-ox]])if(solidLevel(px+a,pz+b,p.y)<=l0){p.ox=a;p.oz=b;px+=a;pz+=b;break}}}p.fx=px;p.fz=pz;p.fy=p.y;p.seen=peopleFrame}
  let a=p.ang+(talk&&change<1?(p.number===host?-1:1)*1.24:Math.sin(ph*.23)*(dj?.075:quiet?.125:dance?.42:.25+.07*energy)),co=Math.cos(a),si=Math.sin(a),rootY=p.y, bob=bounce-(dj?.015:0);let bodyQ=new THREE.Quaternion().setFromAxisAngle(Y,a);if(p.track){p.px=px;p.pz=pz;p.pa=a}
  let tooClose=(!free&&Math.hypot(px-cam.position.x,pz-cam.position.z)<.78);
  let prone=p.role==='client',press=p.role==='therapist',knead=.5+.5*Math.sin(t*3.32);
@@ -2188,7 +2237,7 @@ if(shotView){
  }};
 }
 // Test hook for automated playtests.
-window.raveDebug={get collideMs(){let t=performance.now();for(let i=0;i<200;i++)yieldCrowd();const a=(performance.now()-t)/200;t=performance.now();for(let i=0;i<200;i++){peopleFrame--;for(const p of seenNow)p.seen=peopleFrame;separatePeople()}return [+a.toFixed(3),+((performance.now()-t)/200).toFixed(3),seenNow.length,yielding.size]},get overlaps(){const L=[...seenNow.map(p=>[p.fx,p.fz,p.fy,p.role,p.rank]),...allGuests.slice(0,attendance).map(g=>[g.x,g.z,0,'guest',0,g.hx,g.hz,g.tx,g.tz])],out=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(Math.abs(a[2]-b[2])<.5&&Math.hypot(a[0]-b[0],a[1]-b[1])<.38)out.push([a[3],a[4],b[3],b[4],+Math.hypot(a[0]-b[0],a[1]-b[1]).toFixed(2),+a[0].toFixed(1),+a[1].toFixed(1),a.slice(5).map(v=>+(+v).toFixed(2)).join(','),b.slice(5).map(v=>+(+v).toFixed(2)).join(',')])}return out},get scene(){return scene},view:k=>chooseView(k),eye:t=>{eyeAt=t;chooseView('eye')},get clock(){return [tapeNow,localSec,boxGuests,people.filter(p=>p.boxGuest).map(p=>[p.x,p.y,p.z,onStage(p)])]},walkable,get pose(){return [cam.position.x,cam.position.y,cam.position.z,yaw,cam.fov,flyPat].map(v=>+v.toFixed(2))},cam(x,y,z,a=0,b=0,f=72){setRoam(false,true);setView('high');mvKey='high';mvOn=false;free=true;cam.position.set(x,y,z);yaw=a;pitch=b;mvSet=[a,b];cam.fov=f;cam.updateProjectionMatrix()},get zoom(){return zoom},get fov(){return cam.fov},get time(){return animT},get people(){return people.length},set whistleHold(v){whistleHold=!!v},get whistlers(){return allGuests.filter(p=>p.whistle&&p.lift>0).map(p=>[p.x,p.z,p.lift])},fps:()=>new Promise(r=>{let n=0,t0=performance.now();(function f(){n++;performance.now()-t0<3000?requestAnimationFrame(f):r(n/3)})()})};
+window.raveDebug={get solid(){return {...solid,floor:Array.from(solid.floor||[]).join(''),raised:Array.from(solid.raised||[]).join('')}},whatAt(x,z,y=.75){const out=[],bb=new THREE.Box3(),v=new THREE.Vector3(x,y,z);scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();bb.copy(g.boundingBox).applyMatrix4(o.matrixWorld);if(bb.containsPoint(v)&&bb.max.x-bb.min.x<30)out.push([g.type,o.material.color?.getHexString(),+(bb.max.x-bb.min.x).toFixed(2),+(bb.max.y-bb.min.y).toFixed(2),+(bb.max.z-bb.min.z).toFixed(2),+bb.min.y.toFixed(2),o.visible,!!o.material.transparent])});return out},core(x,z,y=0){const plan=y<.4?solid.floor:solid.raised,i=Math.floor((x-solid.x0)/solid.c),j=Math.floor((z-solid.z0)/solid.c);return plan[j*solid.nx+i]},get inObjectsNow(){const out=[];for(const p of seenNow)if(!p.rig&&!p.sit&&p.role!=='seated'&&solidLevel(p.fx,p.fz,p.fy)===2)out.push([p.role,+p.fx.toFixed(2),+p.fy.toFixed(2),+p.fz.toFixed(2),p.when?p.when.join('-'):'']);let g=0;for(const q of allGuests)if(inSolid(q.x,q.z,0))g++;return {guests:g,people:out,moved:(solid.moved||[]).map(m=>m.map(v=>+v.toFixed(2)))}},get inObjects(){const out=[];for(let i=nearLimit;i<people.length;i++){const p=people[i];if(inSolid(p.x,p.z,p.y))out.push([p.role,+p.x.toFixed(2),+p.y.toFixed(2),+p.z.toFixed(2),p.when?p.when.join('-'):'',p.sit?'sit':'',p.seen===peopleFrame-1?'seen':''])}let g=0;for(const q of allGuests)if(inSolid(q.x,q.z,0))g++;return {guests:g,people:out}},get collideMs(){let t=performance.now();for(let i=0;i<200;i++)yieldCrowd();const a=(performance.now()-t)/200;t=performance.now();for(let i=0;i<200;i++){peopleFrame--;for(const p of seenNow)p.seen=peopleFrame;separatePeople()}return [+a.toFixed(3),+((performance.now()-t)/200).toFixed(3),seenNow.length,yielding.size]},get overlaps(){const L=[...seenNow.map(p=>[p.fx,p.fz,p.fy,p.role,p.rank]),...allGuests.slice(0,attendance).filter(g=>!g.gone).map(g=>[g.x,g.z,0,'guest',0,g.hx,g.hz,g.tx,g.tz])],out=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(Math.abs(a[2]-b[2])<.5&&Math.hypot(a[0]-b[0],a[1]-b[1])<.38)out.push([a[3],a[4],b[3],b[4],+Math.hypot(a[0]-b[0],a[1]-b[1]).toFixed(2),+a[0].toFixed(1),+a[1].toFixed(1),a.slice(5).map(v=>+(+v).toFixed(2)).join(','),b.slice(5).map(v=>+(+v).toFixed(2)).join(',')])}return out},get scene(){return scene},view:k=>chooseView(k),eye:t=>{eyeAt=t;chooseView('eye')},get clock(){return [tapeNow,localSec,boxGuests,people.filter(p=>p.boxGuest).map(p=>[p.x,p.y,p.z,onStage(p)])]},walkable,get pose(){return [cam.position.x,cam.position.y,cam.position.z,yaw,cam.fov,flyPat].map(v=>+v.toFixed(2))},cam(x,y,z,a=0,b=0,f=72){setRoam(false,true);setView('high');mvKey='high';mvOn=false;free=true;cam.position.set(x,y,z);yaw=a;pitch=b;mvSet=[a,b];cam.fov=f;cam.updateProjectionMatrix()},get zoom(){return zoom},get fov(){return cam.fov},get time(){return animT},get people(){return people.length},set whistleHold(v){whistleHold=!!v},get whistlers(){return allGuests.filter(p=>p.whistle&&p.lift>0).map(p=>[p.x,p.z,p.lift])},fps:()=>new Promise(r=>{let n=0,t0=performance.now();(function f(){n++;performance.now()-t0<3000?requestAnimationFrame(f):r(n/3)})()})};
 animate();
 // Canvas software 3D view: perspective-project the same world coordinates, useful in
 // browser/VM environments without hardware acceleration. No pre-rendered viewpoints.
