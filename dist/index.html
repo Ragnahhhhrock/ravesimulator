@@ -23,6 +23,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Entropy III Rave Simulator","url":"https://ravesim.30products30days.com/"},{"@type":"WebApplication","name":"Entropy III Rave Simulator","url":"https://ravesim.30products30days.com/","image":"https://ravesim.30products30days.com/og-image.jpg","description":"Step back into Entropy III, a Perth rave at the Embassy Ballroom on 20 December 1997. Explore a 3D reconstruction synced to the original camera footage.","applicationCategory":"EntertainmentApplication","operatingSystem":"Any (WebGL browser)","isPartOf":{"@type":"CreativeWorkSeries","name":"30 Products 30 Days","url":"https://30products30days.com/"},"about":{"@type":"MusicEvent","name":"Entropy III","startDate":"1997-12-20","endDate":"1997-12-21","location":{"@type":"Place","name":"Embassy Ballroom","address":{"@type":"PostalAddress","addressLocality":"Perth","addressRegion":"WA","addressCountry":"AU"}}}}]}</script>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="camera.css">
+<link rel="stylesheet" href="nightmap.css">
 <link rel="stylesheet" href="launch.css">
 <link rel="stylesheet" href="mobile.css">
 </head>
@@ -63,6 +64,11 @@
  <span id="cameraApprox" hidden title="Estimated position. The camera stopped between shots.">Approximate match</span>
 </aside>
 <button id="cameraShow" hidden title="Show original camera footage, including flashing lights">Show footage</button>
+<aside id="nightMap" hidden aria-label="Venue map">
+ <div class="mapBar"><strong>Venue map</strong><button id="mapHide" aria-label="Hide map" title="Hide map"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button></div>
+ <svg id="mapPlan" viewBox="-21.3 -17.2 34.6 41.2" role="img" aria-label="Floor plan of the venue showing where the original camera was and which way it faced"><title>Where the original camera was. Positions are estimates.</title></svg>
+</aside>
+<button id="mapShow" hidden title="Show the venue map">Show map</button>
 <div id="intro" class="intro">
  <div class="intro-kicker"><span></span> SATURDAY NIGHT · DECEMBER 1997</div>
  <h1>Return to the<br><em>dancefloor.</em></h1>

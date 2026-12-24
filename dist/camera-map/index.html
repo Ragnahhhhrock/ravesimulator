@@ -120,6 +120,7 @@ li>div{flex:1}li button{flex:none}
 </main>
 <script type="module">
 import {placed,carry,uncarry,same,spin} from '../objects.js';
+import {PLAN} from '../plan.js';
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
 const el=(n,a={},p,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p?.append(e);return e};
 const fmt=s=>{s=Math.max(0,Math.floor(s+1e-6));const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x};
@@ -166,10 +167,7 @@ function prepare(){
  for(const p of spots)p.shots.sort((a,b)=>a.a-b.a);spots.sort((a,b)=>b.t-a.t)}
 
 // ---- floor plan, in metres, taken from the 3D model
-// PLAN is shared with the isometric and 3D views in views.js.
-const PLAN={hall:'M-12-16H12V18.8H10.5V16H-1.1V23.15H-7V23H-20.5V13.6L-18 11H-12V6.4L-15.5 2.9V3.3H-18V-4.1H-15.7V-2.4H-15.5V0L-12 3.5Z',
- entry:'M-15.5-2.4V0L-12 3.6V6.5L-15.5 2.9V3.3H-18V-2.4Z',room:'M-20.5 13.6L-18 11H-7V13.4H-3.8V23H-20.5Z',box:'M-11.8-12.1H-8.15V-9.95L-8.75-9.35H-11.8Z',
- walls:'M-12-6.5V-16H12V-14.6M12-12.6V16M10.5 16V18.8H12V16M10.5 16H-1.1V23.15H-7V23H-20.5V19.1M-20.5 17.3V13.6L-18 11H-12V6.4M-12 3.6V-6.5M-10.9-13.3H-7.05V-15.8M-18-.9V-4.1H-15.7V-2.4H-15.5V0L-12 3.6M-18 3.2H-15.5V2.9L-12 6.4M-18-2.4H-15.5M-18 3.2V11M-18-4.1V-17.4'};
+// PLAN is in ../plan.js, shared with views.js and the small map on the main page.
 const map=$('map'),G={};
 function drawPlan(){
  const F={fill:'var(--floor)'},W={stroke:'var(--wall)','stroke-width':.42,fill:'none','stroke-linejoin':'round'};
