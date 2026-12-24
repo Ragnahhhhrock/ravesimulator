@@ -32,7 +32,7 @@ People the camcorder picks out are placed with `castAt(start, end, look)` in `di
 | 0:00 to 6:00 | earlier work: the DJ box, bar, massage, tattoo and lobby figures |
 | 6:00 to 27:57 | first pass done: 30 people (for example the white t-shirt with lettering on the back at 8:40, the three men in the lobby at 9:43, the man on the mic by the DJ box at 15:05) |
 | 27:57 to 55:59 | first pass done: 29 people in the crowd close-ups, plus Ultra-Sonic's dancers and MC at 47:50 to 52:00 and 54:29 to 55:52 |
-| 55:59 onward | six people only; the on-stage MCs and dancers still use the general stage figures |
+| 55:59 onward | second pass done: 24 people the camera stops on, in the crowd and beside it on the stage (for example the shirtless dancer at 1:37, the man in shirt and tie at 1:30:40); the MCs still use the general stage figures |
 
 ## Second pass on the camera, 55:59 onward
 
