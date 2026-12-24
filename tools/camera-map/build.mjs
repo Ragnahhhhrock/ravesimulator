@@ -1,6 +1,6 @@
-// Writes path.json for the camera map (index.html): the camcorder path from dist/main.js, the stretches that
+// Writes path.json for the camera map (dist/camera-map): the camcorder path from dist/main.js, the stretches that
 // docs/camera-sync.md calls guessed or estimated, and where each two-minute piece of footage starts.
-// Run: node tools/camera-map/build.mjs <output folder>
+// Run after any change to eyePath or the guessed stretches: node tools/camera-map/build.mjs
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -28,5 +28,5 @@ JSON.parse(read('dist/archive/clips.json')).slice(0, 7).forEach((c, i) => {
     clips.push([+(start + p * 120).toFixed(2), 't' + (i + 1) + '-' + String(p).padStart(2, '0')])
   start += c.fullDuration
 })
-writeFileSync(join(process.argv[2], 'path.json'), JSON.stringify({ end, rows, guess, clips }))
+writeFileSync(join(root, 'dist/camera-map/path.json'), JSON.stringify({ end, rows, guess, clips }))
 console.log(rows.length, 'rows,', guess.length, 'guessed stretches,', clips.length, 'clips')

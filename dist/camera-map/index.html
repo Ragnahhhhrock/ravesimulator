@@ -1,7 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Entropy III camera map</title>
-<meta name="claude:search" content="A top-down floor plan of a rave venue that shows where the camcorder was standing and which way it pointed at every moment of the night, beside the footage itself. The viewer plays or scrubs the tape, drags the camera to correct its spot, and saves the correction. Dark plum page with a pale floor plan and orange camera. Also a camera position review tool or video location map.">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<script>
+// Mal's own link ends in #key=...; keep the key in this browser and take it out of the address straight away.
+{const k=/^#key=([0-9a-f]{32})$/.exec(location.hash);if(k){try{localStorage.setItem('cameraMapKey',k[1])}catch{}window.mapKey=k[1];history.replaceState(null,'',location.pathname)}else try{window.mapKey=localStorage.getItem('cameraMapKey')}catch{}}
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -58,12 +62,12 @@ li>div{flex:1}li button{flex:none}
   <div class="now"><span id="clock">0:00</span><span id="tag" class="tag" hidden></span></div>
   <p id="where"></p><p id="shot" class="dim small"></p>
   <p id="mal" class="small" hidden></p>
-  <div class="row"><button class="save" id="right">Looks right</button><button id="nextOpen">Skip to next unchecked</button></div>
-  <p class="small dim" style="margin-top:10px">Wrong? Drag the orange dot to where you were standing, and the small circle to turn the camera. Or just write a note.</p>
+  <div class="row edit"><button class="save" id="right">Looks right</button><button id="nextOpen">Skip to next unchecked</button></div>
+  <div class="edit"><p class="small dim" style="margin-top:10px">Wrong? Drag the orange dot to where you were standing, and the small circle to turn the camera. Or just write a note.</p>
   <textarea id="note" rows="2" maxlength="1000" placeholder="Note, such as: I was on the other side of the stage" aria-label="Note"></textarea>
   <div class="row"><select id="scope" aria-label="What this applies to"></select></div>
   <div class="row" id="span"><label for="from">From <input id="from" inputmode="numeric"></label><label for="to">to <input id="to" inputmode="numeric"></label></div>
-  <div class="row"><button class="save" id="save">Save correction</button><button id="drop">Discard</button></div>
+  <div class="row"><button class="save" id="save">Save correction</button><button id="drop">Discard</button></div></div>
   <p id="msg" class="small" role="status"></p>
  </section>
 </div>
@@ -72,11 +76,11 @@ li>div{flex:1}li button{flex:none}
  <form id="jump" class="row" style="margin:0"><label for="at">Go to <input id="at" placeholder="47:50" inputmode="numeric"></label><button>Go</button></form></div>
  <input type="range" id="scrub" min="0" max="9237" step="1" value="0" aria-label="Time on the night">
  <svg id="lanes" role="img" aria-label="Where the camera was through the night"></svg>
- <p class="small dim">Pale bars are guesses. The blue line along the top marks what you have checked or corrected.</p>
+ <p class="small dim">Pale bars are guesses.<span class="edit"> The blue line along the top marks what you have checked or corrected.</span></p>
 </section>
 <div class="low">
- <section><h2 id="spotsH">Check these first</h2><p class="dim small">The spots the camera is placed at for longest. One answer can cover every shot from a spot.</p><ul id="spots"></ul></section>
- <section><h2>Your corrections</h2><p class="dim small" id="saveState">Connecting to saved corrections…</p><ul id="list"></ul></section>
+ <section><h2 id="spotsH">Check these first</h2><p class="dim small">The spots the camera is placed at for longest.<span class="edit"> One answer can cover every shot from a spot.</span></p><ul id="spots"></ul></section>
+ <section class="edit"><h2>Your corrections</h2><p class="dim small" id="saveState">Connecting to saved corrections…</p><ul id="list"></ul></section>
 </div>
 </main>
 <script type="module">
@@ -153,6 +157,7 @@ function drawPlan(){
  G.stem=el('line',{x1:0,y1:0,x2:0,y2:-3.4,stroke:'var(--cam)','stroke-width':.14},G.cam);
  G.turnHit=el('circle',{cy:-3.4,r:1.5,fill:'transparent',class:'grab'},G.cam);G.turn=el('circle',{cy:-3.4,r:.42,fill:'#fff',stroke:'var(--cam)','stroke-width':.2,'pointer-events':'none'},G.cam);
  G.hit=el('circle',{r:1.7,fill:'transparent',class:'grab'},G.cam);G.dot=el('circle',{r:.62,fill:'var(--cam)',stroke:'#fff','stroke-width':.18,'pointer-events':'none'},G.cam);
+ if(!window.mapKey){for(const k of ['hit','turnHit','turn','stem'])G[k].style.display='none';return}
  drag(G.hit,(e,s)=>{const p=point(e);return{x:p.x+s.ox,z:p.y+s.oz}});drag(G.turnHit,e=>{const p=point(e),c=pose(t);return{dir:Math.atan2(p.x-c.x,-(p.y-c.z))*D}});
 }
 const point=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(map.getScreenCTM().inverse());
@@ -169,25 +174,26 @@ function begin(){if(draft&&covers(draft,t))return;
 function change(v){begin();const o=pose(t,false);
  if(v.x!=null){draft.dx=Math.min(14.5,Math.max(-28,v.x))-o.x;draft.dz=Math.min(23.8,Math.max(-17,v.z))-o.z}
  if(v.dir!=null)draft.dd=norm(v.dir-o.dir);
- draft.t=t;keep();show()}
+ draft.t=t;show()}
 function save(){if(!draft)return;const c={...draft};
  c.note=c.note.trim();if(!moved(c)&&!c.note)return;
  c.kind=moved(c)?'move':'note';
  const o=pose(c.t,false);Object.assign(c,{was:{x:+o.x.toFixed(2),z:+o.z.toFixed(2),dir:Math.round(norm(o.dir))},now:{x:+(o.x+c.dx).toFixed(2),z:+(o.z+c.dz).toFixed(2),dir:Math.round(norm(o.dir+c.dd))},time:fmt(c.t)});
- put(c);draft=null;$('note').value='';keep()}
+ put(c);draft=null;$('note').value=''}
 async function put(c){c.at=Date.now();c.id='c'+c.at.toString(36)+Math.random().toString(36).slice(2,6);
- if(!db){say('Not saved: corrections can only be saved when you are signed in to Claude.');return}
+ if(!db){say('Not saved. Reload the page and try again.');return}
  saved.push(c);refresh();
- try{await db.doc('corrections/'+c.id).set(c);say(c.kind==='ok'?'Marked as right.':'Saved. '+(c.kind==='move'?'The camera now shows at your spot.':'Your note is in the list below.'))}
+ try{await api('POST','',c);say(c.kind==='ok'?'Marked as right.':'Saved. '+(c.kind==='move'?'The camera now shows at your spot.':'Your note is in the list below.'))}
  catch(e){saved=saved.filter(x=>x!==c);refresh();if(c.kind!=='ok'&&!draft){draft=c;$('note').value=c.note}say('That did not save. Check your connection and try again.')}}
-async function remove(c){try{await db.doc('corrections/'+c.id).delete();saved=saved.filter(x=>x.id!==c.id);refresh();say('Removed.')}catch(e){say('Could not remove that. Try again.')}}
+async function remove(c){try{await api('DELETE','?id='+c.id);saved=saved.filter(x=>x.id!==c.id);refresh();say('Removed.')}catch(e){say('Could not remove that. Try again.')}}
 const say=m=>{$('msg').textContent=m;clearTimeout(timer);timer=setTimeout(()=>$('msg').textContent='',7000)};
-const keep=()=>window.claude?.hot?.snapshot?.(()=>({t,draft,note:$('note').value}));
+const api=async(method,query='',body)=>{const r=await fetch('/api/camera-map'+query,{method,headers:{'X-Map-Key':window.mapKey??'','Content-Type':'application/json'},body:body&&JSON.stringify(body)});if(!r.ok)throw r.status;return r.json()};
+addEventListener('beforeunload',e=>{if(draft&&(moved(draft)||draft.note.trim()))e.preventDefault()});
 
 // ---- footage: two-minute pieces, fetched whole so that seeking works everywhere
 const film=$('film'),cache=new Map();let clip=-1;
 const load=i=>{if(!cache.has(i)){if(cache.size>4){const k=[...cache.keys()].find(k=>k!==clip);cache.get(k).then(u=>URL.revokeObjectURL(u),()=>{});cache.delete(k)}
- cache.set(i,fetch('camera/'+data.clips[i][1]+'.mp4').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))));cache.get(i).catch(()=>cache.delete(i))}return cache.get(i)};
+ cache.set(i,fetch('../camera/'+data.clips[i][1]+'.mp4').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))));cache.get(i).catch(()=>cache.delete(i))}return cache.get(i)};
 async function sync(){const i=Math.max(0,data.clips.findLastIndex(c=>t>=c[0]));
  if(i!==clip){clip=i;film.pause();$('filmMsg').hidden=false;$('filmMsg').textContent='Loading footage…';
   try{const u=await load(i);if(clip!==i)return;film.src=u;await new Promise((r,x)=>{film.onloadeddata=r;film.onerror=x});if(clip!==i)return;$('filmMsg').hidden=true}
@@ -196,7 +202,7 @@ async function sync(){const i=Math.max(0,data.clips.findLastIndex(c=>t>=c[0]));
  film.currentTime=Math.min(Math.max(0,t-data.clips[i][0]),film.duration-.05);
  if(playing)film.play().catch(stop)}
 function stop(){playing=false;film.pause();$('play').textContent='Play'}
-function seek(v){t=Math.min(data.end-.1,Math.max(0,v));sync();show();keep()}
+function seek(v){t=Math.min(data.end-.1,Math.max(0,v));sync();show()}
 function tick(){if(playing&&clip>=0&&!film.paused&&film.readyState>1){const v=data.clips[clip][0]+film.currentTime;if(v>=t-.5)t=v;
   const n=data.clips[clip+1];if(film.ended||film.currentTime>=film.duration-.06||n&&t>=n[0]){if(n){t=n[0];sync()}else stop()}else if(n&&film.duration-film.currentTime<20)load(clip+1).catch(()=>{});if(t>=data.end-.1)stop();show()}
  requestAnimationFrame(tick)}
@@ -214,7 +220,7 @@ function show(){const p=pose(t),o=pose(t,false),s=shotAt(t),h=p.fov/2/D,r=11,min
  $('where').textContent=place(p.x,p.z)+', facing '+facing(p.dir)+'.';
  const c=recent((s.a+s.b)/2,()=>true),tag=$('tag');tag.hidden=!(mine||p.fixed||c||s.guess);tag.className='tag'+(mine||p.fixed||c?' ok':'');
  tag.textContent=mine&&moved(draft)?'Not saved yet':p.fixed?'Your correction':c?(c.kind==='ok'?'You said this is right':'You left a note'):'Guess';
- const n=said.filter(n=>t>=n[0]&&t<n[1]).at(-1);$('mal').hidden=!n;if(n)$('mal').textContent='You told me: '+n[2]+'.';
+ const n=said.filter(n=>t>=n[0]&&t<n[1]).at(-1);$('mal').hidden=!n;if(n)$('mal').textContent=(window.mapKey?'You told me: ':'From the person filming: ')+n[2]+'.';
  if(s!==lastShot){lastShot=s;$('shot').textContent=`Shot ${shots.indexOf(s)+1} of ${shots.length}, ${fmt(s.a)} to ${fmt(s.b)}`;}
  form(s,mine);
  if(G.head){const x=laneX+t*laneK;G.head.setAttribute('x1',x);G.head.setAttribute('x2',x)}}
@@ -234,7 +240,7 @@ function drawLanes(){const v=$('lanes'),w=v.clientWidth,phone=w<560;v.replaceChi
  G.head=el('line',{y1:0,y2:152,stroke:'#fff','stroke-width':2},v);
  const x=laneX+t*laneK;G.head.setAttribute('x1',x);G.head.setAttribute('x2',x)}
 function refresh(){const done=shots.filter(checked).reduce((a,s)=>a+s.b-s.a,0);
- $('progress').textContent=done?`You have checked ${Math.max(1,Math.round(done/data.end*100))}% of the night`:'Every camera spot is an estimate until you check it';
+ $('progress').textContent=done?`You have checked ${Math.max(1,Math.round(done/data.end*100))}% of the night`:window.mapKey?'Every camera spot is an estimate until you check it':'Where the camcorder was through the night. Every spot is an estimate';
  const top=spots.slice(0,8);$('spotsH').textContent=`These ${top.length} spots cover ${Math.round(top.reduce((a,p)=>a+p.t,0)/data.end*100)}% of the night`;
  const line=(a,b,...btn)=>{const li=document.createElement('li'),d=document.createElement('div'),q=document.createElement('p');q.textContent=a;d.append(q);if(typeof b==='string'){const z=document.createElement('p');z.className='small dim';z.textContent=b;d.append(z)}li.append(d);for(const [n,f] of btn){const x=document.createElement('button');x.textContent=n;x.onclick=f;li.append(x)}return li};
  $('spots').replaceChildren(...top.map(p=>{const d=p.shots.filter(checked).reduce((a,s)=>a+s.b-s.a,0),li=line(place(p.x,p.z),`${p.n} shots, ${fmt(p.t)} in total, first at ${fmt(p.shots[0].a)}`,['Show',()=>{seek(p.shots.reduce((a,s)=>s.b-s.a>a.b-a.a?s:a).a);if([...$('scope').options].some(o=>o.value==='spot')){$('scope').value='spot';if(draft&&covers(draft,t))draft.scope='spot'}show();map.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}]);
@@ -255,27 +261,29 @@ const find=(f,m)=>{const i=shots.indexOf(shotAt(t)),s=[...shots.slice(i+1),...sh
 $('guess').onclick=()=>find(s=>s.guess&&!checked(s),'No unchecked guesses left.');
 $('nextOpen').onclick=()=>find(s=>!checked(s),'Every shot is checked.');
 $('right').onclick=()=>{const s=shotAt(t);if(draft&&covers(draft,t)&&(moved(draft)||draft.note.trim())){say('You have an unsaved change here. Save it or discard it first.');return}
- if(!db){say('Not saved: corrections can only be saved when you are signed in to Claude.');return}
+ if(!db){say('Not saved. Reload the page and try again.');return}
  put({kind:'ok',scope:$('scope').value,start:s.a,end:s.b,t,time:fmt(t),sx:s.spot.x,sz:s.spot.z,dx:0,dz:0,dd:0,note:''});find(s=>!checked(s),'Every shot is checked.')};
 $('scrub').oninput=()=>seek(+$('scrub').value);
 $('jump').onsubmit=e=>{e.preventDefault();const v=parse($('at').value);v==null||v>data.end?say('Type a time such as 47:50 or 1:12:30.'):seek(v)};
 $('lanes').onpointerdown=e=>{const x=e.clientX-$('lanes').getBoundingClientRect().left;if(x>=laneX)seek((x-laneX)/laneK)};
 $('zoom').onclick=()=>{close=!close;$('zoom').textContent=close?'Whole venue':'Zoom in';$('zoom').setAttribute('aria-pressed',close);show()};
-$('note').oninput=()=>{stop();begin();draft.note=$('note').value;keep();show()};
+$('note').oninput=()=>{stop();begin();draft.note=$('note').value;show()};
 $('scope').onchange=()=>{const v=$('scope').value;if(draft&&covers(draft,t))draft.scope=v;show()};
 for(const id of ['from','to'])$(id).onchange=()=>{const v=parse($(id).value);begin();const a=id==='from'?v:draft.start,b=id==='to'?v:draft.end;
  if(v==null||a>=b||b>data.end+1||a>t||b<=t)say('Use times that include the moment on screen, '+fmt(t)+'.');else{draft.start=a;draft.end=b}$(id).blur();show()};
-$('save').onclick=save;$('drop').onclick=()=>{draft=null;$('note').value='';keep();show()};
+$('save').onclick=save;$('drop').onclick=()=>{draft=null;$('note').value='';show()};
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;const f={' ':()=>$('play').click(),ArrowLeft:()=>seek(t-1),ArrowRight:()=>seek(t+1),ArrowUp:()=>step(-1),ArrowDown:()=>step(1)}[e.key];if(f){e.preventDefault();f()}});
 
-async function start(was={}){
+async function start(){
+ // Without the key the page is for looking only.
+ for(const e of document.querySelectorAll('.edit'))e.hidden=!window.mapKey;
  try{data=await (await fetch('path.json')).json()}catch(e){$('progress').textContent='The camera path did not load. Reload the page to try again.';return}
- prepare();$('scrub').max=data.end;drawPlan();t=was?.t??229;draft=was?.draft??null;$('note').value=was?.note??'';
+ prepare();$('scrub').max=data.end;drawPlan();t=229;
  refresh();sync();requestAnimationFrame(tick);
  const ro=new ResizeObserver(()=>drawLanes());ro.observe($('lanes').parentNode);
- db=await (window.claude?.use?.('db')??null);
- if(!db){$('saveState').textContent='Corrections can only be saved when this page is open in Claude and you are signed in.';return}
- db.collection('corrections').onSnapshot(q=>{saved=q.docs.map(d=>({...d.data(),id:d.id}));refresh()},()=>{$('saveState').textContent='Saved corrections did not load. Reload the page to try again.'});
+ if(!window.mapKey)return;
+ try{saved=(await api('GET')).corrections;db=true;refresh()}
+ catch(e){$('saveState').textContent=e===403?'This link cannot save corrections. Open the full link again.':'Saved corrections did not load. Reload the page to try again.'}
 }
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+start();
 </script></body></html>

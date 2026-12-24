@@ -66,4 +66,6 @@ MC Preecha wore a red shirt and jeans. DJ Kev wore a white shirt and black jeans
 
 ## Camera map
 
-`tools/camera-map` is a private review page, not part of the public site: a floor plan showing where the camcorder is placed at each moment in the "Sync to video" path, beside the footage, with a way for Mal to correct each spot. `node tools/camera-map/build.mjs <folder>` writes its `path.json` from `dist/main.js` and `docs/camera-sync.md`; the page also needs `dist/camera` served as `camera/`.
+`dist/camera-map` is an unlisted page: a floor plan showing where the camcorder is placed at each moment in the "Sync to video" path, beside the footage. Nothing links to it, and `dist/_headers` tells search engines not to index it, but anyone with the address can look. Mal's own link carries a key that also lets them correct each spot; `camera-map-api.mjs` checks the key and stores corrections in the `camera_corrections` table of the same D1 database.
+
+After any change to `eyePath` in `dist/main.js`, or to the guessed stretches in `docs/camera-sync.md`, run `node tools/camera-map/build.mjs` to refresh the page's `path.json`. Corrections are stored as offsets from the path, so remove the ones that have been applied to it.
