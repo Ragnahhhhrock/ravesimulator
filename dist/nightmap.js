@@ -5,7 +5,8 @@ const NS='http://www.w3.org/2000/svg',D=180/Math.PI,KEY='nightMap';
 const FIXTURES={stage:'#6b5a86',djbox:'#c2574f',bar:'#9a4a66','bar-corner':'#9a4a66','bar-side':'#9a4a66','low-wall':'#8d7f9c','brick-wall':'#8d7f9c','stack-left':'#15121f','stack-right':'#15121f','lights-desk':'#6b5a86','podium-1':'#6b5a86','podium-2':'#6b5a86'};
 
 // items: the movable objects in main.js, so that the plan shows them where the scene has them.
-export function nightMap(items){
+// onFix runs when the visitor leaves for the camera map (dist/camera-map) and returns the moment to open it at.
+export function nightMap(items,onFix){
  const $=id=>document.getElementById(id),panel=$('nightMap'),show=$('mapShow'),svg=$('mapPlan');
  const el=(n,a,p=svg,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t)e.textContent=t;p.append(e);return e};
  let open=true,started=false,last='';try{open=localStorage.getItem(KEY)!=='off'}catch{}
@@ -19,6 +20,7 @@ export function nightMap(items){
  const layout=()=>{panel.hidden=!started||!open;show.hidden=!started||open};
  const set=on=>{open=on;try{localStorage.setItem(KEY,on?'on':'off')}catch{}layout();(on?$('mapHide'):show).focus({preventScroll:true})};
  $('mapHide').onclick=()=>set(false);show.onclick=()=>set(true);
+ $('mapFix').onclick=()=>{$('mapFix').href='camera-map/?t='+onFix().toFixed(1)};
  // pose is an eyePath row: [night second, x, y, z, yaw, pitch, vertical field of view]
  return{update(pose){
   if(!started){started=true;layout()}

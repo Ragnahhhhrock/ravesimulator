@@ -8,21 +8,22 @@
 .mapBar button{padding:4px;display:grid;place-items:center;width:27px;height:26px;background:transparent;border-color:transparent}
 .mapBar button:hover,.mapBar button:focus-visible{color:var(--lime);border-color:#ffffff55}
 .mapBar svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7}
-#mapPlan{display:block;width:100%;height:min(calc(var(--w)*1.19),calc(100dvh - var(--player-h,118px) - 510px));background:#17131f}
+#mapPlan{display:block;width:100%;height:min(calc(var(--w)*1.19),calc(100dvh - var(--player-h,118px) - 538px));background:#17131f}
 #mapPlan text{font:700 1.9px Inter,Arial,sans-serif;letter-spacing:.06em;fill:#e4dcf0}
+#mapFix{display:block;padding:7px 4px;font-size:11px;line-height:14px;text-align:center;color:var(--lime);text-decoration:none}#mapFix:hover,#mapFix:focus-visible{text-decoration:underline}
 #mapShow{padding:8px 12px;font-size:12px;background:#100c19dc}
 #experience:has(#monitor.large:not([hidden])) :is(#nightMap,#mapShow),#experience:has(#vHost.floating) :is(#nightMap,#mapShow){display:none}
 @media(min-width:801px){#experience:has(#nightMap:not([hidden])) .comment-feed{left:calc(clamp(184px,17vw,256px) + 40px)}}
 @media(max-height:819px) and (min-width:801px){
  #nightMap,#mapShow{left:calc(clamp(184px,17vw,256px) + 34px);top:168px;bottom:auto}
- #nightMap{--w:174px}#mapPlan{height:min(207px,calc(100dvh - var(--player-h,118px) - 262px))}
+ #nightMap{--w:174px}#mapPlan{height:min(207px,calc(100dvh - var(--player-h,118px) - 290px))}
  #experience:has(#nightMap:not([hidden])) .comment-feed{left:220px}
 }
 @media(max-height:715px) and (min-width:801px){#nightMap,#mapShow{left:208px}}
-@media(max-height:610px) and (min-width:801px){#nightMap,#mapShow{left:156px;top:76px}#mapPlan{height:min(207px,calc(100dvh - var(--player-h,118px) - 170px))}}
+@media(max-height:610px) and (min-width:801px){#nightMap,#mapShow{left:156px;top:76px}#mapPlan{height:min(207px,calc(100dvh - var(--player-h,118px) - 198px))}}
 @media(max-width:800px){
  #nightMap,#mapShow{left:calc(var(--edge,12px) + min(40vw,220px) + 8px);top:var(--top,103px);bottom:auto}
  #nightMap{--w:clamp(116px,31vw,150px)}
  .mapBar{height:29px;padding:1px 3px 1px 6px}.mapBar strong{font-size:9px;letter-spacing:.04em}.mapBar button{width:25px}
- #mapPlan{height:calc(var(--w)*1.19)}#mapPlan text{font-size:2.5px}
+ #mapFix{font-size:10px;line-height:13px}#mapPlan{height:calc(var(--w)*1.19)}#mapPlan text{font-size:2.5px}
 }

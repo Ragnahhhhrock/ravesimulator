@@ -96,7 +96,7 @@ export function makeViews({canvas,plan,spots,ground,objs=[],canEdit,on}){
   if(down.size===2){act=null;pinch=spread();return}
   const hit=moving!==null&&over(e);if(hit){const id=hit.object.userData.id;
    // A finger first chooses an object and then drags it; a mouse can do both at once.
-   if(e.pointerType==='mouse'||id===moving){if(id!==moving)on.pick(id);const n=things.get(id).now;act={k:'object',x:e.clientX,y:e.clientY,far:0,level:hit.point.y,ox:n.x-hit.point.x,oz:n.z-hit.point.z};return}
+   if(e.pointerType==='mouse'||id===moving){if(id!==moving&&!on.pick(id))return;const n=things.get(id).now;act={k:'object',x:e.clientX,y:e.clientY,far:0,level:hit.point.y,ox:n.x-hit.point.x,oz:n.z-hit.point.z};return}
    act={k:'orbit',x:e.clientX,y:e.clientY,far:0,id};return}
   const k=grab(e);act={k:k??'orbit',x:e.clientX,y:e.clientY,far:0};if(k){on.start();const q=level(e);if(q){act.ox=pose.x-q.x;act.oz=pose.z-q.z}}};
  canvas.onpointermove=e=>{if(!down.has(e.pointerId)){if(e.pointerType==='mouse'){aim(e);canvas.style.cursor=moving!==null?over(e)?'grab':'move':grab(e)?'grab':ray.intersectObjects(dots)[0]?'pointer':'move'}return}
