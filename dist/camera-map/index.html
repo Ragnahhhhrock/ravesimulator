@@ -28,7 +28,10 @@ svg text{font-family:inherit;font-weight:500}
 .film{position:relative;background:#000;border-radius:6px;overflow:hidden;aspect-ratio:4/3;max-height:42vh;width:100%}
 .film video{cursor:pointer;width:100%;height:100%;object-fit:contain;display:block}
 .film span{position:absolute;inset:auto 0 0 0;padding:8px 12px;background:#000b;font-size:14px}
-.now{display:flex;gap:12px;align-items:baseline;margin:12px 0 2px}
+.player{margin-top:8px}.keys{display:grid;grid-template-columns:1fr 1.35fr 1.2fr 1.35fr 1fr;gap:6px;margin-top:4px}.keys.shots{grid-template-columns:1fr 1.1fr 1fr;margin-top:6px}
+.keys button,.keys select{padding:0 4px;font-size:15px;touch-action:manipulation;line-height:1.15}#frame{font-variant-numeric:tabular-nums}
+@media(min-width:641px){.plan{position:sticky;top:12px}}
+.now{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;margin:12px 0 2px}
 #clock{font-size:36px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .tag{color:var(--deep);background:#ffc7a8;border-radius:4px;padding:1px 8px;font-size:14px}.tag.ok{background:var(--fixlt)}
 #mal{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
@@ -59,7 +62,13 @@ li>div{flex:1}li button{flex:none}
   <button class="zoom" id="zoom" aria-pressed="false">Zoom in</button></div>
  <section aria-label="Current shot">
   <div class="film"><video id="film" muted playsinline></video><span id="filmMsg">Loading footage…</span></div>
-  <div class="now"><span id="clock">0:00</span><span id="tag" class="tag" hidden></span></div>
+  <div class="player" role="group" aria-label="Footage controls">
+   <input type="range" id="fine" min="0" max="1" step="1" value="0" aria-label="Frame within this shot">
+   <div class="keys"><button id="back" aria-label="Back one second">−1 s</button><button id="fback" aria-label="Back one frame">−1 frame</button><button class="go" id="play">Play</button><button id="ffwd" aria-label="Forward one frame">+1 frame</button><button id="fwd" aria-label="Forward one second">+1 s</button></div>
+   <div class="keys shots"><button id="prev">Previous shot</button><select id="speed" aria-label="Playback speed"><option value=".1">0.1× speed</option><option value=".25">0.25× speed</option><option value=".5">0.5× speed</option><option value="1" selected>Normal speed</option></select><button id="next">Next shot</button></div>
+   <p class="small dim" style="margin-top:6px">The slider covers this shot only. Hold a frame button, or the , and . keys, to keep stepping.</p>
+  </div>
+  <div class="now"><span id="clock">0:00</span><span id="frame" class="dim small"></span><span id="tag" class="tag" hidden></span></div>
   <p id="where"></p><p id="shot" class="dim small"></p>
   <p id="mal" class="small" hidden></p>
   <div class="row edit"><button class="save" id="right">Looks right</button><button id="nextOpen">Skip to next unchecked</button></div>
@@ -72,7 +81,7 @@ li>div{flex:1}li button{flex:none}
  </section>
 </div>
 <section class="bar" aria-label="Timeline">
- <div class="row"><button class="go" id="play">Play</button><button id="prev">Previous shot</button><button id="next">Next shot</button><button id="back">Back 5 s</button><button id="fwd">Forward 5 s</button><button id="guess">Next guessed spot</button>
+ <div class="row"><button id="guess">Next guessed spot</button>
  <form id="jump" class="row" style="margin:0"><label for="at">Go to <input id="at" placeholder="47:50" inputmode="numeric"></label><button>Go</button></form></div>
  <input type="range" id="scrub" min="0" max="9237" step="1" value="0" aria-label="Time on the night">
  <svg id="lanes" role="img" aria-label="Where the camera was through the night"></svg>
@@ -191,18 +200,24 @@ const api=async(method,query='',body)=>{const r=await fetch('/api/camera-map'+qu
 addEventListener('beforeunload',e=>{if(draft&&(moved(draft)||draft.note.trim()))e.preventDefault()});
 
 // ---- footage: two-minute pieces, fetched whole so that seeking works everywhere
+// The footage runs at 15 frames a second. A frame is counted from the start of its two-minute piece.
+const FPS=15,clipAt=t=>Math.max(0,data.clips.findLastIndex(c=>t>=c[0]-1e-4)),frameAt=t=>Math.floor((t-data.clips[clipAt(t)][0])*FPS+.01),lastFrame=i=>Math.round(data.clips[i][2]*FPS)-1;
+const snap=t=>{const i=clipAt(t);return data.clips[i][0]+Math.max(0,Math.min(frameAt(t),lastFrame(i)))/FPS};
+const stepFrames=n=>{if(playing)stop();let i=clipAt(t),f=Math.min(frameAt(t),lastFrame(i))+n;if(f<0){if(!i)f=0;else{i--;f=lastFrame(i)}}else if(f>lastFrame(i)){if(!data.clips[i+1])f=lastFrame(i);else{i++;f=0}}seek(data.clips[i][0]+f/FPS)};
 const film=$('film'),cache=new Map();let clip=-1;
 const load=i=>{if(!cache.has(i)){if(cache.size>4){const k=[...cache.keys()].find(k=>k!==clip);cache.get(k).then(u=>URL.revokeObjectURL(u),()=>{});cache.delete(k)}
  cache.set(i,fetch('../camera/'+data.clips[i][1]+'.mp4').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))));cache.get(i).catch(()=>cache.delete(i))}return cache.get(i)};
-async function sync(){const i=Math.max(0,data.clips.findLastIndex(c=>t>=c[0]));
+async function sync(){const i=clipAt(t);
  if(i!==clip){clip=i;film.pause();$('filmMsg').hidden=false;$('filmMsg').textContent='Loading footage…';
   try{const u=await load(i);if(clip!==i)return;film.src=u;await new Promise((r,x)=>{film.onloadeddata=r;film.onerror=x});if(clip!==i)return;$('filmMsg').hidden=true}
   catch(e){if(clip===i){clip=-1;stop();$('filmMsg').textContent='Footage did not load. Press Play to try again.'}return}}
- else if(film.readyState<2)return;
- film.currentTime=Math.min(Math.max(0,t-data.clips[i][0]),film.duration-.05);
+ else if(film.readyState<1)return;
+ film.defaultPlaybackRate=film.playbackRate=+$('speed').value;
+ // Aim for the middle of the frame, so that rounding never shows its neighbour.
+ film.currentTime=(Math.min(frameAt(t),lastFrame(i))+.5)/FPS;
  if(playing)film.play().catch(stop)}
-function stop(){playing=false;film.pause();$('play').textContent='Play'}
-function seek(v){t=Math.min(data.end-.1,Math.max(0,v));sync();show()}
+function stop(){const was=playing;playing=false;film.pause();$('play').textContent='Play';if(was&&clip>=0){t=snap(t);film.currentTime=(frameAt(t)+.5)/FPS;show()}}
+function seek(v){t=snap(Math.min(data.end-.1,Math.max(0,v)));sync();show()}
 function tick(){if(playing&&clip>=0&&!film.paused&&film.readyState>1){const v=data.clips[clip][0]+film.currentTime;if(v>=t-.5)t=v;
   const n=data.clips[clip+1];if(film.ended||film.currentTime>=film.duration-.06||n&&t>=n[0]){if(n){t=n[0];sync()}else stop()}else if(n&&film.duration-film.currentTime<20)load(clip+1).catch(()=>{});if(t>=data.end-.1)stop();show()}
  requestAnimationFrame(tick)}
@@ -216,7 +231,7 @@ function show(){const p=pose(t),o=pose(t,false),s=shotAt(t),h=p.fov/2/D,r=11,min
  G.ghost.style.display=p.fixed?'':'none';if(p.fixed){G.ghostDot.setAttribute('cx',o.x);G.ghostDot.setAttribute('cy',o.z);for(const [k,v] of [['x1',o.x],['y1',o.z],['x2',p.x],['y2',p.z]])G.ghostLine.setAttribute(k,v)}
  G.trail.setAttribute('d','M'+s.rows.map(r=>r[1]+' '+r[3]).join('L'));
  map.setAttribute('viewBox',close?`${Math.min(1,Math.max(-28.6,p.x-9))} ${Math.min(7,Math.max(-17.4,p.z-9))} 18.8 18.02`:'-28.6 -17.4 43.4 41.6');
- $('clock').textContent=fmt(t);$('scrub').value=t;$('scrub').setAttribute('aria-valuetext',fmt(t));
+ $('clock').textContent=fmt(t);$('frame').textContent='frame '+(Math.floor((t%1)*FPS+.01)+1)+' of 15';{const f=$('fine');f.max=Math.max(1,Math.ceil((s.b-s.a)*FPS)-1);if(document.activeElement!==f||playing)f.value=Math.round((t-s.a)*FPS);f.setAttribute('aria-valuetext',fmt(t)+', '+$('frame').textContent)}$('scrub').value=t;$('scrub').setAttribute('aria-valuetext',fmt(t));
  $('where').textContent=place(p.x,p.z)+', facing '+facing(p.dir)+'.';
  const c=recent((s.a+s.b)/2,()=>true),tag=$('tag');tag.hidden=!(mine||p.fixed||c||s.guess);tag.className='tag'+(mine||p.fixed||c?' ok':'');
  tag.textContent=mine&&moved(draft)?'Not saved yet':p.fixed?'Your correction':c?(c.kind==='ok'?'You said this is right':'You left a note'):'Guess';
@@ -256,7 +271,15 @@ function refresh(){const done=shots.filter(checked).reduce((a,s)=>a+s.b-s.a,0);
 $('play').onclick=()=>{if(playing)stop();else{playing=true;$('play').textContent='Pause';sync()}};
 film.onclick=()=>$('play').click();
 const step=d=>{const i=shots.indexOf(shotAt(t));seek(shots[Math.min(shots.length-1,Math.max(0,i+d))].a+.01)};
-$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('back').onclick=()=>seek(t-5);$('fwd').onclick=()=>seek(t+5);
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+// Hold a frame button, or the comma and full stop keys, to keep stepping; each step waits for its picture.
+function hold(b,n){let timer=0;const go=()=>{if(!film.seeking)stepFrames(n)},end=()=>{clearTimeout(timer);clearInterval(timer);timer=0};
+ b.onpointerdown=e=>{if(e.button)return;stepFrames(n);timer=setTimeout(()=>{timer=setInterval(go,110)},400)};b.onpointerup=b.onpointerleave=b.onpointercancel=end;b.oncontextmenu=e=>e.preventDefault();
+ b.onclick=e=>{if(!e.detail)stepFrames(n)}}
+hold($('fback'),-1);hold($('ffwd'),1);
+$('back').onclick=()=>seek(t-1);$('fwd').onclick=()=>seek(t+1);
+$('fine').onpointerdown=()=>stop();$('fine').oninput=()=>{stop();const s=shotAt(t);seek(Math.min(s.b-1/FPS,s.a+$('fine').value/FPS+1e-3))};
+$('speed').onchange=()=>{film.defaultPlaybackRate=film.playbackRate=+$('speed').value};
 const find=(f,m)=>{const i=shots.indexOf(shotAt(t)),s=[...shots.slice(i+1),...shots.slice(0,i)].find(f);s?seek(s.a+.01):say(m)};
 $('guess').onclick=()=>find(s=>s.guess&&!checked(s),'No unchecked guesses left.');
 $('nextOpen').onclick=()=>find(s=>!checked(s),'Every shot is checked.');
@@ -272,7 +295,7 @@ $('scope').onchange=()=>{const v=$('scope').value;if(draft&&covers(draft,t))draf
 for(const id of ['from','to'])$(id).onchange=()=>{const v=parse($(id).value);begin();const a=id==='from'?v:draft.start,b=id==='to'?v:draft.end;
  if(v==null||a>=b||b>data.end+1||a>t||b<=t)say('Use times that include the moment on screen, '+fmt(t)+'.');else{draft.start=a;draft.end=b}$(id).blur();show()};
 $('save').onclick=save;$('drop').onclick=()=>{draft=null;$('note').value='';show()};
-addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;const f={' ':()=>$('play').click(),ArrowLeft:()=>seek(t-1),ArrowRight:()=>seek(t+1),ArrowUp:()=>step(-1),ArrowDown:()=>step(1)}[e.key];if(f){e.preventDefault();f()}});
+addEventListener('keydown',e=>{if(/TEXTAREA|SELECT/.test(e.target.tagName)||e.target.tagName==='INPUT'&&e.target.type!=='range')return;const step1={',':-1,'.':1}[e.key];if(step1){e.preventDefault();if(!e.repeat||!film.seeking)stepFrames(step1);return}if(/INPUT|BUTTON/.test(e.target.tagName))return;const f={' ':()=>$('play').click(),ArrowLeft:()=>seek(t-1),ArrowRight:()=>seek(t+1),ArrowUp:()=>step(-1),ArrowDown:()=>step(1)}[e.key];if(f){e.preventDefault();f()}});
 
 async function start(){
  // Without the key the page is for looking only.
