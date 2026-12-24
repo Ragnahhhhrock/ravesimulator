@@ -58,5 +58,9 @@ People the camcorder picks out are placed with `castAt(start, end, look)` in `di
 - 12:00 to 12:15: a woman in a white singlet dancing with her back to the camera, two women talking face to face, the one in black then dancing at the lens, a man in glow glasses and a white smiley tee, a young man in a black top, a long haired dancer in a patterned shirt.
 - 16:16 to 16:32: the smiley tee again, a woman in a blue sequin halter top joined by a friend, a man in a black shirt dancing hard side on with a woman in a black singlet behind him. 16:40 to 16:52: the long haired man laughing into the lens, then a blonde woman seen from behind.
 - 21:10 to 21:16, at the foot of the DJ box: a hand holding something up to the lens (the packet itself is not modelled), a man in glasses, a long haired man in a green and white top and a dark haired woman.
+- 37:12 to 37:23: faces in the crowd one after another, a woman in profile with her hand at her mouth, a man with bleached white hair.
+- 40:19 to 40:30: a woman in a white lace top with both arms up, then a curly haired woman in a striped black top lifting a hand.
+- 43:58 to 44:20 and 44:46 to 45:10: people seen from behind against the stage, with their arm lifts and the faces that turn to the lens.
+- 46:12 to 46:30: a run of dancers ending with a woman whose black tee reads funky.
 
 Each figure has timed arm cues (`cues` on a `castAt` figure): one arm up, both up, hands on hips, hand to mouth, palm to the lens, microphone, arms down, hands by the chest. Bare chests, cigarettes and hair tied up are not modelled.
