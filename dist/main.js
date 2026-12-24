@@ -1294,11 +1294,15 @@ const rankOf=p=>p.when||p.track||p.role==='dj'||p.role==='mc'||p.role==='keys'||
 const seenNow=[];
 function separatePeople(){
  seenNow.length=0;for(let i=nearLimit;i<people.length;i++){const p=people[i];if(p.seen===peopleFrame){p.rank=rankOf(p);p.touch=false;seenNow.push(p)}}
+ // Ultra-Sonic's two dancers keep their traced moves. They count as fixed figures for everyone else, and are nudged only
+ // if a traced move would put them inside the MC, the keyboard player or each other.
+ const live=dancers.filter(d=>d.root.visible&&d.bx!=null);for(const d of live){d.rank=3;seenNow.push(d)}
  const R=.46;
  for(let i=0;i<seenNow.length;i++){const a=seenNow[i];for(let j=i+1;j<seenNow.length;j++){const b=seenNow[j];let dx=b.fx-a.fx;if(dx>R+.08||dx< -R-.08)continue;let dz=b.fz-a.fz;if(dz>R+.08||dz< -R-.08||Math.abs(a.fy-b.fy)>.5||a.rank>1&&b.rank>1)continue;
   let d=Math.hypot(dx,dz);if(d>=R+.08)continue;const ka=a.rank<b.rank?1:a.rank>b.rank?0:.5,kb=1-ka;if(ka)a.touch=true;if(kb)b.touch=true;if(d>=R)continue;if(d<.02){dx=Math.cos(a.phase);dz=Math.sin(a.phase);d=1}const push=(R-d)*.5;
   a.ox=(a.ox||0)-dx/d*push*ka;a.oz=(a.oz||0)-dz/d*push*ka;b.ox=(b.ox||0)+dx/d*push*kb;b.oz=(b.oz||0)+dz/d*push*kb}}
- for(const p of seenNow)if(!p.touch&&(p.ox||p.oz)){p.ox*=.94;p.oz*=.94;if(Math.abs(p.ox)+Math.abs(p.oz)<.004)p.ox=p.oz=0}
+ for(const d of live){let tx=0,tz=0;for(const q of seenNow){if(q===d||q.rank<3||Math.abs(q.fy-.9)>.5)continue;const qx=q.rig?q.bx+q.ox:q.fx,qz=q.rig?q.bz+q.oz:q.fz;let dx=d.bx+tx-qx,dz=d.bz+tz-qz,dd=Math.hypot(dx,dz);if(dd>=.5)continue;if(dd<.02){dx=Math.cos(d.phase);dz=Math.sin(d.phase);dd=1}const k=(.5-dd)*(q.rig?.5:1);tx+=dx/dd*k;tz+=dz/dd*k}d.ox+=(tx-d.ox)*.4;d.oz+=(tz-d.oz)*.4;if(Math.abs(d.ox)+Math.abs(d.oz)<.002)d.ox=d.oz=0}
+ for(const p of seenNow)if(!p.rig&&!p.touch&&(p.ox||p.oz)){p.ox*=.94;p.oz*=.94;if(Math.abs(p.ox)+Math.abs(p.oz)<.004)p.ox=p.oz=0}
  peopleFrame++
 }
 function fillFloor(t){
@@ -1411,11 +1415,12 @@ for(let i=0;i<2;i++){
  function blob(p,w,h,d,color){let obj=piece('blob',color);obj.position.copy(p);obj.scale.set(w,h,d)}
  function bar(a,b,w,d,color){let obj=piece('bar',color),diff=b.clone().sub(a);obj.position.copy(a).lerp(b,.5);obj.scale.set(w,diff.length(),d);obj.quaternion.setFromUnitVectors(unitY,diff.normalize())}
  function update(b,t){
- root.visible=livePA&&!closing&&paT>=paEnter;if(!root.visible)return;
+ root.visible=livePA&&!closing&&paT>=paEnter+(mirror>0?3.3:4.4);if(!root.visible)return;
  const V=(x,y,z)=>new THREE.Vector3(x,y,z),sin=Math.sin,cos=Math.cos,ph=Math.PI*b+mirror*.11,step=sin(ph*.5),wave=sin(ph*.25),bounce=.032*cos(2*ph),cue=usCue(usDance,t),section=cue?cue[0][1]:(Math.floor(b/8)%6+6)%6;
  let dip=section===3?.55+.45*Math.pow((1-cos(ph*.5))*.5,1.7):0;
  if(cue&&cue[0][3])dip=cue[0][3]*Math.sin(Math.min(1,cue[2]*1.2)*Math.PI)**(section===3?.35:2);
- index=0;if(cue){usSpread+=(cue[0][2]-usSpread)*.04;root.position.set(mirror*(usSpread+.2*wave)+(t>=1203&&t<1208&&mirror>0?.8:0),.902,-10.66-.12*step-(t>=1203&&t<1208&&mirror>0?2.4*Math.sin((t-1203)/5*Math.PI):0))}else root.position.set(mirror*(1.92+.33*wave),.902,-10.66-.12*step);if(paT<paEnter+11){const w=paWalk(3.1+(mirror>0?0:.9));root.position.x=paDoor[0]+(root.position.x-paDoor[0])*w;root.position.z=paDoor[1]+(root.position.z-paDoor[1])*w}root.rotation.y=mirror*(.32*wave-.14)+(section===5?Math.PI*(1-cos(ph*.25)):0);
+ index=0;if(cue){usSpread+=(cue[0][2]-usSpread)*.04;root.position.set(mirror*(usSpread+.2*wave)+(t>=1203&&t<1208&&mirror>0?.8:0),.902,-10.66-.12*step-(t>=1203&&t<1208&&mirror>0?2.4*Math.sin((t-1203)/5*Math.PI):0))}else root.position.set(mirror*(1.92+.33*wave),.902,-10.66-.12*step);if(paT<paEnter+11){const w=paWalk(3.1+(mirror>0?0:1.1));root.position.x=paDoor[0]+(root.position.x-paDoor[0])*w;root.position.z=paDoor[1]+(root.position.z-paDoor[1])*w}root.rotation.y=mirror*(.32*wave-.14)+(section===5?Math.PI*(1-cos(ph*.25)):0);
+ {const me=dancers[i];if(me){me.bx=root.position.x;me.bz=root.position.z;root.position.x+=me.ox||0;root.position.z+=me.oz||0;me.fx=root.position.x;me.fz=root.position.z}}
  const hip=V(step*.096,.893+bounce-.197*dip,.02-.12*dip),chest=hip.clone().add(V(-step*.12,.406-.14*dip,.043+.306*dip)),neck=chest.clone().add(V(-.017*step,.119-.053*dip,.062*dip)),head=neck.clone().add(V(.012*wave,.145-.045*dip,.026+.051*dip));
  const waist=hip.clone().lerp(chest,.34),rib=hip.clone().lerp(chest,.62);
  bar(hip,waist,.142,.118,skin);bar(rib,waist,.16,.122,skin);bar(chest,rib,.183,.13,kit);blob(chest,.192,.093,.119,kit);blob(hip,.177,.124,.134,kit);bar(waist,waist.clone().add(V(0,.034,0)),.144,.12,trim);
@@ -1439,7 +1444,7 @@ for(let i=0;i<2;i++){
  }
  blob(head.clone().add(V(0,-.047,.107)),.026,.007,.005,0x95354a)
  }
- dancers.push({root,pieces,update})
+ dancers.push({root,pieces,update,rig:true,role:'dancer',fy:.9,phase:i*2,ox:0,oz:0})
 }
 function stageCanvas(queue,view,project,g,F,shade,poly){
  let vec=new THREE.Vector3();
@@ -1677,7 +1682,7 @@ function onStage(p){
  case 'guestStage':return p.mal?malOn:p.number<crewCount;
  case 'host':{const n=eyeAt??nightNow();if(mcAny(n))return !!mcAt(p.number,n);return p.number===host||change<1&&p.number===prior}
  case 'dj':return !closing;
- case 'mc':case 'keys':return livePA&&paT>=paEnter||soundTest;
+ case 'mc':case 'keys':return livePA&&paT>=paEnter+(p.role==='mc'?0:p.x>0?1.1:2.2)||soundTest; // each steps out as their own walk starts, so nobody waits stacked on the door spot
  default:return true;
  }
 }
