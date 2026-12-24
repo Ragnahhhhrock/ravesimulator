@@ -60,11 +60,15 @@ li>div{flex:1}li button{flex:none}
 .meter{height:6px;background:var(--line);border-radius:3px;margin-top:4px}.meter i{display:block;height:100%;background:var(--cam);border-radius:3px}
 .meter.ok i{background:var(--fixlt)}
 #msg{min-height:22px;margin-top:8px}
+#objPanel{border-top:1px solid var(--line);padding:12px;background:var(--bg)}section>#objPanel{margin-top:14px;padding:14px 0 0}#objPanel select{width:100%}#objPanel .small{padding:0;margin-top:8px}#objSet .rig{padding:12px 0 0}
+.sizes{display:grid;gap:6px}.sizes div{display:grid;grid-template-columns:minmax(78px,1fr) 44px 92px 44px;gap:6px;align-items:center;font-size:14px}.sizes button{padding:0;font-size:20px;line-height:1;touch-action:manipulation}.sizes input{width:100%;padding:0 6px;text-align:center;font-variant-numeric:tabular-nums}
+.modes #objects[aria-pressed=true]{background:var(--fixlt);border-color:var(--fixlt)}.objecting [aria-label="Current shot"] .edit,.objecting #lens .rig{display:none}.objecting .spot,.objecting .cam{pointer-events:none;opacity:.4}
+.obj{pointer-events:none}.objecting .obj{pointer-events:auto;cursor:pointer}.objecting .obj.sel{cursor:grab;touch-action:none}
 @media(max-width:640px){.top,.low{grid-template-columns:minmax(0,1fr)}h1{font-size:28px}.film{max-height:none}}
 </style></head><body><main>
 <header><h1>Entropy III camera map</h1><p class="dim" id="progress">Loading the camera path…</p></header>
 <div class="top">
- <div class="plan"><div class="modes" role="group" aria-label="Map view"><button data-mode="top" aria-pressed="true">Top down</button><button data-mode="iso" aria-pressed="false">Isometric</button><button data-mode="3d" aria-pressed="false">3D</button><button data-mode="lens" aria-pressed="false">Behind camera</button><button id="zoom" aria-pressed="false">Zoom in</button></div>
+ <div class="plan"><div class="modes" role="group" aria-label="Map view"><button data-mode="top" aria-pressed="true">Top down</button><button data-mode="iso" aria-pressed="false">Isometric</button><button data-mode="3d" aria-pressed="false">3D</button><button data-mode="lens" aria-pressed="false">Behind camera</button><button id="objects" class="edit" aria-pressed="false">Move objects</button><button id="zoom" aria-pressed="false">Zoom in</button></div>
   <svg id="map" viewBox="-28.6 -17.4 43.4 41.6" role="img" aria-label="Floor plan of the venue with the camera's position"></svg>
   <canvas id="solid" hidden tabindex="0" role="img" aria-label="Model of the venue with the camera's position and direction. Arrow keys turn the view."></canvas>
   <div id="lens" hidden>
@@ -74,7 +78,14 @@ li>div{flex:1}li button{flex:none}
    <div class="edit rig"><div class="pad" role="group" aria-label="Move the camera"><button data-go="0,0,1">Raise</button><button data-go="0,1,0">Forward</button><button data-go="0,0,-1">Lower</button><button data-go="-1,0,0">Left</button><button data-go="0,-1,0">Back</button><button data-go="1,0,0">Right</button></div>
     <div class="dials"><label for="dDir">Turn <input type="range" id="dDir" min="-180" max="180" step=".5"><output id="oDir"></output></label><label for="dTilt">Tilt <input type="range" id="dTilt" min="-80" max="80" step=".5"><output id="oTilt"></output></label><label for="dZoom">Zoom <input type="range" id="dZoom" min="0" max="100" step=".5"><output id="oZoom"></output></label><label for="dY">Height <input type="range" id="dY" min=".2" max="5" step=".02"><output id="oY"></output></label></div></div>
   </div>
-  <p id="hint" class="small" hidden></p></div>
+  <p id="hint" class="small" hidden></p>
+  <div id="objPanel" hidden><select id="oPick" aria-label="Object"></select>
+   <p class="small" id="oHelp">Click an object on the map, or choose one from the list.</p>
+   <div id="objSet" hidden><div class="rig"><div class="sizes" id="sizes"></div>
+     <div class="pad" role="group" aria-label="Move the object"><button data-push="size,-1">Smaller</button><button data-push="z,-1">To stage</button><button data-push="size,1">Bigger</button><button data-push="x,-1">Left</button><button data-push="z,1">To bar</button><button data-push="x,1">Right</button></div></div>
+    <textarea id="oNote" rows="2" maxlength="1000" placeholder="Note about this object" aria-label="Note about this object"></textarea>
+    <div class="row"><button class="save" id="oSave">Save object</button><button id="oDrop">Discard</button><button id="oBack">Put back</button></div></div>
+   <p id="oMsg" class="small" role="status"></p></div></div>
  <section aria-label="Current shot">
   <div class="film"><video id="film" muted playsinline></video><span id="filmMsg">Loading footage…</span></div>
   <div class="player" role="group" aria-label="Footage controls">
@@ -108,6 +119,7 @@ li>div{flex:1}li button{flex:none}
 </div>
 </main>
 <script type="module">
+import {placed,carry,uncarry,same,spin} from '../objects.js';
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
 const el=(n,a={},p,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p?.append(e);return e};
 const fmt=s=>{s=Math.max(0,Math.floor(s+1e-6));const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x};
@@ -168,28 +180,25 @@ function drawPlan(){
  P(PLAN.hall,F);
  R(-18,-4.1,2.3,1.7,'#e8c18f');P(PLAN.entry,{fill:'#e9a99d'});
  P(PLAN.room,{fill:'#dcbcb8'});
- R(-6.8,-15.8,15.2,5.9,'#5a4a58');R(-5.9,-15.7,11.8,.45,'#ff9c7a');R(-2.35,-13.88,4.7,1.05,'#2a1022');
- P(PLAN.box,{fill:'#c2574f'});P('M-11.6-9.75H-8.9L-8.5-10.1V-11.6',{stroke:'#2a1022','stroke-width':.5,fill:'none'});
- R(-7.2,-10.4,1.2,1.1,'#2a1022');R(6.9,-10.4,1.2,1.1,'#2a1022');R(9.3,-9.1,.9,2.5,'#5a4a58');
- R(-9,-7.6,.3,14.9,'#a96a4e');R(-9.05,9.1,18.1,.3,'#a96a4e');
- P('M7.05 13.65H-2.2L-3.45 14.9V22.95',{stroke:'#8b3a52','stroke-width':.75,fill:'none'});
- R(9.65,9.95,1.5,1.5,'#d9772c');P('M10.4 10.7L8 7.6M10.4 10.7L10 7.2M10.4 10.7L6.6 10.9M10.4 10.7L8 13',{stroke:'#d9772c','stroke-width':.4,'stroke-linecap':'round'});
- R(-18,14.3,1.6,.8,'#8b3a52',{transform:'rotate(-45 -17.2 14.7)'});R(-15.6,15.9,1.7,.8,'#8b3a52');
  P(PLAN.walls,W);
  R(11.75,-14.6,.5,2,'var(--floor)');
- const T=(x,y,s,f='#2a1022',a={})=>el('text',{x,y,'font-size':.95,fill:f,'text-anchor':'middle',...a},map,s);
- T(1.5,-14.1,'Stage','#fbeadf',{'font-size':1.3});T(-10.4,-10.7,'DJ box','#fff',{'font-size':.8});T(-9.6,-14.8,'Dressing','#2a1022',{'font-size':.75});T(-9.6,-14.05,'room','#2a1022',{'font-size':.75});
- T(1.5,.5,'Dance floor','#9b6b5e',{'font-size':1.7});T(2.6,14.95,'Bar');T(-12.6,19.8,'Small room');T(-23.05,18.5,'Chillout');T(-23.3,2,'Out the front','#fbeadf');T(-16.8,1,'Lobby','#2a1022',{'font-size':.75});T(-16.85,-2.95,'Tickets','#2a1022',{'font-size':.65});
- T(10.2,12.7,'Octopus','#2a1022',{'font-size':.7});T(11.6,20,'Toilets','#fbeadf',{'font-size':.8});T(13.6,-13.2,'Fire','#fbeadf',{'font-size':.75});T(13.6,-12.4,'exit','#fbeadf',{'font-size':.75});T(9.75,-5.9,'Lights desk','#2a1022',{'font-size':.65});
- T(-8.5,8.3,'Low wall','#8a5742',{'font-size':.7,'text-anchor':'start'});
+ drawObjects();
+ const T=(x,y,s,f='#2a1022',a={})=>el('text',{x,y,'font-size':.95,fill:f,'text-anchor':'middle','pointer-events':'none',...a},map,s);
+ // These names go along with their objects.
+ const N=(id,...a)=>{const o=byId(id);if(o)o.label={node:T(...a),x:a[0]-o.x,z:a[1]-o.z}};
+ N('stage',3.5,-11.4,'Stage','#fbeadf',{'font-size':1.2});N('djbox',-10.2,-10.6,'DJ box','#fff',{'font-size':.75});T(-9.6,-14.8,'Dressing','#2a1022',{'font-size':.75});T(-9.6,-14.05,'room','#2a1022',{'font-size':.75});
+ T(1.5,.5,'Dance floor','#9b6b5e',{'font-size':1.7});N('bar',5,13.95,'Bar','#fbeadf',{'font-size':.8});T(-12.6,19.8,'Small room');T(-23.05,18.5,'Chillout');T(-23.3,2,'Out the front','#fbeadf');T(-16.8,1,'Lobby','#2a1022',{'font-size':.75});T(-16.85,-2.95,'Tickets','#2a1022',{'font-size':.65});
+ N('octopus',10.2,12.9,'Octopus','#2a1022',{'font-size':.7});T(11.6,20,'Toilets','#fbeadf',{'font-size':.8});T(13.6,-13.2,'Fire','#fbeadf',{'font-size':.75});T(13.6,-12.4,'exit','#fbeadf',{'font-size':.75});N('lights-desk',9.75,-5.9,'Lights desk','#2a1022',{'font-size':.65});
+ N('low-wall',-8.5,8.3,'Low wall','#8a5742',{'font-size':.7,'text-anchor':'start'});
  G.spots=el('g',{},map);
  for(const p of spots){const c=el('circle',{cx:p.x,cy:p.z,r:.14+Math.sqrt(p.t)/60,fill:'#8b3a52','fill-opacity':.5,class:'spot'},G.spots);el('title',{},c,place(p.x,p.z)+', '+fmt(p.t)+' in total, first at '+fmt(p.shots[0].a));c.onclick=()=>visit(p)}
  G.trail=el('path',{fill:'none',stroke:'var(--cam)','stroke-width':.16,'stroke-dasharray':'.35 .3'},map);
  G.ghost=el('g',{opacity:.55},map);G.ghostLine=el('line',{stroke:'var(--fix)','stroke-width':.12,'stroke-dasharray':'.3 .25'},G.ghost);G.ghostDot=el('circle',{r:.45,fill:'none',stroke:'var(--cam)','stroke-width':.16},G.ghost);
- G.cam=el('g',{},map);G.beam=el('path',{fill:'url(#beam)','pointer-events':'none'},G.cam);
+ G.cam=el('g',{class:'cam'},map);G.beam=el('path',{fill:'url(#beam)','pointer-events':'none'},G.cam);
  G.stem=el('line',{x1:0,y1:0,x2:0,y2:-3.4,stroke:'var(--cam)','stroke-width':.14},G.cam);
  G.turnHit=el('circle',{cy:-3.4,r:1.5,fill:'transparent',class:'grab'},G.cam);G.turn=el('circle',{cy:-3.4,r:.42,fill:'#fff',stroke:'var(--cam)','stroke-width':.2,'pointer-events':'none'},G.cam);
  G.hit=el('circle',{r:1.7,fill:'transparent',class:'grab'},G.cam);G.dot=el('circle',{r:.62,fill:'var(--cam)',stroke:'#fff','stroke-width':.18,'pointer-events':'none'},G.cam);
+ objHandles();
  if(!window.mapKey){for(const k of ['hit','turnHit','turn','stem'])G[k].style.display='none';return}
  drag(G.hit,(e,s)=>{const p=point(e);return{x:p.x+s.ox,z:p.y+s.oz}});drag(G.turnHit,e=>{const p=point(e),c=pose(t);return{dir:Math.atan2(p.x-c.x,-(p.y-c.z))*D}});
 }
@@ -201,6 +210,78 @@ function drag(node,read){let s=null;
  node.onpointerdown=e=>{e.preventDefault();stop();node.setPointerCapture(e.pointerId);const p=point(e),c=pose(t);s={ox:c.x-p.x,oz:c.z-p.y};dragging=true};
  node.onpointermove=e=>{if(s)change(read(e,s))};
  node.onpointerup=node.onpointercancel=()=>{if(s){s=null;dragging=false;show()}}}
+
+// ---- movable objects: furniture, equipment and decorations, as built in the recreation (objects.json)
+// An object's own place is Mal's saved one, else the one in ../objects.js, else where it was built. One that stands on
+// another is carried along by it. Everything here works on the carried place; own() is what gets saved.
+let objs=[],savedObj={};const obj={on:false,sel:null,draft:null};
+const byId=id=>objs.find(o=>o.id===id),own=o=>obj.draft?.id===o.id?obj.draft:savedObj[o.id]??placed[o.id]??o,under=o=>o.on&&byId(o.on);
+const nowOf=o=>{const u=under(o);return u?carry(own(o),u,own(u)):own(o)};
+const SIZES=[['w','Width',.05],['d','Depth',.05],['h','Height',.05],['y','Off floor',.05],['turn','Turn',5]];
+const TINT={stage:'#5a4a58',djbox:'#c2574f',octopus:'#d9772c','low-wall':'#a96a4e','brick-wall':'#a96a4e','banner-stage':'#ff9c7a'};
+const tint=o=>TINT[o.id]??(o.id.startsWith('bar')?'#8b3a52':o.x<-18||o.x>12.2?'#b98f98':/^tree|^palm/.test(o.id)?'#4f8a4c':'#2a1022');
+function drawObjects(){G.objs=el('g',{},map);
+ for(const o of [...objs].sort((a,b)=>b.w*b.d-a.w*a.d)){const g=o.g=el('g',{class:'obj'},G.objs),balls=o.parts.filter(p=>p[13]===1),c=tint(o),thin=['bar-back','pergola','banner-stage'].includes(o.id)||balls.length>2;
+  el('title',{},g,o.name);o.hit=el('rect',{fill:'transparent'},g);o.rect=el('rect',{fill:c,'fill-opacity':thin?balls.length?0:.3:.9,stroke:thin?c:'#fbeadf','stroke-width':thin?.05:.03},g);
+  if(balls.length>2){o.inner=el('g',{},g);for(const p of balls){const [x,z]=spin(p[9]-o.x,p[11]-o.z,-o.turn);el('circle',{cx:x,cy:z,r:Math.hypot(p[0],p[1],p[2])/2,fill:c},o.inner)}}
+  g.onpointerdown=e=>{if(!obj.on||e.button)return;const was=obj.sel===o;if(e.pointerType!=='mouse'&&!was){g.onclick=()=>pickObj(o);return}
+   g.onclick=null;e.preventDefault();if(!was)pickObj(o);dragObj(g,e,(p,s)=>({x:s.n.x+p.x-s.x,z:s.n.z+p.y-s.y}))}}}
+function dragObj(node,e,read){const p=point(e),s={x:p.x,y:p.y,n:nowOf(obj.sel),far:false,px:e.clientX,py:e.clientY};node.setPointerCapture(e.pointerId);dragging=true;
+ node.onpointermove=e=>{if(!s.far&&Math.hypot(e.clientX-s.px,e.clientY-s.py)<4)return;s.far=true;changeObj(read(point(e),s))};
+ node.onpointerup=node.onpointercancel=()=>{node.onpointermove=node.onpointerup=node.onpointercancel=null;dragging=false;show()}}
+function objHandles(){G.sel=el('g',{},map);G.selBox=el('rect',{fill:'none',stroke:'var(--fix)','pointer-events':'none'},G.sel);G.selLine=el('line',{stroke:'var(--fix)','pointer-events':'none'},G.sel);
+ for(const k of ['size','spin']){G[k+'Hit']=el('circle',{fill:'transparent',class:'grab'},G.sel);G[k+'Dot']=el(k==='size'?'rect':'circle',{fill:'#fff',stroke:'var(--fix)','pointer-events':'none'},G.sel)}
+ // The size handle holds the opposite corner still.
+ G.sizeHit.onpointerdown=e=>{e.preventDefault();e.stopPropagation();dragObj(G.sizeHit,e,(p,s)=>{const [u,v]=spin(p.x-s.x,p.y-s.y,-s.n.turn),w=Math.max(.05,s.n.w+u),d=Math.max(.05,s.n.d+v),[x,z]=spin((w-s.n.w)/2,(d-s.n.d)/2,s.n.turn);return{w,d,x:s.n.x+x,z:s.n.z+z}})};
+ G.spinHit.onpointerdown=e=>{e.preventDefault();e.stopPropagation();dragObj(G.spinHit,e,(p,s)=>({turn:Math.atan2(p.x-s.n.x,-(p.y-s.n.z))*D}))}}
+const setAll=(e,a)=>{for(const k in a)e.setAttribute(k,a[k])};
+function objShow(){const small=close?.4:1;
+ for(const o of objs){if(!o.g)continue;const n=nowOf(o),w=Math.max(n.w,.9*small),d=Math.max(n.d,.9*small);o.g.setAttribute('transform',`translate(${n.x} ${n.z}) rotate(${n.turn})`);o.g.classList.toggle('sel',obj.sel===o);
+  setAll(o.rect,{x:-n.w/2,y:-n.d/2,width:n.w,height:n.d});setAll(o.hit,{x:-w/2,y:-d/2,width:w,height:d});o.inner?.setAttribute('transform',`scale(${n.w/o.w} ${n.d/o.d})`);
+  if(o.label){const [x,z]=spin(o.label.x*n.w/o.w,o.label.z*n.d/o.d,n.turn-o.turn);o.label.node.setAttribute('x',n.x+x);o.label.node.setAttribute('y',n.z+z)}}
+ const o=obj.on&&obj.sel;G.sel.style.display=o?'':'none';
+ if(o){const n=nowOf(o),k=small,hx=Math.max(n.w/2,.55*k)+.35*k,hy=Math.max(n.d/2,.55*k)+.35*k,top=-Math.max(n.d/2,.4*k)-1.5*k;G.sel.setAttribute('transform',`translate(${n.x} ${n.z}) rotate(${n.turn})`);
+  setAll(G.selBox,{x:-n.w/2,y:-n.d/2,width:n.w,height:n.d,'stroke-width':.14*k});setAll(G.selLine,{x1:0,x2:0,y1:-n.d/2,y2:top,'stroke-width':.1*k});
+  setAll(G.sizeHit,{cx:hx,cy:hy,r:.95*k});setAll(G.sizeDot,{x:hx-.32*k,y:hy-.32*k,width:.64*k,height:.64*k,'stroke-width':.16*k});setAll(G.spinHit,{cy:top,r:.95*k});setAll(G.spinDot,{cy:top,r:.36*k,'stroke-width':.16*k})}
+ solid?.objects(objs.map(o=>[o.id,nowOf(o)]),obj.on?o?.id??'':null);lensObjects();
+ $('objSet').hidden=!o;if(!o)return;
+ const n=nowOf(o),d=obj.draft?.id===o.id&&obj.draft,row=savedObj[o.id];
+ for(const [k] of SIZES){const f=$('s_'+k);if(document.activeElement!==f)f.value=k==='turn'?norm(n.turn).toFixed(1):n[k].toFixed(2)}
+ if(document.activeElement!==$('oNote'))$('oNote').value=(d||row)?.note??'';
+ $('oSave').disabled=$('oDrop').disabled=!d;$('oBack').disabled=!row||!!d;$('oPick').value=o.id;
+ $('oHelp').textContent=(d?'Not saved yet. ':row?'You have set this one. ':'')+(wanted==='top'?'Drag it to move it. The square handle changes its size and the round one turns it.':'Drag it to move it. Set its size and turn below.')+(under(o)?` It goes along when you move the ${under(o).name.replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase())}.`:'')}
+function pickObj(o){if(obj.sel===o)return;if(obj.draft)saveObj();obj.sel=o;document.activeElement?.closest('#objSet')&&document.activeElement.blur();show();objShow()}
+// v is in the place on the map; what is kept is the object's own place, before anything below carries it.
+function changeObj(v){const o=obj.sel;if(!o)return;const n={...nowOf(o),...v},lim=(k,a,b)=>n[k]=Math.min(b,Math.max(a,n[k]));lim('x',-30,15);lim('z',-17,24);lim('y',-1,6);for(const k of 'whd')lim(k,.01,40);n.turn=norm(n.turn);
+ const u=under(o),b=u?uncarry(n,u,own(u)):n;obj.draft={id:o.id,note:own(o).note??'',...Object.fromEntries(['x','y','z','turn','w','h','d'].map(k=>[k,b[k]]))};if(!dragging)show();objShow()}
+async function saveObj(){const d=obj.draft;if(!d)return;const o=byId(d.id),row={...d,kind:'object',name:o.name,note:d.note.trim(),at:Date.now()},before=savedObj[o.id];
+ for(const k of ['x','y','z','w','h','d'])row[k]=Math.max('whd'.includes(k)?.01:-60,+row[k].toFixed(3));row.turn=+norm(row.turn).toFixed(2);
+ row.was=Object.fromEntries(['x','y','z','turn','w','h','d'].map(k=>[k,o[k]]));obj.draft=null;
+ if(same(row,placed[o.id]??o)&&!row.note){if(before)backObj(o);else{sayObj('It is where it was, so there is nothing to save.');objShow()}return}
+ if(!db){obj.draft=d;sayObj('Not saved. Reload the page and try again.');return}
+ savedObj[o.id]=row;refresh();objShow();
+ try{await api('POST','',row);sayObj('Saved: '+o.name+'.')}
+ catch(e){if(before)savedObj[o.id]=before;else delete savedObj[o.id];if(!obj.draft&&obj.sel===o)obj.draft=d;refresh();objShow();sayObj('That did not save. Check your connection and try again.')}}
+async function backObj(o){try{await api('DELETE','?object='+o.id);delete savedObj[o.id];refresh();objShow();sayObj('Put back: '+o.name+'.')}catch(e){sayObj('Could not put that back. Try again.')}}
+let objTimer=0;const sayObj=m=>{$('oMsg').textContent=m;clearTimeout(objTimer);objTimer=setTimeout(()=>$('oMsg').textContent='',7000)};
+// On a wide screen the controls go beside the map, where the footage stays in view; on a phone, right under it.
+const wide=matchMedia('(min-width:641px)'),dock=()=>(wide.matches?document.querySelector('[aria-label="Current shot"]'):document.querySelector('.plan')).append($('objPanel'));wide.onchange=dock;dock();
+function objMode(on){if(obj.draft)saveObj();if(on&&draft)save();stop();obj.on=on;$('objects').setAttribute('aria-pressed',on);$('objPanel').hidden=!on;document.body.classList.toggle('objecting',on);hint();show();objShow()}
+function objControls(){
+ const groups=new Map();for(const o of objs){const a=lanes[area(o.x,o.z)];if(!groups.has(a))groups.set(a,[]);groups.get(a).push(o)}
+ $('oPick').replaceChildren(new Option('Choose an object',''),...lanes.filter(a=>groups.has(a)).map(a=>{const g=document.createElement('optgroup');g.label=a;g.append(...groups.get(a).sort((a,b)=>a.name.localeCompare(b.name)).map(o=>new Option(o.name,o.id)));return g}));
+ $('oPick').onchange=()=>{const o=byId($('oPick').value);if(o)pickObj(o)};
+ const press=(b,f)=>{let timer=0;const end=()=>{clearTimeout(timer);clearInterval(timer)};b.onpointerdown=e=>{if(e.button)return;f();end();timer=setTimeout(()=>{timer=setInterval(f,70)},350)};b.onpointerup=b.onpointerleave=b.onpointercancel=end;b.oncontextmenu=e=>e.preventDefault();b.onclick=e=>{if(!e.detail)f()}};
+ for(const [k,name,step] of SIZES){const row=document.createElement('div'),l=document.createElement('label'),f=document.createElement('input'),btn=(t,d,say)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-label',say+' '+name.toLowerCase());press(b,()=>changeObj({[k]:nowOf(obj.sel)[k]+d}));return b};
+  l.textContent=name+(k==='turn'?', °':', m');l.htmlFor=f.id='s_'+k;f.inputMode='decimal';f.autocomplete='off';f.onchange=()=>{const v=parseFloat(f.value.replace(',','.'));f.blur();if(Number.isFinite(v)&&(!'whd'.includes(k)||v>0))changeObj({[k]:v});else objShow()};f.onkeydown=e=>{if(e.key==='Enter')f.blur()};
+  row.append(l,btn('\u2212',-step,'Less'),f,btn('+',step,'More'));$('sizes').append(row)}
+ for(const b of document.querySelectorAll('[data-push]')){const [k,d]=b.dataset.push.split(',');press(b,()=>{const n=nowOf(obj.sel);if(k==='size'){const f=d>0?1.03:1/1.03;changeObj({w:n.w*f,h:n.h*f,d:n.d*f})}else changeObj({[k]:n[k]+d*.05})})}
+ $('oNote').oninput=()=>{if(!obj.draft)changeObj({});obj.draft.note=$('oNote').value;$('oSave').disabled=false};
+ $('oSave').onclick=saveObj;$('oDrop').onclick=()=>{obj.draft=null;show();objShow()};$('oBack').onclick=()=>backObj(obj.sel);
+ $('objects').onclick=()=>objMode(!obj.on)}
+const madeOf=o=>{const n=own(o),b=placed[o.id]??o,far=Math.hypot(n.x-b.x,n.z-b.z),up=n.y-b.y,t=norm(n.turn-b.turn),out=[];
+ if(far>.005)out.push('moved '+far.toFixed(2)+' m');if(Math.abs(up)>.005)out.push((up>0?'raised ':'lowered ')+Math.abs(up).toFixed(2)+' m');if(Math.abs(t)>.05)out.push('turned '+Math.abs(t).toFixed(1)+'° '+(t>0?'clockwise':'anticlockwise'));
+ if(['w','h','d'].some(k=>Math.abs(n[k]-b[k])>.005))out.push(`now ${n.w.toFixed(2)} m wide, ${n.d.toFixed(2)} m deep and ${n.h.toFixed(2)} m high`);const s=out.join(', ');return s?s[0].toUpperCase()+s.slice(1):'Note only'};
 
 // ---- a correction being made
 function begin(){if(draft&&covers(draft,t))return;
@@ -228,7 +309,7 @@ async function put(c){c.at=Date.now();c.id='c'+c.at.toString(36)+Math.random().t
 async function remove(c){try{await api('DELETE','?id='+c.id);saved=saved.filter(x=>x.id!==c.id);refresh();say('Removed.')}catch(e){say('Could not remove that. Try again.')}}
 const say=m=>{$('msg').textContent=m;clearTimeout(timer);timer=setTimeout(()=>$('msg').textContent='',7000)};
 const api=async(method,query='',body)=>{const r=await fetch('/api/camera-map'+query,{method,headers:{'X-Map-Key':window.mapKey??'','Content-Type':'application/json'},body:body&&JSON.stringify(body)});if(!r.ok)throw r.status;return r.json()};
-addEventListener('beforeunload',e=>{if(draft&&(moved(draft)||draft.note.trim()))e.preventDefault()});
+addEventListener('beforeunload',e=>{if(obj.draft||draft&&(moved(draft)||draft.note.trim()))e.preventDefault()});
 
 // ---- footage: two-minute pieces, fetched whole so that seeking works everywhere
 // The footage runs at 15 frames a second. A frame is counted from the start of its two-minute piece.
@@ -263,7 +344,8 @@ function show(){const p=pose(t),o=pose(t,false),s=shotAt(t),h=p.fov/2/D,r=11,min
  G.ghost.style.display=p.fixed?'':'none';if(p.fixed){G.ghostDot.setAttribute('cx',o.x);G.ghostDot.setAttribute('cy',o.z);for(const [k,v] of [['x1',o.x],['y1',o.z],['x2',p.x],['y2',p.z]])G.ghostLine.setAttribute(k,v)}
  G.trail.setAttribute('d','M'+s.rows.map(r=>r[1]+' '+r[3]).join('L'));
  solid?.show(p,o);lensShow(p);
- if(!dragging)map.setAttribute('viewBox',close?`${Math.min(1,Math.max(-28.6,p.x-9))} ${Math.min(7,Math.max(-17.4,p.z-9))} 18.8 18.02`:'-28.6 -17.4 43.4 41.6');
+ if(!dragging){const q=obj.on&&obj.sel?nowOf(obj.sel):p,w=obj.on&&obj.sel?Math.min(43.4,Math.max(9,Math.max(q.w,q.d)*1.5)):18.8,h=w*41.6/43.4;
+  map.setAttribute('viewBox',close?`${Math.min(14.8-w,Math.max(-29.6,q.x-w/2))} ${Math.min(24.2-h,Math.max(-17.4,q.z-h/2))} ${w} ${h}`:'-28.6 -17.4 43.4 41.6')}
  $('clock').textContent=fmt(t);$('frame').textContent='frame '+(Math.floor((t%1)*FPS+.01)+1)+' of 15';{const f=$('fine');f.max=Math.max(1,Math.ceil((s.b-s.a)*FPS)-1);if(document.activeElement!==f||playing)f.value=Math.floor((t-s.a)*FPS+.01);f.setAttribute('aria-valuetext',fmt(t)+', '+$('frame').textContent)}$('scrub').value=t;$('scrub').setAttribute('aria-valuetext',fmt(t));
  $('where').textContent=place(p.x,p.z)+', facing '+facing(p.dir)+'.';
  const c=recent((s.a+s.b)/2,()=>true),tag=$('tag');tag.hidden=!(mine||p.fixed||c||s.guess);tag.className='tag'+(mine||p.fixed||c?' ok':'');
@@ -293,8 +375,9 @@ function refresh(){const done=shots.filter(checked).reduce((a,s)=>a+s.b-s.a,0);
  const line=(a,b,...btn)=>{const li=document.createElement('li'),d=document.createElement('div'),q=document.createElement('p');q.textContent=a;d.append(q);if(typeof b==='string'){const z=document.createElement('p');z.className='small dim';z.textContent=b;d.append(z)}li.append(d);for(const [n,f] of btn){const x=document.createElement('button');x.textContent=n;x.onclick=f;li.append(x)}return li};
  $('spots').replaceChildren(...top.map(p=>{const d=p.shots.filter(checked).reduce((a,s)=>a+s.b-s.a,0),li=line(place(p.x,p.z),`${p.n} shots, ${fmt(p.t)} in total, first at ${fmt(p.shots[0].a)}`,['Show',()=>{seek(p.shots.reduce((a,s)=>s.b-s.a>a.b-a.a?s:a).a);if([...$('scope').options].some(o=>o.value==='spot')){$('scope').value='spot';if(draft&&covers(draft,t))draft.scope='spot'}show();document.querySelector('.plan').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}]);
   const m=document.createElement('div');m.className='meter'+(d?' ok':'');const i=document.createElement('i');i.style.width=(d?d/p.t:p.t/top[0].t)*100+'%';m.append(i);li.firstChild.append(m);return li}));
- const L=[...saved].sort((a,b)=>b.at-a.at);
- $('list').replaceChildren(...L.map(c=>{const span=c.scope==='spot'?'Every shot from this spot':fmt(c.start)+' to '+fmt(c.end);
+ const L=[...saved,...Object.values(savedObj)].sort((a,b)=>b.at-a.at);
+ $('list').replaceChildren(...L.map(c=>{if(c.kind==='object'){const o=byId(c.id);if(!o)return'';return line(o.name,madeOf(o)+(c.note?'. '+c.note:''),['Show',()=>{if(!obj.on)objMode(true);pickObj(o);document.querySelector('.plan').scrollIntoView({block:'start'})}],['Remove',()=>{if(obj.draft?.id===o.id)obj.draft=null;backObj(o)}])}
+  const span=c.scope==='spot'?'Every shot from this spot':fmt(c.start)+' to '+fmt(c.end);
   const what=c.kind==='ok'?'Looks right':c.kind==='note'?c.note:`Set to: ${place(c.now.x,c.now.z).toLowerCase()}, facing ${facing(c.now.dir)}${c.now.y!=null?`, ${c.now.y.toFixed(1)} m high`:''}${c.note?'. '+c.note:''}`;
   return line(what,span,['Show',()=>seek(c.t)],['Remove',()=>remove(c)])}));
  if(db)$('saveState').textContent=L.length?'Saved. Claude reads these to fix the recreation.':'Nothing yet. What you save here is what Claude will use to fix the recreation.';
@@ -322,15 +405,16 @@ $('right').onclick=()=>{const s=shotAt(t);if(draft&&covers(draft,t)&&(moved(draf
 $('scrub').oninput=()=>seek(+$('scrub').value);
 $('jump').onsubmit=e=>{e.preventDefault();const v=parse($('at').value);v==null||v>data.end?say('Type a time such as 47:50 or 1:12:30.'):seek(v)};
 $('lanes').onpointerdown=e=>{const x=e.clientX-$('lanes').getBoundingClientRect().left;if(x>=laneX)seek((x-laneX)/laneK)};
-$('zoom').onclick=()=>{close=!close;$('zoom').textContent=close?'Whole venue':'Zoom in';$('zoom').setAttribute('aria-pressed',close);solid?.follow(close);show()};
+$('zoom').onclick=()=>{close=!close;setTimeout(objShow);$('zoom').textContent=close?'Whole venue':'Zoom in';$('zoom').setAttribute('aria-pressed',close);solid?.follow(close);show()};
 // ---- top-down, isometric and 3D. The model loads the first time it is asked for.
 // ---- behind the camera: the full recreation in a frame, seen from the camera's spot, with the footage laid over it
 const lens={on:false,win:null,lights:false,people:true,sent:''};
 function lensShow(p){if(!lens.on)return;
  const k=Math.tan(p.vfov/D/2);for(const [id,v,s] of [['Dir',norm(p.dir),norm(p.dir).toFixed(1)+'°'],['Tilt',p.pitch*D,(p.pitch*D).toFixed(1)+'°'],['Zoom',Math.log(1/k)/Math.log(Math.tan(45/D)/Math.tan(2.5/D))*100,(Math.tan(36/D)/k).toFixed(2)+'×'],['Y',p.y,p.y.toFixed(2)+' m']]){if(document.activeElement!==$('d'+id))$('d'+id).value=v;$('o'+id).textContent=s;$('d'+id).setAttribute('aria-valuetext',s)}
- if(!lens.win)return;
+ if(!lens.win)return;if(lens.win.raveShot&&lens.win.raveShot!==lens.hook){lens.hook=lens.win.raveShot;lensObjects()}
  // The frame may be closed and reloaded by the browser, so ask for its hook each time.
  lens.win.raveShot?.set({t,pose:[t,p.x,p.y,p.z,-p.dir/D,p.pitch,p.vfov],lights:lens.lights,people:lens.people})}
+function lensObjects(){const h=lens.on&&lens.win?.raveShot;if(!h?.objects)return;h.objects(Object.fromEntries(objs.filter(o=>own(o)!==o).map(o=>[o.id,own(o)])));h.mark(obj.on?obj.sel?.id:null)}
 function lensFilm(){if(!lens.on||+$('mix').value===0||film.readyState<2)return;$('over').getContext('2d').drawImage(film,0,0,256,192)}
 async function lensLoad(){if(lens.win)return;const f=$('scene');f.src='../?shot';$('lensMsg').hidden=false;$('lensMsg').textContent='Loading the venue…';
  for(let i=0;i<300;i++){await new Promise(r=>setTimeout(r,200));if(f.contentWindow?.raveShot?.ready){lens.win=f.contentWindow;$('lensMsg').hidden=true;show();return}}
@@ -351,24 +435,28 @@ $('dDir').oninput=()=>set({dir:+$('dDir').value});$('dTilt').oninput=()=>set({ti
 $('dZoom').oninput=()=>set({vfov:2*Math.atan((Math.tan(2.5/D)/Math.tan(45/D))**($('dZoom').value/100))*D});
 const zoomLens=k=>set({vfov:2*Math.atan(Math.tan(pose(t).vfov/D/2)/k)*D});
 {const g=$('grip'),pts=new Map();let gap=0;const far=()=>{const [a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
- g.onpointerdown=e=>{g.setPointerCapture(e.pointerId);g.focus({preventScroll:true});pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2)gap=far()};
- g.onpointermove=e=>{const a=pts.get(e.pointerId);if(!a)return;const b={x:e.clientX,y:e.clientY};pts.set(e.pointerId,b);
+ // Moving objects: press on one to choose it and drag it along the level it was pressed at.
+ let held=null;const at=e=>{const b=g.getBoundingClientRect();return[(e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2]};
+ const grabObj=e=>{const h=lens.win?.raveShot,hit=h?.pick(...at(e)),o=hit&&byId(hit.id);if(!o)return;pickObj(o);const q=h.level(...at(e),hit.y),n=nowOf(o);held=q&&{y:hit.y,ox:n.x-q.x,oz:n.z-q.z,px:e.clientX,py:e.clientY,far:false}};
+ g.onpointerdown=e=>{g.setPointerCapture(e.pointerId);if(obj.on){if(!e.button)grabObj(e);return}g.focus({preventScroll:true});pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2)gap=far()};
+ g.onpointermove=e=>{if(obj.on){if(!held)return;if(!held.far&&Math.hypot(e.clientX-held.px,e.clientY-held.py)<4)return;held.far=true;const q=lens.win.raveShot.level(...at(e),held.y);if(q)changeObj({x:q.x+held.ox,z:q.z+held.oz});return}const a=pts.get(e.pointerId);if(!a)return;const b={x:e.clientX,y:e.clientY};pts.set(e.pointerId,b);
   if(pts.size===2){const n=far();zoomLens(n/gap);gap=n;return}
   const p=pose(t),k=p.vfov/g.clientHeight;set({dir:p.dir-(b.x-a.x)*k,tilt:p.pitch*D+(b.y-a.y)*k})};
- g.onpointerup=g.onpointercancel=e=>pts.delete(e.pointerId);
- g.addEventListener('wheel',e=>{if(!window.mapKey)return;e.preventDefault();zoomLens(Math.exp(-e.deltaY*.001))},{passive:false});
- g.onkeydown=e=>{const k=e.shiftKey?5:1,p=pose(t),f={w:()=>walk(0,1,0,k),s:()=>walk(0,-1,0,k),a:()=>walk(-1,0,0,k),d:()=>walk(1,0,0,k),e:()=>walk(0,0,1,k),q:()=>walk(0,0,-1,k),arrowleft:()=>set({dir:p.dir-.5*k}),arrowright:()=>set({dir:p.dir+.5*k}),arrowup:()=>set({tilt:p.pitch*D+.5*k}),arrowdown:()=>set({tilt:p.pitch*D-.5*k}),'+':()=>zoomLens(1.03),'=':()=>zoomLens(1.03),'-':()=>zoomLens(1/1.03)}[e.key.toLowerCase()];if(f&&!e.ctrlKey&&!e.metaKey){e.preventDefault();e.stopPropagation();f()}}}
+ g.onpointerup=g.onpointercancel=e=>{held=null;pts.delete(e.pointerId)};
+ g.addEventListener('wheel',e=>{if(!window.mapKey||obj.on)return;e.preventDefault();zoomLens(Math.exp(-e.deltaY*.001))},{passive:false});
+ g.onkeydown=e=>{if(obj.on){const k=(e.shiftKey?5:1)*.05,n=obj.sel&&nowOf(obj.sel),v=n&&{ArrowLeft:{x:n.x-k},ArrowRight:{x:n.x+k},ArrowUp:{z:n.z-k},ArrowDown:{z:n.z+k}}[e.key];if(v){e.preventDefault();e.stopPropagation();changeObj(v)}return}const k=e.shiftKey?5:1,p=pose(t),f={w:()=>walk(0,1,0,k),s:()=>walk(0,-1,0,k),a:()=>walk(-1,0,0,k),d:()=>walk(1,0,0,k),e:()=>walk(0,0,1,k),q:()=>walk(0,0,-1,k),arrowleft:()=>set({dir:p.dir-.5*k}),arrowright:()=>set({dir:p.dir+.5*k}),arrowup:()=>set({tilt:p.pitch*D+.5*k}),arrowdown:()=>set({tilt:p.pitch*D-.5*k}),'+':()=>zoomLens(1.03),'=':()=>zoomLens(1.03),'-':()=>zoomLens(1/1.03)}[e.key.toLowerCase()];if(f&&!e.ctrlKey&&!e.metaKey){e.preventDefault();e.stopPropagation();f()}}}
 const modes=[...document.querySelectorAll('[data-mode]')],HINT={iso:'Drag to turn the venue, scroll or pinch to zoom.','3d':'Drag to turn and tilt, scroll or pinch to zoom.',lens:window.mapKey?'Drag the picture to aim, scroll or pinch to zoom. With the picture selected, W A S D moves, Q and E lower and raise, arrows aim, and Shift goes faster. Then press Save correction.':'The recreation from the camera\u2019s spot. Slide to lay the footage over it.'};
 let wanted='top';
+const hint=()=>{const m=wanted;$('hint').hidden=m==='top'||obj.on&&m==='lens';$('hint').textContent=HINT[m]??''};
 async function setMode(m){wanted=m;for(const b of modes)b.setAttribute('aria-pressed',b.dataset.mode===m);
  if(!shots.length)return; // start() comes back to this once the camera path is here
  const isLens=m==='lens';lens.on=isLens;$('lens').hidden=!isLens;$('zoom').hidden=isLens;
- if(isLens){map.setAttribute('hidden','');$('solid').hidden=true;$('hint').hidden=false;$('hint').textContent=HINT.lens;fitLens();lensLoad();show();lensFilm();try{localStorage.setItem('cameraMapView',m)}catch{}return}
+ if(isLens){map.setAttribute('hidden','');$('solid').hidden=true;hint();fitLens();lensLoad();show();objShow();lensFilm();try{localStorage.setItem('cameraMapView',m)}catch{}return}
  if(m!=='top'&&!solid){$('hint').hidden=false;$('hint').textContent='Loading the model…';
-  try{const v=await import('./views.js');await document.fonts.ready;solid??=v.makeViews({canvas:$('solid'),plan:PLAN,spots,ground,canEdit:!!window.mapKey,on:{start:stop,move:change,spot:visit}});solid.follow(close)}
+  try{const v=await import('./views.js');await document.fonts.ready;solid??=v.makeViews({canvas:$('solid'),plan:PLAN,spots,ground,objs,canEdit:!!window.mapKey,on:{start:stop,move:change,spot:visit,pick:id=>pickObj(byId(id)),place:changeObj}});objShow();solid.follow(close)}
   catch(e){if(wanted!==m)return;await setMode('top');$('hint').hidden=false;$('hint').textContent='This browser could not draw the model, so here is the top-down map.';return}
   if(wanted!==m)return}
- const top=m==='top';if(top)map.removeAttribute('hidden');else map.setAttribute('hidden','');$('solid').hidden=top;$('hint').hidden=top;if(!top){$('hint').textContent=HINT[m];show();solid.set(m)}
+ const top=m==='top';if(top)map.removeAttribute('hidden');else map.setAttribute('hidden','');$('solid').hidden=top;hint();if(!top){show();solid.set(m)}objShow();
  try{localStorage.setItem('cameraMapView',m)}catch{}}
 for(const b of modes)b.onclick=()=>setMode(b.dataset.mode);
 $('note').oninput=()=>{stop();begin();draft.note=$('note').value;show()};
@@ -382,13 +470,14 @@ async function start(){
  // Without the key the page is for looking only.
  for(const e of document.querySelectorAll('.edit'))e.hidden=!window.mapKey;
  try{data=await (await fetch('path.json')).json()}catch(e){$('progress').textContent='The camera path did not load. Reload the page to try again.';return}
- prepare();$('scrub').max=data.end;drawPlan();t=229;
+ try{objs=await (await fetch('objects.json')).json()}catch(e){}
+ prepare();$('scrub').max=data.end;drawPlan();t=229;objShow();if(objs.length)objControls();else $('objects').hidden=true;
  refresh();sync();requestAnimationFrame(tick);
  let m=wanted;if(m==='top')try{m=localStorage.getItem('cameraMapView')}catch{}
  if(['iso','3d','lens'].includes(m))setMode(m);
  const ro=new ResizeObserver(()=>drawLanes());ro.observe($('lanes').parentNode);
  if(!window.mapKey)return;
- try{saved=(await api('GET')).corrections;db=true;refresh()}
+ try{const r=await api('GET');saved=r.corrections;savedObj=Object.fromEntries((r.objects??[]).map(o=>[o.id,o]));db=true;refresh();objShow()}
  catch(e){$('saveState').textContent=e===403?'This link cannot save corrections. Open the full link again.':'Saved corrections did not load. Reload the page to try again.'}
 }
 start();
