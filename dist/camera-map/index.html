@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Entropy III camera map</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<script>
+// Mal's own link ends in #key=...; keep the key in this browser and take it out of the address straight away.
+{const k=/^#key=([0-9a-f]{32})$/.exec(location.hash);if(k){try{localStorage.setItem('cameraMapKey',k[1])}catch{}window.mapKey=k[1];history.replaceState(null,'',location.pathname)}else try{window.mapKey=localStorage.getItem('cameraMapKey')}catch{}}
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2a1022;--deep:#1c0916;--line:#5b3350;--ink:#fbeadf;--dim:#d0a9b8;--floor:#f6e3d6;--wall:#2a1022;--cam:#ff4b1f;--fix:#1559ff;--fixlt:#8db0ff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1320px;margin:auto;padding:18px max(16px,2vw) 48px}
+header{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+h1{font-size:32px;line-height:1.05;margin:0}h2{font-size:21px;line-height:1.2;margin:0 0 4px}
+p{margin:0}.dim{color:var(--dim)}.small{font-size:14px}
+.top{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(270px,1fr);gap:16px;align-items:start}
+.plan{position:relative;background:var(--deep);border-radius:6px;overflow:hidden}
+.plan svg{display:block;width:100%;height:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.plan .zoom{position:absolute;left:10px;top:10px}
+.plan p{position:absolute;left:12px;bottom:8px;pointer-events:none}
+svg text{font-family:inherit;font-weight:500}
+.grab{cursor:grab;touch-action:none}.grab:active{cursor:grabbing}
+.spot{cursor:pointer}
+.film{position:relative;background:#000;border-radius:6px;overflow:hidden;aspect-ratio:4/3;max-height:42vh;width:100%}
+.film video{cursor:pointer;width:100%;height:100%;object-fit:contain;display:block}
+.film span{position:absolute;inset:auto 0 0 0;padding:8px 12px;background:#000b;font-size:14px}
+.now{display:flex;gap:12px;align-items:baseline;margin:12px 0 2px}
+#clock{font-size:36px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.tag{color:var(--deep);background:#ffc7a8;border-radius:4px;padding:1px 8px;font-size:14px}.tag.ok{background:var(--fixlt)}
+#mal{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+button,input,select,textarea{font:inherit;color:inherit;border:1px solid var(--line);background:var(--deep);border-radius:6px;min-height:44px;padding:0 13px}
+button{cursor:pointer}button:hover{border-color:var(--dim)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--fixlt);outline-offset:2px}
+button.go{background:var(--cam);border-color:var(--cam);color:#1c0916;font-weight:700}
+button.save{background:var(--fixlt);border-color:var(--fixlt);color:#1c0916;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.row label{display:flex;gap:6px;align-items:center;font-size:14px}
+.row input{width:98px}select{flex:1 1 200px}textarea{width:100%;padding:9px 12px;margin-top:10px;display:block;resize:vertical}
+.bar{margin:16px 0 0}.bar .row{margin:0 0 10px}
+#lanes{display:block;width:100%;height:172px;cursor:pointer;touch-action:pan-y}
+input[type=range]{width:100%;padding:0;border:0;background:none;accent-color:var(--cam);min-height:32px;display:block}
+.low{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;margin-top:32px}
+ul{list-style:none;margin:10px 0 0;padding:0}
+li{border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;padding:8px 0}
+li>div{flex:1}li button{flex:none}
+.meter{height:6px;background:var(--line);border-radius:3px;margin-top:4px}.meter i{display:block;height:100%;background:var(--cam);border-radius:3px}
+.meter.ok i{background:var(--fixlt)}
+#msg{min-height:22px;margin-top:8px}
+@media(max-width:640px){.top,.low{grid-template-columns:minmax(0,1fr)}h1{font-size:28px}.film{max-height:none}}
+</style></head><body><main>
+<header><h1>Entropy III camera map</h1><p class="dim" id="progress">Loading the camera path…</p></header>
+<div class="top">
+ <div class="plan"><svg id="map" viewBox="-28.6 -17.4 43.4 41.6" role="img" aria-label="Floor plan of the venue with the camera's position"></svg>
+  <button class="zoom" id="zoom" aria-pressed="false">Zoom in</button></div>
+ <section aria-label="Current shot">
+  <div class="film"><video id="film" muted playsinline></video><span id="filmMsg">Loading footage…</span></div>
+  <div class="now"><span id="clock">0:00</span><span id="tag" class="tag" hidden></span></div>
+  <p id="where"></p><p id="shot" class="dim small"></p>
+  <p id="mal" class="small" hidden></p>
+  <div class="row edit"><button class="save" id="right">Looks right</button><button id="nextOpen">Skip to next unchecked</button></div>
+  <div class="edit"><p class="small dim" style="margin-top:10px">Wrong? Drag the orange dot to where you were standing, and the small circle to turn the camera. Or just write a note.</p>
+  <textarea id="note" rows="2" maxlength="1000" placeholder="Note, such as: I was on the other side of the stage" aria-label="Note"></textarea>
+  <div class="row"><select id="scope" aria-label="What this applies to"></select></div>
+  <div class="row" id="span"><label for="from">From <input id="from" inputmode="numeric"></label><label for="to">to <input id="to" inputmode="numeric"></label></div>
+  <div class="row"><button class="save" id="save">Save correction</button><button id="drop">Discard</button></div></div>
+  <p id="msg" class="small" role="status"></p>
+ </section>
+</div>
+<section class="bar" aria-label="Timeline">
+ <div class="row"><button class="go" id="play">Play</button><button id="prev">Previous shot</button><button id="next">Next shot</button><button id="back">Back 5 s</button><button id="fwd">Forward 5 s</button><button id="guess">Next guessed spot</button>
+ <form id="jump" class="row" style="margin:0"><label for="at">Go to <input id="at" placeholder="47:50" inputmode="numeric"></label><button>Go</button></form></div>
+ <input type="range" id="scrub" min="0" max="9237" step="1" value="0" aria-label="Time on the night">
+ <svg id="lanes" role="img" aria-label="Where the camera was through the night"></svg>
+ <p class="small dim">Pale bars are guesses.<span class="edit"> The blue line along the top marks what you have checked or corrected.</span></p>
+</section>
+<div class="low">
+ <section><h2 id="spotsH">Check these first</h2><p class="dim small">The spots the camera is placed at for longest.<span class="edit"> One answer can cover every shot from a spot.</span></p><ul id="spots"></ul></section>
+ <section class="edit"><h2>Your corrections</h2><p class="dim small" id="saveState">Connecting to saved corrections…</p><ul id="list"></ul></section>
+</div>
+</main>
+<script type="module">
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const el=(n,a={},p,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p?.append(e);return e};
+const fmt=s=>{s=Math.max(0,Math.floor(s+1e-6));const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x};
+const parse=v=>{const p=v.trim().split(/[:.]/);if(!p.length||p.length>3||p.some(x=>!/^\d+$/.test(x)))return null;return p.reduce((a,x)=>a*60+ +x,0)};
+const D=180/Math.PI,norm=d=>((d%360)+540)%360-180;
+
+// Mal's own notes about where the camera was, on the whole-night timeline: [from, to, note].
+const said=[[1,7,'Right hand side of the stage'],[7,8,'Passage behind the DJ box that leads to the dressing room'],[18,20,'Right side of the stage, facing the DJ box'],[20,30,'Inside the DJ box: turntables, PA controller, phone and monitors'],[31,40,'The empty venue before the party'],[47,51,'Filmed from the left rear, showing the banners on the left wall'],[73,77,'Closer view of the stage banner from the side of the stage'],[80,86,'Outside the fire exit doors on the far right, with the generator'],[86,91,'Left hand side of the stage seen from outside'],[94,97,'Top left of the stage, looking out across the empty venue'],[97,100,'Looking south from the left hand side of the stage'],[131,132,'End of the dance floor, facing the bar'],[132,134,'Turned right, to the small room'],[134,140,'The angled passage to the entrance'],[140,149,'Lobby end of the passage, looking at the ticket window'],[149,151,'Centre of the entrance, facing outside'],[207,215,'Centre rear of the DJ booth, panning left towards the stage'],[242,246,'West side at floor level, facing the DJ box and zooming in on Mr. T'],[262,266,'Corner of the bar, facing the dance floor and stage'],[309,324,'Top right of the small room, facing the doors to the chillout area'],[324,331,'Same spot in the small room, now facing the bar'],[332,339,'The chillout area, shot from the bar'],[375,377,'Centre of the stage, facing the crowd'],[1348,1380,'Out the front, along the line of people waiting'],[1380,1382,'Facing the entrance at the far end of the shot'],[1382,1383,'At the double doors of the entrance'],[1383,1390,'At the ticket office window, looking in'],[1390,1398,'At the ticket counter, facing the passage to the main room'],[1404,1418,'Inside the dressing room']];
+
+const lanes=['Stage','DJ box and backstage','Dance floor','Bar','Small room and chillout','Entrance and outside'];
+const area=(x,z)=>x>12?5:x<-20.6&&z>13.5?4:x<-12&&z<11?5:x<-7&&z>11||x<-3.8&&z>13.4?4:z>9.2?3:x<-6.8&&z<-9.2?1:z<-9.9&&x<8.5?0:2;
+const place=(x,z)=>{const a=area(x,z);
+ if(a==0)return'On the stage, '+(x<-2?'DJ box side':x>2?'right hand side':'centre')+(z>-11.2?', at the front edge':z<-13?', at the back':'');
+ if(a==1)return z<-13.2?'In the dressing room':z<-12.1?'In the passage behind the DJ box':x<-8?'In the DJ box':'In the gap between the DJ box and the stage';
+ if(a==2)return(x<-9?'Left side, behind the low wall':'On the dance floor, '+(x<-4?'left':x>4?'right':'middle'))+(z<-4?', near the stage':z>4?', near the back':'');
+ if(a==3)return'By the bar at the back of the room';
+ if(a==4)return x<-20.6?'In the chillout area':'In the small room';
+ return x>12?'Outside the fire exit':x<-18?'Out the front':x<-15.5?'In the lobby':'In the angled passage'};
+const facing=d=>['the stage','the right front corner','the right wall','the right rear corner','the bar','the left rear corner','the left wall','the left front corner'][Math.round(((d%360)+360)%360/45)%8];
+
+let data,shots=[],spots=[],t=0,playing=false,draft=null,saved=[],db=null,close=false,timer=0;
+const pose=(t,fix=true)=>{const R=data.rows;let lo=0,hi=R.length-1;while(lo<hi){const m=(lo+hi+1)>>1;R[m][0]<=t?lo=m:hi=m-1}
+ const a=R[lo],b=R[lo+1];let r=a;if(b&&!b[7]){const u=(t-a[0])/(b[0]-a[0]),e=u*u*(3-2*u);r=a.map((v,i)=>v+(b[i]-v)*e)}
+ const p={x:r[1],z:r[3],dir:-r[4]*D,fov:2*Math.atan(Math.tan(r[6]/D/2)*4/3)*D};
+ if(fix){const c=fixAt(t);if(c){p.x+=c.dx;p.z+=c.dz;p.dir+=c.dd;p.fixed=true}}return p};
+const shotAt=t=>shots[Math.max(0,shots.findLastIndex(s=>t>=s.a))];
+const covers=(c,t)=>c.scope==='spot'?shotAt(t).spot.x===c.sx&&shotAt(t).spot.z===c.sz:t>=c.start-.01&&t<c.end;
+const recent=(t,f)=>saved.filter(c=>f(c)&&covers(c,t)).sort((a,b)=>b.at-a.at)[0];
+const fixAt=t=>draft&&covers(draft,t)&&moved(draft)?draft:recent(t,c=>c.kind==='move');
+const moved=c=>Math.hypot(c.dx,c.dz)>.05||Math.abs(c.dd)>.5;
+const checked=s=>!!recent((s.a+s.b)/2,()=>true);
+
+function prepare(){
+ data.rows.forEach((r,i)=>{if(!i||r[7])shots.push({a:r[0],rows:[]});shots.at(-1).rows.push(r)});
+ shots.forEach((s,i)=>{s.b=shots[i+1]?.a??data.end;const r=s.rows[0];s.x=r[1];s.z=r[3];s.area=area(r[1],r[3]);
+  let over=0;for(const [a,b] of data.guess)over+=Math.max(0,Math.min(b,s.b)-Math.max(a,s.a));s.guess=over>(s.b-s.a)*.4});
+ // Shots placed within 0.75 m of each other count as one spot, named by the spot used for longest.
+ for(const s of [...shots].sort((a,b)=>(b.b-b.a)-(a.b-a.a))){let p=spots.find(p=>Math.hypot(p.x-s.x,p.z-s.z)<.75);if(!p)spots.push(p={x:s.x,z:s.z,n:0,t:0,shots:[]});p.n++;p.t+=s.b-s.a;p.shots.push(s);s.spot=p}
+ for(const p of spots)p.shots.sort((a,b)=>a.a-b.a);spots.sort((a,b)=>b.t-a.t)}
+
+// ---- floor plan, in metres, taken from the 3D model
+const map=$('map'),G={};
+function drawPlan(){
+ const F={fill:'var(--floor)'},W={stroke:'var(--wall)','stroke-width':.42,fill:'none','stroke-linejoin':'round'};
+ const defs=el('defs',{},map),g=el('radialGradient',{id:'beam',gradientUnits:'userSpaceOnUse',cx:0,cy:0,r:11},defs);el('stop',{offset:0,'stop-color':'var(--cam)','stop-opacity':.8},g);el('stop',{offset:1,'stop-color':'var(--cam)','stop-opacity':.06},g);
+ const P=(d,a)=>el('path',{d,...a},map),R=(x,y,w,h,f,a={})=>el('rect',{x,y,width:w,height:h,fill:f,...a},map);
+ R(-28.6,-17.4,10.6,28.4,'#4a2a41');R(12.2,-17.4,3,41.6,'#4a2a41');
+ R(-25.6,14.25,5.1,8,'#c9a7a4',{stroke:'#f6e3d6','stroke-width':.14,'stroke-dasharray':'.3 .25'});
+ P('M-12-16H12V18.8H10.5V16H-1.1V23.15H-7V23H-20.5V13.6L-18 11H-12V6.4L-15.5 2.9V3.3H-18V-4.1H-15.7V-2.4H-15.5V0L-12 3.5Z',F);
+ R(-18,-4.1,2.3,1.7,'#e8c18f');P('M-15.5-2.4V0L-12 3.6V6.5L-15.5 2.9V3.3H-18V-2.4Z',{fill:'#e9a99d'});
+ P('M-20.5 13.6L-18 11H-7V13.4H-3.8V23H-20.5Z',{fill:'#dcbcb8'});
+ R(-6.8,-15.8,15.2,5.9,'#5a4a58');R(-5.9,-15.7,11.8,.45,'#ff9c7a');R(-2.35,-13.88,4.7,1.05,'#2a1022');
+ P('M-11.8-12.1H-8.15V-9.95L-8.75-9.35H-11.8Z',{fill:'#c2574f'});P('M-11.6-9.75H-8.9L-8.5-10.1V-11.6',{stroke:'#2a1022','stroke-width':.5,fill:'none'});
+ R(-7.2,-10.4,1.2,1.1,'#2a1022');R(6.9,-10.4,1.2,1.1,'#2a1022');R(9.3,-9.1,.9,2.5,'#5a4a58');
+ R(-9,-7.6,.3,14.9,'#a96a4e');R(-9.05,9.1,18.1,.3,'#a96a4e');
+ P('M7.05 13.65H-2.2L-3.45 14.9V22.95',{stroke:'#8b3a52','stroke-width':.75,fill:'none'});
+ R(9.65,9.95,1.5,1.5,'#d9772c');P('M10.4 10.7L8 7.6M10.4 10.7L10 7.2M10.4 10.7L6.6 10.9M10.4 10.7L8 13',{stroke:'#d9772c','stroke-width':.4,'stroke-linecap':'round'});
+ R(-18,14.3,1.6,.8,'#8b3a52',{transform:'rotate(-45 -17.2 14.7)'});R(-15.6,15.9,1.7,.8,'#8b3a52');
+ P('M-12-6.5V-16H12V16M10.5 16V18.8H12V16M10.5 16H-1.1V23.15H-7V23H-20.5V19.1M-20.5 17.3V13.6L-18 11H-12V6.4M-12 3.6V-6.5M-10.9-13.3H-7.05V-15.8M-18-.9V-4.1H-15.7V-2.4H-15.5V0L-12 3.6M-18 3.2H-15.5V2.9L-12 6.4M-18-2.4H-15.5M-18 3.2V11M-18-4.1V-17.4',W);
+ R(11.75,-14.6,.5,2,'var(--floor)');
+ const T=(x,y,s,f='#2a1022',a={})=>el('text',{x,y,'font-size':.95,fill:f,'text-anchor':'middle',...a},map,s);
+ T(1.5,-14.1,'Stage','#fbeadf',{'font-size':1.3});T(-10.4,-10.7,'DJ box','#fff',{'font-size':.8});T(-9.6,-14.8,'Dressing','#2a1022',{'font-size':.75});T(-9.6,-14.05,'room','#2a1022',{'font-size':.75});
+ T(1.5,.5,'Dance floor','#9b6b5e',{'font-size':1.7});T(2.6,14.95,'Bar');T(-12.6,19.8,'Small room');T(-23.05,18.5,'Chillout');T(-23.3,2,'Out the front','#fbeadf');T(-16.8,1,'Lobby','#2a1022',{'font-size':.75});T(-16.85,-2.95,'Tickets','#2a1022',{'font-size':.65});
+ T(10.2,12.7,'Octopus','#2a1022',{'font-size':.7});T(11.6,20,'Toilets','#fbeadf',{'font-size':.8});T(13.6,-13.2,'Fire','#fbeadf',{'font-size':.75});T(13.6,-12.4,'exit','#fbeadf',{'font-size':.75});T(9.75,-5.9,'Lights desk','#2a1022',{'font-size':.65});
+ T(-8.5,8.3,'Low wall','#8a5742',{'font-size':.7,'text-anchor':'start'});
+ G.spots=el('g',{},map);
+ for(const p of spots){const c=el('circle',{cx:p.x,cy:p.z,r:.14+Math.sqrt(p.t)/60,fill:'#8b3a52','fill-opacity':.5,class:'spot'},G.spots);el('title',{},c,place(p.x,p.z)+', '+fmt(p.t)+' in total, first at '+fmt(p.shots[0].a));c.onclick=()=>{const n=p.shots.find(s=>s.a>t+.01)??p.shots[0];seek(n.a)}}
+ G.trail=el('path',{fill:'none',stroke:'var(--cam)','stroke-width':.16,'stroke-dasharray':'.35 .3'},map);
+ G.ghost=el('g',{opacity:.55},map);G.ghostLine=el('line',{stroke:'var(--fix)','stroke-width':.12,'stroke-dasharray':'.3 .25'},G.ghost);G.ghostDot=el('circle',{r:.45,fill:'none',stroke:'var(--cam)','stroke-width':.16},G.ghost);
+ G.cam=el('g',{},map);G.beam=el('path',{fill:'url(#beam)','pointer-events':'none'},G.cam);
+ G.stem=el('line',{x1:0,y1:0,x2:0,y2:-3.4,stroke:'var(--cam)','stroke-width':.14},G.cam);
+ G.turnHit=el('circle',{cy:-3.4,r:1.5,fill:'transparent',class:'grab'},G.cam);G.turn=el('circle',{cy:-3.4,r:.42,fill:'#fff',stroke:'var(--cam)','stroke-width':.2,'pointer-events':'none'},G.cam);
+ G.hit=el('circle',{r:1.7,fill:'transparent',class:'grab'},G.cam);G.dot=el('circle',{r:.62,fill:'var(--cam)',stroke:'#fff','stroke-width':.18,'pointer-events':'none'},G.cam);
+ if(!window.mapKey){for(const k of ['hit','turnHit','turn','stem'])G[k].style.display='none';return}
+ drag(G.hit,(e,s)=>{const p=point(e);return{x:p.x+s.ox,z:p.y+s.oz}});drag(G.turnHit,e=>{const p=point(e),c=pose(t);return{dir:Math.atan2(p.x-c.x,-(p.y-c.z))*D}});
+}
+const point=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(map.getScreenCTM().inverse());
+function drag(node,read){let s=null;
+ node.onpointerdown=e=>{e.preventDefault();stop();node.setPointerCapture(e.pointerId);const p=point(e),c=pose(t);s={ox:c.x-p.x,oz:c.z-p.y}};
+ node.onpointermove=e=>{if(s)change(read(e,s))};
+ node.onpointerup=node.onpointercancel=()=>{s=null}}
+
+// ---- a correction being made
+function begin(){if(draft&&covers(draft,t))return;
+ if(draft)save();
+ const s=shotAt(t),old=recent(t,c=>c.kind==='move');
+ draft={kind:'move',scope:'shot',start:s.a,end:s.b,t,sx:s.spot.x,sz:s.spot.z,dx:old?.dx??0,dz:old?.dz??0,dd:old?.dd??0,note:''}}
+function change(v){begin();const o=pose(t,false);
+ if(v.x!=null){draft.dx=Math.min(14.5,Math.max(-28,v.x))-o.x;draft.dz=Math.min(23.8,Math.max(-17,v.z))-o.z}
+ if(v.dir!=null)draft.dd=norm(v.dir-o.dir);
+ draft.t=t;show()}
+function save(){if(!draft)return;const c={...draft};
+ c.note=c.note.trim();if(!moved(c)&&!c.note)return;
+ c.kind=moved(c)?'move':'note';
+ const o=pose(c.t,false);Object.assign(c,{was:{x:+o.x.toFixed(2),z:+o.z.toFixed(2),dir:Math.round(norm(o.dir))},now:{x:+(o.x+c.dx).toFixed(2),z:+(o.z+c.dz).toFixed(2),dir:Math.round(norm(o.dir+c.dd))},time:fmt(c.t)});
+ put(c);draft=null;$('note').value=''}
+async function put(c){c.at=Date.now();c.id='c'+c.at.toString(36)+Math.random().toString(36).slice(2,6);
+ if(!db){say('Not saved. Reload the page and try again.');return}
+ saved.push(c);refresh();
+ try{await api('POST','',c);say(c.kind==='ok'?'Marked as right.':'Saved. '+(c.kind==='move'?'The camera now shows at your spot.':'Your note is in the list below.'))}
+ catch(e){saved=saved.filter(x=>x!==c);refresh();if(c.kind!=='ok'&&!draft){draft=c;$('note').value=c.note}say('That did not save. Check your connection and try again.')}}
+async function remove(c){try{await api('DELETE','?id='+c.id);saved=saved.filter(x=>x.id!==c.id);refresh();say('Removed.')}catch(e){say('Could not remove that. Try again.')}}
+const say=m=>{$('msg').textContent=m;clearTimeout(timer);timer=setTimeout(()=>$('msg').textContent='',7000)};
+const api=async(method,query='',body)=>{const r=await fetch('/api/camera-map'+query,{method,headers:{'X-Map-Key':window.mapKey??'','Content-Type':'application/json'},body:body&&JSON.stringify(body)});if(!r.ok)throw r.status;return r.json()};
+addEventListener('beforeunload',e=>{if(draft&&(moved(draft)||draft.note.trim()))e.preventDefault()});
+
+// ---- footage: two-minute pieces, fetched whole so that seeking works everywhere
+const film=$('film'),cache=new Map();let clip=-1;
+const load=i=>{if(!cache.has(i)){if(cache.size>4){const k=[...cache.keys()].find(k=>k!==clip);cache.get(k).then(u=>URL.revokeObjectURL(u),()=>{});cache.delete(k)}
+ cache.set(i,fetch('../camera/'+data.clips[i][1]+'.mp4').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))));cache.get(i).catch(()=>cache.delete(i))}return cache.get(i)};
+async function sync(){const i=Math.max(0,data.clips.findLastIndex(c=>t>=c[0]));
+ if(i!==clip){clip=i;film.pause();$('filmMsg').hidden=false;$('filmMsg').textContent='Loading footage…';
+  try{const u=await load(i);if(clip!==i)return;film.src=u;await new Promise((r,x)=>{film.onloadeddata=r;film.onerror=x});if(clip!==i)return;$('filmMsg').hidden=true}
+  catch(e){if(clip===i){clip=-1;stop();$('filmMsg').textContent='Footage did not load. Press Play to try again.'}return}}
+ else if(film.readyState<2)return;
+ film.currentTime=Math.min(Math.max(0,t-data.clips[i][0]),film.duration-.05);
+ if(playing)film.play().catch(stop)}
+function stop(){playing=false;film.pause();$('play').textContent='Play'}
+function seek(v){t=Math.min(data.end-.1,Math.max(0,v));sync();show()}
+function tick(){if(playing&&clip>=0&&!film.paused&&film.readyState>1){const v=data.clips[clip][0]+film.currentTime;if(v>=t-.5)t=v;
+  const n=data.clips[clip+1];if(film.ended||film.currentTime>=film.duration-.06||n&&t>=n[0]){if(n){t=n[0];sync()}else stop()}else if(n&&film.duration-film.currentTime<20)load(clip+1).catch(()=>{});if(t>=data.end-.1)stop();show()}
+ requestAnimationFrame(tick)}
+
+// ---- drawing
+let lastShot=null,laneX=0,laneK=1;
+function show(){const p=pose(t),o=pose(t,false),s=shotAt(t),h=p.fov/2/D,r=11,mine=draft&&covers(draft,t);
+ G.cam.setAttribute('transform',`translate(${p.x} ${p.z}) rotate(${p.dir})`);
+ G.beam.setAttribute('d',`M0 0L${-Math.sin(h)*r} ${-Math.cos(h)*r}A${r} ${r} 0 0 1 ${Math.sin(h)*r} ${-Math.cos(h)*r}Z`);
+ const col=p.fixed?'var(--fix)':'var(--cam)';G.dot.setAttribute('fill',col);G.turn.setAttribute('stroke',col);G.stem.setAttribute('stroke',col);
+ G.ghost.style.display=p.fixed?'':'none';if(p.fixed){G.ghostDot.setAttribute('cx',o.x);G.ghostDot.setAttribute('cy',o.z);for(const [k,v] of [['x1',o.x],['y1',o.z],['x2',p.x],['y2',p.z]])G.ghostLine.setAttribute(k,v)}
+ G.trail.setAttribute('d','M'+s.rows.map(r=>r[1]+' '+r[3]).join('L'));
+ map.setAttribute('viewBox',close?`${Math.min(1,Math.max(-28.6,p.x-9))} ${Math.min(7,Math.max(-17.4,p.z-9))} 18.8 18.02`:'-28.6 -17.4 43.4 41.6');
+ $('clock').textContent=fmt(t);$('scrub').value=t;$('scrub').setAttribute('aria-valuetext',fmt(t));
+ $('where').textContent=place(p.x,p.z)+', facing '+facing(p.dir)+'.';
+ const c=recent((s.a+s.b)/2,()=>true),tag=$('tag');tag.hidden=!(mine||p.fixed||c||s.guess);tag.className='tag'+(mine||p.fixed||c?' ok':'');
+ tag.textContent=mine&&moved(draft)?'Not saved yet':p.fixed?'Your correction':c?(c.kind==='ok'?'You said this is right':'You left a note'):'Guess';
+ const n=said.filter(n=>t>=n[0]&&t<n[1]).at(-1);$('mal').hidden=!n;if(n)$('mal').textContent=(window.mapKey?'You told me: ':'From the person filming: ')+n[2]+'.';
+ if(s!==lastShot){lastShot=s;$('shot').textContent=`Shot ${shots.indexOf(s)+1} of ${shots.length}, ${fmt(s.a)} to ${fmt(s.b)}`;}
+ form(s,mine);
+ if(G.head){const x=laneX+t*laneK;G.head.setAttribute('x1',x);G.head.setAttribute('x2',x)}}
+function form(s,mine){const sel=$('scope'),k=s.spot.x+','+s.spot.z+','+s.a;
+ if(sel.dataset.k!==k){sel.dataset.k=k;const keepV=mine?draft.scope:'shot';sel.replaceChildren(...[['shot','Applies to this shot, or the times below'],...(s.spot.n>1?[['spot',`Applies to all ${s.spot.n} shots from this spot (${fmt(s.spot.t)})`]]:[])].map(([v,x])=>new Option(x,v)));sel.value=keepV}
+ if(mine)sel.value=draft.scope;
+ for(const [id,v] of [['from',mine?draft.start:s.a],['to',mine?draft.end:s.b]])if(document.activeElement!==$(id))$(id).value=fmt(v);
+ $('span').hidden=sel.value==='spot';
+ $('save').disabled=!(draft&&(moved(draft)||draft.note.trim()));$('drop').disabled=!draft;
+ $('save').textContent=draft&&!mine?'Save correction at '+fmt(draft.t):'Save correction'}
+function drawLanes(){const v=$('lanes'),w=v.clientWidth,phone=w<560;v.replaceChildren();v.setAttribute('viewBox',`0 0 ${w} 172`);laneX=phone?0:170;laneK=(w-laneX)/data.end;
+ lanes.forEach((n,i)=>{const y=12+i*23;el('rect',{x:laneX,y,width:w-laneX,height:19,fill:'#1c0916'},v);
+  shots.forEach(s=>{if(s.area===i)el('rect',{x:laneX+s.a*laneK,y,width:Math.max(.8,(s.b-s.a)*laneK),height:19,fill:s.guess?'#ffc7a8':'#ff4b1f'},v)});
+  el('text',{x:phone?4:0,y:y+14.5,'font-size':14,fill:'#fbeadf',...(phone?{stroke:'#1c0916','stroke-width':4,'paint-order':'stroke'}:{})},v,n)});
+ shots.forEach(s=>{if(checked(s))el('rect',{x:laneX+s.a*laneK,y:4,width:Math.max(1,(s.b-s.a)*laneK),height:4,fill:'#8db0ff'},v)});
+ for(let m=0;m<=150;m+=phone?60:30)el('text',{x:laneX+m*60*laneK,y:168,'font-size':13,fill:'#d0a9b8','text-anchor':m?'middle':'start'},v,fmt(m*60));
+ G.head=el('line',{y1:0,y2:152,stroke:'#fff','stroke-width':2},v);
+ const x=laneX+t*laneK;G.head.setAttribute('x1',x);G.head.setAttribute('x2',x)}
+function refresh(){const done=shots.filter(checked).reduce((a,s)=>a+s.b-s.a,0);
+ $('progress').textContent=done?`You have checked ${Math.max(1,Math.round(done/data.end*100))}% of the night`:window.mapKey?'Every camera spot is an estimate until you check it':'Where the camcorder was through the night. Every spot is an estimate';
+ const top=spots.slice(0,8);$('spotsH').textContent=`These ${top.length} spots cover ${Math.round(top.reduce((a,p)=>a+p.t,0)/data.end*100)}% of the night`;
+ const line=(a,b,...btn)=>{const li=document.createElement('li'),d=document.createElement('div'),q=document.createElement('p');q.textContent=a;d.append(q);if(typeof b==='string'){const z=document.createElement('p');z.className='small dim';z.textContent=b;d.append(z)}li.append(d);for(const [n,f] of btn){const x=document.createElement('button');x.textContent=n;x.onclick=f;li.append(x)}return li};
+ $('spots').replaceChildren(...top.map(p=>{const d=p.shots.filter(checked).reduce((a,s)=>a+s.b-s.a,0),li=line(place(p.x,p.z),`${p.n} shots, ${fmt(p.t)} in total, first at ${fmt(p.shots[0].a)}`,['Show',()=>{seek(p.shots.reduce((a,s)=>s.b-s.a>a.b-a.a?s:a).a);if([...$('scope').options].some(o=>o.value==='spot')){$('scope').value='spot';if(draft&&covers(draft,t))draft.scope='spot'}show();map.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}]);
+  const m=document.createElement('div');m.className='meter'+(d?' ok':'');const i=document.createElement('i');i.style.width=(d?d/p.t:p.t/top[0].t)*100+'%';m.append(i);li.firstChild.append(m);return li}));
+ const L=[...saved].sort((a,b)=>b.at-a.at);
+ $('list').replaceChildren(...L.map(c=>{const span=c.scope==='spot'?'Every shot from this spot':fmt(c.start)+' to '+fmt(c.end);
+  const what=c.kind==='ok'?'Looks right':c.kind==='note'?c.note:`Moved to: ${place(c.now.x,c.now.z).toLowerCase()}, facing ${facing(c.now.dir)}${c.note?'. '+c.note:''}`;
+  return line(what,span,['Show',()=>seek(c.t)],['Remove',()=>remove(c)])}));
+ if(db)$('saveState').textContent=L.length?'Saved. Claude reads these to fix the recreation.':'Nothing yet. What you save here is what Claude will use to fix the recreation.';
+ drawLanes();show()}
+
+// ---- controls
+$('play').onclick=()=>{if(playing)stop();else{playing=true;$('play').textContent='Pause';sync()}};
+film.onclick=()=>$('play').click();
+const step=d=>{const i=shots.indexOf(shotAt(t));seek(shots[Math.min(shots.length-1,Math.max(0,i+d))].a+.01)};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('back').onclick=()=>seek(t-5);$('fwd').onclick=()=>seek(t+5);
+const find=(f,m)=>{const i=shots.indexOf(shotAt(t)),s=[...shots.slice(i+1),...shots.slice(0,i)].find(f);s?seek(s.a+.01):say(m)};
+$('guess').onclick=()=>find(s=>s.guess&&!checked(s),'No unchecked guesses left.');
+$('nextOpen').onclick=()=>find(s=>!checked(s),'Every shot is checked.');
+$('right').onclick=()=>{const s=shotAt(t);if(draft&&covers(draft,t)&&(moved(draft)||draft.note.trim())){say('You have an unsaved change here. Save it or discard it first.');return}
+ if(!db){say('Not saved. Reload the page and try again.');return}
+ put({kind:'ok',scope:$('scope').value,start:s.a,end:s.b,t,time:fmt(t),sx:s.spot.x,sz:s.spot.z,dx:0,dz:0,dd:0,note:''});find(s=>!checked(s),'Every shot is checked.')};
+$('scrub').oninput=()=>seek(+$('scrub').value);
+$('jump').onsubmit=e=>{e.preventDefault();const v=parse($('at').value);v==null||v>data.end?say('Type a time such as 47:50 or 1:12:30.'):seek(v)};
+$('lanes').onpointerdown=e=>{const x=e.clientX-$('lanes').getBoundingClientRect().left;if(x>=laneX)seek((x-laneX)/laneK)};
+$('zoom').onclick=()=>{close=!close;$('zoom').textContent=close?'Whole venue':'Zoom in';$('zoom').setAttribute('aria-pressed',close);show()};
+$('note').oninput=()=>{stop();begin();draft.note=$('note').value;show()};
+$('scope').onchange=()=>{const v=$('scope').value;if(draft&&covers(draft,t))draft.scope=v;show()};
+for(const id of ['from','to'])$(id).onchange=()=>{const v=parse($(id).value);begin();const a=id==='from'?v:draft.start,b=id==='to'?v:draft.end;
+ if(v==null||a>=b||b>data.end+1||a>t||b<=t)say('Use times that include the moment on screen, '+fmt(t)+'.');else{draft.start=a;draft.end=b}$(id).blur();show()};
+$('save').onclick=save;$('drop').onclick=()=>{draft=null;$('note').value='';show()};
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;const f={' ':()=>$('play').click(),ArrowLeft:()=>seek(t-1),ArrowRight:()=>seek(t+1),ArrowUp:()=>step(-1),ArrowDown:()=>step(1)}[e.key];if(f){e.preventDefault();f()}});
+
+async function start(){
+ // Without the key the page is for looking only.
+ for(const e of document.querySelectorAll('.edit'))e.hidden=!window.mapKey;
+ try{data=await (await fetch('path.json')).json()}catch(e){$('progress').textContent='The camera path did not load. Reload the page to try again.';return}
+ prepare();$('scrub').max=data.end;drawPlan();t=229;
+ refresh();sync();requestAnimationFrame(tick);
+ const ro=new ResizeObserver(()=>drawLanes());ro.observe($('lanes').parentNode);
+ if(!window.mapKey)return;
+ try{saved=(await api('GET')).corrections;db=true;refresh()}
+ catch(e){$('saveState').textContent=e===403?'This link cannot save corrections. Open the full link again.':'Saved corrections did not load. Reload the page to try again.'}
+}
+start();
+</script></body></html>
