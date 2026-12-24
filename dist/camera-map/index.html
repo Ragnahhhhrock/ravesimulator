@@ -147,7 +147,7 @@ function drawPlan(){
  const T=(x,y,s,f='#2a1022',a={})=>el('text',{x,y,'font-size':.95,fill:f,'text-anchor':'middle',...a},map,s);
  T(1.5,-14.1,'Stage','#fbeadf',{'font-size':1.3});T(-10.4,-10.7,'DJ box','#fff',{'font-size':.8});T(-9.6,-14.8,'Dressing','#2a1022',{'font-size':.75});T(-9.6,-14.05,'room','#2a1022',{'font-size':.75});
  T(1.5,.5,'Dance floor','#9b6b5e',{'font-size':1.7});T(2.6,14.95,'Bar');T(-12.6,19.8,'Small room');T(-23.05,18.5,'Chillout');T(-23.3,2,'Out the front','#fbeadf');T(-16.8,1,'Lobby','#2a1022',{'font-size':.75});T(-16.85,-2.95,'Tickets','#2a1022',{'font-size':.65});
- T(10.6,12.7,'Octopus','#2a1022',{'font-size':.7});T(11.6,20,'Toilets','#fbeadf',{'font-size':.8});T(13.6,-13.2,'Fire','#fbeadf',{'font-size':.75});T(13.6,-12.4,'exit','#fbeadf',{'font-size':.75});T(10.6,-5.9,'Lights desk','#2a1022',{'font-size':.65});
+ T(10.2,12.7,'Octopus','#2a1022',{'font-size':.7});T(11.6,20,'Toilets','#fbeadf',{'font-size':.8});T(13.6,-13.2,'Fire','#fbeadf',{'font-size':.75});T(13.6,-12.4,'exit','#fbeadf',{'font-size':.75});T(9.75,-5.9,'Lights desk','#2a1022',{'font-size':.65});
  T(-8.5,8.3,'Low wall','#8a5742',{'font-size':.7,'text-anchor':'start'});
  G.spots=el('g',{},map);
  for(const p of spots){const c=el('circle',{cx:p.x,cy:p.z,r:.14+Math.sqrt(p.t)/60,fill:'#8b3a52','fill-opacity':.5,class:'spot'},G.spots);el('title',{},c,place(p.x,p.z)+', '+fmt(p.t)+' in total, first at '+fmt(p.shots[0].a));c.onclick=()=>{const n=p.shots.find(s=>s.a>t+.01)??p.shots[0];seek(n.a)}}
