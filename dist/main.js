@@ -1534,7 +1534,9 @@ castAt(677.5,679.4,{d:2.6,side:-.2,shirt:blk,pants:dkj,hair:blond,print:'logo',p
 castAt(682,683.9,{d:2.3,shirt:wht,pants:jeans,hair:brn,glasses:true,amp:.5});castAt(685.5,687.4,{d:2.3,fem:true,long:true,shirt:blk,pants:blk,hair:brn,amp:.8,cues:[[685,686.4,1],[687,688,1]]});
 castAt(689,692.9,{d:2.5,side:.2,shirt:wht,pants:jeans,hair:drk,print:'number',printColor:0x1c2a55,amp:1.1,cues:[[688.5,690,1],[692,692.5,3]]});castAt(689,689.9,{d:2.3,side:-.7,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:.3});
 // 12:00 to 18:00
-castAt(720,727,{d:2.3,side:-.3,fem:true,long:true,shirt:blk,pants:blk,hair:brn,amp:1});castAt(720,727,{d:2.3,side:.6,fem:true,long:true,shirt:wht,pants:blk,hair:blond,amp:1});
+// 12:00 to 12:15 read at two frames a second: a woman in a white singlet dancing with her back to the camera, two women talking face to face (black strappy top with a cigarette, white singlet), the one in black then laughing and dancing at the lens, a man in glow glasses and a white smiley tee, a young man in a black top side on, and a long haired dancer in a patterned shirt.
+castAt(720,721.4,{d:2.5,back:true,fem:true,shirt:wht,pants:blk,hair:brn,amp:1.2});castAt(721.5,726.9,{d:2.3,side:-.12,fem:true,shirt:blk,pants:blk,hair:brn,amp:1,cues:[[721.5,723.4,4]]});castAt(721.5,723.4,{d:2.3,side:.4,fem:true,shirt:wht,pants:blk,hair:blond,amp:.3,cues:[[721,724,7]]});
+castAt(727,728.4,{d:2.3,side:.2,shirt:wht,pants:jeans,hair:drk,glasses:true,print:'logo',printColor:0xe8d23a,amp:.6});castAt(728.5,730.9,{d:2.4,side:-.2,shirt:0x15161c,top:'long',pants:dkj,hair:drk,amp:1});castAt(731,732.9,{d:2.4,long:true,shirt:0x5a5f4a,pants:dkj,hair:brn,amp:.8});
 castAt(733,735,{d:2.3,side:.5,shirt:wht,pants:jeans,hair:brn,glasses:true});castAt(772,772.9,{d:2.3,back:true,shirt:0x15161c,pants:dkj,hair:blond,top:'long',print:'band',printColor:wht});
 castAt(777,778.9,{d:2.3,fem:true,long:true,shirt:blk,pants:blk,hair:blond,amp:1});castAt(780,783.9,{d:2.3,shirt:0x15161c,pants:dkj,hair:drk,top:'long',print:'band',printColor:wht,amp:1});
 castAt(792,796,{d:2.3,side:-.2,shirt:wht,pants:dkj,hair:brn,cap:true,capColor:0x15161c,amp:.9});
@@ -1545,11 +1547,15 @@ castAt(910.5,916.9,{role:'staff',y:.95,d:1.7,shirt:blk,pants:dkj,hair:drk,cap:tr
  const sh=mesh(new THREE.PlaneGeometry(.34,.17),new THREE.MeshBasicMaterial({map:tex,transparent:true,toneMapped:false}),e[1]-Math.sin(e[4])*1.46,2.17,e[3]-Math.cos(e[4])*1.46);sh.rotation.y=e[4];sh.visible=false;
  const was=scene.onBeforeRender;scene.onBeforeRender=function(){was.apply(this,arguments);const n=eyeAt??nightNow();sh.visible=n>=910.5&&n<916.9||n>=919.5&&n<921}}
 castAt(934,935.9,{d:2.3,side:.4,shirt:0x8a8f99,pants:jeans,hair:blond,amp:.2});
-castAt(979,983,{d:2.3,side:-.3,fem:true,long:true,shirt:0x4a4f8a,pants:blk,hair:brn,amp:1});castAt(979,983,{d:2.3,side:.5,fem:true,long:true,shirt:0x4a4f8a,pants:blk,hair:drk,amp:1});
-castAt(1001,1007,{d:2.3,shirt:0x1b1f2a,pants:dkj,hair:brn,long:true,amp:.5});castAt(1009,1012,{d:2.3,side:.3,fem:true,long:true,shirt:blk,pants:blk,hair:blond,amp:.8});
+// 16:16 to 16:32 read at two frames a second: the man in the smiley tee again, a dark haired woman in a blue sequin halter top walking up smiling and joined by a friend (hands up by her chest at 16:22), then a man in a black shirt with his hair tied back dancing hard side on, with a woman in a black singlet dancing behind him.
+castAt(976.5,977.4,{d:2.3,side:-.2,shirt:wht,pants:jeans,hair:drk,glasses:true,print:'logo',printColor:0xe8d23a,amp:.5});castAt(978,983.4,{d:2.4,side:-.3,fem:true,long:true,shirt:0x5a6ad0,pants:blk,hair:drk,amp:.6,cues:[[982.4,983.6,8]]});castAt(981.5,983.4,{d:2.3,side:-.85,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:.4});
+castAt(984,988.4,{d:2.4,side:-.3,shirt:blk,pants:dkj,hair:drk,long:true,amp:1.3});castAt(986.5,990.4,{d:3,side:.5,fem:true,long:true,shirt:blk,pants:blk,hair:brn,amp:1.2});castAt(990.5,991.9,{d:2.4,shirt:blk,pants:dkj,hair:drk,amp:1.3,cues:[[991,992.5,1]]});
+castAt(1000,1007.6,{d:2.3,shirt:0x1b1f2a,pants:dkj,hair:brn,long:true,amp:.4});castAt(1008,1012.6,{d:2.3,side:.3,back:true,fem:true,long:true,shirt:blk,pants:blk,hair:blond,amp:.8});
 // 18:00 to 27:57
 castAt(1199,1200.9,{d:2.3,side:-.3,shirt:blk,pants:dkj,hair:blond,amp:.3});castAt(1201,1202.9,{d:2.3,shirt:wht,pants:dkj,hair:brn,beanie:0x8f8f96,amp:.3});castAt(1203,1203.9,{d:2.3,side:.3,shirt:blk,pants:dkj,hair:drk,amp:.3});
-castAt(1270,1276,{d:2.3,side:.5,shirt:blk,pants:dkj,hair:drk,long:true,amp:.3});castAt(1272,1276,{d:2.3,side:-.5,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:.3});
+// 21:10 to 21:16 at the foot of the DJ box: a hand holds a small packet up to the lens, a man in glasses grins beside it, then a long haired man in a green and white top and a dark haired woman close on the right.
+castAt(1270,1271.4,{d:2.3,side:-.4,shirt:blk,pants:dkj,hair:drk,long:true,amp:.2,cues:[[1269,1272,5]]});castAt(1271.5,1273.4,{d:2.3,side:.4,shirt:blk,pants:dkj,hair:brn,glasses:true,amp:.2});
+castAt(1273.5,1276,{d:2.6,side:-.3,shirt:0x2f6a4a,top:'long',print:'band',printColor:wht,pants:dkj,hair:drk,long:true,amp:.3});castAt(1275,1276.9,{d:2.3,side:.7,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:.3});
 castAt(1384,1387,{role:'staff',y:0,d:2.3,side:-.4,fem:true,long:true,shirt:0xcfd3da,pants:dkj,hair:blond,amp:.2});castAt(1385,1387,{role:'staff',y:0,d:2.3,side:.3,shirt:wht,pants:dkj,hair:drk,amp:.2});
 castAt(1396,1403,{role:'staff',y:0,d:2.8,side:.3,shirt:0xe9d98a,pants:jeans,hair:brn,print:'band',printColor:0x15161c,amp:.05});castAt(1396,1403,{role:'staff',y:0,d:3.2,side:1,shirt:0xe9d98a,pants:jeans,hair:blond,amp:.05});
 castAt(1502,1505,{d:2.3,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:1});castAt(1611,1612.9,{d:2.3,shirt:blk,pants:dkj,hair:drk,amp:.4});
