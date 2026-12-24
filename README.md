@@ -63,3 +63,7 @@ Each ID links to YouTube. A video found by hand is listed by track name in `ytVi
 ## People on the night
 
 MC Preecha wore a red shirt and jeans. DJ Kev wore a white shirt and black jeans and also MCed throughout. DJ Hutcho wore a black hat and glasses and had a beard. Rob Fender is on the mic from 27:22 on the first tape. Some ravers wore white gloves.
+
+## Camera map
+
+`tools/camera-map` is a private review page, not part of the public site: a floor plan showing where the camcorder is placed at each moment in the "Sync to video" path, beside the footage, with a way for Mal to correct each spot. `node tools/camera-map/build.mjs <folder>` writes its `path.json` from `dist/main.js` and `docs/camera-sync.md`; the page also needs `dist/camera` served as `camera/`.
