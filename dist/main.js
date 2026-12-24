@@ -1431,8 +1431,10 @@ for(let [i,x] of [-4.25,-2.64,-1.04,1.03,2.48,4.21,-3.3,-1.82,.35,1.83,3.59].ent
  // Mal, who filmed the tapes: dancing at either side of the stage for most of the night (which
  // side at which time is not recorded, so the figure changes sides every few minutes), grey shirt over a
  // white T-shirt, baggy denim jeans, blue skate shoes and a silver chain.
+ // Mal, 24 December 2026: a Klue light grey woollen see-through jumper over a white JAG t-shirt (so the figure reads pale, nearly white, as on the footage),
+ // baggy Klue light denim jeans, blue Converse skate star shoes and a gold ring earring in the left ear.
  let mal=i===5;
- add(mal?5.5:x,i<6?-10.63:-11.96,'guestStage',{shirt:[0x221833,0xf5efe2,0x4b576c,0x17182a,0x303644,0xa9abae,0xd5d2c9,0xfcbe3f,0xeeeeef,0x583438,0x292433][i],pants:mal?0x42689f:pick(trousers),skin:mal?0xe7ba97:pick(skins),ang:Math.PI+range(-.48,.48),style:mal?1:i%5,scale:mal?1:.89+rand()*.15,hair:mal?0x56382a:pick(hairColors),number:i,mal,cues:mal?[[8882,8888,2],[8890,8893,1],[8896,8898,1]]:null})
+ add(mal?5.5:x,i<6?-10.63:-11.96,'guestStage',{shirt:[0x221833,0xf5efe2,0x4b576c,0x17182a,0x303644,0xd6d6d2,0xd5d2c9,0xfcbe3f,0xeeeeef,0x583438,0x292433][i],pants:mal?0x7b9ccb:pick(trousers),top:mal?'long':undefined,skin:mal?0xe7ba97:pick(skins),ang:Math.PI+range(-.48,.48),style:mal?1:i%5,scale:mal?1:.89+rand()*.15,hair:mal?0x56382a:pick(hairColors),number:i,mal,cues:mal?[[8882,8888,2],[8890,8893,1],[8896,8898,1]]:null})
 }
 // Skin tones: DJ Kev, Mr.T, Paul Holden, Greg Packer, MC Preecha and the Ultra-Sonic keyboard player are white (Mal). Kev and Daz Willott at 05:49, DJ Hutcho at 06:01 and Rob Fender at 27:22 are light skinned on tape.
 // 0 MC Preecha: red shirt, jeans; the man in red on stage at 1:10:21 has short fair hair on the footage. 1 DJ Kev: white shirt, black jeans. 4 Rob Fender: look unknown.
@@ -1487,7 +1489,7 @@ function cast(tape,sec,t){
  prep=!livePA&&!closing&&(tape<2||tape===2&&sec<780);
  // Mal: tape 1 01:00 to 01:20 is UltraSonic's sound test before doors, Mallorca Lee testing the microphone.
  soundTest=!vimeo&&tape===0&&sec>=60&&sec<80;boxGuests=!vimeo&&tape===0&&sec>=338&&sec<353;dressing=!vimeo&&tape===0&&sec>=1398&&sec<1420;
- malOn=!closing&&!livePA&&tape>=1;malFigure??=people.find(p=>p.mal);if(malFigure){const m=malFigure,n=eyeAt??nightNow(),mt=malTrace.find(c=>n>=c[0]-.5&&n<c[1]+.5);m.base??=[m.z,m.ang,m.shirt];m.x=mt?mt[2]:Math.floor(t/300)%2?-5.5:5.5;m.z=mt?mt[3]:m.base[0];m.ang=mt?mt[4]:m.base[1];m.shirt=mt?0xf2efe8:m.base[2];if(mt)malOn=true}
+ malOn=!closing&&!livePA&&tape>=1;malFigure??=people.find(p=>p.mal);if(malFigure){const m=malFigure,n=eyeAt??nightNow(),mt=malTrace.find(c=>n>=c[0]-.5&&n<c[1]+.5);m.base??=[m.z,m.ang];m.x=mt?mt[2]:Math.floor(t/300)%2?-5.5:5.5;m.z=mt?mt[3]:m.base[0];m.ang=mt?mt[4]:m.base[1];if(mt)malOn=true}
  waiting=tape===0?Math.round(sec<150?17:sec<1400?17+53*clamp((sec-150)/300,0,1):70*clamp(1-(sec-1400)/300,0,1)):0;
  // Clothing and positions follow the tape cuts. The intervening changes are estimated.
  let slots=[[[690,2],[1020,1],[1450,0],[1642,4]],[[0,2],[380,1],[706,0]],[[356,0],[696,3],[812,2],[931,0],[1221,1],[1530,2]],[[0,2],[169,3],[355,1],[596,2],[943,1],[1370,2]],[[0,2],[169,3],[237,1],[330,2],[477,1]],[[0,1],[132,2],[505,0],[889,2],[1122,3],[1465,0]],[[0,2]]][tape]||[];
@@ -1652,7 +1654,7 @@ function onStage(p){
 const n=people.length;
 const partMaterial=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.83,metalness:0});
 const parts={};function part(name,geo,qty=1,m=partMaterial){let ob=new THREE.InstancedMesh(geo,m,n*qty);ob.instanceMatrix.setUsage(THREE.DynamicDrawUsage);ob.frustumCulled=false;scene.add(ob);parts[name]={ob,qty};return ob}
-part('santa',new THREE.ConeGeometry(1,1,10));part('trim',cylGeo);part('pom',sphereGeo);part('mask',sphereGeo);part('print',boxGeo,2);part('band',cylGeo);part('mouth',sphereGeo);part('brow',sphereGeo,2);part('pony',sphereGeo);part('cord',cylGeo,2);part('whistle',cylGeo);part('cup',cylGeo);part('brush',cylGeo);part('ink',cylGeo,3);part('torso',new THREE.CylinderGeometry(.29,.225,.64,12,2));part('pelvis',sphereGeo);part('head',sphereGeo);part('hair',sphereGeo);part('neck',cylGeo);part('shoulder',sphereGeo,2);part('upperArm',cylGeo,2);part('forearm',cylGeo,2);part('hand',sphereGeo,2);part('thigh',cylGeo,2);part('calf',cylGeo,2);part('shoe',sphereGeo,2);part('nose',sphereGeo);part('eyes',sphereGeo,2);part('glowstick',cylGeo,1,new THREE.MeshBasicMaterial({color:0xffffff}));part('mic',cylGeo,1);part('grille',sphereGeo);part('cap',sphereGeo);part('beard',sphereGeo);part('glasses',sphereGeo,2);part('peak',sphereGeo);
+part('santa',new THREE.ConeGeometry(1,1,10));part('trim',cylGeo);part('pom',sphereGeo);part('earring',sphereGeo);part('mask',sphereGeo);part('print',boxGeo,2);part('band',cylGeo);part('mouth',sphereGeo);part('brow',sphereGeo,2);part('pony',sphereGeo);part('cord',cylGeo,2);part('whistle',cylGeo);part('cup',cylGeo);part('brush',cylGeo);part('ink',cylGeo,3);part('torso',new THREE.CylinderGeometry(.29,.225,.64,12,2));part('pelvis',sphereGeo);part('head',sphereGeo);part('hair',sphereGeo);part('neck',cylGeo);part('shoulder',sphereGeo,2);part('upperArm',cylGeo,2);part('forearm',cylGeo,2);part('hand',sphereGeo,2);part('thigh',cylGeo,2);part('calf',cylGeo,2);part('shoe',sphereGeo,2);part('nose',sphereGeo);part('eyes',sphereGeo,2);part('glowstick',cylGeo,1,new THREE.MeshBasicMaterial({color:0xffffff}));part('mic',cylGeo,1);part('grille',sphereGeo);part('cap',sphereGeo);part('beard',sphereGeo);part('glasses',sphereGeo,2);part('peak',sphereGeo);
 const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),V=new THREE.Vector3(),S=new THREE.Vector3(),D=new THREE.Vector3(),col=new THREE.Color();
 function place(name,i,x,y,z,sx,sy,sz,rot,color,sub=0){let {ob,qty}=parts[name];let idx=i*qty+sub;V.set(x,y,z);S.set(sx,sy,sz);M.compose(V,rot,S);ob.setMatrixAt(idx,M);if(color!==undefined){col.set(color);if(lumNow!==1&&!bright.has(name))col.multiplyScalar(lumNow);ob.setColorAt(idx,col)}}
 const bright=new Set(['glowstick','whistle','mic','grille']);
@@ -1711,7 +1713,9 @@ function animatePeople(t,energy){
    segment('ink',[.168+v*.006,.992,z],[.182-v*.004,.994,z-.03],.012,0x23223c,v)
   }else hide('ink',i,v)
  }
+ hide('earring',i);
  if(p.mal){
+  object('earring',-.128,hd-.045,.005,.012,.024,.02,0xd9a520);
   object('trim',0,1.425+bob,-.03,.1,.03,.1,0xf6f5f0);object('pom',0,1.36+bob,-.165,.022,.022,.012,0xd9dde4);
   for(let j=0;j<2;j++)segment('cord',[(j?1:-1)*.085,1.44+bob,-.04],[0,1.365+bob,-.162],.007,0xcfd4dc,j);
  }

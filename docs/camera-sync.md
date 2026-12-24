@@ -69,5 +69,6 @@ Each figure has timed arm cues (`cues` on a `castAt` figure): one arm up, both u
 ## Named by Mal, 24 December 2026
 
 - 1:10:21: the man in the red shirt with short fair hair is MC Preecha.
-- 2:27:14: the man in white and blue jeans dancing at the front of the stage is Mal. `malTrace` in `dist/main.js` moves Mal's own figure there for 2:26:42 to 2:28:23, in a white top as on the footage, with the hands on hips and arm up cues already read from the shot.
+- 2:27:14: the man in white and blue jeans dancing at the front of the stage is Mal. `malTrace` in `dist/main.js` moves Mal's own figure there for 2:26:42 to 2:28:23, in the pale see-through grey jumper over a white t-shirt that Mal wore all night (it reads white on the footage), with the hands on hips and arm up cues already read from the shot.
 - The man beside Mal is DJ Rousa, in a black Mossimo t-shirt with yellow lettering on the back: SIGHT / FOR / SORE / EYES, the type slightly blurred as if seen through sore eyes. The lettering is drawn soft on purpose.
+- Mal's outfit, in Mal's words: a Klue light grey woollen see-through jumper over a white JAG t-shirt, baggy Klue light denim jeans, blue Converse skate star shoes, a gold ring earring in the left ear.
