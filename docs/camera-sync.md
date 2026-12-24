@@ -14,7 +14,8 @@ second through `archive/cues` and needs no separate pass.
 | 4 | 18:00 to 27:57 | done | Guessed (crowd close-ups, dark or hazy): 18:51 to 19:58, 20:13 to 20:28, 20:59 to 21:06, 24:17 to 24:31, 25:02 to 25:17. Outside in the queue, 22:28 to 23:02: the spot along the frontage is estimated. Dressing room 23:24 to 23:38: room size and spot are estimates |
 | 5 | 27:57 to 39:57 | done | Guessed (crowd close-ups): 28:31 to 28:48, 34:27 to 34:45, 37:06 to 37:54, 38:34 to 38:41, 39:04 to 39:57. The long view of Ultra-Sonic from the back, 34:53 to 39:03, is placed on the low wall at the back centre; the zoom follows the footage but the exact spot along the wall is estimated |
 | 6 | 39:57 to 55:59 | done | Guessed (crowd close-ups or dark): 39:57 to 40:37, 40:47 to 40:58, 41:28 to 41:34, 43:13 to 43:56, 45:56 to 46:22, 51:58 to 52:39. Stage side shots (41:35 to 42:06, 46:45 onward): one camera spot is used for all of them; the camera moved a little around it on the night |
-| 7 onward | 55:59 to 2:33:57 | not started | |
+| 7 | 55:59 to 1:25:03 | done | Read at one frame every two seconds. Guessed (crowd close-ups or dark): 56:19 to 57:24, 58:59 to 59:20, 1:03:09 to 1:04:08, 1:05:39 to 1:06:06, 1:06:37 to 1:06:54, 1:08:25 to 1:08:36, 1:12:47 to 1:12:58. On-stage shots use one spot each for looking across the stage and out over the crowd; the camera moved around those spots on the night |
+| 8 onward | 1:25:03 to 2:33:57 | not started | |
 
 People matched to the footage so far: Ultra-Sonic's dancers and Mallorca Lee, 47:50 to 52:00 and 54:29 to 55:52
 (`usDance`, `usMC`).
