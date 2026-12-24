@@ -20,15 +20,19 @@ p{margin:0}.dim{color:var(--dim)}.small{font-size:14px}
 .top{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(270px,1fr);gap:16px;align-items:start}
 .plan{position:relative;background:var(--deep);border-radius:6px;overflow:hidden}
 .plan svg{display:block;width:100%;height:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.plan .zoom{position:absolute;left:10px;top:10px}
-.plan p{position:absolute;left:12px;bottom:8px;pointer-events:none}
+.modes{display:flex;gap:6px;padding:8px;background:var(--bg)}.modes button{flex:1 1 auto;padding:0 6px;font-size:15px}.modes [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--deep)}.modes #zoom{margin-left:auto;flex:0 1 auto;padding:0 12px}
+#solid{display:block;width:100%;aspect-ratio:43.4/41.6;touch-action:pan-y;cursor:move}
+.plan p{padding:8px 12px;color:var(--dim)}
 svg text{font-family:inherit;font-weight:500}
 .grab{cursor:grab;touch-action:none}.grab:active{cursor:grabbing}
 .spot{cursor:pointer}
 .film{position:relative;background:#000;border-radius:6px;overflow:hidden;aspect-ratio:4/3;max-height:42vh;width:100%}
 .film video{cursor:pointer;width:100%;height:100%;object-fit:contain;display:block}
 .film span{position:absolute;inset:auto 0 0 0;padding:8px 12px;background:#000b;font-size:14px}
-.now{display:flex;gap:12px;align-items:baseline;margin:12px 0 2px}
+.player{margin-top:8px}.keys{display:grid;grid-template-columns:1fr 1.35fr 1.2fr 1.35fr 1fr;gap:6px;margin-top:4px}.keys.shots{grid-template-columns:1fr 1.1fr 1fr;margin-top:6px}
+.keys button,.keys select{padding:0 4px;font-size:15px;touch-action:manipulation;line-height:1.15}#frame{font-variant-numeric:tabular-nums}
+@media(min-width:641px){.plan{position:sticky;top:12px}}
+.now{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;margin:12px 0 2px}
 #clock{font-size:36px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .tag{color:var(--deep);background:#ffc7a8;border-radius:4px;padding:1px 8px;font-size:14px}.tag.ok{background:var(--fixlt)}
 #mal{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
@@ -55,11 +59,19 @@ li>div{flex:1}li button{flex:none}
 </style></head><body><main>
 <header><h1>Entropy III camera map</h1><p class="dim" id="progress">Loading the camera path…</p></header>
 <div class="top">
- <div class="plan"><svg id="map" viewBox="-28.6 -17.4 43.4 41.6" role="img" aria-label="Floor plan of the venue with the camera's position"></svg>
-  <button class="zoom" id="zoom" aria-pressed="false">Zoom in</button></div>
+ <div class="plan"><div class="modes" role="group" aria-label="Map view"><button data-mode="top" aria-pressed="true">Top down</button><button data-mode="iso" aria-pressed="false">Isometric</button><button data-mode="3d" aria-pressed="false">3D</button><button id="zoom" aria-pressed="false">Zoom in</button></div>
+  <svg id="map" viewBox="-28.6 -17.4 43.4 41.6" role="img" aria-label="Floor plan of the venue with the camera's position"></svg>
+  <canvas id="solid" hidden tabindex="0" role="img" aria-label="Model of the venue with the camera's position and direction. Arrow keys turn the view."></canvas>
+  <p id="hint" class="small" hidden></p></div>
  <section aria-label="Current shot">
   <div class="film"><video id="film" muted playsinline></video><span id="filmMsg">Loading footage…</span></div>
-  <div class="now"><span id="clock">0:00</span><span id="tag" class="tag" hidden></span></div>
+  <div class="player" role="group" aria-label="Footage controls">
+   <input type="range" id="fine" min="0" max="1" step="1" value="0" aria-label="Frame within this shot">
+   <div class="keys"><button id="back" aria-label="Back one second">−1 s</button><button id="fback" aria-label="Back one frame">−1 frame</button><button class="go" id="play">Play</button><button id="ffwd" aria-label="Forward one frame">+1 frame</button><button id="fwd" aria-label="Forward one second">+1 s</button></div>
+   <div class="keys shots"><button id="prev">Previous shot</button><select id="speed" aria-label="Playback speed"><option value=".1">0.1× speed</option><option value=".25">0.25× speed</option><option value=".5">0.5× speed</option><option value="1" selected>Normal speed</option></select><button id="next">Next shot</button></div>
+   <p class="small dim" style="margin-top:6px">The slider covers this shot only. Hold a frame button, or the , and . keys, to keep stepping.</p>
+  </div>
+  <div class="now"><span id="clock">0:00</span><span id="frame" class="dim small"></span><span id="tag" class="tag" hidden></span></div>
   <p id="where"></p><p id="shot" class="dim small"></p>
   <p id="mal" class="small" hidden></p>
   <div class="row edit"><button class="save" id="right">Looks right</button><button id="nextOpen">Skip to next unchecked</button></div>
@@ -72,7 +84,7 @@ li>div{flex:1}li button{flex:none}
  </section>
 </div>
 <section class="bar" aria-label="Timeline">
- <div class="row"><button class="go" id="play">Play</button><button id="prev">Previous shot</button><button id="next">Next shot</button><button id="back">Back 5 s</button><button id="fwd">Forward 5 s</button><button id="guess">Next guessed spot</button>
+ <div class="row"><button id="guess">Next guessed spot</button>
  <form id="jump" class="row" style="margin:0"><label for="at">Go to <input id="at" placeholder="47:50" inputmode="numeric"></label><button>Go</button></form></div>
  <input type="range" id="scrub" min="0" max="9237" step="1" value="0" aria-label="Time on the night">
  <svg id="lanes" role="img" aria-label="Where the camera was through the night"></svg>
@@ -104,11 +116,13 @@ const place=(x,z)=>{const a=area(x,z);
  return x>12?'Outside the fire exit':x<-18?'Out the front':x<-15.5?'In the lobby':'In the angled passage'};
 const facing=d=>['the stage','the right front corner','the right wall','the right rear corner','the bar','the left rear corner','the left wall','the left front corner'][Math.round(((d%360)+360)%360/45)%8];
 
-let data,shots=[],spots=[],t=0,playing=false,draft=null,saved=[],db=null,close=false,timer=0;
+let data,shots=[],spots=[],t=0,playing=false,draft=null,saved=[],db=null,close=false,timer=0,solid=null;
+// The stage and the DJ box floor are about 0.9 m up.
+const ground=(x,z)=>x>-6.8&&x<8.4&&z<-9.9&&z>-15.8?.93:x<-8.15&&x>-11.8&&z>-12.1&&z<-9.35?.9:0;
 const pose=(t,fix=true)=>{const R=data.rows;let lo=0,hi=R.length-1;while(lo<hi){const m=(lo+hi+1)>>1;R[m][0]<=t?lo=m:hi=m-1}
  const a=R[lo],b=R[lo+1];let r=a;if(b&&!b[7]){const u=(t-a[0])/(b[0]-a[0]),e=u*u*(3-2*u);r=a.map((v,i)=>v+(b[i]-v)*e)}
- const p={x:r[1],z:r[3],dir:-r[4]*D,fov:2*Math.atan(Math.tan(r[6]/D/2)*4/3)*D};
- if(fix){const c=fixAt(t);if(c){p.x+=c.dx;p.z+=c.dz;p.dir+=c.dd;p.fixed=true}}return p};
+ const p={x:r[1],y:r[2],z:r[3],pitch:r[5],dir:-r[4]*D,fov:2*Math.atan(Math.tan(r[6]/D/2)*4/3)*D};
+ if(fix){const c=fixAt(t);if(c){const g=ground(p.x,p.z);p.x+=c.dx;p.z+=c.dz;p.y+=ground(p.x,p.z)-g;p.dir+=c.dd;p.fixed=true}}return p};
 const shotAt=t=>shots[Math.max(0,shots.findLastIndex(s=>t>=s.a))];
 const covers=(c,t)=>c.scope==='spot'?shotAt(t).spot.x===c.sx&&shotAt(t).spot.z===c.sz:t>=c.start-.01&&t<c.end;
 const recent=(t,f)=>saved.filter(c=>f(c)&&covers(c,t)).sort((a,b)=>b.at-a.at)[0];
@@ -125,6 +139,10 @@ function prepare(){
  for(const p of spots)p.shots.sort((a,b)=>a.a-b.a);spots.sort((a,b)=>b.t-a.t)}
 
 // ---- floor plan, in metres, taken from the 3D model
+// PLAN is shared with the isometric and 3D views in views.js.
+const PLAN={hall:'M-12-16H12V18.8H10.5V16H-1.1V23.15H-7V23H-20.5V13.6L-18 11H-12V6.4L-15.5 2.9V3.3H-18V-4.1H-15.7V-2.4H-15.5V0L-12 3.5Z',
+ entry:'M-15.5-2.4V0L-12 3.6V6.5L-15.5 2.9V3.3H-18V-2.4Z',room:'M-20.5 13.6L-18 11H-7V13.4H-3.8V23H-20.5Z',box:'M-11.8-12.1H-8.15V-9.95L-8.75-9.35H-11.8Z',
+ walls:'M-12-6.5V-16H12V-14.6M12-12.6V16M10.5 16V18.8H12V16M10.5 16H-1.1V23.15H-7V23H-20.5V19.1M-20.5 17.3V13.6L-18 11H-12V6.4M-12 3.6V-6.5M-10.9-13.3H-7.05V-15.8M-18-.9V-4.1H-15.7V-2.4H-15.5V0L-12 3.6M-18 3.2H-15.5V2.9L-12 6.4M-18-2.4H-15.5M-18 3.2V11M-18-4.1V-17.4'};
 const map=$('map'),G={};
 function drawPlan(){
  const F={fill:'var(--floor)'},W={stroke:'var(--wall)','stroke-width':.42,fill:'none','stroke-linejoin':'round'};
@@ -132,17 +150,17 @@ function drawPlan(){
  const P=(d,a)=>el('path',{d,...a},map),R=(x,y,w,h,f,a={})=>el('rect',{x,y,width:w,height:h,fill:f,...a},map);
  R(-28.6,-17.4,10.6,28.4,'#4a2a41');R(12.2,-17.4,3,41.6,'#4a2a41');
  R(-25.6,14.25,5.1,8,'#c9a7a4',{stroke:'#f6e3d6','stroke-width':.14,'stroke-dasharray':'.3 .25'});
- P('M-12-16H12V18.8H10.5V16H-1.1V23.15H-7V23H-20.5V13.6L-18 11H-12V6.4L-15.5 2.9V3.3H-18V-4.1H-15.7V-2.4H-15.5V0L-12 3.5Z',F);
- R(-18,-4.1,2.3,1.7,'#e8c18f');P('M-15.5-2.4V0L-12 3.6V6.5L-15.5 2.9V3.3H-18V-2.4Z',{fill:'#e9a99d'});
- P('M-20.5 13.6L-18 11H-7V13.4H-3.8V23H-20.5Z',{fill:'#dcbcb8'});
+ P(PLAN.hall,F);
+ R(-18,-4.1,2.3,1.7,'#e8c18f');P(PLAN.entry,{fill:'#e9a99d'});
+ P(PLAN.room,{fill:'#dcbcb8'});
  R(-6.8,-15.8,15.2,5.9,'#5a4a58');R(-5.9,-15.7,11.8,.45,'#ff9c7a');R(-2.35,-13.88,4.7,1.05,'#2a1022');
- P('M-11.8-12.1H-8.15V-9.95L-8.75-9.35H-11.8Z',{fill:'#c2574f'});P('M-11.6-9.75H-8.9L-8.5-10.1V-11.6',{stroke:'#2a1022','stroke-width':.5,fill:'none'});
+ P(PLAN.box,{fill:'#c2574f'});P('M-11.6-9.75H-8.9L-8.5-10.1V-11.6',{stroke:'#2a1022','stroke-width':.5,fill:'none'});
  R(-7.2,-10.4,1.2,1.1,'#2a1022');R(6.9,-10.4,1.2,1.1,'#2a1022');R(9.3,-9.1,.9,2.5,'#5a4a58');
  R(-9,-7.6,.3,14.9,'#a96a4e');R(-9.05,9.1,18.1,.3,'#a96a4e');
  P('M7.05 13.65H-2.2L-3.45 14.9V22.95',{stroke:'#8b3a52','stroke-width':.75,fill:'none'});
  R(9.65,9.95,1.5,1.5,'#d9772c');P('M10.4 10.7L8 7.6M10.4 10.7L10 7.2M10.4 10.7L6.6 10.9M10.4 10.7L8 13',{stroke:'#d9772c','stroke-width':.4,'stroke-linecap':'round'});
  R(-18,14.3,1.6,.8,'#8b3a52',{transform:'rotate(-45 -17.2 14.7)'});R(-15.6,15.9,1.7,.8,'#8b3a52');
- P('M-12-6.5V-16H12V16M10.5 16V18.8H12V16M10.5 16H-1.1V23.15H-7V23H-20.5V19.1M-20.5 17.3V13.6L-18 11H-12V6.4M-12 3.6V-6.5M-10.9-13.3H-7.05V-15.8M-18-.9V-4.1H-15.7V-2.4H-15.5V0L-12 3.6M-18 3.2H-15.5V2.9L-12 6.4M-18-2.4H-15.5M-18 3.2V11M-18-4.1V-17.4',W);
+ P(PLAN.walls,W);
  R(11.75,-14.6,.5,2,'var(--floor)');
  const T=(x,y,s,f='#2a1022',a={})=>el('text',{x,y,'font-size':.95,fill:f,'text-anchor':'middle',...a},map,s);
  T(1.5,-14.1,'Stage','#fbeadf',{'font-size':1.3});T(-10.4,-10.7,'DJ box','#fff',{'font-size':.8});T(-9.6,-14.8,'Dressing','#2a1022',{'font-size':.75});T(-9.6,-14.05,'room','#2a1022',{'font-size':.75});
@@ -150,7 +168,7 @@ function drawPlan(){
  T(10.2,12.7,'Octopus','#2a1022',{'font-size':.7});T(11.6,20,'Toilets','#fbeadf',{'font-size':.8});T(13.6,-13.2,'Fire','#fbeadf',{'font-size':.75});T(13.6,-12.4,'exit','#fbeadf',{'font-size':.75});T(9.75,-5.9,'Lights desk','#2a1022',{'font-size':.65});
  T(-8.5,8.3,'Low wall','#8a5742',{'font-size':.7,'text-anchor':'start'});
  G.spots=el('g',{},map);
- for(const p of spots){const c=el('circle',{cx:p.x,cy:p.z,r:.14+Math.sqrt(p.t)/60,fill:'#8b3a52','fill-opacity':.5,class:'spot'},G.spots);el('title',{},c,place(p.x,p.z)+', '+fmt(p.t)+' in total, first at '+fmt(p.shots[0].a));c.onclick=()=>{const n=p.shots.find(s=>s.a>t+.01)??p.shots[0];seek(n.a)}}
+ for(const p of spots){const c=el('circle',{cx:p.x,cy:p.z,r:.14+Math.sqrt(p.t)/60,fill:'#8b3a52','fill-opacity':.5,class:'spot'},G.spots);el('title',{},c,place(p.x,p.z)+', '+fmt(p.t)+' in total, first at '+fmt(p.shots[0].a));c.onclick=()=>visit(p)}
  G.trail=el('path',{fill:'none',stroke:'var(--cam)','stroke-width':.16,'stroke-dasharray':'.35 .3'},map);
  G.ghost=el('g',{opacity:.55},map);G.ghostLine=el('line',{stroke:'var(--fix)','stroke-width':.12,'stroke-dasharray':'.3 .25'},G.ghost);G.ghostDot=el('circle',{r:.45,fill:'none',stroke:'var(--cam)','stroke-width':.16},G.ghost);
  G.cam=el('g',{},map);G.beam=el('path',{fill:'url(#beam)','pointer-events':'none'},G.cam);
@@ -160,11 +178,14 @@ function drawPlan(){
  if(!window.mapKey){for(const k of ['hit','turnHit','turn','stem'])G[k].style.display='none';return}
  drag(G.hit,(e,s)=>{const p=point(e);return{x:p.x+s.ox,z:p.y+s.oz}});drag(G.turnHit,e=>{const p=point(e),c=pose(t);return{dir:Math.atan2(p.x-c.x,-(p.y-c.z))*D}});
 }
+const visit=p=>seek((p.shots.find(s=>s.a>t+.01)??p.shots[0]).a);
 const point=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(map.getScreenCTM().inverse());
+// The map holds still while the camera is dragged, even when it is following the camera.
+let dragging=false;
 function drag(node,read){let s=null;
- node.onpointerdown=e=>{e.preventDefault();stop();node.setPointerCapture(e.pointerId);const p=point(e),c=pose(t);s={ox:c.x-p.x,oz:c.z-p.y}};
+ node.onpointerdown=e=>{e.preventDefault();stop();node.setPointerCapture(e.pointerId);const p=point(e),c=pose(t);s={ox:c.x-p.x,oz:c.z-p.y};dragging=true};
  node.onpointermove=e=>{if(s)change(read(e,s))};
- node.onpointerup=node.onpointercancel=()=>{s=null}}
+ node.onpointerup=node.onpointercancel=()=>{if(s){s=null;dragging=false;show()}}}
 
 // ---- a correction being made
 function begin(){if(draft&&covers(draft,t))return;
@@ -191,18 +212,25 @@ const api=async(method,query='',body)=>{const r=await fetch('/api/camera-map'+qu
 addEventListener('beforeunload',e=>{if(draft&&(moved(draft)||draft.note.trim()))e.preventDefault()});
 
 // ---- footage: two-minute pieces, fetched whole so that seeking works everywhere
+// The footage runs at 15 frames a second. A frame is counted from the start of its two-minute piece.
+const FPS=15,clipAt=t=>Math.max(0,data.clips.findLastIndex(c=>t>=c[0]-1e-4)),frameAt=t=>Math.floor((t-data.clips[clipAt(t)][0])*FPS+.01),lastFrame=i=>Math.round(data.clips[i][2]*FPS)-1;
+const snap=t=>{const i=clipAt(t);return data.clips[i][0]+Math.max(0,Math.min(frameAt(t),lastFrame(i)))/FPS};
+const stepFrames=n=>{if(playing)stop();let i=clipAt(t),f=Math.min(frameAt(t),lastFrame(i))+n;if(f<0){if(!i)f=0;else{i--;f=lastFrame(i)}}else if(f>lastFrame(i)){if(!data.clips[i+1])f=lastFrame(i);else{i++;f=0}}seek(data.clips[i][0]+f/FPS)};
 const film=$('film'),cache=new Map();let clip=-1;
 const load=i=>{if(!cache.has(i)){if(cache.size>4){const k=[...cache.keys()].find(k=>k!==clip);cache.get(k).then(u=>URL.revokeObjectURL(u),()=>{});cache.delete(k)}
  cache.set(i,fetch('../camera/'+data.clips[i][1]+'.mp4').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))));cache.get(i).catch(()=>cache.delete(i))}return cache.get(i)};
-async function sync(){const i=Math.max(0,data.clips.findLastIndex(c=>t>=c[0]));
+async function sync(){const i=clipAt(t);
  if(i!==clip){clip=i;film.pause();$('filmMsg').hidden=false;$('filmMsg').textContent='Loading footage…';
   try{const u=await load(i);if(clip!==i)return;film.src=u;await new Promise((r,x)=>{film.onloadeddata=r;film.onerror=x});if(clip!==i)return;$('filmMsg').hidden=true}
   catch(e){if(clip===i){clip=-1;stop();$('filmMsg').textContent='Footage did not load. Press Play to try again.'}return}}
- else if(film.readyState<2)return;
- film.currentTime=Math.min(Math.max(0,t-data.clips[i][0]),film.duration-.05);
+ else if(film.readyState<1)return;
+ film.defaultPlaybackRate=film.playbackRate=+$('speed').value;
+ // Aim for the middle of the frame, so that rounding never shows its neighbour.
+ film.currentTime=(Math.min(frameAt(t),lastFrame(i))+.5)/FPS;
  if(playing)film.play().catch(stop)}
-function stop(){playing=false;film.pause();$('play').textContent='Play'}
-function seek(v){t=Math.min(data.end-.1,Math.max(0,v));sync();show()}
+function stop(){const was=playing;playing=false;film.pause();$('play').textContent='Play';if(was&&clip>=0){t=snap(t);film.currentTime=(frameAt(t)+.5)/FPS;show()}}
+// Lands on the first frame at or after the time asked for.
+function seek(v){t=snap(Math.min(data.end-.1,Math.max(0,v))+1/FPS-1e-3);sync();show()}
 function tick(){if(playing&&clip>=0&&!film.paused&&film.readyState>1){const v=data.clips[clip][0]+film.currentTime;if(v>=t-.5)t=v;
   const n=data.clips[clip+1];if(film.ended||film.currentTime>=film.duration-.06||n&&t>=n[0]){if(n){t=n[0];sync()}else stop()}else if(n&&film.duration-film.currentTime<20)load(clip+1).catch(()=>{});if(t>=data.end-.1)stop();show()}
  requestAnimationFrame(tick)}
@@ -215,8 +243,9 @@ function show(){const p=pose(t),o=pose(t,false),s=shotAt(t),h=p.fov/2/D,r=11,min
  const col=p.fixed?'var(--fix)':'var(--cam)';G.dot.setAttribute('fill',col);G.turn.setAttribute('stroke',col);G.stem.setAttribute('stroke',col);
  G.ghost.style.display=p.fixed?'':'none';if(p.fixed){G.ghostDot.setAttribute('cx',o.x);G.ghostDot.setAttribute('cy',o.z);for(const [k,v] of [['x1',o.x],['y1',o.z],['x2',p.x],['y2',p.z]])G.ghostLine.setAttribute(k,v)}
  G.trail.setAttribute('d','M'+s.rows.map(r=>r[1]+' '+r[3]).join('L'));
- map.setAttribute('viewBox',close?`${Math.min(1,Math.max(-28.6,p.x-9))} ${Math.min(7,Math.max(-17.4,p.z-9))} 18.8 18.02`:'-28.6 -17.4 43.4 41.6');
- $('clock').textContent=fmt(t);$('scrub').value=t;$('scrub').setAttribute('aria-valuetext',fmt(t));
+ solid?.show(p,o);
+ if(!dragging)map.setAttribute('viewBox',close?`${Math.min(1,Math.max(-28.6,p.x-9))} ${Math.min(7,Math.max(-17.4,p.z-9))} 18.8 18.02`:'-28.6 -17.4 43.4 41.6');
+ $('clock').textContent=fmt(t);$('frame').textContent='frame '+(Math.floor((t%1)*FPS+.01)+1)+' of 15';{const f=$('fine');f.max=Math.max(1,Math.ceil((s.b-s.a)*FPS)-1);if(document.activeElement!==f||playing)f.value=Math.floor((t-s.a)*FPS+.01);f.setAttribute('aria-valuetext',fmt(t)+', '+$('frame').textContent)}$('scrub').value=t;$('scrub').setAttribute('aria-valuetext',fmt(t));
  $('where').textContent=place(p.x,p.z)+', facing '+facing(p.dir)+'.';
  const c=recent((s.a+s.b)/2,()=>true),tag=$('tag');tag.hidden=!(mine||p.fixed||c||s.guess);tag.className='tag'+(mine||p.fixed||c?' ok':'');
  tag.textContent=mine&&moved(draft)?'Not saved yet':p.fixed?'Your correction':c?(c.kind==='ok'?'You said this is right':'You left a note'):'Guess';
@@ -243,7 +272,7 @@ function refresh(){const done=shots.filter(checked).reduce((a,s)=>a+s.b-s.a,0);
  $('progress').textContent=done?`You have checked ${Math.max(1,Math.round(done/data.end*100))}% of the night`:window.mapKey?'Every camera spot is an estimate until you check it':'Where the camcorder was through the night. Every spot is an estimate';
  const top=spots.slice(0,8);$('spotsH').textContent=`These ${top.length} spots cover ${Math.round(top.reduce((a,p)=>a+p.t,0)/data.end*100)}% of the night`;
  const line=(a,b,...btn)=>{const li=document.createElement('li'),d=document.createElement('div'),q=document.createElement('p');q.textContent=a;d.append(q);if(typeof b==='string'){const z=document.createElement('p');z.className='small dim';z.textContent=b;d.append(z)}li.append(d);for(const [n,f] of btn){const x=document.createElement('button');x.textContent=n;x.onclick=f;li.append(x)}return li};
- $('spots').replaceChildren(...top.map(p=>{const d=p.shots.filter(checked).reduce((a,s)=>a+s.b-s.a,0),li=line(place(p.x,p.z),`${p.n} shots, ${fmt(p.t)} in total, first at ${fmt(p.shots[0].a)}`,['Show',()=>{seek(p.shots.reduce((a,s)=>s.b-s.a>a.b-a.a?s:a).a);if([...$('scope').options].some(o=>o.value==='spot')){$('scope').value='spot';if(draft&&covers(draft,t))draft.scope='spot'}show();map.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}]);
+ $('spots').replaceChildren(...top.map(p=>{const d=p.shots.filter(checked).reduce((a,s)=>a+s.b-s.a,0),li=line(place(p.x,p.z),`${p.n} shots, ${fmt(p.t)} in total, first at ${fmt(p.shots[0].a)}`,['Show',()=>{seek(p.shots.reduce((a,s)=>s.b-s.a>a.b-a.a?s:a).a);if([...$('scope').options].some(o=>o.value==='spot')){$('scope').value='spot';if(draft&&covers(draft,t))draft.scope='spot'}show();document.querySelector('.plan').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}]);
   const m=document.createElement('div');m.className='meter'+(d?' ok':'');const i=document.createElement('i');i.style.width=(d?d/p.t:p.t/top[0].t)*100+'%';m.append(i);li.firstChild.append(m);return li}));
  const L=[...saved].sort((a,b)=>b.at-a.at);
  $('list').replaceChildren(...L.map(c=>{const span=c.scope==='spot'?'Every shot from this spot':fmt(c.start)+' to '+fmt(c.end);
@@ -256,7 +285,15 @@ function refresh(){const done=shots.filter(checked).reduce((a,s)=>a+s.b-s.a,0);
 $('play').onclick=()=>{if(playing)stop();else{playing=true;$('play').textContent='Pause';sync()}};
 film.onclick=()=>$('play').click();
 const step=d=>{const i=shots.indexOf(shotAt(t));seek(shots[Math.min(shots.length-1,Math.max(0,i+d))].a+.01)};
-$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('back').onclick=()=>seek(t-5);$('fwd').onclick=()=>seek(t+5);
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+// Hold a frame button, or the comma and full stop keys, to keep stepping; each step waits for its picture.
+function hold(b,n){let timer=0;const go=()=>{if(!film.seeking)stepFrames(n)},end=()=>{clearTimeout(timer);clearInterval(timer);timer=0};
+ b.onpointerdown=e=>{if(e.button)return;stepFrames(n);timer=setTimeout(()=>{timer=setInterval(go,110)},400)};b.onpointerup=b.onpointerleave=b.onpointercancel=end;b.oncontextmenu=e=>e.preventDefault();
+ b.onclick=e=>{if(!e.detail)stepFrames(n)}}
+hold($('fback'),-1);hold($('ffwd'),1);
+$('back').onclick=()=>seek(t-1);$('fwd').onclick=()=>seek(t+1);
+$('fine').onpointerdown=()=>stop();$('fine').oninput=()=>{stop();const s=shotAt(t);seek(Math.min(s.b-1/FPS,s.a+$('fine').value/FPS))};
+$('speed').onchange=()=>{film.defaultPlaybackRate=film.playbackRate=+$('speed').value};
 const find=(f,m)=>{const i=shots.indexOf(shotAt(t)),s=[...shots.slice(i+1),...shots.slice(0,i)].find(f);s?seek(s.a+.01):say(m)};
 $('guess').onclick=()=>find(s=>s.guess&&!checked(s),'No unchecked guesses left.');
 $('nextOpen').onclick=()=>find(s=>!checked(s),'Every shot is checked.');
@@ -266,13 +303,24 @@ $('right').onclick=()=>{const s=shotAt(t);if(draft&&covers(draft,t)&&(moved(draf
 $('scrub').oninput=()=>seek(+$('scrub').value);
 $('jump').onsubmit=e=>{e.preventDefault();const v=parse($('at').value);v==null||v>data.end?say('Type a time such as 47:50 or 1:12:30.'):seek(v)};
 $('lanes').onpointerdown=e=>{const x=e.clientX-$('lanes').getBoundingClientRect().left;if(x>=laneX)seek((x-laneX)/laneK)};
-$('zoom').onclick=()=>{close=!close;$('zoom').textContent=close?'Whole venue':'Zoom in';$('zoom').setAttribute('aria-pressed',close);show()};
+$('zoom').onclick=()=>{close=!close;$('zoom').textContent=close?'Whole venue':'Zoom in';$('zoom').setAttribute('aria-pressed',close);solid?.follow(close);show()};
+// ---- top-down, isometric and 3D. The model loads the first time it is asked for.
+const modes=[...document.querySelectorAll('[data-mode]')],HINT={iso:'Drag to turn the venue, scroll or pinch to zoom.','3d':'Drag to turn and tilt, scroll or pinch to zoom.'};
+let wanted='top';
+async function setMode(m){wanted=m;for(const b of modes)b.setAttribute('aria-pressed',b.dataset.mode===m);
+ if(m!=='top'&&!solid){$('hint').hidden=false;$('hint').textContent='Loading the model…';
+  try{const v=await import('./views.js');await document.fonts.ready;solid??=v.makeViews({canvas:$('solid'),plan:PLAN,spots,ground,canEdit:!!window.mapKey,on:{start:stop,move:change,spot:visit}});solid.follow(close)}
+  catch(e){if(wanted!==m)return;await setMode('top');$('hint').hidden=false;$('hint').textContent='This browser could not draw the model, so here is the top-down map.';return}
+  if(wanted!==m)return}
+ const top=m==='top';if(top)map.removeAttribute('hidden');else map.setAttribute('hidden','');$('solid').hidden=top;$('hint').hidden=top;if(!top){$('hint').textContent=HINT[m];show();solid.set(m)}
+ try{localStorage.setItem('cameraMapView',m)}catch{}}
+for(const b of modes)b.onclick=()=>setMode(b.dataset.mode);
 $('note').oninput=()=>{stop();begin();draft.note=$('note').value;show()};
 $('scope').onchange=()=>{const v=$('scope').value;if(draft&&covers(draft,t))draft.scope=v;show()};
 for(const id of ['from','to'])$(id).onchange=()=>{const v=parse($(id).value);begin();const a=id==='from'?v:draft.start,b=id==='to'?v:draft.end;
  if(v==null||a>=b||b>data.end+1||a>t||b<=t)say('Use times that include the moment on screen, '+fmt(t)+'.');else{draft.start=a;draft.end=b}$(id).blur();show()};
 $('save').onclick=save;$('drop').onclick=()=>{draft=null;$('note').value='';show()};
-addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;const f={' ':()=>$('play').click(),ArrowLeft:()=>seek(t-1),ArrowRight:()=>seek(t+1),ArrowUp:()=>step(-1),ArrowDown:()=>step(1)}[e.key];if(f){e.preventDefault();f()}});
+addEventListener('keydown',e=>{if(/TEXTAREA|SELECT/.test(e.target.tagName)||e.target.tagName==='INPUT'&&e.target.type!=='range')return;const step1={',':-1,'.':1}[e.key];if(step1){e.preventDefault();if(!e.repeat||!film.seeking)stepFrames(step1);return}if(/INPUT|BUTTON/.test(e.target.tagName))return;const f={' ':()=>$('play').click(),ArrowLeft:()=>seek(t-1),ArrowRight:()=>seek(t+1),ArrowUp:()=>step(-1),ArrowDown:()=>step(1)}[e.key];if(f){e.preventDefault();f()}});
 
 async function start(){
  // Without the key the page is for looking only.
@@ -280,6 +328,7 @@ async function start(){
  try{data=await (await fetch('path.json')).json()}catch(e){$('progress').textContent='The camera path did not load. Reload the page to try again.';return}
  prepare();$('scrub').max=data.end;drawPlan();t=229;
  refresh();sync();requestAnimationFrame(tick);
+ try{const m=localStorage.getItem('cameraMapView');if(m==='iso'||m==='3d')setMode(m)}catch{}
  const ro=new ResizeObserver(()=>drawLanes());ro.observe($('lanes').parentNode);
  if(!window.mapKey)return;
  try{saved=(await api('GET')).corrections;db=true;refresh()}
