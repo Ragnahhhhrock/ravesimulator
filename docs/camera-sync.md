@@ -62,5 +62,6 @@ People the camcorder picks out are placed with `castAt(start, end, look)` in `di
 - 40:19 to 40:30: a woman in a white lace top with both arms up, then a curly haired woman in a striped black top lifting a hand.
 - 43:58 to 44:20 and 44:46 to 45:10: people seen from behind against the stage, with their arm lifts and the faces that turn to the lens.
 - 46:12 to 46:30: a run of dancers ending with a woman whose black tee reads funky.
+- After 55:59: 1:03:11 (a man in a white tee seen from behind, hand to his ear), 1:03:49 (a shaved head talking to a friend), 1:45:35 (a man shading his eyes and pointing at the lens), 2:24:38 (hands held to the mouth, then a man cheering with both arms up for seven seconds), 2:26:02 (an arm straight up, then clapping overhead), 2:30:05 (a wide eyed woman at the lens).
 
-Each figure has timed arm cues (`cues` on a `castAt` figure): one arm up, both up, hands on hips, hand to mouth, palm to the lens, microphone, arms down, hands by the chest. Bare chests, cigarettes and hair tied up are not modelled.
+Each figure has timed arm cues (`cues` on a `castAt` figure): one arm up, both up, hands on hips, hand to mouth, palm to the lens, microphone, arms down, hands by the chest, both hands to the mouth, clapping overhead. Bare chests, cigarettes and hair tied up are not modelled.
