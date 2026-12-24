@@ -49,3 +49,11 @@ People the camcorder picks out are placed with `castAt(start, end, look)` in `di
 ## MCs after 55:59
 
 `mcTrace` in `dist/main.js` places the MCs in red and white for the 39 spans where the footage shows them (for example red alone at the side of the stage from 1:10:21 to 1:11:11, both together from 1:17:47 to 1:18:23, white facing the crowd from 2:26:42 to 2:28:23). Where each stands across the stage is an estimate from which way the camera points. Six clear shots have since been re-read at two frames a second (1:10:21, 1:17:47, 1:31:06, 1:32:00, 2:12:14, 2:27:14) and carry facing, arm-up and hands-on-hips cues plus the people beside them; elsewhere arm and body moves are not traced.
+
+## Crowd close-ups re-read at two frames a second
+
+- 9:07 to 9:21: a man drinking from a bottle, a dark haired woman in a black top with a white chest band (still, then hands up by her chest, then hand to her mouth), a red haired woman with her back to the camera, then four women dancing one after another.
+- 10:45 to 11:33: the man in the white number 8 shirt (arm up at 10:45 and 11:29), a man in a white tee with a dark round logo, a woman in a blue crop top and white skirt (both arms up at 10:51), and the faces the camera stops on between them.
+- 15:05 to 15:21, in the DJ box: a palm put up to the lens, a man with his hand on his chin, the man in the cap, beard and glasses picking up a microphone and talking into it (his top reads STINGIN THE TAIL), and a fair haired man gesturing at the camera.
+
+Each figure has timed arm cues (`cues` on a `castAt` figure): one arm up, both up, hands on hips, hand to mouth, palm to the lens, microphone, arms down, hands by the chest. Bare chests, cigarettes and hair tied up are not modelled.
