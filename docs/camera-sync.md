@@ -9,7 +9,8 @@ second through `archive/cues` and needs no separate pass.
 | Section | Night time | State | Notes |
 | --- | --- | --- | --- |
 | 1 | 0:00 to 6:00 | done | Guessed: 0:00 to 0:07 (close-ups of people), 4:20 to 4:32 (floor close-ups), 4:40 to 4:50 (dark) |
-| 2 onward | 6:00 to 2:33:57 | not started | |
+| 2 | 6:00 to 12:00 | done | Guessed (crowd close-ups in haze, camera placed on the stage front or in the crowd): 7:12 to 7:59, 8:26 to 8:46, 8:59 to 9:22, 10:00 to 11:46 |
+| 3 onward | 12:00 to 2:33:57 | not started | |
 
 People matched to the footage so far: Ultra-Sonic's dancers and Mallorca Lee, 47:50 to 52:00 and 54:29 to 55:52
 (`usDance`, `usMC`).
