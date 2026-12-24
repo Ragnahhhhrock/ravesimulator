@@ -65,3 +65,10 @@ People the camcorder picks out are placed with `castAt(start, end, look)` in `di
 - After 55:59: 1:03:11 (a man in a white tee seen from behind, hand to his ear), 1:03:49 (a shaved head talking to a friend), 1:45:35 (a man shading his eyes and pointing at the lens), 2:24:38 (hands held to the mouth, then a man cheering with both arms up for seven seconds), 2:26:02 (an arm straight up, then clapping overhead), 2:30:05 (a wide eyed woman at the lens).
 
 Each figure has timed arm cues (`cues` on a `castAt` figure): one arm up, both up, hands on hips, hand to mouth, palm to the lens, microphone, arms down, hands by the chest, both hands to the mouth, clapping overhead. Bare chests, cigarettes and hair tied up are not modelled.
+
+## Named by Mal, 24 December 2026
+
+- 1:10:21: the man in the red shirt with short fair hair is MC Preecha.
+- 2:27:14: the man in white and blue jeans dancing at the front of the stage is Mal. `malTrace` in `dist/main.js` moves Mal's own figure there for 2:26:42 to 2:28:23, in the pale see-through grey jumper over a white t-shirt that Mal wore all night (it reads white on the footage), with the hands on hips and arm up cues already read from the shot.
+- The man beside Mal is DJ Rousa, in a black Mossimo t-shirt with yellow lettering on the back: SIGHT / FOR / SORE / EYES, the type slightly blurred as if seen through sore eyes. The lettering is drawn soft on purpose.
+- Mal's outfit, in Mal's words: a Klue light grey woollen see-through jumper over a white JAG t-shirt, baggy Klue light denim jeans, blue Converse skate star shoes, a gold ring earring in the left ear.
