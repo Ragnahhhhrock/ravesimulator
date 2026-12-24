@@ -1271,7 +1271,38 @@ function lumAt(p,pulse){
  for(let k=0;k<pools.length;k+=2){const dx=p.x-pools[k],dz=p.z-pools[k+1];pool+=Math.exp(-(dx*dx+dz*dz)/1.9)}
  pool=Math.min(1,pool);return Math.min(1.3,(.035+wash*(.2+.95*stageGlow+.25*pulse)+pool*pool*.95)*strobeDim+flash*.55)
 }
+// Collision handling (Mal, 24 December 2026): characters cannot overlap one another. The crowd stands on a spaced grid, so
+// guests never overlap each other at rest. Every other figure on the floor (people placed from the footage, staff, the queue)
+// is an obstacle: guests standing within reach step aside, and guests they would then bump step aside in turn. A guest eases
+// back to their own spot once the way is clear. Figures placed from the footage never move, so matched shots stay matched.
+const guestGrid=new Map(),gCell=.62,gKey=(x,z)=>Math.floor(x/gCell)*4096+Math.floor(z/gCell),yielding=new Set();let peopleFrame=0;
+function yieldCrowd(){
+ if(!guestGrid.size){ // one time: ease apart the few guests whose starting spots touch
+  for(let round=0;round<12;round++){let moved=0;for(let i=0;i<allGuests.length;i++){const a=allGuests[i];for(let j=i+1;j<allGuests.length;j++){const b=allGuests[j];let dx=b.x-a.x;if(dx>.46||dx< -.46)continue;let dz=b.z-a.z;if(dz>.46||dz< -.46)continue;let d=Math.hypot(dx,dz);if(d>=.46)continue;if(d<.02){dx=Math.cos(a.phase);dz=Math.sin(a.phase);d=1}const h=(.46-d)*.5+.004,ux=dx/d*h,uz=dz/d*h;if(walkable(a.x-ux,a.z-uz)){a.x-=ux;a.z-=uz}if(walkable(b.x+ux,b.z+uz)){b.x+=ux;b.z+=uz}moved++}}if(!moved)break}
+ }
+ if(!guestGrid.size)for(const g of allGuests){g.hx=g.x;g.hz=g.z;g.ox=g.oz=g.tx=g.tz=0;const k=gKey(g.x,g.z);(guestGrid.get(k)||guestGrid.set(k,[]).get(k)).push(g)}
+ for(const g of yielding)g.tx=g.tz=0;
+ const near=(x,z,fn)=>{const cx=Math.floor(x/gCell),cz=Math.floor(z/gCell);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const l=guestGrid.get((cx+a)*4096+cz+b);if(l)for(const g of l)fn(g)}};
+ const shove=(g,x,z,R)=>{let dx=g.hx+g.tx-x,dz=g.hz+g.tz-z,d=Math.hypot(dx,dz);if(d>=R)return;if(d<.02){dx=Math.cos(g.phase);dz=Math.sin(g.phase);d=1}g.tx+=dx/d*(R-d);g.tz+=dz/d*(R-d);yielding.add(g)};
+ for(const p of seenNow)if(p.fy<.5)near(p.fx,p.fz,g=>shove(g,p.fx,p.fz,.5));
+ for(const a of [...yielding])if(Math.abs(a.tx)+Math.abs(a.tz)>.04)near(a.hx+a.tx,a.hz+a.tz,g=>{if(g!==a&&Math.abs(g.tx)+Math.abs(g.tz)<.04)shove(g,a.hx+a.tx,a.hz+a.tz,.44)});
+ for(const g of yielding){g.ox+=(g.tx-g.ox)*.25;g.oz+=(g.tz-g.oz)*.25;if(Math.abs(g.ox)+Math.abs(g.oz)+Math.abs(g.tx)+Math.abs(g.tz)<.004){g.ox=g.oz=0;yielding.delete(g)}g.x=g.hx+g.ox;g.z=g.hz+g.oz}
+}
+// Figures other than the crowd: where two on the same level come closer than a body's width, the one of lower rank steps aside
+// (footage placed figures and performers rank highest and stay put; seated or working figures next; everyone else moves).
+const rankOf=p=>p.when||p.track||p.role==='dj'||p.role==='mc'||p.role==='keys'||p.role==='host'&&mcAt(p.number,eyeAt??nightNow())||p.mal&&malTrace.some(c=>{const n=eyeAt??nightNow();return n>=c[0]-.5&&n<c[1]+.5})?3:p.sit||p.bar||p.drink||['client','seated','therapist','patron','podium'].includes(p.role)?2:1;
+const seenNow=[];
+function separatePeople(){
+ seenNow.length=0;for(let i=nearLimit;i<people.length;i++){const p=people[i];if(p.seen===peopleFrame){p.rank=rankOf(p);p.touch=false;seenNow.push(p)}}
+ const R=.46;
+ for(let i=0;i<seenNow.length;i++){const a=seenNow[i];for(let j=i+1;j<seenNow.length;j++){const b=seenNow[j];let dx=b.fx-a.fx;if(dx>R+.08||dx< -R-.08)continue;let dz=b.fz-a.fz;if(dz>R+.08||dz< -R-.08||Math.abs(a.fy-b.fy)>.5||a.rank>1&&b.rank>1)continue;
+  let d=Math.hypot(dx,dz);if(d>=R+.08)continue;const ka=a.rank<b.rank?1:a.rank>b.rank?0:.5,kb=1-ka;if(ka)a.touch=true;if(kb)b.touch=true;if(d>=R)continue;if(d<.02){dx=Math.cos(a.phase);dz=Math.sin(a.phase);d=1}const push=(R-d)*.5;
+  a.ox=(a.ox||0)-dx/d*push*ka;a.oz=(a.oz||0)-dz/d*push*ka;b.ox=(b.ox||0)+dx/d*push*kb;b.oz=(b.oz||0)+dz/d*push*kb}}
+ for(const p of seenNow)if(!p.touch&&(p.ox||p.oz)){p.ox*=.94;p.oz*=.94;if(Math.abs(p.ox)+Math.abs(p.oz)<.004)p.ox=p.oz=0}
+ peopleFrame++
+}
 function fillFloor(t){
+ yieldCrowd();
  let stickCount=0;nearN=0;farVisible.length=0;const cs=Math.cos(yaw),sn=Math.sin(yaw);crowdLight(t);
  const beat=safe?.25:Math.max(.13,.45*Math.pow(Math.abs(Math.cos(beatTime*Math.PI)),6));
  for(let i=0;i<attendance;i++){
@@ -1676,6 +1707,7 @@ function animatePeople(t,energy){
  let px=p.x+(dance?sway*.175:st&&!dj&&!quiet?Math.sin(t*.68+p.phase)*.42:Math.sin(ph*.35)*.075),pz=p.z+(dance?.095*beat:st&&!dj&&!quiet?Math.sin(t*.36+p.phase)*.10:Math.cos(ph*.39)*.05);
  if(talk){const incoming=p.number===host;px=change<1?(incoming?1:-1)*(.37+4.1*Math.pow(incoming?Math.max(0,1-2*change):Math.max(0,2*change-1),2)):Math.sin(t*.49)*.32;pz=-10.41}
  if(p.role==='host'){const m=mcAt(p.number,eyeAt??nightNow());p.ang0??=p.ang;if(m){px=m[3]+Math.sin(t*.9+p.phase)*.18;pz=m[4]+Math.cos(t*.7+p.phase)*.1;p.ang=m[5]}else p.ang=p.ang0;p.mcUp=m&&m[6]||0}
+ if(i>=nearLimit){px+=p.ox||0;pz+=p.oz||0;p.fx=px;p.fz=pz;p.fy=p.y;p.seen=peopleFrame}
  let a=p.ang+(talk&&change<1?(p.number===host?-1:1)*1.24:Math.sin(ph*.23)*(dj?.075:quiet?.125:dance?.42:.25+.07*energy)),co=Math.cos(a),si=Math.sin(a),rootY=p.y, bob=bounce-(dj?.015:0);let bodyQ=new THREE.Quaternion().setFromAxisAngle(Y,a);if(p.track){p.px=px;p.pz=pz;p.pa=a}
  let tooClose=(!free&&Math.hypot(px-cam.position.x,pz-cam.position.z)<.78);
  let prone=p.role==='client',press=p.role==='therapist',knead=.5+.5*Math.sin(t*3.32);
@@ -1814,6 +1846,7 @@ function animatePeople(t,energy){
  if(j===1){if(p.glow&&!st&&!closing){let tilt=.72*Math.sin(ph*.59),tip=[hand[0]+.31*Math.sin(tilt),hand[1]+.31*Math.cos(tilt),hand[2]-.06];segment('glowstick',hand,tip,.016,p.glowColor)}else hide('glowstick',i);if(mic){let tip=[hand[0]-.073,hand[1]+.105,hand[2]+.078];segment('mic',[hand[0]+.047,hand[1]-.079,hand[2]-.055],tip,.026,0x17151b);object('grille',...tip,.048,.049,.049,0x565862)}else {hide('mic',i);hide('grille',i)}}
  }
  }
+ separatePeople();
  for(let p of Object.values(parts)){p.ob.instanceMatrix.needsUpdate=true;if(p.ob.instanceColor)p.ob.instanceColor.needsUpdate=true}
 }
 // Tape playback and audio-reactive performance.
@@ -2138,7 +2171,7 @@ const hazeCol=new THREE.Color();const clock=new THREE.Clock();let time=0,lastMap
 }
 window.addEventListener('resize',()=>{renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
 // Test hook for automated playtests.
-window.raveDebug={get scene(){return scene},view:k=>chooseView(k),eye:t=>{eyeAt=t;chooseView('eye')},get clock(){return [tapeNow,localSec,boxGuests,people.filter(p=>p.boxGuest).map(p=>[p.x,p.y,p.z,onStage(p)])]},walkable,get pose(){return [cam.position.x,cam.position.y,cam.position.z,yaw,cam.fov,flyPat].map(v=>+v.toFixed(2))},cam(x,y,z,a=0,b=0,f=72){setRoam(false,true);setView('high');mvKey='high';mvOn=false;free=true;cam.position.set(x,y,z);yaw=a;pitch=b;mvSet=[a,b];cam.fov=f;cam.updateProjectionMatrix()},get zoom(){return zoom},get fov(){return cam.fov},get time(){return animT},get people(){return people.length},set whistleHold(v){whistleHold=!!v},get whistlers(){return allGuests.filter(p=>p.whistle&&p.lift>0).map(p=>[p.x,p.z,p.lift])},fps:()=>new Promise(r=>{let n=0,t0=performance.now();(function f(){n++;performance.now()-t0<3000?requestAnimationFrame(f):r(n/3)})()})};
+window.raveDebug={get collideMs(){let t=performance.now();for(let i=0;i<200;i++)yieldCrowd();const a=(performance.now()-t)/200;t=performance.now();for(let i=0;i<200;i++){peopleFrame--;for(const p of seenNow)p.seen=peopleFrame;separatePeople()}return [+a.toFixed(3),+((performance.now()-t)/200).toFixed(3),seenNow.length,yielding.size]},get overlaps(){const L=[...seenNow.map(p=>[p.fx,p.fz,p.fy,p.role,p.rank]),...allGuests.slice(0,attendance).map(g=>[g.x,g.z,0,'guest',0,g.hx,g.hz,g.tx,g.tz])],out=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(Math.abs(a[2]-b[2])<.5&&Math.hypot(a[0]-b[0],a[1]-b[1])<.38)out.push([a[3],a[4],b[3],b[4],+Math.hypot(a[0]-b[0],a[1]-b[1]).toFixed(2),+a[0].toFixed(1),+a[1].toFixed(1),a.slice(5).map(v=>+(+v).toFixed(2)).join(','),b.slice(5).map(v=>+(+v).toFixed(2)).join(',')])}return out},get scene(){return scene},view:k=>chooseView(k),eye:t=>{eyeAt=t;chooseView('eye')},get clock(){return [tapeNow,localSec,boxGuests,people.filter(p=>p.boxGuest).map(p=>[p.x,p.y,p.z,onStage(p)])]},walkable,get pose(){return [cam.position.x,cam.position.y,cam.position.z,yaw,cam.fov,flyPat].map(v=>+v.toFixed(2))},cam(x,y,z,a=0,b=0,f=72){setRoam(false,true);setView('high');mvKey='high';mvOn=false;free=true;cam.position.set(x,y,z);yaw=a;pitch=b;mvSet=[a,b];cam.fov=f;cam.updateProjectionMatrix()},get zoom(){return zoom},get fov(){return cam.fov},get time(){return animT},get people(){return people.length},set whistleHold(v){whistleHold=!!v},get whistlers(){return allGuests.filter(p=>p.whistle&&p.lift>0).map(p=>[p.x,p.z,p.lift])},fps:()=>new Promise(r=>{let n=0,t0=performance.now();(function f(){n++;performance.now()-t0<3000?requestAnimationFrame(f):r(n/3)})()})};
 animate();
 // Canvas software 3D view: perspective-project the same world coordinates, useful in
 // browser/VM environments without hardware acceleration. No pre-rendered viewpoints.
