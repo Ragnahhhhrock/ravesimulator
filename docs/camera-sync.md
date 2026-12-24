@@ -33,3 +33,15 @@ People the camcorder picks out are placed with `castAt(start, end, look)` in `di
 | 6:00 to 27:57 | first pass done: 30 people (for example the white t-shirt with lettering on the back at 8:40, the three men in the lobby at 9:43, the man on the mic by the DJ box at 15:05) |
 | 27:57 to 55:59 | first pass done: 29 people in the crowd close-ups, plus Ultra-Sonic's dancers and MC at 47:50 to 52:00 and 54:29 to 55:52 |
 | 55:59 onward | six people only; the on-stage MCs and dancers still use the general stage figures |
+
+## Second pass on the camera, 55:59 onward
+
+55:59 to 1:25:03 has now been re-read at one frame a second (it was one frame every two seconds) and the shot list re-laid: 344 rows replace 169. From 1:25:03 to the end the path is still the coarser first pass.
+
+## Named moments from Mal
+
+- 8:34 to 8:45: the Dutch raver and his THUNDERDOME / DUTCH / RAVER shirt
+- 8:46: the giant Dr Pepper can on the edge of the DJ box
+- 9:24: Hutcho behind Kev at the top of the DJ box steps
+- 10:04 to 10:14: the record winds down and restarts
+- 41:29 to 41:33: Max opens his Reebok jacket to show his Perth Wildcats jersey and the VIP pass on his lanyard
