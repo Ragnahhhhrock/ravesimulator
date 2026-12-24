@@ -48,4 +48,4 @@ People the camcorder picks out are placed with `castAt(start, end, look)` in `di
 
 ## MCs after 55:59
 
-`mcTrace` in `dist/main.js` places the MCs in red and white for the 39 spans where the footage shows them (for example red alone at the side of the stage from 1:10:21 to 1:11:11, both together from 1:17:47 to 1:18:23, white facing the crowd from 2:26:42 to 2:28:23). Where each stands across the stage is an estimate from which way the camera points. Their arm and body moves are not traced.
+`mcTrace` in `dist/main.js` places the MCs in red and white for the 39 spans where the footage shows them (for example red alone at the side of the stage from 1:10:21 to 1:11:11, both together from 1:17:47 to 1:18:23, white facing the crowd from 2:26:42 to 2:28:23). Where each stands across the stage is an estimate from which way the camera points. Six clear shots have since been re-read at two frames a second (1:10:21, 1:17:47, 1:31:06, 1:32:00, 2:12:14, 2:27:14) and carry facing, arm-up and hands-on-hips cues plus the people beside them; elsewhere arm and body moves are not traced.
