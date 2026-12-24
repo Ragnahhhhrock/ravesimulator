@@ -1353,6 +1353,13 @@ const usDance=[[1192,1,1.9,0],[1203,4,2.2,0],[1262,1,3.3,0],[1305,1,1.9,0],[1314
 const usMC=[[1192,.5,-13.2,2.3,0],[1236,.5,-13.2,2.3,0],[1241,.3,-10.9,3.14,0],[1243,.3,-10.9,3.14,0],[1247,.5,-13.2,2.3,0],[1256,.5,-13.2,2.3,0],[1259,0,-10.5,3.14,0],[1291,0,-10.5,3.14,0],[1294,1.7,-10.35,3.0,0],[1300,1.7,-10.35,3.0,0],[1301.5,1.7,-10.3,3.0,1],[1303,1.7,-10.35,3.0,0],[1306,-.2,-11.6,3.14,0],[1393,-.2,-11.6,3.14,0],[1397,.5,-13.2,2.3,0],[1405,.5,-13.2,2.3,.5],[1409,0,-11.73,3.14,0],[1443,0,-11.73,3.14,-1],
  // 54:29 to 55:52: seen once, at the stage front with the mic up at about 55:10.
  [1620,0,-11.73,3.14,0],[1626,-.8,-10.5,3.14,0],[1640,-.8,-10.5,3.14,0],[1646,0,-11.73,3.14,0],[1675,0,-11.73,3.14,-1]];
+// The MCs in red and white after 55:59, logged from the footage one frame a second: [from, to, MC, x, z, facing]. The camera is
+// on the stage beside them, so where each stands across the stage is an estimate from which way the camera points. Outside
+// From 1:10:21 to 1:11:11 the man in red stands at the equipment with his back to the camera, looking out at the crowd, read at two frames a second.
+// these spans the stage MC follows the general schedule. A seventh value of 1 marks spans where the free arm is up over the crowd. 2 marks hands on hips.
+// 2:27:14 to 2:28:24, read at two frames a second: the man in white dances with his back to the camera beside a man in a black t-shirt with yellow lettering on the back; hands on hips at 2:28:02, arm up at 2:28:10 and 2:28:16.
+const mcTrace=[[3849,3863,0,0,-10.5,3.14,1],[3883,3887,0,-4.2,-11.6,2.7],[3967,3971,0,-4.2,-11.6,2.7],[4121,4124,0,-4.2,-11.6,2.7],[4128,4131,0,-4.2,-11.6,2.7],[4137,4139,0,-4.2,-11.6,2.7],[4170,4172,0,-4.2,-11.6,2.7],[4179,4183,0,-4.2,-11.6,2.7],[4221,4271,0,-4.2,-11.6,-1.95],[4295,4307,0,0,-10.5,3.14],[4307,4331,0,-4.2,-11.6,2.7],[4391,4403,0,-4.2,-11.6,2.7],[4487,4503,0,-4.2,-11.6,2.7],[4511,4514,0,-4.2,-11.6,2.7],[4677,4687,0,-2.3,-10.7,3.14],[4687,4688.5,0,-2.3,-10.7,3.14,1],[4688.5,4703,0,-2.3,-10.7,3.14],[4670,4693.5,1,-1.4,-10.7,3.14],[4693.5,4695.5,1,-1.4,-10.7,3.14,1],[4695.5,4703,1,-1.4,-10.7,3.14],[4799,4806,1,-4.2,-11.6,2.7],[4812,4813,1,-4.2,-11.6,2.7],[4824,4826,1,-4.2,-11.6,2.7],[5015,5019,1,-4.2,-11.6,2.7],[5108,5120,1,-4.2,-11.6,2.7],[5466,5494,1,-2.6,-10.8,3.14],[5503,5510,1,-2.6,-10.8,3.14],[5520,5529,1,-2.6,-10.8,3.14],[5529,5531.5,1,-2.6,-10.8,3.14,1],[5531.5,5535,1,-2.6,-10.8,3.14],[5538,5543,1,-2.6,-10.8,3.14],[5639,5648,0,-4.2,-11.6,2.7],[6003,6009,1,-4.2,-11.6,2.7],[7770,7780,1,-4.2,-11.6,2.7,1],[7887,7890,0,-4.2,-11.6,2.7],[7896,7898,0,-4.2,-11.6,2.7],[7915,7921,0,-4.2,-11.6,2.7],[7927,7929,0,-4.2,-11.6,2.7],[7934,7956,0,-4.2,-11.5,3.14],[7956,7958.5,0,-4.2,-11.5,3.14,1],[7958.5,7984,0,-4.2,-11.5,3.14],[8147,8157,1,-4.2,-11.6,2.7],[8163,8170,1,-4.2,-11.6,2.7],[8802,8882,1,0.5,-10.7,3.14],[8882,8888,1,0.5,-10.7,3.14,2],[8888,8890,1,0.5,-10.7,3.14],[8890,8893,1,0.5,-10.7,3.14,1],[8893,8896,1,0.5,-10.7,3.14],[8896,8898,1,0.5,-10.7,3.14,1],[8898,8903,1,0.5,-10.7,3.14],[8906,8912,1,-4.2,-11.6,2.7],[8942,8948,0,-3.2,-11,2.9],[8942,8948,1,-4.5,-12,2.6]];
+const mcAt=(n,t)=>mcTrace.find(c=>c[2]===n&&t>=c[0]-.5&&t<c[1]+.5),mcAny=t=>mcTrace.some(c=>t>=c[0]-.5&&t<c[1]+.5);
 const usCue=(list,t)=>{let k=list.findLastIndex(c=>t>=c[0]);return k<0||k>=list.length-1||list[k][1]<0&&list[k].length===4||list[k][4]<0?null:[list[k],list[k+1],(t-list[k][0])/(list[k+1][0]-list[k][0])]};
 let usSpread=1.9;const dancers=[],unitY=new THREE.Vector3(0,1,0),ballGeo=new THREE.SphereGeometry(1,14,10),linkGeo=new THREE.CylinderGeometry(.83,1,1,12);
 // UltraSonic's two dancers in white, mapped from tape 2 at about 22:00 to 26:40. The tape is
@@ -1426,9 +1433,9 @@ for(let [i,x] of [-4.25,-2.64,-1.04,1.03,2.48,4.21,-3.3,-1.82,.35,1.83,3.59].ent
  add(mal?5.5:x,i<6?-10.63:-11.96,'guestStage',{shirt:[0x221833,0xf5efe2,0x4b576c,0x17182a,0x303644,0xa9abae,0xd5d2c9,0xfcbe3f,0xeeeeef,0x583438,0x292433][i],pants:mal?0x42689f:pick(trousers),skin:mal?0xe7ba97:pick(skins),ang:Math.PI+range(-.48,.48),style:mal?1:i%5,scale:mal?1:.89+rand()*.15,hair:mal?0x56382a:pick(hairColors),number:i,mal})
 }
 // Skin tones: DJ Kev, Mr.T, Paul Holden, Greg Packer, MC Preecha and the Ultra-Sonic keyboard player are white (Mal). Kev and Daz Willott at 05:49, DJ Hutcho at 06:01 and Rob Fender at 27:22 are light skinned on tape.
-// 0 MC Preecha: red shirt, jeans. 1 DJ Kev: white shirt, black jeans. 4 Rob Fender: look unknown.
+// 0 MC Preecha: red shirt, jeans; the man in red on stage at 1:10:21 has short fair hair on the footage. 1 DJ Kev: white shirt, black jeans. 4 Rob Fender: look unknown.
 for(let [k,[x,z]] of danceBoxes.entries())for(let j=0;j<2;j++)add(x+(j?.3:-.3),z+(j?.18:-.18),'podium',{y:1.23,shirt:[0xf3f1ea,0xd85a9a,0x39a7e0,0x15161b,0xe9c02a,0x8fd32a][k*2+j],pants:pick(trousers),ang:range(-.7,.7),style:j,scale:.93+j*.06,number:k*2+j});
-for(let [number,shirt] of [0xf12c26,0xf6f3e8,0x1c2133,0xa6a6b3,0x3b3f4c].entries())add(0,-10.45,'host',{number,shirt,...(number===0||number===1||number===4?{skin:0xe7ba97}:{}),pants:[0x91b7db,0x141418][number]??0x344052,hair:0x211d1e,scale:.995+number*.016});
+for(let [number,shirt] of [0xf12c26,0xf6f3e8,0x1c2133,0xa6a6b3,0x3b3f4c].entries())add(0,-10.45,'host',{number,shirt,...(number===0||number===1||number===4?{skin:0xe7ba97}:{}),pants:[0x91b7db,0x141418][number]??0x344052,hair:number===0?0xb89a6a:0x211d1e,scale:.995+number*.016});
 // Tape 1 22:28 to 23:02 (Mal): a long line waits out the front, two bouncers at its head by the double doors. It
 // runs out from the doors and back along the frontage past the white lattice of the chillout area. Its exact
 // length and path are estimates.
@@ -1509,30 +1516,57 @@ castAt(514,516,{d:2.3,shirt:wht,pants:jeans,hair:drk,amp:.1});castAt(519.5,526.9
 {const e=eyePose(522.5),tex=new THREE.CanvasTexture(paint(512,448,(g,w,h)=>{g.fillStyle='#efece4';g.fillRect(0,0,w,h);g.textAlign='center';g.font='bold 50px "Comic Sans MS","Marker Felt",cursive';g.fillStyle='#1f9a55';g.fillText('THUNDERDOME',w*.5,150);g.fillStyle='#e8e13a';g.fillText('DUTCH',w*.42,250);g.fillStyle='#16382c';g.fillText('RAVER',w*.6,345)}));tex.colorSpace=THREE.SRGBColorSpace;
  const sh=mesh(new THREE.PlaneGeometry(.66,.58),new THREE.MeshBasicMaterial({map:tex,toneMapped:false,side:THREE.DoubleSide}),e[1]-Math.sin(e[4])*1.15,e[2]-.06,e[3]-Math.cos(e[4])*1.15);sh.rotation.y=e[4];sh.visible=false;
  const was=scene.onBeforeRender;scene.onBeforeRender=function(){was.apply(this,arguments);const n=eyeAt??nightNow();sh.visible=n>=519.5&&n<525.2}}
-castAt(547,561,{d:2.3,side:-.5,fem:true,long:true,shirt:wht,pants:blk,hair:brn,amp:1});castAt(547,561,{d:2.5,side:.6,fem:true,long:true,shirt:blk,pants:blk,hair:blond,amp:1});
+// 9:07 to 9:21 read at two frames a second: a man drinking from a bottle, a dark haired woman in a black top with a white chest band (cigarette, hands up by her chest), a red haired woman with her back to the camera, then four women dancing one after another.
+castAt(546.8,548,{d:2.3,side:-.3,shirt:blk,pants:dkj,hair:drk,drink:true,amp:.3});
+castAt(548,553.4,{d:2.4,side:-.2,fem:true,long:true,shirt:blk,pants:blk,hair:drk,print:'band',printColor:wht,amp:.5,cues:[[549,551.4,7],[551.4,552.4,8],[552.4,554,4]]});
+castAt(550,554.9,{d:2.3,side:.7,back:true,fem:true,long:true,shirt:wht,pants:blk,hair:0xb5562a,amp:.3,cues:[[550,555.5,7]]});
+castAt(555,556.4,{d:2.6,fem:true,long:true,shirt:blk,pants:wht,hair:blond,amp:1.2});castAt(556.5,557.4,{d:2.3,fem:true,shirt:wht,pants:wht,hair:brn,amp:.9});
+castAt(557.5,558.9,{d:2.5,fem:true,long:true,shirt:blk,pants:wht,hair:brn,amp:1.2});castAt(559,561,{d:2.3,fem:true,long:true,shirt:blk,pants:blk,hair:blond,amp:.9});
 castAt(576,577.9,{d:2.3,shirt:0x2a2c36,pants:dkj,hair:brn,amp:.1});
 castAt(583,587,{d:2.3,side:-.5,shirt:0xb3202a,pants:jeans,hair:0x8f8f96,amp:.05});castAt(583,587,{d:2.3,side:.1,shirt:wht,pants:dkj,hair:blond,print:'band',printColor:0x15161c,amp:.05});castAt(583,587,{d:2.4,side:.7,shirt:blk,pants:dkj,hair:brn,top:'long',amp:.05});
-castAt(645,693,{d:3.4,side:.4,shirt:0x1c2a55,pants:dkj,hair:brn,print:'band',printColor:wht,amp:1});
+// 10:45 to 11:33 read at two frames a second: the man in the white number 8 shirt, a man in a white tee with a dark round logo, a woman in a blue crop top and white skirt, and the faces the camera stops on between them.
+castAt(645,645.9,{d:2.6,side:.7,shirt:wht,pants:jeans,hair:drk,print:'number',printColor:0x1c2a55,amp:1,cues:[[644,646.5,1]]});castAt(645.5,647.9,{d:2.5,side:-.4,shirt:wht,pants:jeans,hair:brn,print:'logo',printColor:0x1c2a55,amp:.9});castAt(645.5,646.4,{d:3.2,side:.3,fem:true,long:true,shirt:0x3f6fb5,pants:wht,hair:drk,amp:1});
+castAt(649.5,650.9,{d:2.4,side:-.3,shirt:wht,pants:jeans,hair:brn,print:'logo',printColor:0x1c2a55,amp:.9});castAt(651,654.9,{d:2.9,side:.3,shirt:wht,pants:jeans,hair:drk,print:'number',printColor:0x1c2a55,amp:1});castAt(651,653.4,{d:3,side:-.5,fem:true,long:true,shirt:0x3f6fb5,pants:wht,hair:drk,amp:1,cues:[[651,652.4,3]]});
+castAt(657,660.4,{d:2.5,side:.2,shirt:wht,pants:jeans,hair:drk,amp:1});castAt(661,661.9,{d:2.3,side:-.3,fem:true,shirt:0x8a8fb0,pants:blk,hair:blond,amp:.8});
+castAt(663.5,664.9,{d:2.5,side:.2,shirt:wht,pants:jeans,hair:drk,amp:1.1,cues:[[664,665.5,1]]});castAt(665,666.9,{d:2.6,side:-.6,shirt:wht,pants:jeans,hair:drk,print:'number',printColor:0x1c2a55,amp:1});castAt(668,668.9,{d:2.3,side:-.2,shirt:0xd8c9a0,pants:jeans,hair:brn,amp:1});
+castAt(669.5,674.4,{d:2.5,side:-.5,shirt:wht,pants:jeans,hair:brn,print:'logo',printColor:0x1c2a55,amp:.9});castAt(669.5,671.9,{d:2.8,side:.4,fem:true,long:true,shirt:0x3f6fb5,pants:wht,hair:drk,amp:1});
+castAt(677.5,679.4,{d:2.6,side:-.2,shirt:blk,pants:dkj,hair:blond,print:'logo',printColor:0xcfcfd6,amp:.6});castAt(680,681.9,{d:2.4,side:-.3,shirt:wht,pants:jeans,hair:brn,amp:.8});
+castAt(682,683.9,{d:2.3,shirt:wht,pants:jeans,hair:brn,glasses:true,amp:.5});castAt(685.5,687.4,{d:2.3,fem:true,long:true,shirt:blk,pants:blk,hair:brn,amp:.8,cues:[[685,686.4,1],[687,688,1]]});
+castAt(689,692.9,{d:2.5,side:.2,shirt:wht,pants:jeans,hair:drk,print:'number',printColor:0x1c2a55,amp:1.1,cues:[[688.5,690,1],[692,692.5,3]]});castAt(689,689.9,{d:2.3,side:-.7,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:.3});
 // 12:00 to 18:00
-castAt(720,727,{d:2.3,side:-.3,fem:true,long:true,shirt:blk,pants:blk,hair:brn,amp:1});castAt(720,727,{d:2.3,side:.6,fem:true,long:true,shirt:wht,pants:blk,hair:blond,amp:1});
+// 12:00 to 12:15 read at two frames a second: a woman in a white singlet dancing with her back to the camera, two women talking face to face (black strappy top with a cigarette, white singlet), the one in black then laughing and dancing at the lens, a man in glow glasses and a white smiley tee, a young man in a black top side on, and a long haired dancer in a patterned shirt.
+castAt(720,721.4,{d:2.5,back:true,fem:true,shirt:wht,pants:blk,hair:brn,amp:1.2});castAt(721.5,726.9,{d:2.3,side:-.12,fem:true,shirt:blk,pants:blk,hair:brn,amp:1,cues:[[721.5,723.4,4]]});castAt(721.5,723.4,{d:2.3,side:.4,fem:true,shirt:wht,pants:blk,hair:blond,amp:.3,cues:[[721,724,7]]});
+castAt(727,728.4,{d:2.3,side:.2,shirt:wht,pants:jeans,hair:drk,glasses:true,print:'logo',printColor:0xe8d23a,amp:.6});castAt(728.5,730.9,{d:2.4,side:-.2,shirt:0x15161c,top:'long',pants:dkj,hair:drk,amp:1});castAt(731,732.9,{d:2.4,long:true,shirt:0x5a5f4a,pants:dkj,hair:brn,amp:.8});
 castAt(733,735,{d:2.3,side:.5,shirt:wht,pants:jeans,hair:brn,glasses:true});castAt(772,772.9,{d:2.3,back:true,shirt:0x15161c,pants:dkj,hair:blond,top:'long',print:'band',printColor:wht});
 castAt(777,778.9,{d:2.3,fem:true,long:true,shirt:blk,pants:blk,hair:blond,amp:1});castAt(780,783.9,{d:2.3,shirt:0x15161c,pants:dkj,hair:drk,top:'long',print:'band',printColor:wht,amp:1});
 castAt(792,796,{d:2.3,side:-.2,shirt:wht,pants:dkj,hair:brn,cap:true,capColor:0x15161c,amp:.9});
-castAt(905,921,{role:'staff',d:2.3,shirt:blk,pants:dkj,hair:drk,cap:true,capColor:0x15161c,beard:true,glasses:true,top:'long',print:'band',printColor:0xcfcfd6,amp:.2});
+// 15:05 to 15:21 read at two frames a second, beside the DJ box: a man puts his palm up to the lens, another smiles with his hand on his chin, then the man in the cap, beard and glasses (black long sleeve reading STINGIN THE TAIL) picks up a microphone and talks into it, and a fair haired man gestures at the camera.
+castAt(905.5,906.4,{role:'staff',y:.95,d:1.7,shirt:blk,top:'long',pants:dkj,hair:drk,amp:.1,cues:[[905,907,5]]});castAt(907.5,908.9,{role:'staff',y:.95,d:1.7,side:.3,shirt:blk,top:'long',pants:dkj,hair:drk,amp:.1,cues:[[907,909.5,4]]});
+castAt(910.5,916.9,{role:'staff',y:.95,d:1.7,shirt:blk,pants:dkj,hair:drk,cap:true,capColor:0x15161c,beard:true,glasses:true,top:'long',amp:.15,cues:[[910,912.5,7],[912.5,917.5,6]]});castAt(917,919.4,{role:'staff',y:.95,d:1.7,side:-.2,shirt:blk,top:'long',pants:dkj,hair:0xb89a6a,amp:.2,cues:[[917.4,918.6,5]]});castAt(919.5,921,{role:'staff',y:.95,d:1.7,shirt:blk,pants:dkj,hair:drk,cap:true,capColor:0x15161c,beard:true,glasses:true,top:'long',amp:.15,cues:[[919,922,7]]});
+{const e=eyePose(913.7),tex=new THREE.CanvasTexture(paint(256,128,(g,w,h)=>{g.clearRect(0,0,w,h);g.textAlign='center';g.font='italic bold 44px Arial,sans-serif';g.fillStyle='#d6d6dc';g.fillText('STINGIN',w*.5,52);g.fillText('THE TAIL',w*.5,104)}));tex.colorSpace=THREE.SRGBColorSpace;
+ const sh=mesh(new THREE.PlaneGeometry(.34,.17),new THREE.MeshBasicMaterial({map:tex,transparent:true,toneMapped:false}),e[1]-Math.sin(e[4])*1.46,2.17,e[3]-Math.cos(e[4])*1.46);sh.rotation.y=e[4];sh.visible=false;
+ const was=scene.onBeforeRender;scene.onBeforeRender=function(){was.apply(this,arguments);const n=eyeAt??nightNow();sh.visible=n>=910.5&&n<916.9||n>=919.5&&n<921}}
 castAt(934,935.9,{d:2.3,side:.4,shirt:0x8a8f99,pants:jeans,hair:blond,amp:.2});
-castAt(979,983,{d:2.3,side:-.3,fem:true,long:true,shirt:0x4a4f8a,pants:blk,hair:brn,amp:1});castAt(979,983,{d:2.3,side:.5,fem:true,long:true,shirt:0x4a4f8a,pants:blk,hair:drk,amp:1});
-castAt(1001,1007,{d:2.3,shirt:0x1b1f2a,pants:dkj,hair:brn,long:true,amp:.5});castAt(1009,1012,{d:2.3,side:.3,fem:true,long:true,shirt:blk,pants:blk,hair:blond,amp:.8});
+// 16:16 to 16:32 read at two frames a second: the man in the smiley tee again, a dark haired woman in a blue sequin halter top walking up smiling and joined by a friend (hands up by her chest at 16:22), then a man in a black shirt with his hair tied back dancing hard side on, with a woman in a black singlet dancing behind him.
+castAt(976.5,977.4,{d:2.3,side:-.2,shirt:wht,pants:jeans,hair:drk,glasses:true,print:'logo',printColor:0xe8d23a,amp:.5});castAt(978,983.4,{d:2.4,side:-.3,fem:true,long:true,shirt:0x5a6ad0,pants:blk,hair:drk,amp:.6,cues:[[982.4,983.6,8]]});castAt(981.5,983.4,{d:2.3,side:-.85,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:.4});
+castAt(984,988.4,{d:2.4,side:-.3,shirt:blk,pants:dkj,hair:drk,long:true,amp:1.3});castAt(986.5,990.4,{d:3,side:.5,fem:true,long:true,shirt:blk,pants:blk,hair:brn,amp:1.2});castAt(990.5,991.9,{d:2.4,shirt:blk,pants:dkj,hair:drk,amp:1.3,cues:[[991,992.5,1]]});
+castAt(1000,1007.6,{d:2.3,shirt:0x1b1f2a,pants:dkj,hair:brn,long:true,amp:.4});castAt(1008,1012.6,{d:2.3,side:.3,back:true,fem:true,long:true,shirt:blk,pants:blk,hair:blond,amp:.8});
 // 18:00 to 27:57
 castAt(1199,1200.9,{d:2.3,side:-.3,shirt:blk,pants:dkj,hair:blond,amp:.3});castAt(1201,1202.9,{d:2.3,shirt:wht,pants:dkj,hair:brn,beanie:0x8f8f96,amp:.3});castAt(1203,1203.9,{d:2.3,side:.3,shirt:blk,pants:dkj,hair:drk,amp:.3});
-castAt(1270,1276,{d:2.3,side:.5,shirt:blk,pants:dkj,hair:drk,long:true,amp:.3});castAt(1272,1276,{d:2.3,side:-.5,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:.3});
+// 21:10 to 21:16 at the foot of the DJ box: a hand holds a small packet up to the lens, a man in glasses grins beside it, then a long haired man in a green and white top and a dark haired woman close on the right.
+castAt(1270,1271.4,{d:2.3,side:-.4,shirt:blk,pants:dkj,hair:drk,long:true,amp:.2,cues:[[1269,1272,5]]});castAt(1271.5,1273.4,{d:2.3,side:.4,shirt:blk,pants:dkj,hair:brn,glasses:true,amp:.2});
+castAt(1273.5,1276,{d:2.6,side:-.3,shirt:0x2f6a4a,top:'long',print:'band',printColor:wht,pants:dkj,hair:drk,long:true,amp:.3});castAt(1275,1276.9,{d:2.3,side:.7,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:.3});
 castAt(1384,1387,{role:'staff',y:0,d:2.3,side:-.4,fem:true,long:true,shirt:0xcfd3da,pants:dkj,hair:blond,amp:.2});castAt(1385,1387,{role:'staff',y:0,d:2.3,side:.3,shirt:wht,pants:dkj,hair:drk,amp:.2});
 castAt(1396,1403,{role:'staff',y:0,d:2.8,side:.3,shirt:0xe9d98a,pants:jeans,hair:brn,print:'band',printColor:0x15161c,amp:.05});castAt(1396,1403,{role:'staff',y:0,d:3.2,side:1,shirt:0xe9d98a,pants:jeans,hair:blond,amp:.05});
 castAt(1502,1505,{d:2.3,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:1});castAt(1611,1612.9,{d:2.3,shirt:blk,pants:dkj,hair:drk,amp:.4});
 // 27:57 to 55:59
 castAt(1774,1774.9,{d:2.3,shirt:blk,pants:dkj,hair:blond,amp:.3});castAt(1775,1775.9,{d:2.3,side:.4,shirt:blk,pants:dkj,hair:brn,amp:.2});
 castAt(2072,2072.9,{d:2.3,shirt:0x8a8f99,pants:jeans,hair:brn,amp:1});castAt(2079,2079.9,{d:2.3,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:1});castAt(2080,2082.9,{d:2.4,side:.3,fem:true,long:true,shirt:wht,pants:wht,hair:brn,amp:1});
-castAt(2230,2230.9,{d:2.3,shirt:0x8a8f99,pants:jeans,hair:brn,long:true,amp:.6});castAt(2232,2237,{d:2.4,side:-.3,fem:true,long:true,shirt:wht,pants:blk,hair:blond,amp:.8});castAt(2234,2237,{d:2.5,side:.6,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:.8});
-castAt(2241,2242.9,{d:2.3,side:.3,shirt:blk,pants:dkj,hair:blond,amp:.3});castAt(2242,2242.9,{d:2.3,side:-.3,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:.3});
+// 37:12 to 37:23 read at two frames a second: faces in the crowd one after another, a dark haired woman in profile with her hand at her mouth, and a man with bleached white hair who ends cheek to cheek with a dark haired woman at the lens.
+castAt(2230,2230.9,{d:2.3,shirt:0x8a8f99,pants:jeans,hair:brn,long:true,amp:.6});castAt(2232.5,2233.4,{d:2.3,side:-.2,shirt:wht,pants:jeans,hair:blond,amp:.5});castAt(2233.5,2234.4,{d:2.3,side:-.2,shirt:0x2a2c36,pants:dkj,hair:drk,amp:.4});
+castAt(2235,2237.9,{d:2.3,side:-.2,fem:true,shirt:wht,pants:blk,hair:drk,amp:.5,cues:[[2236,2238.5,4]]});castAt(2236,2236.9,{d:2.3,side:.5,fem:true,shirt:blk,pants:blk,hair:blond,amp:.3});castAt(2238,2238.9,{d:2.4,side:-.3,shirt:0x8a8f99,pants:jeans,hair:drk,amp:.6});
+castAt(2238.5,2239.4,{d:2.3,side:.3,shirt:wht,top:'long',pants:dkj,hair:0xe9e2c8,amp:.2,cues:[[2238,2240,4]]});castAt(2239.5,2240.9,{d:2.4,side:.2,shirt:wht,top:'singlet',pants:jeans,hair:drk,amp:.6});
+castAt(2241,2243.4,{d:2.3,side:.2,shirt:wht,top:'long',pants:dkj,hair:0xe9e2c8,amp:.2});castAt(2242,2242.9,{d:2.3,side:-.3,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:.2});
 castAt(2399,2399.9,{d:2.3,fem:true,long:true,shirt:wht,pants:blk,hair:blond,amp:.8});castAt(2404,2405.9,{d:2.3,side:.3,shirt:blk,pants:dkj,hair:brn,glasses:true,amp:.7});castAt(2406,2407.9,{d:2.3,fem:true,long:true,shirt:blk,pants:blk,hair:drk,glasses:true,amp:.7});
 // 41:29 to 41:33 (Mal): Max opens his Reebok jacket to show his Perth Wildcats jersey. His VIP all access pass hangs round his neck on a lanyard.
 castAt(2488.6,2494.6,{d:2.3,shirt:0x1a2238,pants:dkj,hair:0xe7ba97,top:'long',amp:.08});
@@ -1545,14 +1579,53 @@ castAt(2488.6,2494.6,{d:2.3,shirt:0x1a2238,pants:dkj,hair:0xe7ba97,top:'long',am
  const jm=new THREE.MeshBasicMaterial({map:jt,toneMapped:false,color:0xb8b8b8,side:THREE.DoubleSide}),jg=new THREE.Group();jg.position.set(e[1]+fx*1.985,1.27,e[3]+fz*1.985);jg.rotation.y=e[4];scene.add(jg);jg.visible=false;
  const flaps=[-1,1].map(sd=>{const h=new THREE.Group();h.position.x=sd*.155;jg.add(h);const f=mesh(new THREE.PlaneGeometry(.155,.375),jm,-sd*.0775,0,0,1,1,1,h);f.scale.x=sd;return h});
  const was=scene.onBeforeRender;scene.onBeforeRender=function(){was.apply(this,arguments);const n=eyeAt??nightNow(),on=n>=2488.6&&n<2494.6;m.visible=jg.visible=on;if(on){const o=Math.min(1,Math.max(0,(n-2490)/.7))*(1-Math.min(1,Math.max(0,(n-2493)/.6)));flaps[0].rotation.y=-o*2.2;flaps[1].rotation.y=o*2.2}}}
-castAt(2419,2424,{d:2.3,fem:true,long:true,shirt:wht,pants:blk,hair:brn,amp:1.1});castAt(2427,2429,{d:2.3,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:1});
-castAt(2637,2660,{d:2.3,side:-.8,back:true,shirt:wht,pants:jeans,hair:brn,long:true,amp:.9});castAt(2686,2700,{d:2.3,side:-.4,fem:true,long:true,shirt:blk,pants:blk,hair:blond,amp:.9});castAt(2686,2700,{d:2.6,side:.6,shirt:blk,pants:dkj,hair:drk,cap:true,capColor:0x15161c,amp:.5});
-castAt(2702,2710,{d:2.3,side:-.6,back:true,shirt:wht,pants:jeans,hair:brn,amp:.9});castAt(2729,2734,{d:2.3,side:-.3,shirt:wht,pants:jeans,hair:brn,amp:.1});castAt(2729,2734,{d:2.3,side:.15,fem:true,long:true,shirt:blk,pants:blk,hair:blond,ang:0,amp:.1});
-castAt(2772,2773.9,{d:2.3,fem:true,long:true,shirt:wht,pants:blk,hair:brn,amp:1});castAt(2777,2780,{d:2.4,shirt:0xe7ba97,pants:jeans,hair:drk,amp:1});castAt(2786,2789.9,{d:2.3,fem:true,long:true,shirt:blk,pants:blk,hair:drk,print:'band',printColor:wht,amp:.4});
+// 40:19 to 40:30: a woman in a white lace top dancing with both arms up, laughing, then a dark curly haired woman in a striped black top who lifts a hand at the lens.
+castAt(2419,2425,{d:2.3,fem:true,shirt:wht,top:'singlet',pants:blk,hair:brn,amp:1.1,cues:[[2418,2425.6,3]]});castAt(2419,2419.9,{d:2.5,side:-.6,fem:true,long:true,shirt:blk,pants:blk,hair:brn,amp:1,cues:[[2418,2420.5,3]]});castAt(2427,2429.9,{d:2.3,fem:true,long:true,shirt:blk,print:'band',printColor:wht,pants:blk,hair:drk,amp:.9,cues:[[2428.4,2430.5,1]]});
+// 43:58 to 44:20 and 44:46 to 45:10, from the back of the crowd: people seen from behind against the stage (white singlets, a black racerback, a black tee with a big yellow print on the back), with the arm lifts and the faces that turn to the lens.
+castAt(2638,2638.9,{d:2.3,side:-.7,shirt:wht,top:'singlet',pants:jeans,hair:drk,amp:.3});castAt(2639,2640.9,{d:2.6,side:.2,back:true,shirt:blk,pants:dkj,hair:brn,amp:.4,cues:[[2638.5,2641.5,3]]});castAt(2643,2647,{d:2.3,side:-.8,back:true,shirt:wht,top:'singlet',pants:jeans,hair:brn,long:true,amp:.9,cues:[[2645.4,2647.6,1]]});
+castAt(2645,2657,{d:2.8,side:-.1,back:true,fem:true,shirt:blk,top:'singlet',pants:blk,hair:brn,amp:.8});castAt(2648,2652.9,{d:2.4,side:.6,back:true,shirt:blk,pants:dkj,hair:drk,print:'back',printColor:0xd9c24a,amp:.5});castAt(2647.5,2656,{d:3,side:.35,back:true,shirt:wht,top:'singlet',pants:jeans,hair:brn,amp:.8});castAt(2656.5,2660,{d:2.3,side:-.2,back:true,shirt:wht,top:'singlet',pants:jeans,hair:brn,long:true,amp:.9});
+castAt(2686.5,2690.4,{d:2.3,side:-.4,fem:true,shirt:blk,top:'singlet',pants:blk,hair:blond,amp:.4,cues:[[2689,2690.9,4]]});castAt(2687.5,2689.4,{d:2.8,side:.3,shirt:blk,pants:dkj,hair:drk,amp:.4,cues:[[2687.4,2688.1,5]]});castAt(2691,2698.9,{d:2.5,side:.4,back:true,shirt:blk,pants:dkj,hair:drk,print:'back',printColor:0xd9c24a,amp:.5});
+castAt(2692,2692.9,{d:2.3,side:-.5,fem:true,long:true,shirt:blk,top:'singlet',pants:blk,hair:brn,amp:.3});castAt(2694,2695.9,{d:2.8,side:-.4,back:true,shirt:wht,top:'singlet',pants:jeans,hair:brn,amp:.8});castAt(2699,2702.4,{d:2.3,side:-.1,back:true,fem:true,shirt:blk,top:'singlet',pants:blk,hair:blond,amp:.2,cues:[[2701,2703,4]]});
+castAt(2702.5,2707.4,{d:2.3,side:-.6,back:true,shirt:wht,top:'singlet',pants:jeans,hair:brn,amp:.9,cues:[[2704,2705.5,1],[2706.5,2708,1]]});castAt(2729,2734,{d:2.3,side:-.3,shirt:wht,top:'singlet',pants:jeans,hair:brn,amp:.1});castAt(2729,2734,{d:2.3,side:.15,fem:true,long:true,shirt:blk,pants:blk,hair:blond,ang:0,amp:.1});
+// 46:12 to 46:30 read at two frames a second: a blonde woman in a white top, a man in a black singlet, a shaved head in front of a shirtless dancer, a man in a white tee, curly red hair thrown about at the lens, and a woman whose black tee reads funky.
+castAt(2772,2774.4,{d:2.3,fem:true,shirt:wht,top:'singlet',pants:blk,hair:blond,amp:1,cues:[[2772,2773.6,8]]});castAt(2774.5,2775.9,{d:2.3,side:-.3,shirt:blk,top:'singlet',pants:dkj,hair:drk,amp:.6,cues:[[2775,2776.5,4]]});castAt(2777,2777.9,{d:2.3,side:-.5,shirt:wht,pants:jeans,hair:0xe7ba97,amp:.2});
+castAt(2777,2780.6,{d:2.5,side:.2,shirt:0xe7ba97,pants:jeans,hair:drk,amp:1.1});castAt(2781,2782.6,{d:2.5,shirt:wht,pants:jeans,hair:drk,amp:1});castAt(2782.5,2783.4,{d:2.3,side:-.4,back:true,shirt:wht,top:'long',pants:jeans,hair:brn,amp:.6});castAt(2783,2783.9,{d:2.4,side:.4,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:.8});
+castAt(2785,2786.4,{d:2.3,fem:true,long:true,shirt:blk,pants:blk,hair:0x8a4a2a,amp:1.4});castAt(2787,2789.9,{d:2.3,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:.25,cues:[[2787,2790.5,7]]});
+{const e=eyePose(2788.45),tex=new THREE.CanvasTexture(paint(256,96,(g,w,h)=>{g.clearRect(0,0,w,h);g.textAlign='center';g.font='bold 70px Arial,sans-serif';g.fillStyle='#ecebe6';g.fillText('funky',w*.5,70)}));tex.colorSpace=THREE.SRGBColorSpace;
+ const sh=mesh(new THREE.PlaneGeometry(.3,.11),new THREE.MeshBasicMaterial({map:tex,transparent:true,toneMapped:false}),e[1]-Math.sin(e[4])*2.06,1.25,e[3]-Math.cos(e[4])*2.06);sh.rotation.y=e[4];sh.visible=false;
+ const was=scene.onBeforeRender;scene.onBeforeRender=function(){was.apply(this,arguments);const n=eyeAt??nightNow();sh.visible=n>=2786.5&&n<2790.4}}
 castAt(3120,3122,{d:2.3,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:1});castAt(3136,3137.9,{d:2.3,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:.9});castAt(3141,3142.9,{d:2.3,fem:true,long:true,shirt:wht,pants:blk,hair:blond,amp:.9});castAt(3157,3157.9,{d:2.3,shirt:0x8a8f99,pants:jeans,hair:drk,amp:.8});
 // 55:59 onward
-castAt(3789,3795,{d:2.3,shirt:wht,pants:jeans,hair:brn,amp:.5});castAt(3829,3847,{d:2.3,shirt:blk,pants:dkj,hair:0xe7ba97,amp:.3});castAt(3873,3875.9,{d:2.3,side:.3,shirt:blk,pants:dkj,hair:drk,cap:true,capColor:0x15161c,glasses:true,beard:true,amp:.2});castAt(3873,3873.9,{d:2.4,side:-.4,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:.4});
+// 1:03:11 to 1:03:29 read at two frames a second: a man in a white tee with printing on the back, seen from behind beside a friend in black, who puts a hand to his ear and then dances bent forward. 1:03:49: a shaved head from behind, talking to a dark haired man.
+castAt(3791,3809,{d:2.3,side:.25,back:true,shirt:wht,pants:jeans,hair:drk,print:'back',printColor:0x8a8f99,amp:.8,cues:[[3790,3796.4,7],[3796.4,3797.6,4],[3803.6,3808,7]]});castAt(3791,3796.4,{d:2.8,side:-.4,shirt:blk,pants:dkj,hair:drk,amp:.2,cues:[[3790,3797,7]]});castAt(3803.6,3808.4,{d:2.8,side:-.4,shirt:blk,pants:dkj,hair:drk,amp:.2,cues:[[3803,3809,7]]});
+castAt(3800.4,3801.4,{d:2.3,side:-.2,shirt:blk,pants:dkj,hair:drk,glasses:true,amp:.6});castAt(3829,3847,{d:2.3,back:true,shirt:blk,pants:dkj,hair:0xe7ba97,amp:.15,cues:[[3828,3848,7]]});castAt(3830,3834.9,{d:2.9,side:.5,shirt:0x2a2a5a,pants:dkj,hair:drk,amp:.1,cues:[[3829,3836,7]]});
+castAt(3873,3875.9,{d:2.3,side:.3,shirt:blk,pants:dkj,hair:drk,cap:true,capColor:0x15161c,glasses:true,beard:true,amp:.2});castAt(3873,3873.9,{d:2.4,side:-.4,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:.4});
 castAt(4009,4013,{d:2.3,shirt:wht,pants:jeans,hair:brn,amp:.5});castAt(5239,5239.9,{role:'staff',y:0,d:2.3,shirt:wht,pants:jeans,hair:drk,amp:.2});
+// 55:59 onward, second pass: faces the camera stops on in the crowd, and people beside it on the stage
+castAt(3379.4,3384.4,{d:2.4,shirt:wht,pants:jeans,hair:brn,drink:true,amp:.8});castAt(3395.4,3398.4,{d:2.3,fem:true,long:true,shirt:wht,pants:blk,hair:drk,amp:.8});castAt(3404.4,3407.2,{d:2.3,shirt:blk,pants:dkj,hair:brn,amp:.6});
+castAt(3407.4,3410.4,{d:2.3,back:true,fem:true,long:true,shirt:blk,pants:blk,hair:0x9a7a4a,amp:.8});castAt(3417.4,3419.4,{d:2.3,shirt:wht,pants:jeans,hair:blond,amp:1});castAt(3420.4,3424.4,{d:2.3,side:.3,shirt:blk,pants:dkj,hair:drk,cap:true,capColor:0x15161c,amp:.6});
+castAt(3816.4,3822.4,{d:2.3,shirt:wht,pants:jeans,hair:brn,print:'logo',printColor:0x4fae3a,amp:.6});castAt(3926,3940,{role:'staff',y:.89,d:2.3,shirt:blk,pants:dkj,hair:0xe7ba97,beard:true,amp:.2});
+castAt(4859.4,4862.4,{d:2.3,shirt:blk,pants:dkj,hair:drk,amp:.5});castAt(5440,5462.7,{role:'staff',y:.89,d:2.6,side:.5,shirt:0xcfd3dc,top:'long',pants:0x23252e,hair:brn,amp:.3});
+castAt(5482,5494,{role:'staff',y:.89,d:2.4,back:true,shirt:blk,pants:dkj,hair:drk,print:'back',printColor:wht,amp:.4});
+castAt(5829,5837,{role:'crowd',y:.89,d:2.6,shirt:0xe7ba97,pants:jeans,hair:brn,amp:1.4});castAt(5915,5925,{role:'staff',y:.89,d:2.6,shirt:0xe7ba97,pants:jeans,hair:brn,amp:1.1});castAt(5940,5949,{role:'staff',y:.89,d:2.6,back:true,shirt:0xe7ba97,pants:jeans,hair:brn,amp:1.1});
+// 1:45:35 to 1:45:55: a man in a grey shirt grinning up at the camera, shading his eyes with a hand, then pointing a finger at the lens, a shaved headed friend behind him.
+castAt(6335,6355,{d:2.4,shirt:0x3a3d45,pants:dkj,hair:drk,amp:.5,cues:[[6342,6344.6,4],[6349.2,6350.1,5]]});castAt(6341,6347,{d:3,side:-.5,shirt:blk,pants:dkj,hair:0xe7ba97,amp:.4});
+// 2:24:38 to 2:25:01: a man in a black top with red sleeve stripes holding both hands to his mouth, a blonde woman dancing beside him (arms up at 2:24:44), then a man in a white tee cheering with both arms held wide above his head for seven seconds.
+castAt(8678,8689.6,{d:2.6,side:-.4,shirt:blk,top:'long',pants:dkj,hair:drk,amp:.5,cues:[[8677,8685.6,9]]});castAt(8678,8689.6,{d:2.9,side:.3,fem:true,long:true,shirt:0xd8cfc0,top:'singlet',pants:blk,hair:blond,amp:.9,cues:[[8684.4,8685.8,3]]});castAt(8678,8689.6,{d:3,side:.9,shirt:blk,pants:dkj,hair:drk,amp:.5});
+castAt(8690,8700.5,{d:2.8,shirt:wht,pants:jeans,hair:drk,amp:1.2,cues:[[8690.4,8697.9,3]]});
+// 2:26:02 to 2:26:15: one man with an arm straight up, then a man in a pale tee clapping his hands above his head.
+castAt(8762,8765.4,{d:2.6,side:.3,shirt:blk,pants:dkj,hair:drk,amp:.6,cues:[[8761,8764.6,1]]});castAt(8764,8775.4,{d:2.4,side:-.3,shirt:0xb9b3d6,pants:jeans,hair:brn,amp:.6,cues:[[8766,8772.6,10],[8774.4,8775.6,10]]});
+// 2:30:05 to 2:30:18: a wide eyed woman with her hair pulled back, right at the lens, then looking up at the stage beside a man in black.
+castAt(9005,9012.9,{d:2.3,fem:true,shirt:blk,top:'singlet',pants:blk,hair:brn,amp:.3});castAt(9011.5,9014.9,{d:2.6,side:.5,shirt:blk,pants:dkj,hair:drk,amp:.2});castAt(9015.5,9018,{d:2.5,side:-.4,shirt:blk,top:'long',pants:dkj,hair:drk,amp:.5});castAt(9015.5,9018,{d:2.3,side:.4,back:true,shirt:blk,pants:dkj,hair:0xe7ba97,amp:.4});
+add(-1.1,-10.75,'crowd',{when:[8833.5,8904],y:.89,ang:Math.PI,amp:1,skin:0xe7ba97,scale:1,shirt:blk,pants:jeans,hair:drk,print:'back',printColor:0xe8c02a});
+// 1:17:47 to 1:18:23, read at two frames a second: the man in white raps at the stage front, the man in red joins him on his left at 1:17:57, and they face
+// the crowd side by side, red's arm up at 1:18:07 and white's at 1:18:13. 1:32:00: the man in white points out at the crowd at 1:32:09.
+// 1:31:06 to 1:31:35 and 2:12:14 to 2:13:04, read at two frames a second. At 1:31 a man in white and a pale cap talks to the man in white at the
+// stage front, a third man in white joins them, then a man in a black t-shirt with white lettering down the back stands at the keyboards. At 2:12 the
+// man in red sings out to the crowd with his back to the camera, arm up at 2:12:36, with a man in a dark top and then one in a white t-shirt beside the camera.
+add(-1.9,-10.6,'crowd',{when:[5471.5,5481.5],y:.89,ang:Math.PI/2,amp:.4,skin:0xe7ba97,scale:1,shirt:wht,pants:jeans,hair:brn,cap:true,capColor:0xd9d2bd});
+add(-3.5,-10.7,'crowd',{when:[5478,5481.5],y:.89,ang:Math.PI,amp:.6,skin:0xe7ba97,scale:1,shirt:wht,pants:jeans,hair:drk});
+castAt(7964,7975,{role:'staff',y:.89,d:2.3,side:-.9,shirt:0x2a2c36,top:'long',pants:dkj,hair:0xb89a6a,amp:.3});castAt(7979,7984,{role:'staff',y:.89,d:2.4,side:.6,shirt:wht,pants:jeans,hair:drk,amp:.3});
 function onStage(p){
  if(p.when){const n=eyeAt??nightNow();return n>=p.when[0]&&n<p.when[1]}
  switch(p.role){
@@ -1563,7 +1636,7 @@ function onStage(p){
  case 'patron':return !closing&&(p.bar||p.drink||attendance>200);
  case 'podium':return !closing&&attendance>120;
  case 'guestStage':return p.mal?malOn:p.number<crewCount;
- case 'host':return p.number===host||change<1&&p.number===prior;
+ case 'host':{const n=eyeAt??nightNow();if(mcAny(n))return !!mcAt(p.number,n);return p.number===host||change<1&&p.number===prior}
  case 'dj':return !closing;
  case 'mc':case 'keys':return livePA&&paT>=paEnter||soundTest;
  default:return true;
@@ -1587,13 +1660,14 @@ $('labelToggle').onclick=()=>{
 function animatePeople(t,energy){
  labels.begin();
  const act=entered?currentSet(tapeNow,localSec,vimeo?t:null):null;
- for(let i=0;i<n;i++){if(i>=nearN&&i<nearLimit){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}let p=people[i];lumNow=p.role==='crowd'?p.lum??1:p.role==='podium'?lumAt(p,.3):1;if(p.role==='dj'){djBase??={cap:p.cap,shirt:p.shirt,pants:p.pants,top:p.top,beard:false,glasses:false};Object.assign(p,djBase,act&&!(act.name==='DJ Kev'&&host===1)?djLooks[act.name]:null)}let st=p.role!=='crowd',dance=p.role==='guestStage'||p.role==='podium',talk=p.role==='host',quiet=p.z>9||['staff','crew','line'].includes(p.role),mic=p.role==='mc'||talk&&p.number===(change<.5?prior:host),dj=p.role==='dj'||p.role==='keys';
+ for(let i=0;i<n;i++){if(i>=nearN&&i<nearLimit){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}let p=people[i];if(p.cues){const n=eyeAt??nightNow();p.mcUp=0;for(const c of p.cues)if(n>=c[0]&&n<c[1])p.mcUp=c[2]}lumNow=p.role==='crowd'?p.lum??1:p.role==='podium'?lumAt(p,.3):1;if(p.role==='dj'){djBase??={cap:p.cap,shirt:p.shirt,pants:p.pants,top:p.top,beard:false,glasses:false};Object.assign(p,djBase,act&&!(act.name==='DJ Kev'&&host===1)?djLooks[act.name]:null)}let st=p.role!=='crowd',dance=p.role==='guestStage'||p.role==='podium',talk=p.role==='host',quiet=p.z>9||['staff','crew','line'].includes(p.role),mic=p.role==='mc'||p.mcUp===6||talk&&p.number===(change<.5?prior:host),dj=p.role==='dj'||p.role==='keys';
  if(!onStage(p)){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}
  let ph=beatTime*Math.PI*(dj?.5:1)+p.phase,beat=Math.sin(ph),sway=Math.sin(ph*.5),bounce=Math.abs(beat)*(.05+.035*energy)*p.amp,scale=p.scale;
  if(quiet){ph=t*1.13+p.phase;beat=Math.sin(ph);bounce=.008*beat;sway=beat*.46}
  if(dance)bounce*=1.34;
  let px=p.x+(dance?sway*.175:st&&!dj&&!quiet?Math.sin(t*.68+p.phase)*.42:Math.sin(ph*.35)*.075),pz=p.z+(dance?.095*beat:st&&!dj&&!quiet?Math.sin(t*.36+p.phase)*.10:Math.cos(ph*.39)*.05);
  if(talk){const incoming=p.number===host;px=change<1?(incoming?1:-1)*(.37+4.1*Math.pow(incoming?Math.max(0,1-2*change):Math.max(0,2*change-1),2)):Math.sin(t*.49)*.32;pz=-10.41}
+ if(p.role==='host'){const m=mcAt(p.number,eyeAt??nightNow());p.ang0??=p.ang;if(m){px=m[3]+Math.sin(t*.9+p.phase)*.18;pz=m[4]+Math.cos(t*.7+p.phase)*.1;p.ang=m[5]}else p.ang=p.ang0;p.mcUp=m&&m[6]||0}
  let a=p.ang+(talk&&change<1?(p.number===host?-1:1)*1.24:Math.sin(ph*.23)*(dj?.075:quiet?.125:dance?.42:.25+.07*energy)),co=Math.cos(a),si=Math.sin(a),rootY=p.y, bob=bounce-(dj?.015:0);let bodyQ=new THREE.Quaternion().setFromAxisAngle(Y,a);
  let tooClose=(!free&&Math.hypot(px-cam.position.x,pz-cam.position.z)<.78);
  let prone=p.role==='client',press=p.role==='therapist',knead=.5+.5*Math.sin(t*3.32);
@@ -1674,7 +1748,9 @@ function animatePeople(t,energy){
  for(let j=0;j<2;j++){let side=j?1:-1;let k=[side*(.12+.07*(.5+.5*Math.sin(ph*.5+j*Math.PI))),.42+Math.max(0,Math.sin(ph+j*Math.PI))*.045,Math.sin(ph*.55+j*Math.PI)*.065];let ankle=[side*(.15+.055*Math.sin(ph*.52+j)),.09,Math.sin(ph*.55+j*Math.PI)*.15];if(prone){k=[side*.13,.44,0];ankle=[side*.14,.085,0]} if(p.sit){k=[side*.16,.53,-.42];ankle=[side*.16,.09,-.48]}
  if(dance){let step=Math.max(0,Math.sin(ph*.5+j*Math.PI));ankle[0]+=step*side*.11;ankle[1]+=.135*step;ankle[2]-=.13*step;k[1]+=.12*step;k[2]-=.25*step}
  segment('thigh',[side*.12,hip,0],k,p.mal||p.baggy?.132:p.fem?.1:.112,p.pants,j,.95);segment('calf',k,ankle,p.shorts?.07:p.mal||p.baggy?.12:.09,p.shorts?p.skin:p.pants,j);object('shoe',ankle[0],ankle[1]-.024,ankle[2]-.041,.104,.071,.17,p.mal?0x2b5fc4:p.shoe??(p.style===1?0xbfc1c6:0x22222b),j);let shoulder=[side*.246*bw,sh,0],elbow,hand;
- if(p.whistle&&j){
+ if(p.cues&&p.mcUp){const c=p.mcUp,up=()=>{elbow=[side*.33,sh+.12,-.1];hand=[side*.36,hd+.3+Math.abs(beat)*.09,-.14]};
+  if(c===3||c===1&&j===0)up();else if(c===2){elbow=[side*.43,sh-.24,-.03];hand=[side*.2,sh-.5,.03]}else if(c===4&&j===1){elbow=[.3,sh-.2,-.15];hand=[.08,hd-.13,-.2]}else if(c===5&&j===1){elbow=[.28,sh-.05,-.3];hand=[.15,hd,-.6]}else if(c===6&&j===1){elbow=[.31,sh-.21,-.13];hand=[.1,hd-.147,-.262]}else if(c===9){elbow=[side*.28,sh-.2,-.15];hand=[side*.05,hd-.13,-.2]}else if(c===10){elbow=[side*.3,sh+.15,-.1];hand=[side*(.04+.13*Math.abs(Math.sin(t*7))),hd+.32,-.12]}else if(c===8){elbow=[side*.3,sh-.25,-.12];hand=[side*.12,sh-.08+Math.abs(beat)*.04,-.3]}else{elbow=[side*.3,sh-.28,-.02];hand=[side*.3,sh-.55,-.02]}
+ }else if(p.whistle&&j){
   let u=p.lift;elbow=[.304,sh-.24+.094*u,-.16-.092*u];hand=[.284-.216*u,1.012+bob+.539*u,-.242]
  }
  else if(p.artist){
@@ -1714,7 +1790,7 @@ function animatePeople(t,energy){
  else if(p.artist&&j===1){elbow=[.27,sh-.13,-.28];hand=[.15,sh+.15+.045*beat,-.56]}
  else if(quiet){elbow=[side*.29,sh-.28,-.064];hand=[side*(.22+.069*beat),sh-(p.sit?.36:.34+.16*beat),-.36]}
  else if(dj&&p.x===-3.65){elbow=[side*.32,sh-.24,-.10];hand=[side*.25+.12*Math.sin(t*3+j),.963+.034*Math.abs(Math.sin(ph*2+j)),-.363]}
- else if(dj){elbow=[side*.31,sh-.27,-.19];hand=[side*.28+Math.sin(ph*.8+j)*.13,sh-.255+Math.abs(beat)*.045,-.51+Math.sin(ph*.43+j)*.06]}else if(mic&&j===1){elbow=[.31,sh-.21,-.13];hand=talk&&Math.abs(change-.5)<.091?[.065,sh-.09,-.37]:[.1,hd-.147,-.262]}else if(dance){
+ else if(p.mcUp===2){elbow=[side*.43,sh-.24,-.03];hand=[side*.2,sh-.5,.03]}else if(p.mcUp===1&&j===0){elbow=[side*.33,sh+.12,-.1];hand=[side*.36,hd+.3+Math.abs(beat)*.09,-.14]}else if(dj){elbow=[side*.31,sh-.27,-.19];hand=[side*.28+Math.sin(ph*.8+j)*.13,sh-.255+Math.abs(beat)*.045,-.51+Math.sin(ph*.43+j)*.06]}else if(mic&&j===1){elbow=[.31,sh-.21,-.13];hand=talk&&Math.abs(change-.5)<.091?[.065,sh-.09,-.37]:[.1,hd-.147,-.262]}else if(dance){
  let up=.5+.5*Math.sin(ph*.5+j*1.7),reach=(p.style===1&&j===1||p.style===0||p.style===2&&j===0)?.76:.29;
  elbow=[side*(.34+.12*up),sh-.28+up*reach*.6,-.14+.07*beat];
  hand=[side*(.35+.20*Math.sin(ph*.48+j)),sh-.23+up*reach,-.28+.13*Math.sin(ph+j)]

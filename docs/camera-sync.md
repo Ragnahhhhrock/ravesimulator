@@ -32,7 +32,7 @@ People the camcorder picks out are placed with `castAt(start, end, look)` in `di
 | 0:00 to 6:00 | earlier work: the DJ box, bar, massage, tattoo and lobby figures |
 | 6:00 to 27:57 | first pass done: 30 people (for example the white t-shirt with lettering on the back at 8:40, the three men in the lobby at 9:43, the man on the mic by the DJ box at 15:05) |
 | 27:57 to 55:59 | first pass done: 29 people in the crowd close-ups, plus Ultra-Sonic's dancers and MC at 47:50 to 52:00 and 54:29 to 55:52 |
-| 55:59 onward | six people only; the on-stage MCs and dancers still use the general stage figures |
+| 55:59 onward | second pass done: 24 people the camera stops on, in the crowd and beside it on the stage (for example the shirtless dancer at 1:37, the man in shirt and tie at 1:30:40); the MCs still use the general stage figures |
 
 ## Second pass on the camera, 55:59 onward
 
@@ -45,3 +45,23 @@ People the camcorder picks out are placed with `castAt(start, end, look)` in `di
 - 9:24: Hutcho behind Kev at the top of the DJ box steps
 - 10:04 to 10:14: the record winds down and restarts
 - 41:29 to 41:33: Max opens his Reebok jacket to show his Perth Wildcats jersey and the VIP pass on his lanyard
+
+## MCs after 55:59
+
+`mcTrace` in `dist/main.js` places the MCs in red and white for the 39 spans where the footage shows them (for example red alone at the side of the stage from 1:10:21 to 1:11:11, both together from 1:17:47 to 1:18:23, white facing the crowd from 2:26:42 to 2:28:23). Where each stands across the stage is an estimate from which way the camera points. Six clear shots have since been re-read at two frames a second (1:10:21, 1:17:47, 1:31:06, 1:32:00, 2:12:14, 2:27:14) and carry facing, arm-up and hands-on-hips cues plus the people beside them; elsewhere arm and body moves are not traced.
+
+## Crowd close-ups re-read at two frames a second
+
+- 9:07 to 9:21: a man drinking from a bottle, a dark haired woman in a black top with a white chest band (still, then hands up by her chest, then hand to her mouth), a red haired woman with her back to the camera, then four women dancing one after another.
+- 10:45 to 11:33: the man in the white number 8 shirt (arm up at 10:45 and 11:29), a man in a white tee with a dark round logo, a woman in a blue crop top and white skirt (both arms up at 10:51), and the faces the camera stops on between them.
+- 15:05 to 15:21, in the DJ box: a palm put up to the lens, a man with his hand on his chin, the man in the cap, beard and glasses picking up a microphone and talking into it (his top reads STINGIN THE TAIL), and a fair haired man gesturing at the camera.
+- 12:00 to 12:15: a woman in a white singlet dancing with her back to the camera, two women talking face to face, the one in black then dancing at the lens, a man in glow glasses and a white smiley tee, a young man in a black top, a long haired dancer in a patterned shirt.
+- 16:16 to 16:32: the smiley tee again, a woman in a blue sequin halter top joined by a friend, a man in a black shirt dancing hard side on with a woman in a black singlet behind him. 16:40 to 16:52: the long haired man laughing into the lens, then a blonde woman seen from behind.
+- 21:10 to 21:16, at the foot of the DJ box: a hand holding something up to the lens (the packet itself is not modelled), a man in glasses, a long haired man in a green and white top and a dark haired woman.
+- 37:12 to 37:23: faces in the crowd one after another, a woman in profile with her hand at her mouth, a man with bleached white hair.
+- 40:19 to 40:30: a woman in a white lace top with both arms up, then a curly haired woman in a striped black top lifting a hand.
+- 43:58 to 44:20 and 44:46 to 45:10: people seen from behind against the stage, with their arm lifts and the faces that turn to the lens.
+- 46:12 to 46:30: a run of dancers ending with a woman whose black tee reads funky.
+- After 55:59: 1:03:11 (a man in a white tee seen from behind, hand to his ear), 1:03:49 (a shaved head talking to a friend), 1:45:35 (a man shading his eyes and pointing at the lens), 2:24:38 (hands held to the mouth, then a man cheering with both arms up for seven seconds), 2:26:02 (an arm straight up, then clapping overhead), 2:30:05 (a wide eyed woman at the lens).
+
+Each figure has timed arm cues (`cues` on a `castAt` figure): one arm up, both up, hands on hips, hand to mouth, palm to the lens, microphone, arms down, hands by the chest, both hands to the mouth, clapping overhead. Bare chests, cigarettes and hair tied up are not modelled.
