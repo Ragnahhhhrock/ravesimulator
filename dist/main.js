@@ -5,6 +5,7 @@ import {initComments,commentsTick,playlistAt} from './comments.js';
 import {cameraMonitor} from './camera.js';
 import * as THREE from './vendor/three.module.js';
 import {track} from './track.js';
+import {placed,carry,same} from './objects.js';
 // Opened inside the camera map (/?shot in a frame), the page is only a lens: no controls, sound or footage, and
 // the map sets the moment and the camera through window.raveShot below.
 const shotView=self!==parent&&new URLSearchParams(location.search).has('shot');let shot=null;document.body.classList.toggle('shotView',shotView);
@@ -374,6 +375,15 @@ const stageFill=new THREE.DirectionalLight(0xffa6d4,1.8);stageFill.position.set(
 const stageBack=new THREE.DirectionalLight(0x738bff,1.3);stageBack.position.set(-4,4,-15);scene.add(stageBack);
 const mat=(color,roughness=.75,metalness=0,extra={})=>new THREE.MeshStandardMaterial({color,roughness,metalness,...extra});
 const boxGeo=new THREE.BoxGeometry(1,1,1), sphereGeo=new THREE.SphereGeometry(1,16,10), cylGeo=new THREE.CylinderGeometry(1,1,1,14);
+// Movable objects (Mal, 24 December 2026: each object's place and size can be adjusted on the camera map). item(id, name)
+// starts naming what is built next, until the following item() call; the same id can be opened again to add to it. turn is
+// the object's own angle, clockwise from above, and on is the object it stands on. points are [x, y, z] or [x, z] lists
+// used elsewhere that have to move with it.
+const venueItems=new Map(),itemHomes=[scene];let itemNow=null,itemFrom=[];
+function item(id,name,{turn=0,on=null}={}){
+ if(itemNow)itemHomes.forEach((home,i)=>itemNow.parts.push(...home.children.slice(itemFrom[i])));
+ if(id&&!venueItems.has(id))venueItems.set(id,{id,name,on,turn,parts:[],points:[]});
+ itemNow=id?venueItems.get(id):null;itemFrom=itemHomes.map(home=>home.children.length)}
 let into=scene;const meshes=[];function mesh(geo,m,x,y,z,sx=1,sy=1,sz=1,parent=into){const obj=new THREE.Mesh(geo,m);obj.position.set(x,y,z);obj.scale.set(sx,sy,sz);parent.add(obj);return obj}
 function box(m,x,y,z,sx,sy,sz,parent){return mesh(boxGeo,m,x,y,z,sx,sy,sz,parent)}
 function sphere(m,x,y,z,sx,sy,sz,parent){return mesh(sphereGeo,m,x,y,z,sx,sy,sz,parent)}
@@ -404,17 +414,18 @@ for(let x=-8;x<=8;x+=4){let light=box(black,x,5.09,10.5,.45,.21,.45);glow(x,4.98
 // Raised black performance platform, step units and audio equipment.
 // Mal: there was a gap about 1.5 to 2 m wide between the edge of the DJ box and the speaker stack at the start
 // of the stage, and you could walk through it. So the stage stops short of the DJ box on that side.
-box(stageMat,.8,.44,-12.9,15.2,.88,5.75);box(mat(0x0d0c13),.8,.44,-9.99,15.3,.88,.15);box(steel,.8,.88,-9.9,15.3,.06,.11);box(mat(0x0d0c13),-6.82,.44,-12.9,.06,.88,5.75);
+item('stage','Stage');box(stageMat,.8,.44,-12.9,15.2,.88,5.75);box(mat(0x0d0c13),.8,.44,-9.99,15.3,.88,.15);box(steel,.8,.88,-9.9,15.3,.06,.11);box(mat(0x0d0c13),-6.82,.44,-12.9,.06,.88,5.75);item();
 const grille=canvasTexture(paint(128,128,(g,w,h)=>{g.fillStyle='#101015';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=5)for(let y=0;y<h;y+=5){g.fillStyle='#4b4851';g.fillRect(x,y,1.5,1.5)}}),2,2);
 const grilleMat=mat(0xffffff,.9,.05,{map:grille}),wooferMat=mat(0x0b0b10,.9),rimMat=mat(0x35333d,.4,.4);
 function speaker(x,y,z,w,h,d){box(black,x,y,z,w,h,d);box(grilleMat,x,y,z+d/2+.013,w*.89,h*.92,.035);let woofer=cylinder(rimMat,x,y-h*.15,z+d/2+.027,w*.34,.015,w*.34);woofer.rotation.x=Math.PI/2;let cone=cylinder(wooferMat,x,y-h*.15,z+d/2+.043,w*.29,.015,w*.29);cone.rotation.x=Math.PI/2;box(steel,x,y+h*.42,z+d/2+.03,w*.21,h*.045,.02)}
-for(const side of [-1,1]){const sx=side<0?-6:7.55;speaker(sx,.72,-9.75,1.3,1.35,1.15);speaker(sx,2.02,-9.9,1.23,1.23,1.02);speaker(sx,3.03,-10.02,1.1,.83,.9);speaker(side<0?-4.6:5.5,1.12,-10.36,.77,.47,.65);speaker(side<0?-6.1:8.1,1.25,-14.8,1.05,1.5,.95)}
+for(const side of [-1,1]){const sx=side<0?-6:7.55,k=side<0?'left':'right';item('stack-'+k,'Speaker stack, '+k);speaker(sx,.72,-9.75,1.3,1.35,1.15);speaker(sx,2.02,-9.9,1.23,1.23,1.02);speaker(sx,3.03,-10.02,1.1,.83,.9);item('foldback-'+k,'Stage monitor speaker, '+k,{on:'stage'});speaker(side<0?-4.6:5.5,1.12,-10.36,.77,.47,.65);item('rear-speaker-'+k,'Speaker at the back of the stage, '+k,{on:'stage'});speaker(side<0?-6.1:8.1,1.25,-14.8,1.05,1.5,.95)}item();
 // Vintage live PA/DJ console, rack cases, keyboard, record decks.
-box(black,0,1.48,-13.36,4.7,1.17,1.05);box(steel,0,2.09,-13.36,4.9,.09,1.22);box(black,0,2.15,-13.38,4.7,.08,1.05);
+item('console','Equipment desk on stage',{on:'stage'});box(black,0,1.48,-13.36,4.7,1.17,1.05);box(steel,0,2.09,-13.36,4.9,.09,1.22);box(black,0,2.15,-13.38,4.7,.08,1.05);
 const redLed=new THREE.MeshBasicMaterial({color:0xed2338}),greenLed=new THREE.MeshBasicMaterial({color:0x6ffd74}),amberLed=new THREE.MeshBasicMaterial({color:0xffb94d});
 for(let x=-2.1;x<=2.12;x+=.3){box(rimMat,x,1.45,-12.82,.24,.83,.038);for(let k=0;k<3;k++)box(k===0?redLed:greenLed,x-.06+k*.06,1.8,-12.79,.026,.03,.025)}
 for(const side of [-1,1]){let x=side*1.65;box(steel,x,2.23,-13.36,1.22,.12,.78);cylinder(black,x,2.315,-13.36,.32,.035,.32);cylinder(rimMat,x,2.34,-13.36,.065,.013,.065);box(steel,x+.38,2.36,-13.34,.025,.026,.53);box(amberLed,x+.39,2.3,-13.68,.05,.02,.04)}
 box(rimMat,0,2.25,-13.35,1.3,.13,.85);for(let x=-.52;x<.57;x+=.13){for(let z=-13.65;z<-13.29;z+=.12)cylinder(black,x,2.335,z,.036,.04,.036);box(black,x,2.34,-13.1,.03,.025,.24);box(steel,x,2.36,-13.12+range(-.06,.06),.06,.02,.045)}
+item('keyboard','Keyboard',{on:'stage'});
 // White key ends and playing surface toward the player (-Z).
 box(black,-3.65,1.75,-13.1,1.77,.14,.72);
 const ivory=mat(0xe9e7d9);
@@ -424,6 +435,7 @@ box(rimMat,-3.65,1.85,-12.93,1.72,.12,.31);
 for(let j=0;j<14;j++){box(black,-4.38+j*.043,1.925,-12.99,.026,.035,.024);box(j%3?steel:redLed,-3.35+j*.034,1.92,-13,.025,.022,.06)}
 box(greenLed,-3.62,1.918,-12.95,.19,.02,.07);
 for(const x of [-4.3,-3]){let b=box(steel,x,1.33,-13.05,.08,.88,.08);b.rotation.z=(x<-4?-.3:.3)}
+item('sampler','Sampler',{on:'stage'});
 // Pale pad sampler beside the keyboard, as on tape 3 at 15:14: display at the top,
 // a four-by-four pad grid at the lower right, and a sheet of notes tucked behind it.
 {const body=mat(0xcfcdc4,.6),pad=mat(0x57575c,.8),sx=-2.42,sz=-13.14,sy=1.86;
@@ -432,10 +444,11 @@ for(const x of [-4.3,-3]){let b=box(steel,x,1.33,-13.05,.08,.88,.08);b.rotation.
  for(let a=0;a<4;a++)for(let b=0;b<4;b++)box(pad,sx-.05-a*.052,sy+.04,sz-.17+b*.052,.043,.012,.043);
  for(let k=0;k<5;k++)box(pad,sx+.19,sy+.04,sz-.16+k*.05,.03,.012,.025);
  box(redLed,sx+.13,sy+.04,sz-.17,.03,.012,.02);box(mat(0xe9e6da),sx-.02,sy+.045,sz+.25,.3,.004,.2).rotation.y=.2}
+item();
 // Fabric backdrop.
 const backdrop=paint(1024,512,(g,w,h)=>{}), projectionTex=canvasTexture(backdrop);
 const projectionMat=new THREE.MeshBasicMaterial({map:projectionTex,color:0xc7b4ff});
-box(mat(0x11101c),0,3.1,-15.67,14.5,4.3,.10);// Mal, tape 1 01:16: the banner is fixed to the ceiling in front of the rear wall and falls back to the wall, where
+item('banner-stage','Stage banner');box(mat(0x11101c),0,3.1,-15.67,14.5,4.3,.10);// Mal, tape 1 01:16: the banner is fixed to the ceiling in front of the rear wall and falls back to the wall, where
 // its lower edge is fixed, so it hangs at an angle rather than flat against a straight wall.
 // Mal, 01:06 to 01:16: it is loosely tied to the ceiling and dragged back so that it meets the wall in its lower
 // half. So the cloth is slack, not a flat sheet: the lower half lies on the wall, the upper half sweeps forward to
@@ -444,6 +457,7 @@ const screen=mesh(new THREE.PlaneGeometry(11.9,4.12,24,14),projectionMat,0,3.3,-
 {const q=screen.geometry.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i),t=Math.max(0,((y+2.06)/4.12-.45)/.55),sag=Math.sin(Math.PI*(x+5.95)/2.975)**2;
   q.setZ(i,1.75*t**1.6+.05*Math.sin(x*2.1)*t);q.setY(i,y-.38*t*t-.2*sag*t*t)}q.needsUpdate=true;screen.geometry.computeVertexNormals()}
 for(const x of [-5.95,-2.975,0,2.975,5.95])box(steel,x,5.17,-13.81,.015,.46,.015);
+item();
 // Painted fluoro banner behind the stage, after tape 2 at 05:00 and tape 4 at 27:45: a dark
 // cloth with a ringed mandala of blue crackle cells and red-orange flame shapes, and pale
 // mottled lobes either side. No lettering can be read on the tapes, so none is drawn.
@@ -494,7 +508,7 @@ function project(t){
  projectionTex.needsUpdate=true
 }
 project(0);
-const uvMat=new THREE.MeshBasicMaterial({color:0x7f37ff});box(uvMat,0,.98,-10.025,10.5,.045,.035);for(let x=-4;x<5;x+=2){box(uvMat,x,1.05,-10.03,1.3,.048,.035);glow(x,.98,-9.99,0x7737ff,.62,.6)}
+const uvMat=new THREE.MeshBasicMaterial({color:0x7f37ff});item('stage');box(uvMat,0,.98,-10.025,10.5,.045,.035);for(let x=-4;x<5;x+=2){box(uvMat,x,1.05,-10.03,1.3,.048,.035);glow(x,.98,-9.99,0x7737ff,.62,.6)}item();
 // Overhead truss and par cans rather than a modern LED rig.
 function rod(m,a,b,r=.04,parent=scene){const d=new THREE.Vector3().subVectors(b,a);const obj=mesh(cylGeo,m,(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2,r,d.length(),r,parent);obj.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return obj}
 for(let x=-7.5;x<7.5;x+=.75){for(let j=0;j<2;j++){rod(steel,new THREE.Vector3(x,4.7-j*.26,-10.65),new THREE.Vector3(x+.75,4.7-j*.26,-10.65),.035);rod(steel,new THREE.Vector3(x,4.7,-10.65),new THREE.Vector3(x+.75,4.44,-10.65),.022)}}
@@ -522,10 +536,10 @@ function booth(x,y,z,w,h,d,m=black){return box(m,boothX+x,y,boxZ+z,w,h,d)}
 function disc(x,y,z,r,h,m){let d=cylinder(m,boothX+x,y,boxZ+z,r,h,r);boothDiscs.push(d);return d}
 // Mal, tape 1 04:06: the corner of the DJ box is not square but cut off at 45 degrees. On the tape it is the
 // front corner at the stage end of the painted cloth, beside the gap.
-booth(-.3,.43,-.6,3.05,.86,2.83,stageMat);booth(1.525,.43,-.905,.6,.86,2.22,stageMat);
+item('djbox','DJ box');booth(-.3,.43,-.6,3.05,.86,2.83,stageMat);booth(1.525,.43,-.905,.6,.86,2.22,stageMat);
 // Steps up into the DJ box at its rear, on the stage side (Mal points to tape 1 15:08 for the steps to the DJ box).
 // The tape does not show the steps themselves, so their number and exact spot are estimates.
-for(let k=0;k<3;k++){const h=.86-.215*(k+1);box(stageMat,-8.0+k*.3,h/2,-11.75,.3,h,.85)}
+item('dj-steps','Steps to the DJ box',{on:'djbox'});for(let k=0;k<3;k++){const h=.86-.215*(k+1);box(stageMat,-8.0+k*.3,h/2,-11.75,.3,h,.85)}item('djbox');
 booth(-.3,1.39,.71,3.06,1.14,.18,terracotta);
 booth(0,1.81,.1,3.54,.12,.68,terracotta);booth(-.3,1.81,.6,2.94,.12,.36,terracotta);
 booth(-.3,1.99,.7,3.1,.09,.22,lip);
@@ -544,12 +558,13 @@ for(let s of [-1,1]){
 // mixer to their left (Mal). The sole deck at 00:20 to 00:21 was on the left hand side of the box, on the desk facing the
 // stage, and to its right, on the desk at the corner, was the PA control with a microphone jutting out of its top (Mal).
 {const red=mat(0xc23a4a,.7),blue=mat(0x4a5fb8,.7);
- for(const x of [-.56,-1.22]){booth(x,1.91,.18,.62,.08,.5,mat(0x8b8c80,.45,.4));disc(x+.05,1.967,.2,.225,.051,steel);disc(x+.05,2,.2,.212,.022,wooferMat);
+ for(const x of [-.56,-1.22]){item(x>-1?'deck-2':'deck-1',x>-1?'Turntable, middle':'Turntable, left',{on:'djbox'});booth(x,1.91,.18,.62,.08,.5,mat(0x8b8c80,.45,.4));disc(x+.05,1.967,.2,.225,.051,steel);disc(x+.05,2,.2,.212,.022,wooferMat);
   disc(x+.05,2.016,.2,.2,.006,red);for(const r of [.155,.095])disc(x+.05,2.02,.2,r,.004,r>.12?blue:red);disc(x+.05,2.022,.2,.045,.004,blue);disc(x+.05,2.03,.2,.012,.02,steel);
   let needle=booth(x-.2,2.039,.2,.016,.022,.27,silver);needle.rotation.y=-.36;disc(x-.25,2.02,.05,.036,.055,black);
   let marker=booth(x+.05,2.027,.2,.1,.004,.01,litFace(0xffffff));vinyl.push(marker);
   booth(x+.26,1.957,.36,.07,.015,.05,black);booth(x+.27,1.96,.0,.05,.015,.05,amberLed);booth(x-.27,1.957,.3,.03,.015,.2,black)}
  // Black mixer on the DJ's left of the decks (00:24, 00:30): rows of knobs over short faders.
+ item('mixer','DJ mixer',{on:'djbox'});
  booth(.06,1.935,.18,.5,.15,.56,black);
  for(let k=-2;k<=2;k++){let x=.06+k*.09;for(let i=0;i<4;i++)disc(x,2.03,.02+i*.07,.02,.045,i?steel:amberLed);
   booth(x,2.014,.33,.02,.018,.16,steel);booth(x,2.027,.33+.04*Math.sin(k),.06,.026,.025,silver);
@@ -557,7 +572,9 @@ for(let s of [-1,1]){
  // Mal: the sole turntable was on the desk facing the stage, so the desk returns along the stage side of the box and
  // that deck is turned to face the stage. The PA controller box and microphone sat on the desk at the corner where
  // the two runs of desk meet, flat on the desktop rather than up on the edge.
+ item('djbox');
  booth(1.37,1.81,-.72,.62,.12,1.0,terracotta);
+ item('deck-3','Turntable facing the stage',{on:'djbox',turn:90});
  {const g=new THREE.Group();g.position.set(boothX+1.36,0,boxZ-.78);g.rotation.y=-Math.PI/2;scene.add(g);
   box(mat(0x8b8c80,.45,.4),0,1.91,0,.62,.08,.5,g);for(const [m,y,r,h] of [[steel,1.967,.225,.051],[wooferMat,2,.212,.022],[red,2.016,.2,.006],[blue,2.02,.155,.004],[red,2.021,.095,.004],[blue,2.022,.045,.004]]){const d=cylinder(m,.05,y,.02,r,h,r,g);boothDiscs.push(d)}
   const needle=box(silver,-.2,2.039,.02,.016,.022,.27,g);needle.rotation.y=-.36;cylinder(black,-.25,2.02,-.13,.036,.055,.036,g);
@@ -566,14 +583,17 @@ for(let s of [-1,1]){
  // Mal, 00:20: the PA controller sat in a birch-look box with a black control panel and switches, angled up towards
  // the user. The tape shows rows of small knobs, a display in the middle, two white switches along the bottom and a
  // dark microphone on a stem beside it.
+ item('pa-control','PA controller and microphone',{on:'djbox',turn:135});
  {const birch=mat(0xd8b98a,.6),pb=mat(0x17171a,.5);const g=new THREE.Group();g.position.set(boothX+1.2,1.87,boxZ+.08);g.rotation.y=Math.PI*1.25;scene.add(g); // low edge of the panel towards the DJ (Mal)
   box(birch,0,.06,0,.56,.12,.4,g);box(birch,0,.17,-.14,.56,.1,.12,g);const t=new THREE.Group();t.position.set(0,.2,.01);t.rotation.x=.42;g.add(t);
   box(birch,0,0,0,.56,.04,.42,t);box(pb,0,.022,0,.47,.012,.33,t);box(mat(0x2a3038,.3),0,.03,-.01,.14,.004,.09,t);
   for(let r=0;r<4;r++)for(let c=0;c<6;c++){if(c>1&&c<4&&r>0&&r<3)continue;box(litFace(0xbfc3c8),-.19+c*.076,.034,-.12+r*.058,.014,.012,.014,t)}
   for(const x of [-.06,.07])box(litFace(0xf2f0ea),x,.034,.125,.035,.012,.022,t);
   box(pb,-.33,.3,-.1,.014,.6,.014,g);const mic=box(pb,-.33,.62,-.06,.04,.04,.13,g);mic.rotation.x=.5;box(pb,-.33,.01,-.1,.1,.02,.1,g)}}
+item('records','Record crate',{on:'djbox'});
 for(let i=0;i<17;i++)booth(-1.52+i*.032,1.6,-1.45,.025,.49,.54,mat([0x666262,0x392f51,0x973348,0xd0b883][i%4]));
 booth(-1.25,1.23,-1.45,.7,.63,.69,black);
+item('djbox');
 // DJ box details from the lights-on walk-through at the start of tape 1 (00:16 to 00:30, 03:36 to 03:44):
 // salmon-painted timber joinery, a red spiral slipmat, black clip lamps on the front ledge, a cream
 // telephone on the bench, an amplifier set into the back panel, a shelf with small pale boxes, a wedge
@@ -582,13 +602,17 @@ booth(-1.25,1.23,-1.45,.7,.63,.69,black);
  for(const x of [-.55,.3,.95]){booth(x,2.05,.6,.05,.13,.05,black);booth(x,2.13,.5,.07,.05,.2,black);booth(x,2.1,.4,.06,.02,.05,litFace(0xffd9a0))}
  // Mal, 00:26 to 00:27: the landline phone sat on a shelf to the right of the DJ, and next to it a large black
  // monitor speaker angled towards the DJ. The shelf is lower than the desk on the tape; its length is an estimate.
- booth(-1.5,1.6,-.68,.42,.06,.95,terracotta);booth(-1.5,1.66,-.38,.2,.05,.3,creamP);booth(-1.55,1.7,-.38,.06,.045,.27,creamP);booth(-1.45,1.69,-.35,.09,.012,.13,mat(0x6b6a58));
+ item('phone','Telephone on its shelf',{on:'djbox'}); booth(-1.5,1.6,-.68,.42,.06,.95,terracotta);booth(-1.5,1.66,-.38,.2,.05,.3,creamP);booth(-1.55,1.7,-.38,.06,.045,.27,creamP);booth(-1.45,1.69,-.35,.09,.012,.13,mat(0x6b6a58));
+ item('dj-monitor','DJ monitor speaker',{on:'djbox',turn:-65.3});
  {const g=new THREE.Group();g.position.set(boothX-1.5,1.95,boxZ-.9);g.rotation.y=1.14;scene.add(g);box(black,0,0,0,.38,.62,.32,g);box(grilleMat,0,0,.165,.33,.56,.02,g);
   for(const [y,r] of [[-.1,.13],[.18,.06]]){const c=cylinder(rimMat,0,y,.18,r,.012,r,g);c.rotation.x=Math.PI/2}}
+ item('dj-amp','Amplifier in the DJ box',{on:'djbox'});
  booth(.55,1.72,-1.52,1.0,.36,.3,terracotta);booth(.55,1.72,-1.36,.86,.24,.03,black);for(let k=0;k<6;k++)disc(.2+k*.14,1.72,-1.34,.022,.02,silver).rotation.x=Math.PI/2;booth(.55,1.8,-1.34,.5,.03,.012,litFace(0x9dffb0));
+ item('dj-shelf','Shelf in the DJ box',{on:'djbox'});
  booth(.2,2.32,-1.6,2.4,.05,.34,terracotta);for(let k=0;k<4;k++)booth(-.6+k*.3,2.42,-1.6,.2,.15,.18,creamP);
  // 00:29 to 00:30 (Mal): a second, smaller monitor speaker sits on the floor, angled up towards where the DJ stands
  // at the turntables. The tape shows it by the desk edge with a red badge on its grille.
+ item('dj-wedge','DJ floor monitor',{on:'djbox',turn:-135});
  {const g=new THREE.Group();g.position.set(boothX-1.25,1.05,boxZ-.5);g.rotation.set(.5,Math.PI*.75,0,'YXZ');scene.add(g);box(black,0,0,0,.32,.44,.28,g);box(grilleMat,0,0,.145,.28,.4,.02,g);const c=cylinder(rimMat,0,.02,.16,.11,.012,.11,g);c.rotation.x=Math.PI/2;box(litFace(0xd0303a),0,-.17,.158,.04,.02,.005,g)}
  // Tape 1 04:02, from the floor in front of the box: two violet neon tubes end to end across the back of the box
  // at head height, with the DJ silhouetted against them (Mal: the neon backlight).
@@ -596,19 +620,24 @@ booth(-1.25,1.23,-1.45,.7,.63,.69,black);
  // Mal, 04:03: the neon tube was directly above the CD storage on the rear wall. The tape shows two tubes end to end
  // with the rows of CD spines beneath them. Mal: both sat further left seen from the dance floor; at 04:02 the join
  // between the tubes is right behind the DJ's head, so they are centred behind the DJ.
- booth(0,2.3,-1.95,3.66,2.9,.1,mat(0x6a2b3a));for(const x of [-.95,.05])booth(x,3.3,-1.86,.9,.07,.07,uvMat);glow(boothX-.45,3.3,boxZ-1.75,0x7737ff,2.6,.7);fillLamp(boothX+.1,2.7,boxZ-1.2,0x6a3cff,5,3.5);
+ item('dj-wall','Wall behind the DJ',{on:'djbox'});
+ booth(0,2.3,-1.95,3.66,2.9,.1,mat(0x6a2b3a));item('dj-neon','Violet neon tubes behind the DJ',{on:'djbox'});for(const x of [-.95,.05])booth(x,3.3,-1.86,.9,.07,.07,uvMat);glow(boothX-.45,3.3,boxZ-1.75,0x7737ff,2.6,.7);fillLamp(boothX+.1,2.7,boxZ-1.2,0x6a3cff,5,3.5);
  // The cloth over the front is hand painted: pale blue with a red spiral on a stalk and red flame shapes (tape 1 04:02, tape 4 03:48).
  const cloth=canvasTexture(paint(512,256,(g,w,h)=>{const r=rng(1997);g.fillStyle='#7fb4c4';g.fillRect(0,0,w,h);g.globalAlpha=.35;for(let i=0;i<40;i++){g.fillStyle=['#5f9db5','#9fd0d8','#6aa7a0'][i%3];g.beginPath();g.ellipse(r()*w,r()*h,20+r()*50,8+r()*18,r()*3,0,7);g.fill()}g.globalAlpha=1;
   g.strokeStyle='#b5552e';g.lineWidth=20;g.lineCap='round';g.beginPath();g.moveTo(w*.06,h*.98);g.quadraticCurveTo(w*.22,h*.7,w*.4,h*.42);g.stroke();
   g.strokeStyle='#d8482f';g.lineWidth=7;g.beginPath();for(let k=0;k<70;k++){const an=k*.42,q=3+k*.95,x=w*.47+Math.cos(an)*q*1.5,y=h*.34+Math.sin(an)*q*.62;k?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
   g.fillStyle='#d93a35';for(let i=0;i<9;i++){const x=w*(.55+i*.05),t=h*(.5+r()*.25);g.beginPath();g.moveTo(x-w*.035,h);g.quadraticCurveTo(x-w*.01,t+h*.2,x,t);g.quadraticCurveTo(x+w*.02,t+h*.22,x+w*.04,h);g.fill()}
   g.fillStyle='#e8c25a';for(let i=0;i<5;i++){g.beginPath();g.arc(w*(.1+r()*.8),h*(.1+r()*.3),4+r()*5,0,7);g.fill()}}));
+ item('djbox');
  const drape=mesh(new THREE.PlaneGeometry(2.3,.92),new THREE.MeshBasicMaterial({map:cloth,toneMapped:false}),boothX-.5,1.42,boxZ+.885);drape.userData.cloth=true;
  // Tape 1 00:16 to 00:19, from the stage: the painted cloth is also seen on the side of the box that faces the stage.
  // 8:46 (Mal): a giant can of Dr Pepper sitting on the edge of the DJ box, facing the crowd. How long it stayed there is not known.
  {const t=canvasTexture(paint(512,256,(g,w,h)=>{g.fillStyle='#5a1420';g.fillRect(0,0,w,h);g.fillStyle='#b9bcc4';g.fillRect(0,0,w,14);g.fillRect(0,h-14,w,14);g.save();g.translate(w*.5,h*.5);g.rotate(-Math.PI/2);g.textAlign='center';g.textBaseline='middle';g.font='italic bold 64px Georgia,serif';g.fillStyle='#e9e2d6';g.fillText('Dr Pepper',0,0);g.restore()}));
+  item('can','Giant Dr Pepper can',{on:'djbox'});
   const can=mesh(cylGeo,new THREE.MeshStandardMaterial({map:t,roughness:.45,metalness:.3}),boothX-1.15,1.9+.39,boxZ+.82,.2,.78,.2);can.rotation.y=Math.PI;mesh(cylGeo,mat(0xb9bcc4,.4),boothX-1.15,1.9+.785,boxZ+.82,.19,.012,.19)}
+ item('djbox');
  const drape2=mesh(new THREE.PlaneGeometry(1.6,.92),drape.material,boothX+1.83,1.42,boxZ-.15);drape2.rotation.y=Math.PI/2;drape2.userData.cloth=true}
+item();
 const boothGlow=new THREE.PointLight(0x94baff,4.4,4);boothGlow.position.set(boothX,3.05,-9.88);scene.add(boothGlow);
 // Rear service counter, a side passage to the street and the room behind the decks.
 // The gaps between camera shots are filled in with estimated dimensions.
@@ -650,6 +679,7 @@ placard(11.25,2.85,15.82,1.3,.3,'TOILETS','#261e2a','#ffe7ae',true);
  // scaffold's standing tubes, which poke through between them, then hang to the floor, with a paler underside and a
  // whitish frilled edge. The scaffold is a tube tower with a ladder frame at one side.
  const OX=10.4,OZ=10.7,H=2.3,skin2=mat(0xd9772c,.75,0,{emissive:0x5a2a0a}),pale=mat(0xf0b98a,.8,0,{emissive:0x4a2c1a}),frill=mat(0xf1e4d6,.8,0,{emissive:0x4a4038});
+ item('octopus','Octopus on its scaffold');
  for(const a of [-.75,.75])for(const b of [-.75,.75]){cylinder(steel,OX+a,(H+1.3)/2,OZ+b,.03,H+1.3,.03)}
  for(const y of [1.0,2.0,H])for(const a of [-.75,.75]){box(steel,OX+a,y,OZ,.05,.05,1.5);box(steel,OX,y,OZ+a,1.5,.05,.05)}
  for(const a of [-.75,.75]){const d=box(steel,OX+a,1.5,OZ,.04,.04,1.8);d.rotation.x=.55}
@@ -678,16 +708,19 @@ placard(11.25,2.85,15.82,1.3,.3,'TOILETS','#261e2a','#ffe7ae',true);
   if(kind==='front')box(steel,x,(y+5.3)/2,z,.012,5.3-y,.012);
   if(kind==='prop'){const px=OX-2.3;for(const b of [-.45,.45])cylinder(steel,px,(H+.3)/2,OZ+b,.025,H+.3,.025);box(steel,px,H+.28,OZ,.05,.05,.95);box(steel,px,1.2,OZ,.04,.04,.95)}}
  fillLamp(OX-.8,4.2,OZ-1.4,0x8a5cff,7,5)}
+item();
 // Mal: neon tubes ran under the lip of the bar counter and lit its front from above. Tape 1 02:11 shows the
 // front glowing warm white, so that colour is used.
-const barFront=litFace(0xe6dcc6),barNeon=new THREE.MeshBasicMaterial({color:0xfff4d8});for(const x of [1,4.5])glow(x,.9,13.15,0xfff0cc,3.2,.3);
+const barFront=litFace(0xe6dcc6),barNeon=new THREE.MeshBasicMaterial({color:0xfff4d8});item('bar','Bar, long run');for(const x of [1,4.5])glow(x,.9,13.15,0xfff0cc,3.2,.3);
 // Mal: the bar wrapped around two walls at right angles. One run faces the stage along the rear wall; a short
 // 45 degree corner joins it to a second run of about the same length at a right angle, which the small room juts off.
-slab(8.4,1.6,13.45,3.1,3.2,.2,mat(0x3a2a33,.9));
+item();slab(8.4,1.6,13.45,3.1,3.2,.2,mat(0x3a2a33,.9));
 for(let i=2;i<5;i++){
  let x=-6.9+i*3.10;
+ item('bar');
  box(rail,x,.57,13.64,3.105,1.14,.61);box(barFront,x,.57,13.317,3.055,.84,.05);box(barNeon,x,.95,13.285,3.04,.078,.025);
  box(brass,x,.13,13.253,3.1,.05,.055);box(rail,x,1.14,13.58,3.11,.105,.94);box(brass,x,1.116,13.101,3.1,.028,.014);
+ item('bar-back','Fridges and shelves behind the bar');
  box(cream,x,1.5,15.75,3.11,2.96,.08);box(walnut,x,3.25,14.77,3.11,.55,2.11);box(rail,x,2.95,14.71,3.11,.1,2.24);
  strip(x,2.85,14.42,1.43);
  if(i%2===0){
@@ -696,24 +729,29 @@ for(let i=2;i<5;i++){
  for(let h=0;h<4;h++){let y=.55+.40*h;box(steel,a,y,14.974,.94,.043,.16);for(let k=0;k<5;k++){let u=a-.36+.17*k;box([jade,redLed,amberLed,chalk][(h+k)%4],u,y+.13,14.99,.103,.21,.09)}}box(black,a-j*.41,1.21,14.91,.04,.52,.05)}
  }else{
  box(walnut,x,.54,15.4,3.09,1.09,.58);for(let y of [1.1,1.63]){box(rail,x,y,15.44,3.04,.06,.43);for(let j=0;j<10;j++){let u=x-1.2+j*.27;box([shadeBlue,walnut,steel][j%3],u,y+.16,15.33,.13,.25,.13);box(chalk,u,y+.18,15.25,.115,.085,.01)}}
+ item('till-1','Till on the long bar',{on:'bar'});
  box(steel,x,1.29,13.56,.56,.21,.42);box(black,x,1.46,13.67,.46,.17,.16);box(greenLed,x,1.47,13.58,.27,.058,.02);fillLamp(x,2.55,14.52,0xffddad,7,4);
  }
 }
-placard(3.1,3.26,13.69,3.45,.47,'B A R   /   COLD DRINKS','#32212b','#ffe3ac',true);
+item('bar-back');placard(3.1,3.26,13.69,3.45,.47,'B A R   /   COLD DRINKS','#32212b','#ffe3ac',true);
+item();
 // The angled left end of the bar.
 {const flange=(x,z,len,rot)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
   box(rail,0,.57,0,len,1.14,.61,g);box(barFront,0,.57,-.323,len-.05,.84,.05,g);box(barNeon,0,.95,-.355,len-.06,.078,.025,g);box(brass,0,.13,-.387,len,.05,.055,g);box(rail,0,1.14,-.06,len+.04,.105,.94,g)};
  // Mal, tape 1 04:20 and 05:25: the corner is not rounded but set at 45 degrees, roughly at the centre of the
  // bar, which carries on from there into the small room at the rear. Lengths are estimates.
- flange(-2.83,14.17,1.75,Math.PI/4);flange(-3.45,18.75,8.4,Math.PI/2);
- for(const z of [17.4,20.6]){box(black,-1.42,1.45,z,.3,1.9,1.3);box(litFace(0xeaf2ff),-1.58,1.5,z,.03,1.5,1.1);for(let k=0;k<3;k++)box(black,-1.6,1.05+k*.45,z,.03,.03,1.1)}fillLamp(-2.6,2.6,20.5,0xffe0c8,6,5);
+ item('bar-corner','Bar, angled corner',{turn:-45});flange(-2.83,14.17,1.75,Math.PI/4);item('bar-side','Bar, side run',{turn:-90});flange(-3.45,18.75,8.4,Math.PI/2);
+ for(const z of [17.4,20.6]){item(z<18?'side-fridge-1':'side-fridge-2',z<18?'Side bar fridge, front':'Side bar fridge, rear',{turn:-90});box(black,-1.42,1.45,z,.3,1.9,1.3);box(litFace(0xeaf2ff),-1.58,1.5,z,.03,1.5,1.1);for(let k=0;k<3;k++)box(black,-1.6,1.05+k*.45,z,.03,.03,1.1)}item();fillLamp(-2.6,2.6,20.5,0xffe0c8,6,5);
  // 04:14 and 05:26: red lit coolers stand on the counter; 05:29: a till at the far end.
- for(const [x,z] of [[1.6,13.75],[6.2,13.75]]){box(litFace(0xdc3327),x,1.36,z,.95,.34,.42);box(litFace(0xf6efe6),x,1.34,z-.215,.8,.05,.01);glow(x,1.4,z-.3,0xff4030,1.3,.35)}
- for(const z of [16.2,20.3]){box(litFace(0xdc3327),-3.38,1.36,z,.42,.34,.95);glow(-3.75,1.4,z,0xff4030,1.3,.35)}
+ for(const [x,z] of [[1.6,13.75],[6.2,13.75]]){item(x<3?'cooler-1':'cooler-2',x<3?'Red cooler, long bar left':'Red cooler, long bar right',{on:'bar'});box(litFace(0xdc3327),x,1.36,z,.95,.34,.42);box(litFace(0xf6efe6),x,1.34,z-.215,.8,.05,.01);glow(x,1.4,z-.3,0xff4030,1.3,.35)}
+ for(const z of [16.2,20.3]){item(z<18?'cooler-3':'cooler-4',z<18?'Red cooler, side bar front':'Red cooler, side bar rear',{on:'bar-side',turn:-90});box(litFace(0xdc3327),-3.38,1.36,z,.42,.34,.95);glow(-3.75,1.4,z,0xff4030,1.3,.35)}
  // Mal, 05:24 to 05:30, shot from the small room facing the bar: a grey cash register near the end of the run, a
  // rack of glassware against the wall, and a woman leaning on the wall behind the register, smoking.
+ item('till-2','Grey cash register',{on:'bar-side',turn:-90});
  box(mat(0xa9a79f,.6),-3.3,1.4,22.3,.5,.42,.5);box(mat(0x8d8b84,.6),-3.42,1.66,22.3,.2,.12,.4);box(mat(0xa9a79f,.6),-3.2,1.24,22.3,.62,.1,.56);
+ item('glasses','Glassware rack');
  for(let k=0;k<4;k++){box(steel,-2.2,.95+k*.42,22.85,1.1,.02,.34);for(let j=0;j<6;j++)box(litFace(0xcfd8e6),-2.65+j*.18,1.05+k*.42,22.85,.09,.16,.09)}for(const a of [-.55,.55])box(steel,-2.2+a,1.35,22.85,.03,1.9,.03);
+ item();
  box(mat(0xf4f1e8,.8),-1.70,1.48,22.2,.08,.014,.014);box(litFace(0xff6a2a),-1.745,1.48,22.2,.014,.016,.016); /* her cigarette, held at the mouth */fillLamp(-3.2,2.4,16,0xffe0c8,5,4)}
 // Entry lobby and window. The frontage follows the photograph on the venue's own old website
 // (The Embassy Ballroom, 115 President Street): a white rendered wall, timber double doors in a
@@ -722,7 +760,7 @@ placard(3.1,3.26,13.69,3.45,.47,'B A R   /   COLD DRINKS','#32212b','#ffe3ac',tr
 // Mal (23 Dec 2026): the entrance was on the left hand side of the venue. The whole entry, frontage and forecourt
 // are built facing south and then turned a quarter turn, so the street is on the left and the passage comes
 // through the left wall.
-const entry=new THREE.Group();entry.rotation.y=-Math.PI/2;entry.position.set(4,0,11.2);scene.add(entry);into=entry;
+const entry=new THREE.Group();entry.rotation.y=-Math.PI/2;entry.position.set(4,0,11.2);scene.add(entry);into=entry;itemHomes.push(entry);
 tiles(-8,19.08,8.5,6.5,cream);tiles(-5,27,29,10,mat(0x9c907f));
 // Mal: the entrance did not open onto the dance floor. The ticket box was to the left of the entrance; from
 // there you turned down an angled passage that came out in the main room facing the bar. Tape 1 02:10 to 02:30
@@ -735,10 +773,11 @@ slab(-13.6,.535,20.8,.2,1.07,2.7,salmon);slab(-13.6,2.565,20.8,.2,1.07,2.7,salmo
 slab(-12.45,1.55,19.5,2.5,3.1,.2,salmon);slab(-8.15,1.55,19.5,.5,3.1,.2,salmon);
 {const diag=(x,z)=>{const w=slab(x,1.55,z,5.1,3.1,.2,salmon);w.rotation.y=Math.PI/4};diag(-9.4,17.75);diag(-6.6,17.75);
  // Glass cabinets on the passage wall.
+ item('cabinets','Glass display cabinets',{turn:45});
  const g=new THREE.Group();g.position.set(-9.27,0,17.62);g.rotation.y=Math.PI/4;into.add(g);const glass=new THREE.MeshBasicMaterial({color:0x2b3440}),glitter=[litFace(0xf2d77a),litFace(0xe9e9f2),litFace(0xe0607a),litFace(0x9fd4ff)];
  for(const u of [-1.25,1.25]){box(chalk,u,1.5,.05,2.2,1.5,.06,g);box(glass,u,1.5,.085,2.04,1.34,.03,g);for(const v of [-.51,.51])box(chalk,u+v,1.5,.1,.05,1.34,.04,g);
   for(let r=0;r<2;r++){box(chalk,u,1.02+r*.6,.14,2.04,.03,.12,g);for(let k=0;k<5;k++){const c=glitter[(k+r)%4];box(c,u-.8+k*.4,1.08+r*.6,.15,.2,.08,.09,g);box(c,u-.72+k*.4,1.14+r*.6,.15,.05,.1,.05,g)}}}
- fillLamp(-8.2,2.5,17.6,0xffe3c4,8,4.5)}
+ item(); fillLamp(-8.2,2.5,17.6,0xffe3c4,8,4.5)}
 // Ticket box behind the lobby's left wall, with its lit window.
 // Tape 1 23:03, looking in through the ticket window (Mal): pale walls, a poster on the back wall, cash trays on
 // the counter and a woman with fair curly hair in a white top serving.
@@ -751,21 +790,22 @@ box(cream,-13.36,1.0,20.9,.34,.06,1.6);glow(-13.4,1.6,20.9,0xfff0c0,2.2,.4);fill
 // (Mal, tape 1 02:17).
 // Tape 1 02:20, from the end of the passage: ticket window ahead, main doors on the left, and a table for
 // searching bags (Mal). A dark mat lies inside the doors.
-box(litFace(0xd98a6a),-12.6,.74,21.3,.62,.05,1.3);for(const z of [20.75,21.85])for(const x of [-12.85,-12.35])box(steel,x,.36,z,.04,.72,.04);
-box(mat(0x2a2a2e,.95),-10,.012,21.35,1.7,.02,1.0);
+item('search-table','Bag search table',{turn:90});box(litFace(0xd98a6a),-12.6,.74,21.3,.62,.05,1.3);for(const z of [20.75,21.85])for(const x of [-12.85,-12.35])box(steel,x,.36,z,.04,.72,.04);
+item();box(mat(0x2a2a2e,.95),-10,.012,21.35,1.7,.02,1.0);
 // Tape 1 02:22: a pale statue of a standing woman, in the Greek style, against the red wall to the right of
 // the ticket window, with a wreath of flowers on her head. Mal thinks it may be Aphrodite (not confirmed).
-{const st=litFace(0xe4d3bb),X=-12.0,Z=19.84;box(st,X,.09,Z,.5,.18,.4);
+{const st=litFace(0xe4d3bb),X=-12.0,Z=19.84;item('statue','Statue',{turn:90});box(st,X,.09,Z,.5,.18,.4);
  for(const k of [-1,1])box(st,X+k*.075,.56,Z+.01*k,.12,.78,.13);box(st,X,1.0,Z,.3,.2,.17);box(st,X,1.24,Z,.25,.34,.15);box(st,X,1.44,Z,.33,.1,.16);
  box(st,X,1.54,Z,.09,.1,.09);box(st,X,1.68,Z,.17,.2,.18);box(litFace(0xd9b9a0),X,1.79,Z,.25,.09,.25);
  box(st,X-.18,1.2,Z+.02,.08,.42,.09);const a1=box(st,X-.1,.98,Z+.1,.08,.3,.08);a1.rotation.z=-.9;
  const a2=box(st,X+.12,1.3,Z+.1,.08,.32,.08);a2.rotation.z=1.1;box(st,X+.19,1.33,Z+.03,.08,.22,.09);
+ item();
  // 02:23: the door into the ticket office beside the window, and prints or paintings on the wall by the statue (Mal).
  box(mat(0x1c1418,.9),-13.15,1.02,19.61,.8,2.04,.04);// 23:10, from the ticket counter (Mal): the tall plant is nearest, then the statue, then the two prints.
- for(const [x,y,c] of [[X+.34,2.12,0x4a3a34],[X+.66,1.78,0x5a4638]]){box(mat(0x1c1418,.8),x,y,19.615,.3,.42,.02);box(litFace(c),x,y,19.63,.23,.34,.02)}
-glow(X,1.5,Z+.3,0xffd0b0,1.6,.25)}
-cylinder(mat(0xc9ccd0,.25,.9),-12.6,.27,19.92,.21,.54,.21);cylinder(mat(0x4a3a2a,.9),-12.6,1.1,19.92,.03,1.2,.03);for(let k=0;k<11;k++){const l=box(mat(k%3?0x2f5a2e:0x8a7a4a,.9),-12.6+Math.cos(k*.9)*.24,1.0+k*.13,19.92+Math.sin(k*.9)*.2,.62,.03,.13);l.rotation.y=k*.9;l.rotation.z=.75}
-box(litFace(0xd8c6b0),-7.99,1.9,21.3,.03,.6,.45);box(litFace(0xcbb39a),-7.99,1.9,20.3,.03,.7,.5);
+ item('prints','Prints on the lobby wall',{turn:90});for(const [x,y,c] of [[X+.34,2.12,0x4a3a34],[X+.66,1.78,0x5a4638]]){box(mat(0x1c1418,.8),x,y,19.615,.3,.42,.02);box(litFace(c),x,y,19.63,.23,.34,.02)}
+item('statue');glow(X,1.5,Z+.3,0xffd0b0,1.6,.25)}
+item('plant','Tall plant in its steel pot',{turn:90});cylinder(mat(0xc9ccd0,.25,.9),-12.6,.27,19.92,.21,.54,.21);cylinder(mat(0x4a3a2a,.9),-12.6,1.1,19.92,.03,1.2,.03);for(let k=0;k<11;k++){const l=box(mat(k%3?0x2f5a2e:0x8a7a4a,.9),-12.6+Math.cos(k*.9)*.24,1.0+k*.13,19.92+Math.sin(k*.9)*.2,.62,.03,.13);l.rotation.y=k*.9;l.rotation.z=.75}
+item();box(litFace(0xd8c6b0),-7.99,1.9,21.3,.03,.6,.45);box(litFace(0xcbb39a),-7.99,1.9,20.3,.03,.7,.5);
 box(litFace(0xcdb6a8),-8,3.15,19,8.35,.16,6.43);
 for(let k=0;k<8;k++)box(steel,-8,.008,16+k*.8,8,.012,.014);
 for(let k=0;k<10;k++)box(steel,-12+.8*k,.008,19,.014,.012,6.1);
@@ -802,21 +842,23 @@ for(let [x0,dir] of [[-14.6,1]]){
  for(let x of [-14.65,-3.65])for(let z of [24.8,29.2])cylinder(frameBlue,x,2.875,z,.13,5.75,.13)}
 // Tape 1 02:29, from the centre of the entrance looking out: a white plastic chain strung as a rope barrier
 // and a white van parked outside (Mal). Where each stood is an estimate.
-{const wp=litFace(0xf1f0ea);for(let k=0;k<5;k++){const z=23.4+k*1.7;cylinder(wp,-11.15,.48,z,.035,.96,.035);cylinder(wp,-11.15,.02,z,.16,.04,.16);
+{const wp=litFace(0xf1f0ea);item('chain','White chain barrier',{turn:90});for(let k=0;k<5;k++){const z=23.4+k*1.7;cylinder(wp,-11.15,.48,z,.035,.96,.035);cylinder(wp,-11.15,.02,z,.16,.04,.16);
   if(k<4)for(let j=0;j<6;j++){const u=(j+.5)/6;box(wp,-11.15,.9-.22*Math.sin(u*Math.PI),z+u*1.7,.03,.035,.3)}}
- const X=.9,Z=26.2,dk=mat(0x15171c,.6);box(wp,X,1.15,Z,1.9,1.7,4.7);box(wp,X,.62,Z+2.6,1.85,.64,.6);box(dk,X,1.5,Z+2.37,1.7,.62,.05);
+ const X=.9,Z=26.2,dk=mat(0x15171c,.6);item('van','White van',{turn:90});box(wp,X,1.15,Z,1.9,1.7,4.7);box(wp,X,.62,Z+2.6,1.85,.64,.6);box(dk,X,1.5,Z+2.37,1.7,.62,.05);
  for(const sx of [-.96,.96]){box(dk,X+sx,1.5,Z+1.7,.03,.5,.9);for(const dz of [-1.5,1.7])cylinder(dk,X+sx*.95,.34,Z+dz,.34,.68,.34).rotation.z=Math.PI/2}}
+item();
 // Globe lamps, palms, garden bed, lawn and the plinth sign.
-for(let x of [-13.6,-2.4]){cylinder(frameBlue,x,1.2,30.2,.045,2.4,.045);sphere(softWhite,x,2.52,30.2,.19,.19,.19);glow(x,2.52,30.2,0xfff1d0,2.2,.6);fillLamp(x,2.4,30,0xffe6c0,7,7)}
+for(let x of [-13.6,-2.4]){item(x<-9?'globe-1':'globe-2',x<-9?'Globe lamp out the front, 1':'Globe lamp out the front, 2');cylinder(frameBlue,x,1.2,30.2,.045,2.4,.045);sphere(softWhite,x,2.52,30.2,.19,.19,.19);glow(x,2.52,30.2,0xfff1d0,2.2,.6);fillLamp(x,2.4,30,0xffe6c0,7,7)}
 {const trunk=mat(0x6b5a48,.9),frond=mat(0x3f6b34,.8);
  for(let [px,pz,h,lean] of [[-16.2,28.6,5.2,.5],[3.2,27.8,4.6,-.4]]){
+  item(px<0?'palm-1':'palm-2',px<0?'Palm tree, 1':'Palm tree, 2');
   for(let k=0;k<6;k++)cylinder(trunk,px+lean*(k/5)**2,h*(k+.5)/6,pz,.17-.012*k,h/6+.03,.17-.012*k);
   for(let f=0;f<11;f++){const a=f/11*Math.PI*2,g=new THREE.Group();g.position.set(px+lean,h,pz);g.rotation.y=a;into.add(g);
    const b1=box(frond,.75,.12,0,1.5,.04,.34,g);b1.rotation.z=.2;const b2=box(frond,1.9,-.22,0,1.2,.035,.26,g);b2.rotation.z=-.55}}}
-tiles(-1,37.5,48,11,mat(0x3f6a35));tiles(-5,31.5,29,1,mat(0x5a4a3a));
+item();tiles(-1,37.5,48,11,mat(0x3f6a35));tiles(-5,31.5,29,1,mat(0x5a4a3a));
 for(let k=0;k<14;k++){let x=-18+k*2.05+(k%3)*.3;if(Math.abs(x+9.3)<2.2)continue;k%2?box(mat(0x6d6258,.95),x,.14,31.5,.5,.3,.42):sphere(mat(0x2e5a2c,.9),x,.25,31.45,.36,.3,.36)}
-{const pl=box(render,-.2,.6,32.6,2.3,1.2,.9);pl.rotation.x=-.12;for(let j=0;j<2;j++)box(pane,-.75+j*.5,.82,33.07,.34,.2,.03)}
-for(let z of [25,27,29,31])box(steel,-5,.012,z,28,.015,.033);
+{item('sign','Plinth sign',{turn:90});const pl=box(render,-.2,.6,32.6,2.3,1.2,.9);pl.rotation.x=-.12;for(let j=0;j<2;j++)box(pane,-.75+j*.5,.82,33.07,.34,.2,.03)}
+item();for(let z of [25,27,29,31])box(steel,-5,.012,z,28,.015,.033);
 for(let z of [24,26,28,30]){box(steel,-8.16,.48,z,.057,.96,.057);box(steel,-8.16,.044,z,.33,.065,.33)}
 box(rail,-8.16,.91,27,.045,.068,6.06);
 into=scene;
@@ -839,15 +881,15 @@ into=scene;
 // The venue's own CD collection, in a cabinet at the rear of the DJ box (tape 1 00:42 to 00:47, identified by
 // Mal). It was for balls and dance events and was not used on the night.
 {const cd=canvasTexture(paint(512,256,(g,w,h)=>{const r=rng(45);g.fillStyle='#15121c';g.fillRect(0,0,w,h);for(let j=0;j<4;j++){const y=6+j*62;for(let x=6;x<w-6;){const t=3+r()*4;g.fillStyle=r()<.62?['#e9e6ee','#cfd3e6','#f4f1e4'][Math.floor(r()*3)]:['#39305c','#7a3148','#2b4a6b','#111'][Math.floor(r()*4)];if(r()>.08)g.fillRect(x,y+r()*4,t,52);x+=t+1.5}g.fillStyle='#2b2433';g.fillRect(0,y+55,w,7)}}));
- mesh(new THREE.PlaneGeometry(1.9,.8),new THREE.MeshBasicMaterial({map:cd,toneMapped:false,color:0x8f8fb8}),boothX-.45,2.78,boxZ-1.89);
- booth(-.45,3.25,-1.91,2.0,.9,.03,black)}
+ item('cds','CD cabinet behind the DJ',{on:'djbox'}); mesh(new THREE.PlaneGeometry(1.9,.8),new THREE.MeshBasicMaterial({map:cd,toneMapped:false,color:0x8f8fb8}),boothX-.45,2.78,boxZ-1.89);
+ booth(-.45,3.25,-1.91,2.0,.9,.03,black);item()}
 
 // Mal, from tape 1 00:31: a low wall with a metal tube railing on top separated the dance floor from the carpeted
 // section on the left. It ran along almost all of that side and opened to an entrance at the rear.
 {const X=-8.88,Z0=-7.6,Z1=7.3,L=Z1-Z0,lw=mat(0x3a3038,.9),cap=mat(0x2a1a20,.6),tube=mat(0xc98a4a,.35,.7);
- box(lw,X,.36,Z0+L/2,.22,.72,L);box(cap,X,.735,Z0+L/2,.28,.03,L+.04);
+ item('low-wall','Low wall with the tube railing',{turn:-90}); box(lw,X,.36,Z0+L/2,.22,.72,L);box(cap,X,.735,Z0+L/2,.28,.03,L+.04);
  for(let k=0;k<=12;k++)cylinder(tube,X,.9,Z0+.08+k*(L-.16)/12,.022,.3,.022);
- const r=cylinder(tube,X,1.05,Z0+L/2,.028,L,.028);r.rotation.x=Math.PI/2}
+ const r=cylinder(tube,X,1.05,Z0+L/2,.028,L,.028);r.rotation.x=Math.PI/2;item()}
 // Hand painted banners hung high on the left wall, each above a wall light (tape 1 00:47 to 00:50, filmed from
 // the left rear; Mal). Painted from those frames: the artwork is a best reading of blurred footage.
 {const P=[
@@ -859,26 +901,30 @@ into=scene;
    g.fillStyle='#8a70e0';g.beginPath();g.moveTo(w*.34,h*.6);g.lineTo(w*.74,h*.6);g.lineTo(w*.8,h);g.lineTo(w*.32,h);g.fill();g.fillStyle='#3c3fb6';g.beginPath();g.ellipse(w*.52,h*.2,w*.1,h*.09,0,0,7);g.fill();
    g.fillStyle='#2a2140';g.fillRect(w*.27,h*.52,w*.09,h*.4);g.fillRect(w*.72,h*.52,w*.09,h*.4);g.strokeStyle='#4a3aa8';g.lineWidth=5;for(let k=0;k<5;k++){g.beginPath();g.moveTo(w*(.3+k*.11),h*.34);g.lineTo(w*(.36+k*.1),h*.58);g.stroke()}}],
  [-3.0,1.6,2.0,0x8aa6b8,(g,w,h)=>{g.fillStyle='#8fb0c2';g.fillRect(0,0,w,h);g.fillStyle='#5f8fa8';g.fillRect(0,0,w,h*.3);g.fillStyle='#15151c';g.beginPath();g.moveTo(w*.3,h*.25);g.lineTo(w*.62,h*.2);g.lineTo(w*.7,h*.62);g.lineTo(w*.5,h*.86);g.lineTo(w*.34,h*.6);g.fill();g.fillStyle='#e8e2a0';g.beginPath();g.ellipse(w*.56,h*.8,w*.1,h*.09,0,0,7);g.fill()}]];
- for(const [z,w,h,c,draw] of P){const y=3.75;box(litFace(c),-11.8,y,z,.03,h,w);box(black,-11.79,y+h/2+.03,z,.05,.05,w+.1);
+ for(const [z,w,h,c,draw] of P){const y=3.75,k=z>5?3:z>0?2:1;item('banner-'+k,'Left wall banner '+k+(k===1?', nearest the stage':k===3?', nearest the bar':''),{turn:-90});box(litFace(c),-11.8,y,z,.03,h,w);box(black,-11.79,y+h/2+.03,z,.05,.05,w+.1);
   const m=mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:canvasTexture(paint(384,Math.round(384*h/w),draw)),toneMapped:false,color:0xb8b8c8}),-11.775,y,z);m.rotation.y=Math.PI/2;
   glow(-11.6,2.3,z,0xff7a4a,1.6,.35)}}
+item();
 // Fire exit doors at the top right of the venue (Mal), beside the stage, with the event's yellow generator outside
 // them (Mal; tape 1 01:18 to 01:26, filmed in daylight before doors, looking in at the side of the stage).
 {const white=mat(0xd9d6cf,.7),yel=mat(0xe8b21c,.6),Z=-13.6;
  for(const k of [-1,1])box(white,11.68,1.1,Z+k*.52,.3,2.2,1.0);box(darkWall,11.66,1.1,Z,.31,2.2,.04);box(steel,11.5,1.05,Z-.3,.04,.05,.36);box(steel,11.5,1.05,Z+.3,.04,.05,.36);box(rail,11.66,2.26,Z,.34,.1,2.2);
  box(litFace(0x35c46a),11.48,2.5,Z,.04,.2,.56);glow(11.4,2.5,Z,0x35c46a,.8,.3);
- box(yel,14.4,.95,Z-1.2,1.5,1.5,3.0);box(mat(0x2a2a2a),14.4,.14,Z-1.2,1.3,.28,2.8);box(mat(0x1c1c1c),13.64,1.25,Z-1.9,.02,.3,.7);box(mat(0xc8402a),13.64,.95,Z-1.9,.02,.12,.6);for(let k=0;k<4;k++)box(mat(0x8a6a10),13.64,.5+k*.09,Z-.5,.02,.04,.8);
- tiles(14.6,Z-1,5,7,mat(0x8f8f8c,.95));
- for(const k of [-1,1]){const r=box(steel,13.3,1.4,Z+.9+k*.2,.04,2.9,.04);r.rotation.z=.2}for(let k=0;k<7;k++)box(steel,13.05+k*.08,.35+k*.38,Z+.9,.03,.03,.4)}
+ item('generator','Yellow generator',{turn:-90}); box(yel,14.4,.95,Z-1.2,1.5,1.5,3.0);box(mat(0x2a2a2a),14.4,.14,Z-1.2,1.3,.28,2.8);box(mat(0x1c1c1c),13.64,1.25,Z-1.9,.02,.3,.7);box(mat(0xc8402a),13.64,.95,Z-1.9,.02,.12,.6);for(let k=0;k<4;k++)box(mat(0x8a6a10),13.64,.5+k*.09,Z-.5,.02,.04,.8);
+ item(); tiles(14.6,Z-1,5,7,mat(0x8f8f8c,.95));
+ item('ladder','Ladder by the fire exit');for(const k of [-1,1]){const r=box(steel,13.3,1.4,Z+.9+k*.2,.04,2.9,.04);r.rotation.z=.2}for(let k=0;k<7;k++)box(steel,13.05+k*.08,.35+k*.38,Z+.9,.03,.03,.4)}
+item();
 // Tape 1 01:53: Mallorca Lee spraying the concrete of the car park at the rear of the venue in fluoro green. It
 // read, on three lines: a smiley face and ML (Mallorca Lee), US/OZ (Ultra-Sonic, Australian tour), 97 (Mal). Placed on the concrete
 // about halfway along the edge of the car park beside the building (Mal, from a present-day aerial photo). The
 // car park is taken to be on the fire exit side; that side is an estimate.
 tiles(15.6,1.5,7,29,mat(0x8f8f8c,.95));
 {const gf=canvasTexture(paint(512,384,(g,w,h)=>{g.clearRect(0,0,w,h);g.strokeStyle=g.fillStyle='#8dff3a';g.lineWidth=8;g.lineCap='round';g.beginPath();g.arc(120,70,48,0,7);g.stroke();g.beginPath();g.arc(120,74,27,.25,2.9);g.stroke();for(const x of [103,137]){g.beginPath();g.arc(x,54,6,0,7);g.fill()}g.font='italic bold 96px Arial';g.fillText('ML',210,106);g.fillText('US/OZ',70,230);g.fillText('97',190,350)}));
- const m=mesh(new THREE.PlaneGeometry(2.0,1.5),new THREE.MeshBasicMaterial({map:gf,transparent:true,toneMapped:false}),13.9,.012,0);m.rotation.x=-Math.PI/2;m.rotation.z=Math.PI/2}
+ item('graffiti','Car park graffiti',{turn:-90});const m=mesh(new THREE.PlaneGeometry(2.0,1.5),new THREE.MeshBasicMaterial({map:gf,transparent:true,toneMapped:false}),13.9,.012,0);m.rotation.x=-Math.PI/2;m.rotation.z=Math.PI/2}
+item();
 // A scan light sat on top of each speaker stack beside the stage (tape 1 00:41, Mal).
-for(const s of [-1,1]){const sx=s<0?-6:7.55;box(black,sx,3.56,-10.02,.5,.22,.4);const h=box(black,sx,3.86,-9.98,.36,.42,.5);h.rotation.x=.35;box(litFace(0xbfe4ff),sx,3.8,-9.72,.2,.2,.03).rotation.x=.35;box(litFace(0xff5030),sx+.16,3.6,-9.81,.04,.04,.02)}
+for(const s of [-1,1]){const sx=s<0?-6:7.55;item(s<0?'stack-left':'stack-right');box(black,sx,3.56,-10.02,.5,.22,.4);const h=box(black,sx,3.86,-9.98,.36,.42,.5);h.rotation.x=.35;box(litFace(0xbfe4ff),sx,3.8,-9.72,.2,.2,.03).rotation.x=.35;box(litFace(0xff5030),sx+.16,3.6,-9.81,.04,.04,.02)}
+item();
 // A low brick wall, about one brick wide.
 const brickCanvas=paint(1024,256,(g,w,h)=>{
  let r=rng(171);g.fillStyle='#b99984';g.fillRect(0,0,w,h);
@@ -895,33 +941,39 @@ function tube(x,y,z,h,r,horiz=false){
  let obj=cylinder(pipe,x,y,z,r,h,r);if(horiz)obj.rotation.z=Math.PI/2;
  tubes.push({x,y,z,h,r,horiz})
 }
+item('brick-wall','Brick wall and rail');
 for(let i=0;i<6;i++){
  let x=(i-2.5)*3.02;
  box(brick,x,.31,9.26,3.02,.62,.23);box(coping,x,.645,9.26,3.02,.05,.25);
  for(let flip of [false,true])signage.push({panel:brickCanvas,x,y:.31,z:9.26+(flip?-.118:.118),w:3.02,h:.62,flip})
 }
+item();
 // Raised dance boxes on the open floor (Mal). The lights-on footage on tape 7 from about
 // 03:15 shows two, one behind the other in line with the rear bar (06:34, 06:49): open steel frames about chest high with
 // a dark square deck and cross braces, and empty water bottles piled underneath by the end.
 // Their exact floor positions are estimates.
 const danceBoxes=[[.8,3.0],[1.4,6.0]],houseOnly=[];
 {const deck=mat(0x16201f,.7),steel2=mat(0x2c2c33,.45,.5),bottle=mat(0xa9c4dc,.35,.1),H=1.2;
-for(let [x,z] of danceBoxes){
+for(let [k,[x,z]] of danceBoxes.entries()){
+ item('podium-'+(k+1),k?'Dance box, rear':'Dance box, front');itemNow.points.push(danceBoxes[k]);
  box(deck,x,H,z,1.25,.06,1.25);
  for(let sx of [-1,1])for(let sz of [-1,1])box(steel2,x+sx*.59,H/2-.015,z+sz*.59,.045,H-.03,.045);
  for(let sgn of [-1,1]){box(steel2,x,H-.06,z+sgn*.59,1.2,.04,.04);box(steel2,x+sgn*.59,H-.06,z,.04,.04,1.2);box(steel2,x,.12,z+sgn*.59,1.2,.035,.035);box(steel2,x+sgn*.59,.12,z,.035,.035,1.2);
   let a=box(steel2,x,H/2+.03,z+sgn*.59,1.52,.025,.025);a.rotation.z=sgn*.72;let b=box(steel2,x+sgn*.59,H/2+.03,z,.025,.025,1.52);b.rotation.x=sgn*.72}
  for(let k=0;k<26;k++){let a=k*2.4,r=.12+.42*((k*37)%10)/10,o=box(bottle,x+Math.cos(a)*r,.04+(k%3)*.03,z+Math.sin(a)*r,.07,.07,.21);o.rotation.y=k*1.7;houseOnly.push(o)}
 }}
+item();
 // Rows of ceiling downlights, seen once the house lights come up on tape 7.
 const downMat=new THREE.MeshBasicMaterial({color:0x2c2a30});
 for(let x=-7.5;x<8;x+=3)for(let z=-7;z<12;z+=3){box(downMat,x,5.27,z,.24,.03,.24);houseOnly.push(glow(x,5.2,z,0xffe9cf,1.5,.55))}
 // One brick wide, with a single rail along the top (Mal, who stood on it).
+item('brick-wall');
 for(let z of [9.26]){
  tube(0,1.03,z,18.1,.032,true);
  for(let j=-6;j<6;j++){let x=1.51*(j+.5);tube(x,.85,z,.36,.025);tube(x,.69,z,.042,.052)}
  for(let x of [-9.016,9.016])tube(x,.85,z,.36,.032)
 }
+item();
 // Mal, tape 1 05:13: an exit led from the small room to an outdoor area. Which outside wall it was in is a guess.
 // 05:33 (Mal): outside is the outdoor section and chillout area, against the exterior of the small room, with white
 // lattice work along its boundary. Its size and the red lights strung over it are read loosely from the tape.
@@ -934,16 +986,18 @@ for(let z of [9.26]){
  // Tape 1 22:24 to 22:34 (Mal): a white painted brick wall runs the length of this section below the lattice, and
  // a ball light on a pole stands among trees beside the line of people. Their spots are estimates.
  box(wl,-25.8,.6,18.25,.22,1.2,8.5);for(let y=.2;y<1.2;y+=.2)box(mat(0xbdbab2,.9),-25.915,y,18.25,.01,.012,8.5);
- {const leaf=mat(0x2e5a2c,.9),bark=mat(0x5a4a3a,.9);for(const [x,z,h] of [[-28.6,6.5,3.4],[-28.7,13.2,3.9],[-28.5,19.6,3.2]]){cylinder(bark,x,h/2,z,.14,h,.14);sphere(leaf,x,h+.5,z,1.5,1.2,1.5);sphere(leaf,x+.7,h+.1,z+.5,1,.9,1);sphere(leaf,x-.6,h,z-.6,1.1,.9,1.1)}
-  cylinder(frameBlue,-27.7,1.2,13.6,.045,2.4,.045);sphere(softWhite,-27.7,2.52,13.6,.19,.19,.19);glow(-27.7,2.52,13.6,0xfff1d0,2.2,.6);fillLamp(-27.5,2.4,13.6,0xffe6c0,7,7)}
+ {const leaf=mat(0x2e5a2c,.9),bark=mat(0x5a4a3a,.9);for(const [x,z,h] of [[-28.6,6.5,3.4],[-28.7,13.2,3.9],[-28.5,19.6,3.2]]){const k=z<10?1:z<15?2:3;item('tree-'+k,'Tree along the queue, '+k);cylinder(bark,x,h/2,z,.14,h,.14);sphere(leaf,x,h+.5,z,1.5,1.2,1.5);sphere(leaf,x+.7,h+.1,z+.5,1,.9,1);sphere(leaf,x-.6,h,z-.6,1.1,.9,1.1)}
+  item('globe-3','Ball light along the queue');  cylinder(frameBlue,-27.7,1.2,13.6,.045,2.4,.045);sphere(softWhite,-27.7,2.52,13.6,.19,.19,.19);glow(-27.7,2.52,13.6,0xfff1d0,2.2,.6);fillLamp(-27.5,2.4,13.6,0xffe6c0,7,7)}
+ item();
  // Mal: the chillout area had a pergola roof with lighting hanging from it. Tape 1 05:32 to 05:34, shot through the
  // doors, shows red lamps on chains and a ball on a chain that Mal reads as a disco ball. The roof's height and the
  // spacing of its timbers are estimates.
- {const Y=2.5;for(const x of [-25.55,-23.1,-20.75])for(const z of [14.3,18.25,22.2])box(wl,x,Y/2,z,.1,Y,.1);
+ {const Y=2.5;item('pergola','Pergola and its red lamps',{turn:-90});for(const x of [-25.55,-23.1,-20.75])for(const z of [14.3,18.25,22.2])box(wl,x,Y/2,z,.1,Y,.1);
   for(const z of [14.3,18.25,22.2])box(wl,-23.15,Y,z,5,.12,.08);for(let x=-25.5;x<-20.6;x+=.6)box(wl,x,Y+.09,18.25,.05,.07,8.1);for(let z=14.6;z<22.2;z+=.8)box(wl,-23.15,Y+.15,z,5,.03,.04);
   const red=litFace(0xff3a34),chain=mat(0x8a8d94,.4,.7);for(const [x,z,d] of [[-24.4,15.4,.45],[-22.3,16.3,.55],[-24.6,17.9,.5],[-22.1,19.3,.45],[-24.2,20.6,.55],[-22.6,21.5,.5]]){box(chain,x,Y-d/2,z,.012,d,.012);sphere(red,x,Y-d-.08,z,.1,.09,.1)}
-  box(chain,-23.3,Y-.3,18.3,.012,.6,.012);sphere(mat(0xc9ccd4,.15,.95),-23.3,Y-.74,18.3,.15,.15,.15);for(let k=0;k<10;k++)box(litFace(k%2?0xffd0c8:0xffffff),-23.3+.15*Math.cos(k*2.4),Y-.74+.1*Math.sin(k*1.7),18.3+.15*Math.sin(k*2.4),.025,.025,.025);glow(-23.3,Y-.74,18.3,0xff8070,1.4,.3)}
- for(const [x,z] of [[-22.8,16.05],[-24.2,19.85]]){box(wl,x,.45,z,.5,.06,.5);for(const a of [-.2,.2])for(const b of [-.2,.2])box(wl,x+a,.22,z+b,.04,.44,.04)}
+  item('disco-ball','Disco ball',{on:'pergola'});  box(chain,-23.3,Y-.3,18.3,.012,.6,.012);sphere(mat(0xc9ccd4,.15,.95),-23.3,Y-.74,18.3,.15,.15,.15);for(let k=0;k<10;k++)box(litFace(k%2?0xffd0c8:0xffffff),-23.3+.15*Math.cos(k*2.4),Y-.74+.1*Math.sin(k*1.7),18.3+.15*Math.sin(k*2.4),.025,.025,.025);glow(-23.3,Y-.74,18.3,0xff8070,1.4,.3)}
+ for(const [x,z] of [[-22.8,16.05],[-24.2,19.85]]){item(z<18?'chill-1':'chill-2',z<18?'Chillout seat, 1':'Chillout seat, 2');box(wl,x,.45,z,.5,.06,.5);for(const a of [-.2,.2])for(const b of [-.2,.2])box(wl,x+a,.22,z+b,.04,.44,.04)}
+ item();
  for(const z of [17.35,19.15])box(chalk,-20.68,1.05,z,.06,2.1,.08);box(chalk,-20.68,2.14,18.25,.06,.08,1.88);box(litFace(0x2fd060),-20.3,2.42,18.25,.04,.18,.5);
  for(const k of [-1,1]){const d=box(mat(0xd9d6cf,.7),-21.1,1.05,18.25+k*1.2,.9,2.05,.05);d.rotation.y=k*.25}}
 // The tattooist and the masseuse, seen on tape 1 at 05:09 to 05:22, in the room at the rear left. Their places
@@ -951,61 +1005,66 @@ for(let z of [9.26]){
 // Mal, tape 1 05:09 to 05:23, shot from the top right of the room facing the doors to the courtyard: the massage
 // table is out in the room and the tattoo artist sits with his back to the angled section of wall, so the tattoo
 // setup is in the flanged corner. RM places the massage setup and RT the tattoo setup.
-const RM=[-29.8,5.56],roomG=new THREE.Group();roomG.position.set(RM[0],0,RM[1]);scene.add(roomG);into=roomG;
+const RM=[-29.8,5.56],roomG=new THREE.Group();roomG.position.set(RM[0],0,RM[1]);scene.add(roomG);into=roomG;itemHomes.push(roomG);
 // The tattoo setup is turned an eighth of a turn so the artist's back is square to the angled wall (Mal).
-const RT=[-33.57,-.46],roomT=new THREE.Group();roomT.position.set(-19.4,0,-6.74);roomT.rotation.y=-Math.PI/4;scene.add(roomT);
+const RT=[-33.57,-.46],roomT=new THREE.Group();roomT.position.set(-19.4,0,-6.74);roomT.rotation.y=-Math.PI/4;scene.add(roomT);itemHomes.push(roomT);
 const rust=mat(0x954941,.8,0,{emissive:0x321919}),linen=mat(0xe2dfd3,.9,0,{emissive:0x423c39}),towelling=mat(0x96b1c9);
 strip(15,2.99,10.51,1.23);
 // Tape 1 02:12: turning right from the bar end of the dance floor shows the room with fold out tables at the
 // front and the massage table at the rear (Mal). The tables have orange tops.
-{const top=mat(0xe07a4c,.7,0,{emissive:0x3a1c10});for(const [x,z,r] of [[-10.3,14.3,0],[-11.1,15.75,.5]]){const g=new THREE.Group();g.position.set(x-RM[0],0,z-RM[1]);g.rotation.y=r;into.add(g);box(top,0,.74,0,1.83,.04,.76,g);for(const a of [-.8,.8])for(const b of [-.3,.3])box(steel,a,.36,b,.04,.72,.04,g)}
- box(brass,-10.5-RM[0],.83,14.3-RM[1],.3,.14,.2);fillLamp(-10.6-RM[0],2.4,15-RM[1],0xffc9a0,5,4)}
+{const top=mat(0xe07a4c,.7,0,{emissive:0x3a1c10});for(const [x,z,r] of [[-10.3,14.3,0],[-11.1,15.75,.5]]){item(r?'fold-2':'fold-1',r?'Fold out table, 2':'Fold out table, 1',{turn:-r*180/Math.PI});const g=new THREE.Group();g.position.set(x-RM[0],0,z-RM[1]);g.rotation.y=r;into.add(g);box(top,0,.74,0,1.83,.04,.76,g);for(const a of [-.8,.8])for(const b of [-.3,.3])box(steel,a,.36,b,.04,.72,.04,g)}
+ item('fold-1');box(brass,-10.5-RM[0],.83,14.3-RM[1],.3,.14,.2);item();fillLamp(-10.6-RM[0],2.4,15-RM[1],0xffc9a0,5,4)}
 fillLamp(14.7,2.57,10.49,0xffcf9b,11,5.7);fillLamp(16.24,1.82,13.67,0xffd295,6,3.2);
 // Folding table and pillow.
+item('massage-table','Massage table');
 for(let x of [14.17,15.79])for(let z of [10.43,11.04])box(steel,x,.364,z,.049,.728,.05);
 box(black,15,.677,10.74,2.19,.147,.84);box(linen,15,.773,10.74,1.69,.071,.831);
 box(linen,14.172,.819,10.74,.395,.112,.55);box(linen,15,.626,11.159,1.69,.345,.026);
 box(towelling,15.55,.941,10.74,.86,.308,.67);box(towelling,15.55,.76,11.095,.86,.47,.065);
+item();
 for(let z of [9.08,13.72]){
- into=z<10?roomG:roomT;let x=z<10?16.79:16.81;box(walnut,x,.788,z,.96,.076,1.73);
+ into=z<10?roomG:roomT;let x=z<10?16.79:16.81;item(z<10?'massage-bench':'tattoo-bench',z<10?'Side table by the massage table':'Tattoo side table',{turn:z<10?0:45});box(walnut,x,.788,z,.96,.076,1.73);
  for(let a of [-.35,.35])for(let b of [-.61,.61])box(steel,x+a,.391,z+b,.045,.78,.045);
  for(let k=0;k<4;k++)box([cream,brass,chalk,shadeBlue][k],x-.12,.926,z-.4+k*.225,.12,.192,.126)
 }
-into=roomG;for(let k=0;k<3;k++)box(linen,16.76,.892+k*.099,9.61,.68,.094,.37);
+item('massage-bench');into=roomG;for(let k=0;k<3;k++)box(linen,16.76,.892+k*.099,9.61,.68,.094,.37);
 into=roomT;
 // The work light, white chairs and green cup appear in the pan at 05:13.
 for(const x of [14.67,15.88]){
- const back=x+(x<15?-.24:.24);
+ item(x<15?'tattoo-chair-1':'tattoo-chair-2',x<15?'Tattoo chair, 1':'Tattoo chair, 2',{turn:45});const back=x+(x<15?-.24:.24);
  box(linen,x,.449,13.96,.51,.079,.52);box(linen,back,.969,13.96,.066,.105,.49);
  for(let j=-2;j<=2;j++)box(linen,back,.707,13.96+j*.108,.042,.476,.034);
  for(let j of [-1,1])for(let k of [-1,1])box(linen,x+k*.21,.21,13.96+j*.21,.048,.42,.048)
 }
-box(black,13.98,.78,13.82,.55,.066,.86);
+item('tattoo-table','Tattoo table and lamp',{turn:45});box(black,13.98,.78,13.82,.55,.066,.86);
 for(let z of [13.51,14.13])box(steel,13.98,.384,z,.47,.76,.045);
 for(let i=0;i<4;i++)box([mint,redLed,chalk,shadeBlue][i],13.95,.88,13.56+i*.13,.083,.14,.085);
 box(steel,14.03,1.35,14.16,.035,1.1,.035);box(softWhite,14.14,1.91,14.16,.28,.13,.18);
 fillLamp(14.42,1.79,13.75,0xffdda0,3.5,2.8);
-box(steel,16.38,1.29,13.51,.043,1.41,.043);box(softWhite,16.38,1.97,13.51,.23,.19,.2);glow(16.38,1.97,13.51,0xffd4ab,1.27,.59);
+item('tattoo-lamp','Tattoo floor lamp',{turn:45});box(steel,16.38,1.29,13.51,.043,1.41,.043);box(softWhite,16.38,1.97,13.51,.23,.19,.2);glow(16.38,1.97,13.51,0xffd4ab,1.27,.59);item();
 into=scene;
 
 
 // Tape 1 01:26 to 01:33 (Mal: the sound engineer testing the equipment). Beside the racks stand tall pale speaker
 // cabinets and a darker cabinet, and two warm-lit steps lead up to the stage.
-{const pale=mat(0xd6cdb8,.8);box(pale,10.95,1.05,-10.75,.62,2.1,.6);box(pale,10.95,2.02,-10.44,.5,.1,.02);box(mat(0x4a4640,.8),10.2,.75,-10.75,.8,1.5,.7);for(const [dx,dy] of [[-.2,.3],[.2,.3],[-.2,-.2],[.2,-.2]])cylinder(black,10.2+dx,.8+dy,-10.39,.07,.02,.07).rotation.x=Math.PI/2;
- for(let j=0;j<2;j++){box(stageMat,9.0,.15+j*.29,-10.55-j*.32,1.0,.3+j*.58,.34);box(litFace(0xf0a050),9.0,.15+j*.29+.0+j*.14,-10.375-j*.32,.92,.2,.02)}glow(9,.5,-10.2,0xf0a050,1.2,.3)}
+{const pale=mat(0xd6cdb8,.8);item('pale-speaker','Pale speaker cabinet');box(pale,10.95,1.05,-10.75,.62,2.1,.6);box(pale,10.95,2.02,-10.44,.5,.1,.02);item('dark-speaker','Dark speaker cabinet');box(mat(0x4a4640,.8),10.2,.75,-10.75,.8,1.5,.7);for(const [dx,dy] of [[-.2,.3],[.2,.3],[-.2,-.2],[.2,-.2]])cylinder(black,10.2+dx,.8+dy,-10.39,.07,.02,.07).rotation.x=Math.PI/2;
+ item('stage-steps','Lit steps to the stage');for(let j=0;j<2;j++){box(stageMat,9.0,.15+j*.29,-10.55-j*.32,1.0,.3+j*.58,.34);box(litFace(0xf0a050),9.0,.15+j*.29+.0+j*.14,-10.375-j*.32,.92,.2,.02)}glow(9,.5,-10.2,0xf0a050,1.2,.3);item()}
 // Tape 1 03:49 (Mal): the lighting and staging control desk with CRT monitors, to the right of the stage on
 // the east side. A desk lamp lights it. Its exact spot is an estimate.
-{const X=9.75,Z=-7.9,crt=mat(0xcfc8b6,.7);box(black,X,.74,Z,.95,.05,2.5);for(const dz of [-1.15,1.15])for(const dx of [-.4,.4])box(steel,X+dx,.36,Z+dz,.05,.72,.05);
+{const X=9.75,Z=-7.9,crt=mat(0xcfc8b6,.7);item('lights-desk','Lighting desk',{turn:-90});box(black,X,.74,Z,.95,.05,2.5);for(const dz of [-1.15,1.15])for(const dx of [-.4,.4])box(steel,X+dx,.36,Z+dz,.05,.72,.05);
  // 03:49: a desk lamp, a CRT with a blue screen beside it and the operator standing at the desk. 03:51: a second
  // CRT in a pale case at the other end, the console with rows of lit buttons between them, and the dance floor beyond.
  // Mal: the CRTs sit at 45 degrees, turned in towards the operator, who sits at the centre of the desk.
- for(const [dz,c] of [[-.85,0x6aa8ff],[.95,0x58d0c0]]){const g=new THREE.Group();g.position.set(X-.12,0,Z+dz);g.rotation.y=dz<0?-Math.PI/4:Math.PI/4;scene.add(g);box(crt,0,1.0,0,.46,.42,.44,g);box(litFace(c),.235,1.01,0,.02,.3,.34,g);glow(X+.25,1.0,Z+dz*.8,c,.9,.3)}
+ for(const [dz,c] of [[-.85,0x6aa8ff],[.95,0x58d0c0]]){item(dz<0?'crt-1':'crt-2',dz<0?'CRT monitor with the blue screen':'CRT monitor, other end',{on:'lights-desk',turn:dz<0?45:-45});const g=new THREE.Group();g.position.set(X-.12,0,Z+dz);g.rotation.y=dz<0?-Math.PI/4:Math.PI/4;scene.add(g);box(crt,0,1.0,0,.46,.42,.44,g);box(litFace(c),.235,1.01,0,.02,.3,.34,g);glow(X+.25,1.0,Z+dz*.8,c,.9,.3)}
+ item('desk-chair','Chair at the lighting desk');
  box(black,X+.85,.45,Z,.45,.06,.45);box(black,X+1.06,.75,Z,.05,.6,.45);
+ item('lights-console','Lighting console',{on:'lights-desk',turn:-90});
  const desk=box(mat(0x23232a,.6),X+.05,.83,Z+.05,.7,.06,1.1);desk.rotation.z=-.16;for(let k=0;k<18;k++)box(litFace([0xff5040,0xffc040,0x60ff80][k%3]),X-.15+(k%3)*.2,.86-(k%3)*.03,Z-.4+Math.floor(k/3)*.17,.035,.012,.035);
- sphere(litFace(0xffd9a0),X-.15,1.2,Z-1.15,.07,.07,.07);glow(X-.15,1.2,Z-1.15,0xffc080,1.4,.5);fillLamp(X+.3,1.5,Z-.8,0xffc890,4,3)}
+ item('desk-lamp','Lamp on the lighting desk',{on:'lights-desk'});
+ sphere(litFace(0xffd9a0),X-.15,1.2,Z-1.15,.07,.07,.07);glow(X-.15,1.2,Z-1.15,0xffc080,1.4,.5);fillLamp(X+.3,1.5,Z-.8,0xffc890,4,3);item()}
 // Audience-right rack faces and console. Relative sizes estimated from tape 1, 01:06.
 for(let x of [8.67,9.29]){
- box(black,x,.85,-12.11,.61,1.64,.68);
+ item(x<9?'rack-1':'rack-2',x<9?'Equipment rack, left':'Equipment rack, right'); box(black,x,.85,-12.11,.61,1.64,.68);
  for(let edge of [-1,1])box(silver,x+edge*.285,.85,-11.76,.028,1.63,.04);
  for(let j=0;j<8;j++){
   let y=.212+j*.191;
@@ -1015,7 +1074,7 @@ for(let x of [8.67,9.29]){
  }
 }
 for(let x of [9.95,10.72]){
- box(black,x,.52,-12.42,.76,.99,.78);
+ item(x<10.3?'case-1':'case-2',x<10.3?'Mixing desk on its case, left':'Mixing desk on its case, right'); box(black,x,.52,-12.42,.76,.99,.78);
  box(steel,x,1.036,-12.42,.76,.06,.78);
  for(let j=0;j<8;j++){
   let u=x-.30+j*.086;
@@ -1024,15 +1083,17 @@ for(let x of [9.95,10.72]){
   for(let k=0;k<3;k++)box(k===0?(j%4?jade:amberLed):black,u,1.098,-12.72+k*.083,.034,.043,.035)
  }
 }
-fillLamp(9.92,2.37,-12.15,0xffcb94,4,3.9);
+item();fillLamp(9.92,2.37,-12.15,0xffcb94,4,3.9);
 // Mal, tape 1 01:08: amps and amplifier racks stood to the right of the stage, in the north east corner of the
 // building. The frame shows road cases stacked two high with the lid of the top one open. They stand against the
 // rear wall, leaving the way to the fire exit doors clear.
 for(const [x,lid] of [[9.05,1],[10.0,0]]){
+ item(lid?'amps-1':'amps-2',lid?'Amplifier cases, open lid':'Amplifier cases, closed lid');
  for(let j=0;j<2;j++){const y=.36+j*.7;box(black,x,y,-15.25,.82,.66,.6);for(const e of [-1,1]){box(silver,x+e*.4,y,-14.94,.03,.66,.03);box(silver,x,y+e*.32,-14.94,.82,.03,.03)}
   for(let k=0;k<3;k++){box(k%2?rimMat:wooferMat,x,y-.2+k*.2,-14.945,.7,.17,.02);box(k?greenLed:redLed,x+.28,y-.2+k*.2,-14.93,.035,.022,.015)}}
  if(lid){const l=box(black,x,1.72,-15.5,.82,.6,.06);l.rotation.x=-.25;for(const e of [-1,1])box(silver,x+e*.4,1.72,-15.47,.03,.6,.03).rotation.x=-.25}
  else box(black,x,1.44,-15.25,.82,.06,.6)}
+item();
 const tubeGroup=[],flashUnits=[],rays=[],rims=[],bubbleTubes=[],perTube=16;
 for(let s of [-1,1]){
  for(let z of [-7,-1,5,11]){box(black,s*10,4.86,z,1.5,.19,.24);box(neon,s*10,4.745,z,1.38,.066,.07)}
@@ -1041,7 +1102,7 @@ for(let s of [-1,1]){
   // Bubble tubes: upright clear cylinders of lit fluid with bubbles rising through them
   // (Mal; one is filmed close up on tape 2 at about 05:15).
   let x=6.55*s,m=new THREE.MeshBasicMaterial({color:0xe18736,transparent:true,opacity:.62});
-  box(black,x,.98,z,.3,.2,.3);cylinder(m,x,1.83,z,.095,1.5,.095);cylinder(brass,x,2.6,z,.105,.06,.105);tubeGroup.push(m);bubbleTubes.push([x,1.08,z])
+  item('bubble-'+(s<0?'left':'right')+(z>-12?'-front':'-back'),'Bubble tube, '+(s<0?'left':'right')+(z>-12?' front':' back'),{on:'stage'});box(black,x,.98,z,.3,.2,.3);cylinder(m,x,1.83,z,.095,1.5,.095);cylinder(brass,x,2.6,z,.105,.06,.105);tubeGroup.push(m);bubbleTubes.push([x,1.08,z]);itemNow.points.push(bubbleTubes.at(-1));item()
  }
  let lamp=new THREE.PointLight(0x5899ff,9,6.8);lamp.position.set(s*2.8,3.67,-10.01);scene.add(lamp);rims.push(lamp);
  for(let r=0;r<2;r++){
@@ -1085,6 +1146,25 @@ for(let s of [-1,1]){
 // Warm backlight in the haze behind the stage, which turns the crowd and their raised hands
 // into silhouettes from the back of the room (tape 2, 07:10 to 07:50).
 const backlights=software?[]:[-4.5,0,4.5].map(x=>{const g=glow(x,2.9,-10.9,0xfff0c8,10,0);g.material.fog=false;return g});
+// Measure every named object as it was built, then put it where `placed` in objects.js, or the camera map, says.
+const turnBy=(deg,x=0,y=0,z=0)=>new THREE.Matrix4().makeRotationY(-deg*Math.PI/180).setPosition(x,y,z);
+scene.updateMatrixWorld(true);
+for(const it of venueItems.values()){const flat=turnBy(-it.turn),box=new THREE.Box3(),one=new THREE.Box3();
+ for(const part of it.parts)part.traverse(o=>{if(!o.isMesh)return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+  const g=o.geometry,exact=g!==boxGeo&&g!==cylGeo&&g!==sphereGeo,m=flat.clone().multiply(o.matrixWorld);one.copy(g.boundingBox).applyMatrix4(m);if(exact){one.makeEmpty();const q=g.attributes.position,v=new THREE.Vector3();for(let i=0;i<q.count;i++)one.expandByPoint(v.fromBufferAttribute(q,i).applyMatrix4(m))}box.union(one)});
+ const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3());c.y=box.min.y;c.applyMatrix4(turnBy(it.turn));
+ it.base={x:c.x,y:c.y,z:c.z,turn:it.turn,w:Math.max(.01,s.x),h:Math.max(.01,s.y),d:Math.max(.01,s.z)};it.now=it.base;it.from=it.points.map(p=>[...p])}
+function placeItem(it,now){
+ if(same(now,it.base)&&!it.frame)return;const b=it.base;it.now=now;
+ if(!it.frame){it.frame=new THREE.Group();it.frame.matrixAutoUpdate=false;const homes=new Map();
+  for(const part of it.parts){const home=part.parent;let g=homes.get(home);if(!g){g=new THREE.Group();g.matrixAutoUpdate=false;g.matrix.copy(home.matrixWorld);it.frame.add(g);homes.set(home,g)}g.add(part)}scene.add(it.frame)}
+ it.frame.matrix.copy(turnBy(now.turn,now.x,now.y,now.z)).scale(new THREE.Vector3(now.w/b.w,now.h/b.h,now.d/b.d)).multiply(turnBy(-b.turn)).multiply(new THREE.Matrix4().makeTranslation(-b.x,-b.y,-b.z));
+ it.frame.matrixWorldNeedsUpdate=true;
+ it.points.forEach((p,i)=>{const f=it.from[i],v=new THREE.Vector3(f[0],f.length>2?f[1]:0,f.at(-1)).applyMatrix4(it.frame.matrix);p[0]=v.x;if(p.length>2)p[1]=v.y;p[p.length-1]=v.z})}
+// list is {id: {x, y, z, turn, w, h, d}}; anything it leaves out goes back to where it was built.
+function placeItems(list){for(const it of venueItems.values()){const own=list[it.id]??it.base,under=venueItems.get(it.on);
+  placeItem(it,under&&list[it.on]?carry(own,under.base,list[it.on]):own)}}
+placeItems(placed);
 const bubbleObj=new THREE.Object3D(),bubbleMesh=software?null:new THREE.InstancedMesh(new THREE.SphereGeometry(1,6,5),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85}),bubbleTubes.length*perTube);
 if(bubbleMesh){bubbleMesh.frustumCulled=false;scene.add(bubbleMesh)}
 function rig(t,pulse){
@@ -1526,7 +1606,7 @@ for(let [i,x] of [-4.25,-2.64,-1.04,1.03,2.48,4.21,-3.3,-1.82,.35,1.83,3.59].ent
 }
 // Skin tones: DJ Kev, Mr.T, Paul Holden, Greg Packer, MC Preecha and the Ultra-Sonic keyboard player are white (Mal). Kev and Daz Willott at 05:49, DJ Hutcho at 06:01 and Rob Fender at 27:22 are light skinned on tape.
 // 0 MC Preecha: red shirt, jeans; the man in red on stage at 1:10:21 has short fair hair on the footage. 1 DJ Kev: white shirt, black jeans. 4 Rob Fender: look unknown.
-for(let [k,[x,z]] of danceBoxes.entries())for(let j=0;j<2;j++)add(x+(j?.3:-.3),z+(j?.18:-.18),'podium',{y:1.23,shirt:[0xf3f1ea,0xd85a9a,0x39a7e0,0x15161b,0xe9c02a,0x8fd32a][k*2+j],pants:pick(trousers),ang:range(-.7,.7),style:j,scale:.93+j*.06,number:k*2+j});
+for(let [k,[x,z]] of danceBoxes.entries())for(let j=0;j<2;j++)add(x+(j?.3:-.3),z+(j?.18:-.18),'podium',{y:venueItems.get('podium-'+(k+1)).now.y+venueItems.get('podium-'+(k+1)).now.h,shirt:[0xf3f1ea,0xd85a9a,0x39a7e0,0x15161b,0xe9c02a,0x8fd32a][k*2+j],pants:pick(trousers),ang:range(-.7,.7),style:j,scale:.93+j*.06,number:k*2+j});
 for(let [number,shirt] of [0xf12c26,0xf6f3e8,0x1c2133,0xa6a6b3,0x3b3f4c].entries())add(0,-10.45,'host',{number,shirt,...(number===0||number===1||number===4?{skin:0xe7ba97}:{}),pants:[0x91b7db,0x141418][number]??0x344052,hair:number===0?0xb89a6a:0x211d1e,scale:.995+number*.016});
 // Tape 1 22:28 to 23:02 (Mal): a long line waits out the front, two bouncers at its head by the double doors. It
 // runs out from the doors and back along the frontage past the white lattice of the chillout area. Its exact
@@ -2234,10 +2314,22 @@ if(shotView){
  window.raveShot={get ready(){return clips.length>0&&cues.length>0},set({t,pose,lights=false,people:show=true}){
   const tape=Math.max(0,starts.findLastIndex(s=>t>=s));eyeAt=t;shot={tape,sec:t-starts[tape],pose,lights};
   for(const m of [...distant,...Object.values(parts).map(p=>p.ob)])m.visible=show;
- }};
+ },
+ // Objects being moved on the map: where they all are, which one a point of the picture (-1 to 1) lands on, where that
+ // point meets a level y metres up, and an outline round one of them.
+ objects:placeItems,
+ pick(u,v){aim.setFromCamera(new THREE.Vector2(u,v),cam);let best=null;for(const it of venueItems.values()){const h=aim.intersectObjects(it.parts,true).find(h=>h.object.isMesh&&!h.object.material.transparent);if(h&&(!best||h.distance<best.d))best={id:it.id,d:h.distance,y:h.point.y}}return best},
+ level(u,v,y){aim.setFromCamera(new THREE.Vector2(u,v),cam);const q=aim.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-y),new THREE.Vector3());return q&&q.distanceTo(cam.position)<60?{x:q.x,z:q.z}:null},
+ mark(id){const it=venueItems.get(id);outline.visible=!!it;if(!it)return;const n=it.now;outline.matrix.copy(turnBy(n.turn,n.x,n.y+n.h/2,n.z)).scale(new THREE.Vector3(n.w+.04,n.h+.04,n.d+.04));outline.matrixWorldNeedsUpdate=true}};
+ const aim=new THREE.Raycaster();aim.params.Sprite={};
+ const outline=new THREE.LineSegments(new THREE.EdgesGeometry(boxGeo),new THREE.LineBasicMaterial({color:0x8db0ff,depthTest:false,transparent:true,fog:false,toneMapped:false}));outline.matrixAutoUpdate=false;outline.renderOrder=99;outline.visible=false;scene.add(outline);
 }
 // Test hook for automated playtests.
-window.raveDebug={get solid(){return {...solid,floor:Array.from(solid.floor||[]).join(''),raised:Array.from(solid.raised||[]).join('')}},whatAt(x,z,y=.75){const out=[],bb=new THREE.Box3(),v=new THREE.Vector3(x,y,z);scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();bb.copy(g.boundingBox).applyMatrix4(o.matrixWorld);if(bb.containsPoint(v)&&bb.max.x-bb.min.x<30)out.push([g.type,o.material.color?.getHexString(),+(bb.max.x-bb.min.x).toFixed(2),+(bb.max.y-bb.min.y).toFixed(2),+(bb.max.z-bb.min.z).toFixed(2),+bb.min.y.toFixed(2),o.visible,!!o.material.transparent])});return out},core(x,z,y=0){const plan=y<.4?solid.floor:solid.raised,i=Math.floor((x-solid.x0)/solid.c),j=Math.floor((z-solid.z0)/solid.c);return plan[j*solid.nx+i]},get inObjectsNow(){const out=[];for(const p of seenNow)if(!p.rig&&!p.sit&&p.role!=='seated'&&solidLevel(p.fx,p.fz,p.fy)===2)out.push([p.role,+p.fx.toFixed(2),+p.fy.toFixed(2),+p.fz.toFixed(2),p.when?p.when.join('-'):'']);let g=0;for(const q of allGuests)if(inSolid(q.x,q.z,0))g++;return {guests:g,people:out,moved:(solid.moved||[]).map(m=>m.map(v=>+v.toFixed(2)))}},get inObjects(){const out=[];for(let i=nearLimit;i<people.length;i++){const p=people[i];if(inSolid(p.x,p.z,p.y))out.push([p.role,+p.x.toFixed(2),+p.y.toFixed(2),+p.z.toFixed(2),p.when?p.when.join('-'):'',p.sit?'sit':'',p.seen===peopleFrame-1?'seen':''])}let g=0;for(const q of allGuests)if(inSolid(q.x,q.z,0))g++;return {guests:g,people:out}},get collideMs(){let t=performance.now();for(let i=0;i<200;i++)yieldCrowd();const a=(performance.now()-t)/200;t=performance.now();for(let i=0;i<200;i++){peopleFrame--;for(const p of seenNow)p.seen=peopleFrame;separatePeople()}return [+a.toFixed(3),+((performance.now()-t)/200).toFixed(3),seenNow.length,yielding.size]},get overlaps(){const L=[...seenNow.map(p=>[p.fx,p.fz,p.fy,p.role,p.rank]),...allGuests.slice(0,attendance).filter(g=>!g.gone).map(g=>[g.x,g.z,0,'guest',0,g.hx,g.hz,g.tx,g.tz])],out=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(Math.abs(a[2]-b[2])<.5&&Math.hypot(a[0]-b[0],a[1]-b[1])<.38)out.push([a[3],a[4],b[3],b[4],+Math.hypot(a[0]-b[0],a[1]-b[1]).toFixed(2),+a[0].toFixed(1),+a[1].toFixed(1),a.slice(5).map(v=>+(+v).toFixed(2)).join(','),b.slice(5).map(v=>+(+v).toFixed(2)).join(',')])}return out},get scene(){return scene},view:k=>chooseView(k),eye:t=>{eyeAt=t;chooseView('eye')},get clock(){return [tapeNow,localSec,boxGuests,people.filter(p=>p.boxGuest).map(p=>[p.x,p.y,p.z,onStage(p)])]},walkable,get pose(){return [cam.position.x,cam.position.y,cam.position.z,yaw,cam.fov,flyPat].map(v=>+v.toFixed(2))},cam(x,y,z,a=0,b=0,f=72){setRoam(false,true);setView('high');mvKey='high';mvOn=false;free=true;cam.position.set(x,y,z);yaw=a;pitch=b;mvSet=[a,b];cam.fov=f;cam.updateProjectionMatrix()},get zoom(){return zoom},get fov(){return cam.fov},get time(){return animT},get people(){return people.length},set whistleHold(v){whistleHold=!!v},get whistlers(){return allGuests.filter(p=>p.whistle&&p.lift>0).map(p=>[p.x,p.z,p.lift])},fps:()=>new Promise(r=>{let n=0,t0=performance.now();(function f(){n++;performance.now()-t0<3000?requestAnimationFrame(f):r(n/3)})()})};
+// Read by tools/camera-map/objects.mjs: each named object as built, with the boxes it is made of.
+const listItems=()=>[...venueItems.values()].map(it=>{placeItem(it,it.base);scene.updateMatrixWorld(true);const parts=[];for(const p of it.parts)p.traverse(o=>{if(!o.isMesh||o.material.transparent&&!o.material.map&&o.material.blending!==THREE.NormalBlending)return;const b=o.geometry.boundingBox,c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3());if(o===screen){c.z=.1;s.z=.06}
+  parts.push([...o.matrixWorld.clone().multiply(new THREE.Matrix4().makeTranslation(c.x,c.y,c.z)).scale(s).elements].filter((_,i)=>i%4<3).concat(o.userData.cloth?0x7fb4c4:o===screen?0x3a3f9c:o.material.color.getHex(),o.geometry===sphereGeo?1:o.geometry===cylGeo?2:0))});
+  return{id:it.id,name:it.name,on:it.on,...it.base,parts}});
+window.raveDebug={get objects(){return listItems()},get solid(){return {...solid,floor:Array.from(solid.floor||[]).join(''),raised:Array.from(solid.raised||[]).join('')}},whatAt(x,z,y=.75){const out=[],bb=new THREE.Box3(),v=new THREE.Vector3(x,y,z);scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();bb.copy(g.boundingBox).applyMatrix4(o.matrixWorld);if(bb.containsPoint(v)&&bb.max.x-bb.min.x<30)out.push([g.type,o.material.color?.getHexString(),+(bb.max.x-bb.min.x).toFixed(2),+(bb.max.y-bb.min.y).toFixed(2),+(bb.max.z-bb.min.z).toFixed(2),+bb.min.y.toFixed(2),o.visible,!!o.material.transparent])});return out},core(x,z,y=0){const plan=y<.4?solid.floor:solid.raised,i=Math.floor((x-solid.x0)/solid.c),j=Math.floor((z-solid.z0)/solid.c);return plan[j*solid.nx+i]},get inObjectsNow(){const out=[];for(const p of seenNow)if(!p.rig&&!p.sit&&p.role!=='seated'&&solidLevel(p.fx,p.fz,p.fy)===2)out.push([p.role,+p.fx.toFixed(2),+p.fy.toFixed(2),+p.fz.toFixed(2),p.when?p.when.join('-'):'']);let g=0;for(const q of allGuests)if(inSolid(q.x,q.z,0))g++;return {guests:g,people:out,moved:(solid.moved||[]).map(m=>m.map(v=>+v.toFixed(2)))}},get inObjects(){const out=[];for(let i=nearLimit;i<people.length;i++){const p=people[i];if(inSolid(p.x,p.z,p.y))out.push([p.role,+p.x.toFixed(2),+p.y.toFixed(2),+p.z.toFixed(2),p.when?p.when.join('-'):'',p.sit?'sit':'',p.seen===peopleFrame-1?'seen':''])}let g=0;for(const q of allGuests)if(inSolid(q.x,q.z,0))g++;return {guests:g,people:out}},get collideMs(){let t=performance.now();for(let i=0;i<200;i++)yieldCrowd();const a=(performance.now()-t)/200;t=performance.now();for(let i=0;i<200;i++){peopleFrame--;for(const p of seenNow)p.seen=peopleFrame;separatePeople()}return [+a.toFixed(3),+((performance.now()-t)/200).toFixed(3),seenNow.length,yielding.size]},get overlaps(){const L=[...seenNow.map(p=>[p.fx,p.fz,p.fy,p.role,p.rank]),...allGuests.slice(0,attendance).filter(g=>!g.gone).map(g=>[g.x,g.z,0,'guest',0,g.hx,g.hz,g.tx,g.tz])],out=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(Math.abs(a[2]-b[2])<.5&&Math.hypot(a[0]-b[0],a[1]-b[1])<.38)out.push([a[3],a[4],b[3],b[4],+Math.hypot(a[0]-b[0],a[1]-b[1]).toFixed(2),+a[0].toFixed(1),+a[1].toFixed(1),a.slice(5).map(v=>+(+v).toFixed(2)).join(','),b.slice(5).map(v=>+(+v).toFixed(2)).join(',')])}return out},get scene(){return scene},view:k=>chooseView(k),eye:t=>{eyeAt=t;chooseView('eye')},get clock(){return [tapeNow,localSec,boxGuests,people.filter(p=>p.boxGuest).map(p=>[p.x,p.y,p.z,onStage(p)])]},walkable,get pose(){return [cam.position.x,cam.position.y,cam.position.z,yaw,cam.fov,flyPat].map(v=>+v.toFixed(2))},cam(x,y,z,a=0,b=0,f=72){setRoam(false,true);setView('high');mvKey='high';mvOn=false;free=true;cam.position.set(x,y,z);yaw=a;pitch=b;mvSet=[a,b];cam.fov=f;cam.updateProjectionMatrix()},get zoom(){return zoom},get fov(){return cam.fov},get time(){return animT},get people(){return people.length},set whistleHold(v){whistleHold=!!v},get whistlers(){return allGuests.filter(p=>p.whistle&&p.lift>0).map(p=>[p.x,p.z,p.lift])},fps:()=>new Promise(r=>{let n=0,t0=performance.now();(function f(){n++;performance.now()-t0<3000?requestAnimationFrame(f):r(n/3)})()})};
 animate();
 // Canvas software 3D view: perspective-project the same world coordinates, useful in
 // browser/VM environments without hardware acceleration. No pre-rendered viewpoints.
