@@ -1424,6 +1424,20 @@ castAt(1270,1276,{d:2.3,side:.5,shirt:blk,pants:dkj,hair:drk,long:true,amp:.3});
 castAt(1384,1387,{role:'staff',y:0,d:2.3,side:-.4,fem:true,long:true,shirt:0xcfd3da,pants:dkj,hair:blond,amp:.2});castAt(1385,1387,{role:'staff',y:0,d:2.3,side:.3,shirt:wht,pants:dkj,hair:drk,amp:.2});
 castAt(1396,1403,{role:'staff',y:0,d:2.8,side:.3,shirt:0xe9d98a,pants:jeans,hair:brn,print:'band',printColor:0x15161c,amp:.05});castAt(1396,1403,{role:'staff',y:0,d:3.2,side:1,shirt:0xe9d98a,pants:jeans,hair:blond,amp:.05});
 castAt(1502,1505,{d:2.3,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:1});castAt(1611,1612.9,{d:2.3,shirt:blk,pants:dkj,hair:drk,amp:.4});
+// 27:57 to 55:59
+castAt(1774,1774.9,{d:2.3,shirt:blk,pants:dkj,hair:blond,amp:.3});castAt(1775,1775.9,{d:2.3,side:.4,shirt:blk,pants:dkj,hair:brn,amp:.2});
+castAt(2072,2072.9,{d:2.3,shirt:0x8a8f99,pants:jeans,hair:brn,amp:1});castAt(2079,2079.9,{d:2.3,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:1});castAt(2080,2082.9,{d:2.4,side:.3,fem:true,long:true,shirt:wht,pants:wht,hair:brn,amp:1});
+castAt(2230,2230.9,{d:2.3,shirt:0x8a8f99,pants:jeans,hair:brn,long:true,amp:.6});castAt(2232,2237,{d:2.4,side:-.3,fem:true,long:true,shirt:wht,pants:blk,hair:blond,amp:.8});castAt(2234,2237,{d:2.5,side:.6,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:.8});
+castAt(2241,2242.9,{d:2.3,side:.3,shirt:blk,pants:dkj,hair:blond,amp:.3});castAt(2242,2242.9,{d:2.3,side:-.3,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:.3});
+castAt(2399,2399.9,{d:2.3,fem:true,long:true,shirt:wht,pants:blk,hair:blond,amp:.8});castAt(2404,2405.9,{d:2.3,side:.3,shirt:blk,pants:dkj,hair:brn,glasses:true,amp:.7});castAt(2406,2407.9,{d:2.3,fem:true,long:true,shirt:blk,pants:blk,hair:drk,glasses:true,amp:.7});
+castAt(2419,2424,{d:2.3,fem:true,long:true,shirt:wht,pants:blk,hair:brn,amp:1.1});castAt(2427,2429,{d:2.3,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:1});
+castAt(2637,2660,{d:2.3,side:-.8,back:true,shirt:wht,pants:jeans,hair:brn,long:true,amp:.9});castAt(2686,2700,{d:2.3,side:-.4,fem:true,long:true,shirt:blk,pants:blk,hair:blond,amp:.9});castAt(2686,2700,{d:2.6,side:.6,shirt:blk,pants:dkj,hair:drk,cap:true,capColor:0x15161c,amp:.5});
+castAt(2702,2710,{d:2.3,side:-.6,back:true,shirt:wht,pants:jeans,hair:brn,amp:.9});castAt(2729,2734,{d:2.3,side:-.3,shirt:wht,pants:jeans,hair:brn,amp:.1});castAt(2729,2734,{d:2.3,side:.15,fem:true,long:true,shirt:blk,pants:blk,hair:blond,ang:0,amp:.1});
+castAt(2772,2773.9,{d:2.3,fem:true,long:true,shirt:wht,pants:blk,hair:brn,amp:1});castAt(2777,2780,{d:2.4,shirt:0xe7ba97,pants:jeans,hair:drk,amp:1});castAt(2786,2789.9,{d:2.3,fem:true,long:true,shirt:blk,pants:blk,hair:drk,print:'band',printColor:wht,amp:.4});
+castAt(3120,3122,{d:2.3,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:1});castAt(3136,3137.9,{d:2.3,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:.9});castAt(3141,3142.9,{d:2.3,fem:true,long:true,shirt:wht,pants:blk,hair:blond,amp:.9});castAt(3157,3157.9,{d:2.3,shirt:0x8a8f99,pants:jeans,hair:drk,amp:.8});
+// 55:59 onward
+castAt(3789,3795,{d:2.3,shirt:wht,pants:jeans,hair:brn,amp:.5});castAt(3829,3847,{d:2.3,shirt:blk,pants:dkj,hair:0xe7ba97,amp:.3});castAt(3873,3875.9,{d:2.3,side:.3,shirt:blk,pants:dkj,hair:drk,cap:true,capColor:0x15161c,glasses:true,beard:true,amp:.2});castAt(3873,3873.9,{d:2.4,side:-.4,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:.4});
+castAt(4009,4013,{d:2.3,shirt:wht,pants:jeans,hair:brn,amp:.5});castAt(5239,5239.9,{role:'staff',y:0,d:2.3,shirt:wht,pants:jeans,hair:drk,amp:.2});
 function onStage(p){
  if(p.when){const n=eyeAt??nightNow();return n>=p.when[0]&&n<p.when[1]}
  switch(p.role){
