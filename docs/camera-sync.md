@@ -22,3 +22,13 @@ Every section now has a camera path. Not yet done: matching individual people in
 
 People matched to the footage so far: Ultra-Sonic's dancers and Mallorca Lee, 47:50 to 52:00 and 54:29 to 55:52
 (`usDance`, `usMC`).
+
+## People in shot
+
+People the camcorder picks out are placed with `castAt(start, end, look)` in `dist/main.js`: each stands in front of the camera's position for the seconds they are on screen, with clothes and hair read from the footage. Nobody added this way is named.
+
+| Span | State |
+| --- | --- |
+| 0:00 to 6:00 | earlier work: the DJ box, bar, massage, tattoo and lobby figures |
+| 6:00 to 27:57 | first pass done: 30 people (for example the white t-shirt with lettering on the back at 8:40, the three men in the lobby at 9:43, the man on the mic by the DJ box at 15:05) |
+| 27:57 onward | not started, apart from Ultra-Sonic's dancers and MC at 47:50 to 52:00 and 54:29 to 55:52 |

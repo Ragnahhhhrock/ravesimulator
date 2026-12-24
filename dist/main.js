@@ -1394,7 +1394,38 @@ function cast(tape,sec,t){
 // The side they enter from is read from the footage (banner on the camera's left) and is an estimate.
 const paEnter=9.5,paIntroEnd=27.5,paDoor=[7.7,-14.3];
 function paWalk(delay){const w=clamp((paT-paEnter-delay)/6.5,0,1);return w*w*(3-2*w)}
+// People the camcorder picks out, each shown only for the seconds they are on camera and placed in front of the
+// camera's position at that moment. Looks are read from the footage; nobody here is named. d is the distance from
+// the lens in metres, side is metres to the right of centre, back means they have their back to the camera.
+const castAt=(t0,t1,o={})=>{const e=eyePose((t0+t1)/2),d=o.d??2.2,sd=o.side??0,fx=-Math.sin(e[4]),fz=-Math.cos(e[4]),x=e[1]+fx*d-fz*sd,z=e[3]+fz*d+fx*sd;
+ add(x,z,o.role??'crowd',{when:[t0-.5,t1+.5],ang:o.back?e[4]:e[4]+Math.PI,amp:o.amp??.7,skin:0xe7ba97,scale:1,...o})};
+const blk=0x17171c,wht=0xf2efe8,jeans=0x2f456e,dkj=0x23252e,blond=0xd9b877,brn=0x3a2a20,drk=0x1c1614;
+// 6:00 to 12:00
+castAt(389,393,{d:2.4,side:-.5,shirt:0x2a2c36,pants:dkj,hair:brn,amp:.1});castAt(389,393,{d:2.4,side:.6,shirt:0x8a8f99,pants:jeans,hair:drk,amp:.1});
+castAt(461,463,{d:2.3,shirt:wht,pants:dkj,hair:brn,vest:0x1b1b20});castAt(464,466,{d:2.3,side:.3,fem:true,long:true,shirt:blk,pants:blk,hair:drk});
+castAt(485,491,{d:2.6,shirt:wht,pants:jeans,hair:brn,amp:1});castAt(520,525,{d:2.3,back:true,shirt:wht,pants:jeans,hair:brn,print:'band',printColor:0x1b1b20,amp:.3});
+castAt(526,526.9,{d:2.3,side:.4,shirt:0x2a2c36,pants:dkj,hair:brn,amp:.2});
+castAt(547,561,{d:2.3,side:-.5,fem:true,long:true,shirt:wht,pants:blk,hair:brn,amp:1});castAt(547,561,{d:2.5,side:.6,fem:true,long:true,shirt:blk,pants:blk,hair:blond,amp:1});
+castAt(576,577.9,{d:2.3,shirt:0x2a2c36,pants:dkj,hair:brn,amp:.1});
+castAt(583,587,{d:2.3,side:-.5,shirt:0xb3202a,pants:jeans,hair:0x8f8f96,amp:.05});castAt(583,587,{d:2.3,side:.1,shirt:wht,pants:dkj,hair:blond,print:'band',printColor:0x15161c,amp:.05});castAt(583,587,{d:2.4,side:.7,shirt:blk,pants:dkj,hair:brn,top:'long',amp:.05});
+castAt(645,693,{d:3.4,side:.4,shirt:0x1c2a55,pants:dkj,hair:brn,print:'band',printColor:wht,amp:1});
+// 12:00 to 18:00
+castAt(720,727,{d:2.3,side:-.3,fem:true,long:true,shirt:blk,pants:blk,hair:brn,amp:1});castAt(720,727,{d:2.3,side:.6,fem:true,long:true,shirt:wht,pants:blk,hair:blond,amp:1});
+castAt(733,735,{d:2.3,side:.5,shirt:wht,pants:jeans,hair:brn,glasses:true});castAt(772,772.9,{d:2.3,back:true,shirt:0x15161c,pants:dkj,hair:blond,top:'long',print:'band',printColor:wht});
+castAt(777,778.9,{d:2.3,fem:true,long:true,shirt:blk,pants:blk,hair:blond,amp:1});castAt(780,783.9,{d:2.3,shirt:0x15161c,pants:dkj,hair:drk,top:'long',print:'band',printColor:wht,amp:1});
+castAt(792,796,{d:2.3,side:-.2,shirt:wht,pants:dkj,hair:brn,cap:true,capColor:0x15161c,amp:.9});
+castAt(905,921,{role:'staff',d:2.3,shirt:blk,pants:dkj,hair:drk,cap:true,capColor:0x15161c,beard:true,glasses:true,top:'long',print:'band',printColor:0xcfcfd6,amp:.2});
+castAt(934,935.9,{d:2.3,side:.4,shirt:0x8a8f99,pants:jeans,hair:blond,amp:.2});
+castAt(979,983,{d:2.3,side:-.3,fem:true,long:true,shirt:0x4a4f8a,pants:blk,hair:brn,amp:1});castAt(979,983,{d:2.3,side:.5,fem:true,long:true,shirt:0x4a4f8a,pants:blk,hair:drk,amp:1});
+castAt(1001,1007,{d:2.3,shirt:0x1b1f2a,pants:dkj,hair:brn,long:true,amp:.5});castAt(1009,1012,{d:2.3,side:.3,fem:true,long:true,shirt:blk,pants:blk,hair:blond,amp:.8});
+// 18:00 to 27:57
+castAt(1199,1200.9,{d:2.3,side:-.3,shirt:blk,pants:dkj,hair:blond,amp:.3});castAt(1201,1202.9,{d:2.3,shirt:wht,pants:dkj,hair:brn,beanie:0x8f8f96,amp:.3});castAt(1203,1203.9,{d:2.3,side:.3,shirt:blk,pants:dkj,hair:drk,amp:.3});
+castAt(1270,1276,{d:2.3,side:.5,shirt:blk,pants:dkj,hair:drk,long:true,amp:.3});castAt(1272,1276,{d:2.3,side:-.5,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:.3});
+castAt(1384,1387,{role:'staff',y:0,d:2.3,side:-.4,fem:true,long:true,shirt:0xcfd3da,pants:dkj,hair:blond,amp:.2});castAt(1385,1387,{role:'staff',y:0,d:2.3,side:.3,shirt:wht,pants:dkj,hair:drk,amp:.2});
+castAt(1396,1403,{role:'staff',y:0,d:2.8,side:.3,shirt:0xe9d98a,pants:jeans,hair:brn,print:'band',printColor:0x15161c,amp:.05});castAt(1396,1403,{role:'staff',y:0,d:3.2,side:1,shirt:0xe9d98a,pants:jeans,hair:blond,amp:.05});
+castAt(1502,1505,{d:2.3,fem:true,long:true,shirt:blk,pants:blk,hair:drk,amp:1});castAt(1611,1612.9,{d:2.3,shirt:blk,pants:dkj,hair:drk,amp:.4});
 function onStage(p){
+ if(p.when){const n=eyeAt??nightNow();return n>=p.when[0]&&n<p.when[1]}
  switch(p.role){
  case 'line':return p.number<waiting;
  case 'crew':return prep;
