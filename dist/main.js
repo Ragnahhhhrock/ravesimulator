@@ -2002,7 +2002,7 @@ fetch('archive/clips.json').then(r=>r.json()).then(c=>{clips=c;setTimeline();if(
 function viewHint(){toast(matchMedia('(pointer:coarse)').matches?'Tap the scene to change view':'Click the scene to change view')}
 function begin(){entered=true;$('intro').hidden=true;audioSetup();chooseView('fly');roamAt=performance.now();if(clips.length){jumpTime(0,true);viewHint()}else toast('Loading the original recordings…')}
 function togglePlay(){if(vimeo){vSend(vRun?'pause':'play');return}if(nightOver){if(extended)jumpExtended(0);else jumpTime(0);return}if(!entered){begin();return}audioSetup();if(video.paused){video.play().catch(()=>toast('Press play to start.'))}else video.pause()}
-$('playBtn').onclick=togglePlay;$('prevBtn').onclick=()=>extended?skipExtended(-1):vimeo?vSend('setCurrentTime',Math.max(0,vTime-60)):selectClip(current-1,true);$('nextBtn').onclick=()=>extended?skipExtended(1):vimeo?vSend('setCurrentTime',Math.min(vDuration,vTime+60)):selectClip(current+1,true);
+$('playBtn').onclick=togglePlay;
 video.addEventListener('play',()=>{entered=true;paused=false;$('intro').hidden=true;$('playBtn').textContent='Ⅱ';$('playStatus').textContent='Playing original footage';audioSetup()});
 video.addEventListener('pause',()=>{if(vimeo)return;paused=true;$('playBtn').textContent='▶';$('playStatus').textContent=nightOver?'End of the night':'Paused'});
 video.addEventListener('ended',()=>{if(vimeo)return;if(extended&&current===0){jumpExtended(starts[1]);return}if(mode==='full'&&current===6){nightOver=true;paused=true;$('playStatus').textContent='End of the night';return}selectClip(current+1,true)});
@@ -2086,10 +2086,6 @@ function directScene(t){
 let vimeo=false,vReady=false,vTime=0,vDuration=10898,vRun=false,vRef=null,vOffset=0;
 const sourceLabel=['Doors open','Main room','Live PA & later sets','Late night','Stage side','Final sets','Closing'];
 function endExtended(){extended=false}
-function skipExtended(dir){
- let at=vimeo?starts[1]+vTime:extendedPosition(),marks=[0,starts[1],starts[1]+paIn,starts[1]+packerIn,...starts.slice(3).map(x=>starts[1]+vDuration+x-starts[3])];
- let next=dir>0?marks.find(v=>v>at+.6):marks.findLast(v=>v<at-2);jumpExtended(next??0)
-}
 // Where a camera tape moment sits on the scrub bar: night time in full mode, or the
 // extended replay's clock, where tapes two and three are replaced by the direct recording.
 // In the extended replay this holds while the direct recording plays too, so the track
