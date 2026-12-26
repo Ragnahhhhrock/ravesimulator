@@ -60,7 +60,7 @@ li>div{flex:1}li button{flex:none}
 .meter{height:6px;background:var(--line);border-radius:3px;margin-top:4px}.meter i{display:block;height:100%;background:var(--cam);border-radius:3px}
 .meter.ok i{background:var(--fixlt)}
 #msg{min-height:22px;margin-top:8px}
-.lead{max-width:72ch;margin:0 0 14px}a{color:var(--fixlt)}.from{width:100%;margin-top:10px}#review{border:1px solid var(--fixlt);border-radius:6px;padding:12px 14px;margin:0 0 16px}#review li{flex-wrap:wrap}#review li>div{flex:1 1 260px;overflow-wrap:anywhere}#review [aria-pressed=true]{background:var(--ink);color:var(--deep)}
+.lead{max-width:72ch;margin:0 0 14px}a{color:var(--fixlt)}.from{width:100%;margin-top:10px}#review,#opened{border:1px solid var(--fixlt);border-radius:6px;padding:12px 14px;margin:0 0 16px}#review li,#opened li{flex-wrap:wrap}#review li>div,#opened li>div{flex:1 1 260px;overflow-wrap:anywhere}#review [aria-pressed=true]{background:var(--ink);color:var(--deep)}
 #objPanel{border-top:1px solid var(--line);padding:12px;background:var(--bg)}section>#objPanel{margin-top:14px;padding:14px 0 0}#objPanel select{width:100%}#objPanel .small{padding:0;margin-top:8px}#objSet .rig{padding:12px 0 0}
 .sizes{display:grid;gap:6px}.sizes div{display:grid;grid-template-columns:minmax(78px,1fr) 44px 92px 44px;gap:6px;align-items:center;font-size:14px}.sizes button{padding:0;font-size:20px;line-height:1;touch-action:manipulation}.sizes input{width:100%;padding:0 6px;text-align:center;font-variant-numeric:tabular-nums}
 .modes #objects[aria-pressed=true]{background:var(--fixlt);border-color:var(--fixlt)}.objecting [aria-label="Current shot"] .edit,.objecting #lens .rig{display:none}.objecting .spot,.objecting .cam{pointer-events:none;opacity:.4}
@@ -68,8 +68,9 @@ li>div{flex:1}li button{flex:none}
 @media(max-width:640px){.top,.low{grid-template-columns:minmax(0,1fr)}h1{font-size:28px}.film{max-height:none}}
 </style></head><body><main>
 <header><h1>Entropy III camera map</h1><p class="dim" id="progress">Loading the camera path…</p><a href="../">Back to the rave</a></header>
-<p class="visitor lead">Were you there? The camera's spots and the objects in the room were worked out from the footage, and some are wrong. Move anything you remember differently and send it in. Every suggestion is checked by the person who filmed the night before it is used.</p>
+<p class="visitor lead">Were you there? The camera's spots and the objects in the room were worked out from the footage, and some are wrong. If you remember it differently, set the camera where it was and it is saved straight away. You can move the objects too, and those are checked by the person who filmed the night before they are used.</p>
 <section class="admin" id="review" hidden aria-labelledby="reviewH"><h2 id="reviewH">Suggestions to review</h2><p class="dim small" id="reviewP"></p><ul id="queue"></ul></section>
+<section class="admin" id="opened" hidden aria-labelledby="openedH"><h2 id="openedH">Camera positions set by visitors</h2><p class="dim small" id="openedP"></p><ul id="openedList"></ul></section>
 <div class="top">
  <div class="plan"><div class="modes" role="group" aria-label="Map view"><button data-mode="top" aria-pressed="true">Top down</button><button data-mode="iso" aria-pressed="false">Isometric</button><button data-mode="3d" aria-pressed="false">3D</button><button data-mode="lens" aria-pressed="false">Behind camera</button><button id="objects" class="edit" aria-pressed="false">Move objects</button><button id="zoom" aria-pressed="false">Zoom in</button></div>
   <svg id="map" viewBox="-28.6 -17.4 43.4 41.6" role="img" aria-label="Floor plan of the venue with the camera's position"></svg>
@@ -126,7 +127,8 @@ li>div{flex:1}li button{flex:none}
 <script type="module">
 import {placed,carry,uncarry,same,spin} from '../objects.js';
 import {PLAN} from '../plan.js';
-// Mal's link carries the key and saves straight away. Everyone else sends suggestions, which wait for Mal.
+// Mal's link carries the key. Everyone's camera positions are saved straight away; other people's object changes and notes
+// wait for Mal, who can also undo any camera position.
 const admin=!!window.mapKey;
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
 const el=(n,a={},p,t)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(t!=null)e.textContent=t;p?.append(e);return e};
@@ -163,7 +165,8 @@ const covers=(c,t)=>c.scope==='spot'?shotAt(t).spot.x===c.sx&&shotAt(t).spot.z==
 const recent=(t,f)=>saved.filter(c=>f(c)&&covers(c,t)).sort((a,b)=>b.at-a.at)[0];
 const fixAt=t=>draft&&covers(draft,t)&&moved(draft)?draft:preview?.kind==='camera'&&preview.data.kind==='move'&&covers(preview.data,t)?preview.data:recent(t,c=>c.kind==='move');
 const moved=c=>Math.hypot(c.dx,c.dz)>.03||Math.abs(c.dd)>.2||Math.abs(c.dy??0)>.01||Math.abs(c.dp??0)>.2||Math.abs(c.df??0)>.2;
-const checked=s=>!!recent((s.a+s.b)/2,()=>true);
+// A position set by someone else counts as unchecked for Mal until Mal keeps it.
+const checked=s=>{const c=recent((s.a+s.b)/2,()=>true);return!!c&&!(admin&&c.open)};
 
 function prepare(){
  data.rows.forEach((r,i)=>{if(!i||r[7])shots.push({a:r[0],rows:[]});shots.at(-1).rows.push(r)});
@@ -294,7 +297,7 @@ const madeOf=(o,n=own(o))=>{const b=placed[o.id]??o,far=Math.hypot(n.x-b.x,n.z-b
 
 // ---- a correction being made
 function settle(){if(!draft)return true;if(admin){save();return true}if(!moved(draft)&&!draft.note.trim()){draft=null;return true}
- say('Send or discard your change at '+fmt(draft.t)+' first.');return false}
+ say('Save or discard your change at '+fmt(draft.t)+' first.');return false}
 function begin(){if(draft&&covers(draft,t))return true;
  if(!settle())return false;
  const s=shotAt(t),p=pose(t),o=pose(t,false);
@@ -315,21 +318,21 @@ function save(){if(!draft)return;const c={...draft};
 // A visitor's own suggestions are remembered in this browser, with the id that lets it take them back.
 let mine=[];const MINE='cameraMapMine';try{mine=(JSON.parse(localStorage.getItem(MINE))??[]).filter(m=>m?.sid&&m.data)}catch{}
 const keep=()=>{try{localStorage.setItem(MINE,JSON.stringify(mine.slice(-60)))}catch{}};
-let openSaved=[],openObj={};
-function mix(){const wait=mine.filter(m=>m.status==='pending');saved=[...openSaved,...wait.filter(m=>m.data.kind!=='object').map(m=>({...m.data,id:m.sid,mine:true}))];
+let openSaved=[],openObj={};const rowFor=sid=>'c'+sid.replace(/-/g,'').slice(0,20);
+function mix(){const wait=mine.filter(m=>m.status==='pending'),own=new Set(mine.filter(m=>m.status==='saved').map(m=>rowFor(m.sid)));saved=[...openSaved.map(c=>({...c,mine:own.has(c.id)})),...wait.filter(m=>m.data.kind!=='object').map(m=>({...m.data,id:m.sid,mine:true}))];
  savedObj={...openObj};for(const m of wait)if(m.data.kind==='object')savedObj[m.data.id]={...m.data,mine:true}}
 async function send(d){const from=document.querySelector('.from').value.trim();try{localStorage.setItem('cameraMapName',from)}catch{}
- const r=await api('POST','',{...d,from});mine.push({sid:r.suggested,data:d,status:'pending'});keep();mix();refresh();objShow()}
-async function takeBack(m){try{if(m.status==='pending')await api('DELETE','?suggestion='+m.sid);mine=mine.filter(x=>x!==m);keep();mix();refresh();objShow()}catch(e){say('Could not take that back. Try again.')}}
-const problem=e=>e===429?'That is a lot of suggestions. Try again in an hour.':'That did not send. Check your connection and try again.';
+ const r=await api('POST','',{...d,from});mine.push({sid:r.suggested,data:d,status:r.saved?'saved':'pending'});if(r.saved)openSaved.push({...r.change,id:r.saved});keep();mix();refresh();objShow()}
+async function takeBack(m){try{if(m.status==='pending'||m.status==='saved'){await api('DELETE','?suggestion='+m.sid);openSaved=openSaved.filter(c=>c.id!==rowFor(m.sid))}mine=mine.filter(x=>x!==m);keep();mix();refresh();objShow()}catch(e){say('Could not take that back. Try again.')}}
+const problem=e=>e===429?'That is a lot of changes. Try again in an hour.':'That did not send. Check your connection and try again.';
 async function put(c){c.at=Date.now();
- if(!admin){try{await send(c);say('Sent. It will be used once it has been checked.')}catch(e){if(!draft){draft=c;$('note').value=c.note}show();say(problem(e))}return}
+ if(!admin){try{await send(c);say(c.kind==='move'?'Saved. Everyone now sees the camera there on this map.':'Sent to the person who filmed the night.')}catch(e){if(!draft){draft=c;$('note').value=c.note}show();say(problem(e))}return}
  c.id='c'+c.at.toString(36)+Math.random().toString(36).slice(2,6);
  if(!db){say('Not saved. Reload the page and try again.');return}
  saved.push(c);refresh();
  try{await api('POST','',c);say(c.kind==='ok'?'Marked as right.':'Saved. '+(c.kind==='move'?'The camera now shows at your spot.':'Your note is in the list below.'))}
  catch(e){saved=saved.filter(x=>x!==c);refresh();if(c.kind!=='ok'&&!draft){draft=c;$('note').value=c.note}say('That did not save. Check your connection and try again.')}}
-async function remove(c){try{await api('DELETE','?id='+c.id);saved=saved.filter(x=>x.id!==c.id);refresh();say('Removed.')}catch(e){say('Could not remove that. Try again.')}}
+async function remove(c,done='Removed.'){try{await api('DELETE','?id='+c.id);saved=saved.filter(x=>x.id!==c.id);refresh();say(done)}catch(e){say('Could not remove that. Try again.')}}
 const say=m=>{$('msg').textContent=m;clearTimeout(timer);timer=setTimeout(()=>$('msg').textContent='',7000)};
 const api=async(method,query='',body)=>{const r=await fetch('/api/camera-map'+query,{method,headers:{'X-Map-Key':window.mapKey??'','Content-Type':'application/json'},body:body&&JSON.stringify(body)});if(!r.ok)throw r.status;return r.json()};
 addEventListener('beforeunload',e=>{if(obj.draft||draft&&(moved(draft)||draft.note.trim()))e.preventDefault()});
@@ -372,7 +375,7 @@ function show(){const p=pose(t),o=pose(t,false),s=shotAt(t),h=p.fov/2/D,r=11,min
  $('clock').textContent=fmt(t);$('frame').textContent='frame '+(Math.floor((t%1)*FPS+.01)+1)+' of 15';{const f=$('fine');f.max=Math.max(1,Math.ceil((s.b-s.a)*FPS)-1);if(document.activeElement!==f||playing)f.value=Math.floor((t-s.a)*FPS+.01);f.setAttribute('aria-valuetext',fmt(t)+', '+$('frame').textContent)}$('scrub').value=t;$('scrub').setAttribute('aria-valuetext',fmt(t));
  $('where').textContent=place(p.x,p.z)+', facing '+facing(p.dir)+'.';
  const c=recent((s.a+s.b)/2,()=>true),tag=$('tag');tag.hidden=!(mine||p.fixed||c||s.guess);tag.className='tag'+(mine||p.fixed||c?' ok':'');
- tag.textContent=mine&&moved(draft)?(admin?'Not saved yet':'Not sent yet'):p.fixed&&preview?.kind==='camera'&&covers(preview.data,t)?'Suggested by '+(preview.name||'a visitor'):admin?p.fixed?'Your correction':c?(c.kind==='ok'?'You said this is right':'You left a note'):'Guess':c?.mine?'Your suggestion':p.fixed?'Corrected':c?'Checked':'Guess';
+ tag.textContent=mine&&moved(draft)?'Not saved yet':p.fixed&&preview?.kind==='camera'&&covers(preview.data,t)?'Suggested by '+(preview.name||'a visitor'):admin?p.fixed?(fixAt(t).by?'Set by '+fixAt(t).by:'Your correction'):c?(c.kind==='ok'?'You said this is right':'You left a note'):'Guess':c?.mine?'Your change':p.fixed?(fixAt(t).open?'Set by a visitor':'Corrected'):c?'Checked':'Guess';
  const n=said.filter(n=>t>=n[0]&&t<n[1]).at(-1);$('mal').hidden=!n;if(n)$('mal').textContent=(admin?'You told me: ':'From the person filming: ')+n[2]+'.';
  if(s!==lastShot){lastShot=s;$('shot').textContent=`Shot ${shots.indexOf(s)+1} of ${shots.length}, ${fmt(s.a)} to ${fmt(s.b)}`;}
  form(s,mine);
@@ -383,7 +386,7 @@ function form(s,mine){const sel=$('scope'),k=s.spot.x+','+s.spot.z+','+s.a;
  for(const [id,v] of [['from',mine?draft.start:s.a],['to',mine?draft.end:s.b]])if(document.activeElement!==$(id))$(id).value=fmt(v);
  $('span').hidden=sel.value==='spot';
  $('save').disabled=!(draft&&(moved(draft)||draft.note.trim()));$('drop').disabled=!draft;
- $('save').textContent=(admin?'Save correction':'Send suggestion')+(draft&&!mine?' at '+fmt(draft.t):'')}
+ $('save').textContent=(admin?'Save correction':draft&&!moved(draft)?'Send note':'Save position')+(draft&&!mine?' at '+fmt(draft.t):'')}
 function drawLanes(){const v=$('lanes'),w=v.clientWidth,phone=w<560;v.replaceChildren();v.setAttribute('viewBox',`0 0 ${w} 172`);laneX=phone?0:170;laneK=(w-laneX)/data.end;
  lanes.forEach((n,i)=>{const y=12+i*23;el('rect',{x:laneX,y,width:w-laneX,height:19,fill:'#1c0916'},v);
   shots.forEach(s=>{if(s.area===i)el('rect',{x:laneX+s.a*laneK,y,width:Math.max(.8,(s.b-s.a)*laneK),height:19,fill:s.guess?'#ffc7a8':'#ff4b1f'},v)});
@@ -401,11 +404,11 @@ function refresh(){const done=shots.filter(checked).reduce((a,s)=>a+s.b-s.a,0);
  drawQueue();
  const showObj=o=>{if(!obj.on)objMode(true);if(obj.on&&pickObj(o))document.querySelector('.plan').scrollIntoView({block:'start'})};
  const told=c=>c.kind==='ok'?'Looks right':c.kind==='note'?c.note:`Set to: ${place(c.now.x,c.now.z).toLowerCase()}, facing ${facing(c.now.dir)}${c.now.y!=null?`, ${c.now.y.toFixed(1)} m high`:''}${c.note?'. '+c.note:''}`;
- if(!admin){const S={pending:'Waiting to be checked',approved:'Accepted, thank you',rejected:'Not used'};
+ if(!admin){const S={pending:'Waiting to be checked',saved:'Saved and showing on this map',approved:'Accepted, thank you',rejected:'Not used'};
   $('list').replaceChildren(...[...mine].reverse().map(m=>{const o=m.data.kind==='object'&&byId(m.data.id),c=m.data;if(c.kind==='object'&&!o)return'';
-   return line(o?o.name+': '+madeOf(o,c).toLowerCase():(c.scope==='spot'?'Every shot from this spot':fmt(c.start)+' to '+fmt(c.end))+'. '+told(c),S[m.status]??S.pending,['Show',()=>o?showObj(o):seek(c.t)],[m.status==='pending'?'Take back':'Clear',()=>takeBack(m)])}));
-  $('listH').textContent='Your suggestions';$('saveState').textContent=mine.length?'Kept in this browser, so you can see what became of them.':'Nothing yet. What you send is checked first, then used to fix the recreation.';drawLanes();show();return}
- const L=[...saved,...Object.values(savedObj)].sort((a,b)=>b.at-a.at),by=c=>c.by?', suggested by '+c.by:'';
+   return line(o?o.name+': '+madeOf(o,c).toLowerCase():(c.scope==='spot'?'Every shot from this spot':fmt(c.start)+' to '+fmt(c.end))+'. '+told(c),S[m.status]??S.pending,['Show',()=>o?showObj(o):seek(c.t)],[m.status==='pending'||m.status==='saved'?'Take back':'Clear',()=>takeBack(m)])}));
+  $('listH').textContent='Your changes';$('saveState').textContent=mine.length?'Kept in this browser, so you can see what became of them.':'Nothing yet. Camera positions save straight away. Object changes and notes are checked first.';drawLanes();show();return}
+ const L=[...saved.filter(c=>!c.open),...Object.values(savedObj)].sort((a,b)=>b.at-a.at),by=c=>c.by?', from '+c.by:'';
  $('list').replaceChildren(...L.map(c=>{if(c.kind==='object'){const o=byId(c.id);if(!o)return'';return line(o.name+by(c),madeOf(o,c)+(c.note?'. '+c.note:''),['Show',()=>showObj(o)],['Remove',()=>{if(obj.draft?.id===o.id)obj.draft=null;backObj(o)}])}
   const span=c.scope==='spot'?'Every shot from this spot':fmt(c.start)+' to '+fmt(c.end);
   return line(told(c),span+by(c),['Show',()=>seek(c.t)],['Remove',()=>remove(c)])}));
@@ -417,7 +420,7 @@ let queue=[];
 // A camera change is kept as a distance from the camera path, so work it out again if the path has moved since it was sent.
 function fresh(c){if(c.kind!=='move')return c;const o=pose(c.t,false),n=c.now,w=c.was;if(w&&Math.hypot(w.x-o.x,w.z-o.z)<.02&&Math.abs(norm(w.dir-o.dir))<.2&&Math.abs(w.y-o.y)<.02)return c;
  return{...c,dx:n.x-o.x,dz:n.z-o.z,dy:n.y-o.y-ground(n.x,n.z)+ground(o.x,o.z),dd:norm(n.dir-o.dir),dp:n.tilt-o.pitch*D,df:n.fov-o.vfov}}
-function drawQueue(){if(!admin)return;$('review').hidden=!queue.length;$('reviewH').textContent=queue.length===1?'1 suggestion to review':queue.length+' suggestions to review';
+function drawQueue(){if(!admin)return;drawOpened();$('review').hidden=!queue.length;$('reviewH').textContent=queue.length===1?'1 suggestion to review':queue.length+' suggestions to review';
  $('reviewP').textContent='Preview shows one on the map and behind the camera. Approve adds it to your corrections. Nothing here is used until you approve it.';
  $('queue').replaceChildren(...queue.map(s=>{const c=s.data,o=c.kind==='object'&&byId(c.id),li=document.createElement('li'),d=document.createElement('div'),p=(t,k='')=>{const e=document.createElement('p');e.className=k;e.textContent=t;d.append(e)},when=new Date(s.saved_at.replace(' ','T')+'Z').toLocaleString([],{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
   if(c.kind==='object'){p((o?o.name:'An object that is no longer there')+(o?': '+madeOf(o,c).toLowerCase():''));if(o&&savedObj[c.id])p('Replaces your saved change to it.','small dim')}
@@ -426,6 +429,15 @@ function drawQueue(){if(!admin)return;$('review').hidden=!queue.length;$('review
   const btn=(t,f,k='')=>{const b=document.createElement('button');b.textContent=t;b.className=k;b.onclick=f;li.append(b);return b},on=preview?.id===s.id;
   if(c.kind!=='object'||o)btn(on?'Stop preview':c.kind==='note'?'Go to':'Preview',()=>look(on?null:s)).setAttribute('aria-pressed',on);
   if(c.kind!=='object'||o)btn('Approve',e=>decide(s,true,e.target),'save');btn('Reject',e=>decide(s,false,e.target));return li}))}
+// Other people's camera positions are already in use. Undoing one brings back whatever was there before it.
+function drawOpened(){const L=saved.filter(c=>c.open).sort((a,b)=>b.at-a.at);$('opened').hidden=!L.length;$('openedH').textContent=L.length===1?'1 camera position set by a visitor':L.length+' camera positions set by visitors';
+ $('openedP').textContent='These are in use already. Undo brings back what was there before. Keep moves one to your corrections.';
+ $('openedList').replaceChildren(...L.map(c=>{const li=document.createElement('li'),d=document.createElement('div'),p=(t,k='')=>{const e=document.createElement('p');e.className=k;e.textContent=t;d.append(e)};
+  p((c.scope==='spot'?'Every shot from the spot at '+fmt(c.t):fmt(c.start)+' to '+fmt(c.end))+`: ${place(c.now.x,c.now.z).toLowerCase()}, facing ${facing(c.now.dir)}, ${c.now.y.toFixed(1)} m high`);
+  if(c.note)p('\u201c'+c.note+'\u201d');if(saved.some(m=>!m.open&&m.kind==='move'&&m.at<c.at&&covers(m,c.t)))p('This is over a position you had set, which is still saved.','small dim');
+  p(c.by+', '+new Date(c.at).toLocaleString([],{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}),'small dim');li.append(d);
+  for(const [n,f,k] of [['Show',()=>{if(obj.on)objMode(false);seek(c.t);document.querySelector('.plan').scrollIntoView({block:'start'})}],['Keep',()=>keepIt(c),'save'],['Undo',()=>remove(c,'Undone.')]]){const b=document.createElement('button');b.textContent=n;b.className=k??'';b.onclick=f;li.append(b)}return li}))}
+async function keepIt(c){try{await api('POST','',{keep:c.id});delete c.open;refresh();say('Kept.')}catch(e){say('That did not work. Try again.')}}
 function look(s){if(obj.draft)saveObj();if(draft)save();preview=null;
  if(s){const c=s.data;if(c.kind==='object'){if(!obj.on)objMode(true);pickObj(byId(c.id));preview=s}else{if(obj.on)objMode(false);preview=c.kind==='move'?{...s,data:fresh(c)}:null;seek(c.t)}
   document.querySelector('.plan').scrollIntoView({block:'start'})}
@@ -453,6 +465,7 @@ $('guess').onclick=()=>find(s=>s.guess&&!checked(s),'No unchecked guesses left.'
 $('nextOpen').onclick=()=>find(s=>!checked(s),'Every shot is checked.');
 $('right').onclick=()=>{const s=shotAt(t);if(draft&&covers(draft,t)&&(moved(draft)||draft.note.trim())){say('You have an unsaved change here. Save it or discard it first.');return}
  if(!db){say('Not saved. Reload the page and try again.');return}
+ const set=fixAt(t);if(set?.open)keepIt(set);
  put({kind:'ok',scope:$('scope').value,start:s.a,end:s.b,t,time:fmt(t),sx:s.spot.x,sz:s.spot.z,dx:0,dz:0,dd:0,note:''});find(s=>!checked(s),'Every shot is checked.')};
 $('scrub').oninput=()=>seek(+$('scrub').value);
 $('jump').onsubmit=e=>{e.preventDefault();const v=parse($('at').value);v==null||v>data.end?say('Type a time such as 47:50 or 1:12:30.'):seek(v)};
@@ -497,7 +510,7 @@ const zoomLens=k=>set({vfov:2*Math.atan(Math.tan(pose(t).vfov/D/2)/k)*D});
  g.onpointerup=g.onpointercancel=e=>{held=null;pts.delete(e.pointerId)};
  g.addEventListener('wheel',e=>{if(obj.on)return;e.preventDefault();zoomLens(Math.exp(-e.deltaY*.001))},{passive:false});
  g.onkeydown=e=>{if(obj.on){const k=(e.shiftKey?5:1)*.05,n=obj.sel&&nowOf(obj.sel),v=n&&{ArrowLeft:{x:n.x-k},ArrowRight:{x:n.x+k},ArrowUp:{z:n.z-k},ArrowDown:{z:n.z+k}}[e.key];if(v){e.preventDefault();e.stopPropagation();changeObj(v)}return}const k=e.shiftKey?5:1,p=pose(t),f={w:()=>walk(0,1,0,k),s:()=>walk(0,-1,0,k),a:()=>walk(-1,0,0,k),d:()=>walk(1,0,0,k),e:()=>walk(0,0,1,k),q:()=>walk(0,0,-1,k),arrowleft:()=>set({dir:p.dir-.5*k}),arrowright:()=>set({dir:p.dir+.5*k}),arrowup:()=>set({tilt:p.pitch*D+.5*k}),arrowdown:()=>set({tilt:p.pitch*D-.5*k}),'+':()=>zoomLens(1.03),'=':()=>zoomLens(1.03),'-':()=>zoomLens(1/1.03)}[e.key.toLowerCase()];if(f&&!e.ctrlKey&&!e.metaKey){e.preventDefault();e.stopPropagation();f()}}}
-const modes=[...document.querySelectorAll('[data-mode]')],HINT={iso:'Drag to turn the venue, scroll or pinch to zoom.','3d':'Drag to turn and tilt, scroll or pinch to zoom.',lens:'Drag the picture to aim, scroll or pinch to zoom. With the picture selected, W A S D moves, Q and E lower and raise, arrows aim, and Shift goes faster. Then press '+(admin?'Save correction':'Send suggestion')+'.'};
+const modes=[...document.querySelectorAll('[data-mode]')],HINT={iso:'Drag to turn the venue, scroll or pinch to zoom.','3d':'Drag to turn and tilt, scroll or pinch to zoom.',lens:'Drag the picture to aim, scroll or pinch to zoom. With the picture selected, W A S D moves, Q and E lower and raise, arrows aim, and Shift goes faster. Then press '+(admin?'Save correction':'Save position')+'.'};
 let wanted='top';
 const hint=()=>{const m=wanted;$('hint').hidden=m==='top'||obj.on&&m==='lens';$('hint').textContent=HINT[m]??''};
 async function setMode(m){wanted=m;for(const b of modes)b.setAttribute('aria-pressed',b.dataset.mode===m);
@@ -519,7 +532,7 @@ $('save').onclick=save;$('drop').onclick=()=>{draft=null;$('note').value='';show
 addEventListener('keydown',e=>{if(/TEXTAREA|SELECT/.test(e.target.tagName)||e.target.tagName==='INPUT'&&e.target.type!=='range')return;const step1={',':-1,'.':1}[e.key];if(step1){e.preventDefault();if(!e.repeat||!film.seeking)stepFrames(step1);return}if(/INPUT|BUTTON/.test(e.target.tagName))return;const f={' ':()=>$('play').click(),ArrowLeft:()=>seek(t-1),ArrowRight:()=>seek(t+1),ArrowUp:()=>step(-1),ArrowDown:()=>step(1)}[e.key];if(f){e.preventDefault();f()}});
 
 async function start(){
- for(const e of document.querySelectorAll('.admin:not(#review)'))e.hidden=!admin;for(const e of document.querySelectorAll('.visitor'))e.hidden=admin;
+ for(const e of document.querySelectorAll('.admin:not(#review,#opened)'))e.hidden=!admin;for(const e of document.querySelectorAll('.visitor'))e.hidden=admin;
  {const f=[...document.querySelectorAll('.from')];let n='';try{n=localStorage.getItem('cameraMapName')??''}catch{}for(const e of f){e.value=n;e.oninput=()=>{for(const x of f)x.value=e.value}}}
  try{data=await (await fetch('path.json')).json()}catch(e){$('progress').textContent='The camera path did not load. Reload the page to try again.';return}
  try{objs=await (await fetch('objects.json')).json()}catch(e){}
@@ -529,9 +542,9 @@ async function start(){
  if(['iso','3d','lens'].includes(m))setMode(m);
  const ro=new ResizeObserver(()=>drawLanes());ro.observe($('lanes').parentNode);
  try{const r=await api('GET',admin?'':'?mine='+mine.map(m=>m.sid).join()),list=Object.fromEntries((r.objects??[]).map(o=>[o.id,o]));
-  if(admin){saved=r.corrections;savedObj=list;queue=r.suggestions}else{openSaved=r.corrections;openObj=list;for(const m of mine)m.status=r.mine.find(x=>x.id===m.sid)?.status??(m.status==='pending'?'rejected':m.status);keep();mix()}
+  if(admin){saved=r.corrections;savedObj=list;queue=r.suggestions}else{openSaved=r.corrections;openObj=list;for(const m of mine)m.status=r.mine.find(x=>x.id===m.sid)?.status??(m.status==='pending'||m.status==='saved'?'rejected':m.status);keep();mix()}
   db=true;refresh();objShow()}
- catch(e){$('saveState').textContent=!admin?'Changes made so far did not load. You can still send suggestions.':e===403?'This link cannot save corrections. Open the full link again.':'Saved corrections did not load. Reload the page to try again.'}
+ catch(e){$('saveState').textContent=!admin?'Changes made so far did not load. You can still make changes.':e===403?'This link cannot save corrections. Open the full link again.':'Saved corrections did not load. Reload the page to try again.'}
 }
 start();
 </script></body></html>

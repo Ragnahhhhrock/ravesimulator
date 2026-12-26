@@ -51,7 +51,8 @@
  .footageMain #nightMap{--w:var(--small)}
  .footageMain .mapBar{height:36px}
  .footageMain #mapPlan{height:calc(var(--small)*.75)}
- .footageMain #mapFix{display:none}
+ /* No room for a line under the map, so the whole map opens the page, with the label along its bottom edge. */
+ .footageMain #mapFix{position:absolute;inset:36px 0 0;display:flex;align-items:flex-end;justify-content:center;padding:0 2px 4px;font-size:10px;line-height:12px;background:linear-gradient(transparent 55%,#0c0918e6 85%)}
 }
 /* Too short for a second row, as in a phone browser with its toolbars showing: the recreation sits in the corner of the footage. */
 @media(max-width:800px) and (max-height:839px){
