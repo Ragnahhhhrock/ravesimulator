@@ -81,3 +81,7 @@ After any change to `eyePath` in `dist/main.js`, or to the guessed stretches in 
 ## Footage as the main screen
 
 The original footage fills the main screen and the 3D recreation plays in the small window, matched to the footage by the Sync to video view. The swap button on the small window, or a tap on the small 3D picture, changes them over; a tap on the large footage plays or pauses. `dist/screens.js` holds which one is large and `dist/screens.css` lays them out from `body.footageMain`. The footage is 256 by 192, so it is soft at this size. When it is hidden, or the device asks for reduced motion, the 3D recreation keeps the main screen until Show footage is pressed.
+
+## Zooming the timeline
+
+`dist/zoom.js` zooms the timeline from the whole night down to 30 seconds with the − and + buttons, the scroll wheel or two fingers. The slider then covers only the part on show, and the strip under it stands for the whole night. At five minutes or closer, times show tenths of a second. Because the slider's `value`, `min` and `max` belong to the part on show, read the playback position from `position()` in that file, never from the slider. Moving the timeline while a comment is being written moves the comment to the new moment.

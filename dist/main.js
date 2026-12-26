@@ -1,7 +1,8 @@
 import {performerLabels} from './labels.js';
 import {sets,currentSet,cueTime,paIn,paOut,packerIn} from './lineup.js';
 import {tracks,trackCount,trackName,currentTrack} from './tracklist.js';
-import {initComments,commentsTick,playlistAt} from './comments.js';
+import {initComments,commentsTick,playlistAt,repin} from './comments.js';
+import {place as placeClock,position,pinching,timeText} from './zoom.js';
 import {cameraMonitor} from './camera.js';
 import {nightMap} from './nightmap.js';
 import * as THREE from './vendor/three.module.js';
@@ -2014,9 +2015,11 @@ const nightEnd=155.9;
 video.addEventListener('timeupdate',()=>{if(vimeo||mode!=='full'||current!==6||nightOver||video.currentTime<nightEnd)return;nightOver=true;track('video_complete');video.pause();video.currentTime=nightEnd-.05});
 let seeking=false,resumeSeek=false;
 $('scrub').onpointerdown=()=>{seeking=true;resumeSeek=!video.paused};
-for(const [id,step] of [['back30',-30],['fwd30',30]])$(id).onclick=()=>{const e=$('scrub');e.value=clamp(+e.value+step,0,+e.max);e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))};
-$('scrub').oninput=()=>{seeking=true;$('currentTime').textContent=format(+$('scrub').value)};
-$('scrub').onchange=()=>{let at=Number($('scrub').value);seeking=false;if(extended)jumpExtended(at,resumeSeek||vRun||!video.paused);else if(vimeo)vSend('setCurrentTime',at);else if(mode==='full'){if(at>=starts[current]&&at<starts[current]+clips[current].fullDuration){nightOver=false;video.currentTime=at-starts[current]}else jumpTime(at,resumeSeek||!video.paused)}else video.currentTime=at;resumeSeek=false};
+function seekTo(at){seeking=false;if(extended)jumpExtended(at,resumeSeek||vRun||!video.paused);else if(vimeo)vSend('setCurrentTime',at);else if(mode==='full'){if(at>=starts[current]&&at<starts[current]+clips[current].fullDuration){nightOver=false;video.currentTime=at-starts[current]}else jumpTime(at,resumeSeek||!video.paused)}else video.currentTime=at;resumeSeek=false;repin()}
+for(const [id,step] of [['back30',-30],['fwd30',30]])$(id).onclick=()=>{if(clips.length)seekTo(clamp(position()+step,0,timelineLength()))};
+$('scrub').oninput=()=>{if(pinching())return;seeking=true;$('currentTime').textContent=timeText(+$('scrub').value)};
+$('scrub').onchange=()=>{if(pinching()){seeking=false;return}seekTo(+$('scrub').value)};
+window.addEventListener('pointercancel',()=>seeking=false);
 window.addEventListener('pointerup',()=>seeking=false);
 $('vol').oninput=()=>{if(vimeo)vSend('setVolume',muted?0:Number($('vol').value));if(gain)gain.gain.value=muted?0:Number($('vol').value);else video.volume=muted?0:Number($('vol').value)};
 $('soundBtn').onclick=()=>{muted=!muted;if(vimeo)vSend('setVolume',muted?0:Number($('vol').value));if(gain)gain.gain.value=muted?0:Number($('vol').value);else video.muted=muted;const b=$('soundBtn');b.title=muted?'Turn sound back on':'Mute sound';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(muted));toast(muted?'Sound muted':'Sound restored')};
@@ -2108,13 +2111,14 @@ function jumpTime(at,play=true){
  let i=starts.findLastIndex(v=>v<=at);if(i<0)i=0;
  mode='full';nightOver=false;selectClip(i,play,clamp(at-starts[i],0,clips[i].fullDuration-.05))
 }
+const timelineLength=()=>extended?longDuration():vimeo?vDuration:mode==='full'?total:clips[current].duration;
 function positionClock(){
  if(!clips.length)return;
  const i=(clips[current]?.tape??(current===7?1:current)),offset=mode==='full'?0:clips[current].offset;
  sourceSec=(pendingSeek??video.currentTime)+offset;
  let at=starts[i]+sourceSec;
- if(!seeking){let t=extended?(vimeo?starts[1]+vTime:extendedPosition()):vimeo?vTime:mode==='full'?at:video.currentTime,d=extended?longDuration():vimeo?vDuration:mode==='full'?total:clips[current].duration;
- $('scrub').max=d;$('scrub').value=t;$('currentTime').textContent=format(t);$('duration').textContent=format(d)}
+ if(!seeking){let t=extended?(vimeo?starts[1]+vTime:extendedPosition()):vimeo?vTime:mode==='full'?at:video.currentTime,d=timelineLength();
+ placeClock(t,d);$('currentTime').textContent=timeText(t);$('duration').textContent=format(d)}
  let ch=chapters.findLastIndex(([k,sec])=>at>=starts[k]+sec-.01);ch=Math.max(0,ch);
  if(vimeo)ch=-1;if(ch!==selectedChapter){selectedChapter=ch;document.querySelectorAll('#chapters button').forEach((b,k)=>b.classList.toggle('active',k===ch))}
  if(extended){
