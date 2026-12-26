@@ -24,18 +24,21 @@ const LENS = ['dy', 'dp', 'df'] // height, tilt and zoom, absent from the first 
 const POSE = ['x', 'y', 'z', 'dir', 'tilt', 'fov']
 const PLACE = ['x', 'y', 'z', 'turn', 'w', 'h', 'd']
 
-const json = (data, status = 200) =>
+export const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }
   })
-const refuse = (error, status = 400) => json({ error }, status)
-const clean = (value, max) =>
+export const refuse = (error, status = 400) => json({ error }, status)
+export const clean = (value, max) =>
   String(value ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max)
-async function hash(text) {
+export async function hash(text) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
+
+// True for the key on Mal's own link. dist/marks.js uses the same one.
+export const checkKey = async (key) => key !== '' && (await hash(key)) === KEY_HASH
 
 // These keep only the fields the page uses, and return null for anything it could not have written.
 const numbers = (from, keys) => {
@@ -61,7 +64,7 @@ function readObject(o) {
 export async function cameraMap(request, env) {
   if (!env.DB) return refuse('Changes are not set up.', 503)
   const db = env.DB, key = request.headers.get('X-Map-Key') || ''
-  const admin = key !== '' && (await hash(key)) === KEY_HASH
+  const admin = await checkKey(key)
   if (key && !admin) return refuse('This link cannot save changes.', 403)
   const query = new URL(request.url).searchParams
   const ready = TABLES.map((sql) => db.prepare(sql))
