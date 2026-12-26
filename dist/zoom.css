@@ -2,7 +2,7 @@
 .player-controls :is(#timeStrip,#timeStripInner,#timeRulerBox,#timeRuler,#commentMarks){min-width:0}
 /* The slider's thumb travels 7px short of each end, so everything drawn to its scale does too. */
 #timeStrip,#timeRulerBox{position:absolute;top:0;bottom:0;left:7px;right:7px;pointer-events:none}
-#timeStrip{clip-path:inset(-14px -4px -20px)}
+#timeStrip{clip-path:inset(-28px -7px -20px)}
 #timeStripInner{position:absolute;top:0;bottom:0;left:0;width:100%}
 #timeRuler{position:absolute;left:0;right:0;top:calc(50% + 17px);height:14px}
 #timeRuler b{position:absolute;padding-top:2px;transform:translateX(-50%);font-size:11px;font-weight:400;line-height:12px;color:#ccc3ce;white-space:nowrap}
@@ -53,3 +53,12 @@
 #markFrom:before{right:0;border-radius:4px 0 0 4px}#markTo:before{left:-2px;border-radius:0 4px 4px 0}
 .mark-handle:after{content:"";position:absolute;bottom:-6px;width:26px;height:26px}#markFrom:after{right:0}#markTo:after{left:0}
 .mark-handle:focus-visible{outline:none}.mark-handle:focus-visible:before{box-shadow:0 0 0 2px #fff}
+/* Track ID dots can be dragged to where their track starts. */
+#commentMarks .comment-mark.movable{width:12px;height:12px;margin-left:-6px;top:-3px;cursor:grab;touch-action:none}
+#commentMarks .comment-mark.movable:before{content:"";position:absolute;inset:-6px -3px -3px}
+#commentMarks .comment-mark.dragging{cursor:grabbing;z-index:2;background:#fff;opacity:1}
+#commentMarks .comment-mark.dragging:after{content:"";position:absolute;left:50%;top:100%;height:24px;border-left:1px solid #fff}
+.marking .scrub-wrap:has(.dragging) #segmentTip:not([hidden]){display:block}
+#dotNote{position:absolute;left:50%;bottom:calc(var(--player-h,154px) + 14px);transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 32px);padding:8px 8px 8px 14px;border:1px solid #ffffff35;border-radius:8px;background:#15101d;font-size:14px;z-index:15}
+#dotNote[hidden],#dotNote button[hidden]{display:none}#dotNote button{min-height:36px;padding:4px 14px;font-weight:700}
+@media(max-width:800px){#commentMarks .comment-mark.movable{width:14px;height:14px;margin-left:-7px;top:-2px}#commentMarks .comment-mark.movable:before{inset:-12px -9px -4px}}

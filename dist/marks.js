@@ -10,7 +10,7 @@ let key=null;
 {const k=/^#key=([0-9a-f]{32})$/.exec(location.hash);
  if(k){key=k[1];try{localStorage.setItem('cameraMapKey',key)}catch{}history.replaceState(null,'',location.pathname+location.search)}
  else try{key=localStorage.getItem('cameraMapKey')}catch{}}
-let marks=new Map(),queue=[],admin=false,opts={},item=null,draft=null;
+let marks=new Map(),queue=[],admin=false,opts={},item=null,draft=null,extra=null;
 
 // Each set's own times, before any marks, and a key that survives new sets being added to the list.
 const seen={};
@@ -48,6 +48,9 @@ export function applyTracks(list){
  for(const r of rows){if(r.stop!==null){r.e.end=r.stop;r.e.stop='mark'}r.e.end=Math.max(r.e.end,r.e.sec+.5)}
 }
 
+// Where a track was marked as starting, for matching the track ID whose dot was dragged there.
+export const startMark=k=>marks.get(k+':start');
+
 async function api(method,query='',body){
  const r=await fetch(API+query,{method,headers:{accept:'application/json',...(body&&{'content-type':'application/json'}),...(key&&{'x-map-key':key})},...(body&&{body:JSON.stringify(body)})});
  const data=await r.json().catch(()=>null);
@@ -71,10 +74,14 @@ function read(text){
  return p.length>3||p.some(x=>!(x>=0))?null:p.reduce((a,x)=>a*60+x,0);
 }
 const night=p=>opts.starts()[p.tape]+p.sec;
+// A suggestion's item, split into the track or set and the comment whose dot was dragged.
+const split=k=>{const m=/^d(\d+):(.+)$/.exec(k);return m?{key:m[2],dot:+m[1]}:{key:k,dot:0}};
 function items(){
  const nextSet=k=>k+1<sets.length?night(sets[k+1]):opts.total();
- return [...sets.map((s,k)=>({key:s.key,group:'Sets',name:s.name,start:night(s),stop:s.end?night(s.end):nextSet(k)})),
+ const all=[...sets.map((s,k)=>({key:s.key,group:'Sets',name:s.name,start:night(s),stop:s.end?night(s.end):nextSet(k)})),
   ...opts.tracks().filter(e=>e.key).map(e=>({key:e.key,group:'Tracks',tape:e.tape,name:e.known?e.title:'Unknown track'+(e.number?' '+e.number:''),start:night(e),stop:opts.starts()[e.tape]+e.end}))];
+ if(extra&&!all.some(i=>i.key===extra.key))all.push(extra);
+ return all;
 }
 const field={start:$('markStart'),stop:$('markStop')},handle={start:$('markFrom'),stop:$('markTo')};
 function note(text,bad){$('markNote').textContent=text;$('markNote').classList.toggle('bad',!!bad)}
@@ -102,9 +109,17 @@ function set(end,t){
  note(Math.abs(to-t)>.15?'The footage breaks at '+clock(to)+', so the track '+end+'s there.':draft.stop<=draft.start?'The stop has to come after the start.':'',draft.stop<=draft.start);
  draw();
 }
-function choose(k,times){
+// A dot dropped where no track was known starts a new one, which is not on the list until it is saved.
+function addExtra(k,dot,at){
+ if(!dot||opts.tracks().some(e=>e.key===k))return;
+ const c=opts.comment(dot),e=opts.tracks().findLast(e=>e.tape===at.tape&&e.sec<=at.sec);
+ if(c)extra={key:k,group:'Tracks',tape:at.tape,name:c.body,start:night(at),stop:opts.starts()[at.tape]+(e&&e.end>at.sec?e.end:at.sec+60)};
+}
+function choose(k,times,dot=0){
+ if(times?.start)addExtra(k,dot,times.start);
  item=items().find(i=>i.key===k)??null;if(!item)return;
- $('markItem').value=k;draft={start:item.start,stop:item.stop,moved:new Set()};
+ if(![...$('markItem').options].some(o=>o.value===k))fill();
+ $('markItem').value=k;draft={start:item.start,stop:item.stop,moved:new Set(),dot};
  for(const f of Object.values(field))f.blur();
  note('');
  if(times)for(const end of ['start','stop'])if(times[end]){draft[end]=night(times[end]);draft.moved.add(end)}
@@ -123,32 +138,53 @@ function drawQueue(){
  $('markBtn').classList.toggle('waiting',!!queue.length);
  const head=document.createElement('strong');head.textContent=waitingText();
  $('markQueue').replaceChildren(head,...queue.map(s=>{
-  const row=document.createElement('div'),text=document.createElement('span'),on=items().find(i=>i.key===s.item);
-  text.textContent=(on?on.name:'A track that is no longer listed')+' · '+['start','stop'].filter(e=>s[e]).map(e=>e+' '+clock(night(s[e]))+(on?' (now '+clock(on[e])+')':'')).join(', ')+' · from '+s.name;
+  const row=document.createElement('div'),text=document.createElement('span'),{key:k,dot}=split(s.item),c=dot?opts.comment(dot):null;
+  const on=items().find(i=>i.key===k)??(c?{name:c.body,start:night(c),stop:night(c)}:null);
+  text.textContent=(c?c.body:on?on.name:'A track that is no longer listed')+' · '+['start','stop'].filter(e=>s[e]).map(e=>e+' '+clock(night(s[e]))+(on?' (now '+clock(on[e])+')':'')).join(', ')+' · from '+s.name;
   const button=(label,act)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>act(b);row.append(b)};
   row.append(text);
-  if(on){button('Look',()=>choose(s.item,s));button('Approve',b=>decide(s,true,b))}
+  if(on){button('Look',()=>choose(k,s,dot));button('Approve',b=>decide(s,true,b))}
   button('Reject',b=>decide(s,false,b));
   return row;
  }));
 }
 async function decide(s,approve,b){
  b.disabled=true;
- try{await api('POST','',{decide:s.id,approve});await refresh(approve?s.item:item?.key);note(approve?'Approved. The new time is on the site.':'Rejected.')}
+ try{await api('POST','',{decide:s.id,approve});await refresh(approve?split(s.item).key:item?.key,approve&&!!split(s.item).dot);note(approve?'Approved. The new time is on the site.':'Rejected.')}
  catch(e){b.disabled=false;note(e.message,true)}
 }
-async function refresh(k){await load();fill();drawQueue();if(k)choose(k)}
+async function refresh(k,dots){if(dots)await opts.reload();extra=null;await load();fill();drawQueue();if(k)choose(k)}
 
 function open(on){
  if(on&&!opts.total())return;
  document.body.classList.toggle('marking',on);$('markBar').hidden=!on;$('markBtn').setAttribute('aria-expanded',String(on));
- if(!on){item=draft=null;draw();return}
+ if(!on){item=draft=extra=null;draw();return}
  track('mark_times_open');
  $('markName').hidden=admin;$('markName').value||=$('commentName').value;
  $('markSave').textContent=admin?'Save times':'Send times';
  fill();drawQueue();
  choose(opts.current()?.key??(sets.findLast(s=>night(s)<=opts.now())??sets[0]).key);
  if(!admin)note('Every time sent in is checked before it goes on the timeline.');
+}
+// A track ID's dot was dropped at a new moment, `to`, which now starts the track with this key.
+let undoTimer=0;
+function moved(text,undo){
+ const box=$('dotNote');clearTimeout(undoTimer);
+ box.firstElementChild.textContent=text;box.lastElementChild.hidden=!undo;box.lastElementChild.onclick=undo;box.hidden=false;
+ undoTimer=setTimeout(()=>{box.hidden=true},undo?12000:5000);
+}
+export async function moveDot(c,k,to){
+ if(!admin){open(true);choose(k,{start:to},c.id);note('Send this and the start moves once it is checked.');return}
+ const was={tape:c.tape,sec:c.sec},item='d'+c.id+':'+k,time=m=>({tape:m.tape,sec:m.sec});
+ // Marks this move replaces: the track's own start, and one the dot left at its old moment.
+ const old=[...marks.values()].filter(m=>m.id===k+':start'||m.id.endsWith(':start')&&m.tape===c.tape&&Math.abs(m.sec-c.sec)<.06)
+  .map(m=>({item:m.id.slice(0,-6),start:time(m)}));
+ try{
+  await api('POST','',{item,start:to});track('dot_move');await refresh(draft?k:null,true);
+  moved(c.body+' starts at '+clock(night(to)),async()=>{
+   try{await api('POST','',{undo:item,start:was,marks:old});await refresh(null,true);moved('Put back.')}catch(e){moved(e.message)}
+  });
+ }catch(e){moved(e.message);opts.changed()}
 }
 export function initMarks(options){
  opts=options;
@@ -183,7 +219,7 @@ export function initMarks(options){
   if(draft.stop<=draft.start)return note('The stop has to come after the start.',true);
   const name=$('markName').value.trim();
   if(!admin&&!name){note('Add your name so it is clear who sent the times.',true);$('markName').focus();return}
-  const body={item:item.key,website:$('markSite').value,...(!admin&&{name})},starts=opts.starts(),k=item.key;
+  const dot=draft.moved.has('start')?draft.dot:0,body={item:(dot?'d'+dot+':':'')+item.key,website:$('markSite').value,...(!admin&&{name})},starts=opts.starts(),k=item.key;
   for(const end of draft.moved){
    const tape=item.tape??Math.max(0,starts.findLastIndex(s=>s<=draft[end]));
    body[end]={tape,sec:Math.round((draft[end]-starts[tape])*10)/10};
@@ -191,7 +227,7 @@ export function initMarks(options){
   $('markSave').disabled=true;
   try{
    await api('POST','',body);track('mark_times_send',{item_type:item.group==='Sets'?'set':'track'});
-   if(admin){await refresh(k);note('Saved.')}else{draft.moved.clear();draw();note('Sent, thank you. The times go on the timeline once they are checked.')}
+   if(admin){await refresh(k,!!dot);note('Saved.')}else{draft.moved.clear();draw();note('Sent, thank you. The times go on the timeline once they are checked.')}
   }catch(err){note(err.message,true);draw()}
  };
  // The site's own keys (walking, pause, zoom) stay out of the form.

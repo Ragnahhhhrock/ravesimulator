@@ -68,6 +68,11 @@ function zoom(factor,at=now>=from&&now<=from+span?now:from+span/2){
 }
 function pan(start){show(start,span);follow=now>=from&&now<=from+span}
 
+// Moves the part on show while something is dragged to either end of it.
+export function nudge(x){
+ const r=wrap.getBoundingClientRect(),side=x<r.left+10?-1:x>r.right-10?1:0;
+ if(side&&zoomed())pan(from+side*span*.012);
+}
 // Zooms to a stretch of the night, with some room either side.
 export function reveal(a,b){
  if(!max)return;
@@ -86,7 +91,7 @@ export function place(t,length){
 }
 
 $('zoomIn').onclick=()=>zoom(.5);$('zoomOut').onclick=()=>zoom(2);$('zoomAll').onclick=()=>{follow=true;show(0,max)};
-const timeAt=x=>{const r=ruler.parentElement.getBoundingClientRect();return from+clamp((x-r.left)/r.width,0,1)*span};
+export const timeAt=x=>{const r=ruler.parentElement.getBoundingClientRect();return from+clamp((x-r.left)/r.width,0,1)*span};
 wrap.addEventListener('wheel',e=>{
  e.preventDefault();if(!max)return;
  const unit=e.deltaMode?16:1,side=e.shiftKey?e.deltaX||e.deltaY:e.deltaX;
