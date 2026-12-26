@@ -118,17 +118,33 @@ export function playlistAt(t,s){
  // Inside a mix, the incoming track takes over halfway through the overlap.
  return list.findLast(e=>e.tape===t&&s>=e.sec+(e.mix||0)/2-1&&s<e.end)??null;
 }
-// The previous and next track buttons. A mixed-in track is entered halfway through the mix,
-// where the player starts naming it. Like a music player, previous goes back to the start
-// of the current track first, and to the track before when pressed within RESTART seconds.
+// The previous and next buttons, for tracks and for DJ sets. Like a music player, previous
+// goes back to the start of the current track or set first, and to the one before when
+// pressed within RESTART seconds.
 const RESTART=3;
+function skip(items,cue,step){
+ const at=e=>starts[e.tape]+cue(e),now=starts[tape]+sec;
+ return step>0?items.find(e=>at(e)>now+.5&&at(e)<total):items.findLast(e=>at(e)<now-RESTART);
+}
+function skipTo(e,at,step,kind){
+ if(e)opts.jump?.(e.tape,at+.05); // a hair past the start, so it never lands on the last frame before it
+ else if(step>0)opts.toast?.('This is the last '+kind+' of the night');
+ else opts.jump?.(0,0);
+}
 function skipTrack(step){
  if(!starts.length)return;
- const cue=e=>e.sec+(e.mix||0)/2,at=e=>starts[e.tape]+cue(e),now=starts[tape]+sec;
- const e=step>0?list.find(e=>at(e)>now+.5&&at(e)<total):list.findLast(e=>at(e)<now-RESTART);
- if(e){track('track_select',{set_name:e.set.name,identified:e.known?'yes':'no',method:step>0?'next':'previous'});opts.jump?.(e.tape,cue(e))}
- else if(step>0)opts.toast?.('This is the last track of the night');
- else opts.jump?.(0,0);
+ // A mixed-in track is entered halfway through the mix, where the player starts naming it.
+ const cue=e=>e.sec+(e.mix||0)/2,e=skip(list,cue,step);
+ if(e)track('track_select',{set_name:e.set.name,identified:e.known?'yes':'no',method:step>0?'next':'previous'});
+ skipTo(e,e&&cue(e),step,'track');
+}
+// Steps between the DJs and UltraSonic, not the moments before the first set.
+const djSets=sets.filter(s=>!s.intro);
+function skipSet(step){
+ if(!starts.length)return;
+ const e=skip(djSets,s=>s.sec,step);
+ if(e)track('set_select',{set_name:e.name,method:step>0?'next':'previous'});
+ skipTo(e,e?.sec,step,'set');
 }
 const span=e=>{const a=starts.length?starts[e.tape]:0;return (estimate(e.start)?'~':'')+format(a+e.sec)+' – '+(estimate(e.stop)?'~':'')+format(a+e.end)};
 const dur=e=>{const s=Math.round(e.end-e.sec);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -231,6 +247,7 @@ export function initComments(options){
  opts=options;
  $('playlistBtn').onclick=()=>{const p=$('playlistPanel');p.hidden=!p.hidden;$('playlistBtn').setAttribute('aria-pressed',String(!p.hidden))};
  $('prevBtn').onclick=()=>skipTrack(-1);$('nextBtn').onclick=()=>skipTrack(1);
+ $('prevSetBtn').onclick=()=>skipSet(-1);$('nextSetBtn').onclick=()=>skipSet(1);
  $('closePlaylist').onclick=()=>{$('playlistPanel').hidden=true;$('playlistBtn').setAttribute('aria-pressed','false')};
  const wrap=$('scrub').parentElement,tip=$('segmentTip');
  wrap.addEventListener('pointermove',ev=>{

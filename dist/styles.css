@@ -196,3 +196,15 @@ button.name-it:hover,button.name-it:focus-visible{background:#cdf64d22}
 /* Shown inside the camera map: the scene alone. */
 .shotView>*,.shotView main>*{visibility:hidden!important}.shotView #venue,.shotView #venue>canvas{visibility:visible!important}
 .shotView #venue>:not(canvas){display:none!important}
+/* The player's buttons have their own row, so the timeline below gets the full width. */
+.player-controls{flex-wrap:wrap;row-gap:10px}
+.player-buttons{flex:1 0 100%;display:flex;align-items:center;justify-content:center;gap:8px}
+.player-buttons .step{width:44px;height:44px;min-width:0;padding:0;border-radius:50%;flex:none;display:grid;place-items:center;background:#ffffff14}
+.player-buttons .step:is(:hover,:focus-visible){background:#2c3221;box-shadow:0 0 0 1px var(--lime)}
+.player-buttons .step svg{width:24px;height:24px;fill:currentColor;display:block}
+.player-buttons .play,.player-buttons .play:is(:hover,:focus-visible){background:var(--lime);color:#17210a}
+.play .hold,.play.playing .go{display:none}.play.playing .hold{display:inline}
+@media(min-width:801px){.comment-feed{bottom:calc(var(--player-h,154px) + 50px)}#toast{bottom:calc(var(--player-h,154px) + 56px)}
+ .view-tools{max-height:calc(100dvh - var(--player-h,154px) - 175px);overflow:auto}
+}
+@media(min-width:801px) and (max-height:760px){.player-note{display:none}}
