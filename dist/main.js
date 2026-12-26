@@ -2000,7 +2000,7 @@ function toggleMode(){if(!clips.length)return;if(extended){let at=vimeo?directSc
 
 fetch('archive/clips.json').then(r=>r.json()).then(c=>{clips=c;setTimeline();if(shotView)return;if(entered)jumpTime(0,true);else selectClip(0,false)}).catch(e=>toast('The recordings are unavailable.'));
 function viewHint(){toast(matchMedia('(pointer:coarse)').matches?'Tap the scene to change view':'Click the scene to change view')}
-function begin(){entered=true;$('intro').hidden=true;audioSetup();chooseView('fly');roamAt=performance.now();if(clips.length){jumpTime(0,true);viewHint()}else toast('Loading the original recordings…')}
+function begin(){entered=true;$('intro').hidden=true;audioSetup();chooseView('eye');roamAt=performance.now();if(clips.length){jumpTime(0,true);viewHint()}else toast('Loading the original recordings…')}
 function togglePlay(){if(vimeo){vSend(vRun?'pause':'play');return}if(nightOver){if(extended)jumpExtended(0);else jumpTime(0);return}if(!entered){begin();return}audioSetup();if(video.paused){video.play().catch(()=>toast('Press play to start.'))}else video.pause()}
 $('playBtn').onclick=togglePlay;
 video.addEventListener('play',()=>{entered=true;paused=false;$('intro').hidden=true;$('playBtn').classList.add('playing');$('playStatus').textContent='Playing original footage';audioSetup()});
@@ -2227,7 +2227,8 @@ function setTimeline(){
 // Roaming camera: on by default, it moves to the next viewpoint inside the ballroom every
 // 25 seconds until the visitor picks a view, looks around or walks.
 const roamViews=['fly','floor','front','audience','booth','high','back','rig'];
-let roam=true,roamAt=performance.now(),roamIndex=0;
+// Mal, 26 December 2026: the site opens in Sync to video and stays there, so the roam camera starts off.
+let roam=false,roamAt=performance.now(),roamIndex=0;
 function setRoam(on,quiet){if(roam===on)return;roam=on;roamAt=performance.now();const b=$('roamBtn');b.setAttribute('aria-pressed',String(on));b.textContent='Roam camera · '+(on?'on':'off');if(!on&&!quiet)toast('Roaming camera off · select Roam camera to resume')}
 $('roamBtn').onclick=()=>setRoam(!roam,true);
 setInterval(()=>{if(!roam||!entered||document.hidden||!$('archivePanel').hidden||performance.now()-roamAt<25000)return;roamAt=performance.now();roamIndex=(roamViews.indexOf(activeView)+1||roamIndex+1)%roamViews.length;chooseView(livePA&&roamViews[roamIndex]==='front'?'duo':roamViews[roamIndex])},500);
@@ -2271,7 +2272,7 @@ if(safe){$('strobeBtn').disabled=true;$('strobeBtn').title='Off because this dev
 if(strobeOn){$('strobeBtn').classList.add('active');$('strobeBtn').setAttribute('aria-pressed','true');$('strobeBtn').textContent='⚡ Strobe effect · on'}
 $('strobeBtn').onclick=()=>{strobeOn=!strobeOn;$('strobeBtn').classList.toggle('active',strobeOn);$('strobeBtn').setAttribute('aria-pressed',String(strobeOn));$('strobeBtn').textContent='⚡ Strobe effect · '+(strobeOn?'on':'off');if(strobeOn)toast('Strobe effect on · flashing lights')};
 // One timeline (Mal, 2026-12-22): the start button plays the seven camera tapes, 2:33:57.
-$('extendedBtn').onclick=()=>{chooseView('fly');jumpTime(0);viewHint()};
+$('extendedBtn').onclick=()=>{chooseView('eye');jumpTime(0);viewHint()};
 // Camera tapes only (Mal, 2026-12-22): the Vimeo direct recording and the extended
 // replay were removed, so `vimeo` and `extended` stay false and their branches are idle.
 function vSend(){}
