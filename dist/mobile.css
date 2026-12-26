@@ -92,6 +92,12 @@
  .view-tools,.playlist-panel{left:0;right:0;top:auto;bottom:0;width:auto;margin:0;padding:14px 16px calc(env(safe-area-inset-bottom) + 14px);border:1px solid #ffffff2b;border-width:1px 0 0;border-radius:16px 16px 0 0;background:#14111df5;box-shadow:0 -10px 50px #000a;z-index:8}
  .view-tools{display:none;max-height:calc(100dvh - 20px);overflow:auto}
  .playlist-panel{max-height:75dvh;overscroll-behavior:contain}
+ .playlist-panel:has(#linkForm:focus-within){bottom:var(--keyboard,0px);max-height:calc(75dvh - var(--keyboard,0px))}
+ .link-form input{font-size:16px;min-height:44px}
+ .link-form button{min-height:44px;font-size:15px}
+ .row-links{margin-bottom:0}
+ .row-links :is(a.yt,.add-link){min-height:40px;display:inline-flex;align-items:center;padding:0 12px;font-size:13px}
+ .row-links a.yt{padding:0}
  [data-sheet] .view-tools{display:block}
  .view-tools .tool-label{font-size:13px;min-height:40px;display:flex;align-items:center;padding:0 48px 0 0}
  .view-tools .tool-label span{display:inline;margin-left:8px}
