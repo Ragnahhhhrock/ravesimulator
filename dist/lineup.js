@@ -33,6 +33,7 @@ export const sets = [
 ];
 export const paIn=sets[8].direct, paOut=7168, packerIn=sets[9].direct;
 const change={name:'Stage change',detail:'After UltraSonic',break:true};
+const gap={name:'Between sets',detail:'No DJ set at this point',break:true};
 const close={name:'House lights',detail:'End of the night',break:true};
 export function currentSet(tape,sec,directTime=null){
  if(directTime!==null){
@@ -40,7 +41,9 @@ export function currentSet(tape,sec,directTime=null){
   return sets.findLast(s=>s.direct!==undefined&&directTime>=s.direct)??sets[7];
  }
  if(tape===6&&sec>=157)return close;
- return sets.findLast(s=>tape>s.tape||(tape===s.tape&&sec>=s.sec))??sets[0];
+ const s=sets.findLast(s=>tape>s.tape||(tape===s.tape&&sec>=s.sec))??sets[0];
+ // `end` is only there when a set was marked as stopping before the next one starts (dist/marks.js).
+ return s.end&&(tape>s.end.tape||(tape===s.end.tape&&sec>=s.end.sec))?gap:s;
 }
 export function cueTime(s,starts,extended,duration){
  if(!extended||s.tape===0)return starts[s.tape]+s.sec;

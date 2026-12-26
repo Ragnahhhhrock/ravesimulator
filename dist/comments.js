@@ -7,6 +7,7 @@ import {tracks} from './tracklist.js';
 import {sets} from './lineup.js';
 import {track} from './track.js';
 import {timeText,pinching} from './zoom.js';
+import {initMarks,applyTracks} from './marks.js';
 const API='/api/comments',LOCAL='ravesim-comments',NAME='ravesim-comment-name';
 let comments=[],shared=true,starts=[],total=0,axis=()=>null,axisMax=0,axisKey='',tape=0,sec=0,lastShown=null,opts={};
 const $=id=>document.getElementById(id);
@@ -94,12 +95,13 @@ function line(c,withWhen=true){
 // them. Starts and ends found in the audio are estimates and marked with ~.
 const FEED_SECONDS=10;
 let list=[],lastNow;
-const sure={id:'placed by a track ID',idonly:'placed by a track ID, with no change heard in the audio',set:'a set change',tape:'a break in the footage',strong:'estimated, clear change in the audio',weak:'estimated, smaller change in the audio'};
+const keyOf=c=>Number.isInteger(c.id)?'c'+c.id:undefined;
+const sure={mark:'marked by hand',id:'placed by a track ID',idonly:'placed by a track ID, with no change heard in the audio',set:'a set change',tape:'a break in the footage',strong:'estimated, clear change in the audio',weak:'estimated, smaller change in the audio'};
 const estimate=k=>k==='strong'||k==='weak'||k==='idonly';
 function buildPlaylist(){
  list=tracks.flatMap((tape,k)=>tape.map((t,j)=>{
   const next=tape[j+1];
-  return {tape:k,sec:t.sec,end:t.end,mix:t.mix||0,number:t.number,start:t.start,stop:next?next.start:'tape',hint:t.hint,title:'Unknown track',known:false,by:''};
+  return {key:'t'+k+'-'+t.sec,tape:k,sec:t.sec,end:t.end,mix:t.mix||0,number:t.number,start:t.start,stop:next?next.start:'tape',hint:t.hint,title:'Unknown track',known:false,by:''};
  }));
  // Each ID names the latest track that starts at or before it (a few seconds' leeway,
  // since people name a track just as it comes in). The first ID for a track wins.
@@ -108,16 +110,17 @@ function buildPlaylist(){
   const named={title:c.body,known:true,by:c.name,idAt:c.sec};
   if(e&&!e.known)Object.assign(e,named);
   // A second ID well inside a named track splits it there: the audio missed a change.
-  else if(e&&c.sec-e.idAt>=20){const n={...e,...named,sec:c.sec,mix:0,start:'idonly',number:undefined};e.end=c.sec;e.stop='idonly';list.push(n)}
-  else if(!e)list.push({tape:c.tape,sec:c.sec,end:c.sec+60,mix:0,start:'id',stop:'weak',title:c.body,known:true,by:c.name,idAt:c.sec});
+  else if(e&&c.sec-e.idAt>=20){const n={...e,...named,key:keyOf(c),sec:c.sec,mix:0,start:'idonly',number:undefined};e.end=c.sec;e.stop='idonly';list.push(n)}
+  else if(!e)list.push({key:keyOf(c),tape:c.tape,sec:c.sec,end:c.sec+60,mix:0,start:'id',stop:'weak',title:c.body,known:true,by:c.name,idAt:c.sec});
  }
- list.sort((a,b)=>a.tape-b.tape||a.sec-b.sec);
+ const inOrder=()=>list.sort((a,b)=>a.tape-b.tape||a.sec-b.sec);
+ inOrder();applyTracks(list);inOrder();
  for(const e of list)e.set=setOf(e.tape,e.sec+(e.mix||0));
 }
 function setOf(t,s){return sets.findLast(x=>t>x.tape||(t===x.tape&&s>=x.sec))??sets[0]}
 export function playlistAt(t,s){
  // Inside a mix, the incoming track takes over halfway through the overlap.
- return list.findLast(e=>e.tape===t&&s>=e.sec+(e.mix||0)/2-1&&s<e.end)??null;
+ return list.findLast(e=>e.tape===t&&s>=e.sec+(e.mix||0)/2-(e.start==='mark'?0:1)&&s<e.end)??null;
 }
 // The previous and next buttons, for tracks and for DJ sets. Like a music player, previous
 // goes back to the start of the current track or set first, and to the one before when
@@ -168,7 +171,7 @@ function renderPlaylist(){
   const items=list.filter(e=>e.set===set),next=sets[k+1];
   const group=document.createElement('details');group.className='set-group';group.open=items.some(e=>e.known);set.group=group;
   const head=document.createElement('summary'),when=document.createElement('time'),name=document.createElement('strong'),info=document.createElement('small'),go=document.createElement('button');
-  when.textContent=starts.length?format(starts[set.tape]+set.sec)+(next?' – '+format(starts[next.tape]+next.sec):''):'';
+  when.textContent=starts.length?format(starts[set.tape]+set.sec)+(set.end?' – '+format(starts[set.end.tape]+set.end.sec):next?' – '+format(starts[next.tape]+next.sec):''):'';
   const named=items.filter(e=>e.known).length;
   name.textContent=set.name;info.textContent=set.intro?set.detail:set.detail+' · '+items.length+' track'+(items.length===1?'':'s')+', '+(named?named+' named':'none named yet');
   go.type='button';go.className='set-jump';go.textContent=set.intro?'▶ Play':'▶ Play set';go.title=set.intro?'Jump to '+set.name:'Jump to the start of '+set.name+'’s set';
@@ -268,12 +271,15 @@ export function initComments(options){
  let press=null;
  wrap.addEventListener('pointerdown',ev=>{press=[ev.clientX,ev.clientY]},true);
  wrap.addEventListener('click',ev=>{
-  if(!axisMax||pinching()||(press&&Math.hypot(ev.clientX-press[0],ev.clientY-press[1])>4))return;
+  if(!axisMax||pinching()||document.body.classList.contains('marking')||(press&&Math.hypot(ev.clientX-press[0],ev.clientY-press[1])>4))return;
   const r=$('trackSegments').getBoundingClientRect();if(ev.clientY<r.top-3||ev.clientY>r.bottom+3)return;
   const e=segmentAt((ev.clientX-r.left)/r.width*axisMax,4/r.width*axisMax);
   if(e&&!e.known){ev.preventDefault();nameTrack(e)}
  });
  $('commentName').value=localStorage.getItem(NAME)||'';
+ initMarks({starts:()=>starts,total:()=>axisMax,tracks:()=>list,current:()=>playlistAt(tape,sec),now:()=>starts[tape]+sec,
+  go:t=>{const k=Math.max(0,starts.findLastIndex(s=>s<=t));opts.jump?.(k,t-starts[k])},
+  changed:()=>{render();opts.setsMoved?.()}});
  $('commentIsId').checked=localStorage.getItem(NAME+'-id')!=='0';
  $('commentIsId').onchange=()=>localStorage.setItem(NAME+'-id',$('commentIsId').checked?'1':'0');
  $('commentText').addEventListener('focus',hold);

@@ -85,3 +85,9 @@ The original footage fills the main screen and the 3D recreation plays in the sm
 ## Zooming the timeline
 
 `dist/zoom.js` zooms the timeline from the whole night down to 30 seconds with the − and + buttons, the scroll wheel or two fingers. The slider then covers only the part on show, and the strip under it stands for the whole night. At five minutes or closer, times show tenths of a second. Because the slider's `value`, `min` and `max` belong to the part on show, read the playback position from `position()` in that file, never from the slider. Moving the timeline while a comment is being written moves the comment to the new moment.
+
+## Marking start and stop times
+
+Mark times, by the timeline, lets anyone mark where a track or a DJ set starts and stops (`dist/marks.js`, `marks-api.mjs`). Mal's private link carries the same key as the camera map, and `/#key=...` works on the main page too; with it, times save straight to the `timeline_marks` table. Everyone else's go to `timeline_suggestions` as `pending`, and Mal sees them in the same form with Look, Approve and Reject. One address can send 60 an hour.
+
+Marks lie over the times in `dist/tracklist.js` and `dist/lineup.js`. An unmarked edge that touches a marked one moves with it. A track's key holds its tape and its original start second, so changing a `sec` in `tracklist.js` drops that track's marks: copy approved marks into the file first, then delete their rows. The 3D recreation follows the footage, so UltraSonic walk on and off at the times in `lineup.js` whatever is marked.

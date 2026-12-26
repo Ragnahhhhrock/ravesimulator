@@ -50,18 +50,25 @@
  .player,#mobileBar{grid-column:1/-1;min-width:0}
  .player-controls{flex-wrap:wrap;justify-content:space-between;gap:2px 8px}
  /* The two times share the line under the timeline, which leaves the next line to the buttons. */
- .player-controls :is(#currentTime,#duration,#zoomTools){order:-1}
- .player-controls :is(#currentTime,#duration){flex:1 0 22%}
- #zoomTools button{min-width:44px;min-height:40px}
- #zoomMap{order:-2;height:28px}
+ .player-controls :is(#currentTime,#markBtn,#duration,#zoomTools){order:-1}
+ .player-controls :is(#currentTime,#duration){flex:1 1 0}
+ .player-controls #markBtn{min-height:40px;padding:2px 8px}
+ #zoomTools button{min-width:40px;min-height:40px}#zoomTools #zoomAll{min-width:50px;padding:2px}
+ .player-controls #zoomMap{order:-2;flex:1 0 100%;height:28px}
  #zoomMap:before{top:11px}#zoomPart{top:8px;height:12px}#zoomHead{top:6px;height:16px}
  .player-controls .scrub-wrap{order:-2;flex:1 0 100%;height:34px}
  #scrub{height:34px}
  .player-controls .skip30{min-width:36px;min-height:44px;font-size:13px}
  .player-buttons{order:0;justify-content:space-between;gap:0}
  .player-buttons .step{width:min(48px,14vw);height:min(48px,14vw)}
- .player-controls #currentTime,.player-controls #duration{min-width:52px}
+ .player-controls #currentTime,.player-controls #duration{min-width:44px}
  #duration{text-align:right}
+
+ #markBar :is(input:not(.hp),select){font-size:16px;min-height:44px}#markBar button{min-height:44px}
+ .mark-times{flex-wrap:wrap}.mark-times>div{flex:1 0 100%}.mark-times label{width:38px}#markStart,#markStop{flex:1}
+ .time-row>label{display:none}.time-row:last-child{flex-wrap:wrap}#markName{flex:1}#markNote{flex:1 0 100%}#markNote:empty{display:none}
+ #markClose{min-width:44px}
+ .marking :is(#mobileBar,.track-info,.volume){display:none}
 
  /* One line until it is tapped; then the name, the Track ID tick and Post appear. */
  .comment-bar{gap:8px;margin-top:8px}

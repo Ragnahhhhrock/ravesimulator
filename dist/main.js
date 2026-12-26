@@ -1,6 +1,8 @@
 import {performerLabels} from './labels.js';
 import {sets,currentSet,cueTime,paIn,paOut,packerIn} from './lineup.js';
-import {tracks,trackCount,trackName,currentTrack} from './tracklist.js';
+// The recreation follows the footage, so UltraSonic walk on and off at these times even if the set's times are marked elsewhere.
+const paOn={...sets[8]},paOff={...sets[9]};
+import {tracks,trackCount,trackName} from './tracklist.js';
 import {initComments,commentsTick,playlistAt,repin} from './comments.js';
 import {place as placeClock,position,pinching,timeText} from './zoom.js';
 import {cameraMonitor} from './camera.js';
@@ -1655,8 +1657,8 @@ add(boothX+.25,boxZ-1.25,'staff',{boxGuest:true,skin:0xe4b38f,ang:Math.PI+.2,shi
 for(const [k,[x,z,a]] of [[-22.8,16.05,1.2],[-23.9,17.05,2.6],[-23.1,20.65,-1.4],[-24.2,19.85,3.3]].entries())add(x,z,k%2?'patron':'seated',k%2?{ang:a,y:0,number:k+11,scale:.95,style:4,drink:true}:{ang:a,y:0,sit:1,scale:1,style:4});
 add(9.82,-13.37,'staff',{ang:Math.PI,shirt:0x16171d,pants:0x242430,y:0,scale:1,engineer:true});
 function cast(tape,sec,t){
- afterPA=!closing&&(vimeo?t>=packerIn:tape===2&&sec>=sets[9].sec||tape>2);
- crewCount=afterPA?clamp(5+Math.floor((vimeo?t-packerIn:tape===2?sec-sets[9].sec:600)/32),5,tape>=5?7:11):0;
+ afterPA=!closing&&(vimeo?t>=packerIn:tape===2&&sec>=paOff.sec||tape>2);
+ crewCount=afterPA?clamp(5+Math.floor((vimeo?t-packerIn:tape===2?sec-paOff.sec:600)/32),5,tape>=5?7:11):0;
  prep=!livePA&&!closing&&(tape<2||tape===2&&sec<780);
  // Mal: tape 1 01:00 to 01:20 is UltraSonic's sound test before doors, Mallorca Lee testing the microphone.
  soundTest=!vimeo&&tape===0&&sec>=60&&sec<80;boxGuests=!vimeo&&tape===0&&sec>=338&&sec<353;dressing=!vimeo&&tape===0&&sec>=1398&&sec<1420;
@@ -2015,7 +2017,7 @@ const nightEnd=155.9;
 video.addEventListener('timeupdate',()=>{if(vimeo||mode!=='full'||current!==6||nightOver||video.currentTime<nightEnd)return;nightOver=true;track('video_complete');video.pause();video.currentTime=nightEnd-.05});
 let seeking=false,resumeSeek=false;
 $('scrub').onpointerdown=()=>{seeking=true;resumeSeek=!video.paused};
-function seekTo(at){seeking=false;if(extended)jumpExtended(at,resumeSeek||vRun||!video.paused);else if(vimeo)vSend('setCurrentTime',at);else if(mode==='full'){if(at>=starts[current]&&at<starts[current]+clips[current].fullDuration){nightOver=false;video.currentTime=at-starts[current]}else jumpTime(at,resumeSeek||!video.paused)}else video.currentTime=at;resumeSeek=false;repin()}
+function seekTo(at){seeking=false;if(extended)jumpExtended(at,resumeSeek||vRun||!video.paused);else if(vimeo)vSend('setCurrentTime',at);else if(mode==='full'){if(at>=starts[current]&&at<starts[current]+clips[current].fullDuration){nightOver=false;video.currentTime=at-starts[current]}else jumpTime(at,resumeSeek||!video.paused)}else video.currentTime=at;resumeSeek=false;repin();positionClock()}
 for(const [id,step] of [['back30',-30],['fwd30',30]])$(id).onclick=()=>{if(clips.length)seekTo(clamp(position()+step,0,timelineLength()))};
 $('scrub').oninput=()=>{if(pinching())return;seeking=true;$('currentTime').textContent=timeText(+$('scrub').value)};
 $('scrub').onchange=()=>{if(pinching()){seeking=false;return}seekTo(+$('scrub').value)};
@@ -2131,7 +2133,7 @@ let lastAct=null,lastClock='',lastSetContext='';
 const setButtons=[];
 const trackButtons=[];let lastTrack,lastId;
 function updateTrack(i,sec){
- const track=entered&&!vimeo&&mode==='full'?currentTrack(i,sec):null,id=entered&&!vimeo?playlistAt(i,sec):null;
+ const id=entered&&!vimeo?playlistAt(i,sec):null,track=id&&mode==='full'?tracks[i].find(t=>t.number===id.number)??null:null;
  if(track===lastTrack&&id===lastId)return;
  lastTrack=track;lastId=id;
  for(const {button,track:t} of trackButtons){
@@ -2194,9 +2196,9 @@ function updateStory(t){
  const mapped=directScene(t);
  i=mapped<starts[2]?1:2;sec=mapped-starts[i];
  }
- livePA=vimeo?t>=paIn&&t<paOut:(i===1&&sec>=sets[8].sec)||(i===2&&sec<sets[9].sec);
+ livePA=vimeo?t>=paIn&&t<paOut:(i===1&&sec>=paOn.sec)||(i===2&&sec<paOff.sec);
  // Seconds since UltraSonic's part began. Kev introduces them from the stage mic, and the group walks on ten seconds in (Mal; tape 2 04:41).
- paT=vimeo?t-paIn:i===1?sec-sets[8].sec:99;
+ paT=vimeo?t-paIn:i===1?sec-paOn.sec:99;
  if(entered&&clips.length&&!shotView){
   // Use the same tape and seconds as the scene, including the estimated Vimeo mapping.
   const rate=vimeo?Math.round(clamp((directScene(t+.1)-directScene(t))*10,.25,2)*1000)/1000:video.playbackRate;
@@ -2226,7 +2228,7 @@ function setTimeline(){
  clips[6].fullDuration=Math.min(clips[6].fullDuration,nightEnd);
  starts=[];total=0;for(let c of clips.slice(0,7)){starts.push(total);total+=c.fullDuration}
  buildLineup();
- initComments({jump:(k,sec)=>{entered=true;$('intro').hidden=true;$('archivePanel').hidden=true;const ext=extended&&tapeOnAxis(k,sec);if(ext!==false&&ext!==null)jumpExtended(ext);else{if(extended)toast('Switched to the main footage to play this moment. Its timeline runs '+format(total)+'.');jumpTime(starts[k]+sec)}},pause:()=>{if(!vimeo&&!video.paused)video.pause()},toast});
+ initComments({jump:(k,sec)=>{entered=true;$('intro').hidden=true;$('archivePanel').hidden=true;const ext=extended&&tapeOnAxis(k,sec);if(ext!==false&&ext!==null)jumpExtended(ext);else{if(extended)toast('Switched to the main footage to play this moment. Its timeline runs '+format(total)+'.');jumpTime(starts[k]+sec)}},setsMoved:()=>{lastClock=lastAct=null},pause:()=>{if(!vimeo&&!video.paused)video.pause()},toast});
  for(let [i,t,label,view] of chapters){
  let btn=document.createElement('button');btn.textContent=label;let sm=document.createElement('span');sm.textContent=format(starts[i]+t);btn.prepend(sm);btn.onclick=()=>{jumpTime(starts[i]+t);$('archivePanel').hidden=true;if(view)chooseView(view);else if(label.includes('dancers'))chooseView('duo')};$('chapters').append(btn)}
 }

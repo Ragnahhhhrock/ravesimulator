@@ -32,7 +32,7 @@ function draw(){
  scrub.min=from;scrub.max=from+span;
  inner.style.left=-100*from/span+'%';inner.style.width=100*max/span+'%';
  document.body.classList.toggle('timelineZoomed',on);
- map.hidden=ruler.hidden=!on;
+ ruler.hidden=!on;
  part.style.left=100*from/max+'%';part.style.width=100*span/max+'%';
  map.setAttribute('aria-valuemax',Math.round(max-span));map.setAttribute('aria-valuenow',Math.round(from));
  map.setAttribute('aria-valuetext',clock(from)+' to '+clock(from+span));
@@ -68,8 +68,15 @@ function zoom(factor,at=now>=from&&now<=from+span?now:from+span/2){
 }
 function pan(start){show(start,span);follow=now>=from&&now<=from+span}
 
+// Zooms to a stretch of the night, with some room either side.
+export function reveal(a,b){
+ if(!max)return;
+ const size=Math.max(closest(),b-a+2*Math.max(5,(b-a)*.12));show((a+b-size)/2,size);follow=now>=from&&now<=from+span;
+}
+
 // Called with the playback clock and the length of whatever is playing.
 export function place(t,length){
+ map.hidden=!length;
  if(Math.abs(length-max)>1||!span){max=length;from=0;span=max;follow=true}
  else if(length!==max){if(!zoomed())span=length;max=length;show(from,span)}
  const jumped=Math.abs(t-now)>1.5;now=t;

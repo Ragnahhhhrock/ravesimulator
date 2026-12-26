@@ -2,12 +2,14 @@
 // returns the whole recording. Each media file in this release is under 8 MB.
 import { comments } from './comments-api.mjs'
 import { ravers } from './ravers-api.mjs'
+import { marks } from './marks-api.mjs'
 import { cameraMap } from './camera-map-api.mjs'
 
 export default {
   async fetch(request, env) {
     if (new URL(request.url).pathname === '/api/comments') return comments(request, env)
     if (new URL(request.url).pathname === '/api/ravers') return ravers(request, env)
+    if (new URL(request.url).pathname === '/api/marks') return marks(request, env)
     if (new URL(request.url).pathname === '/api/camera-map') return cameraMap(request, env)
     if (new URL(request.url).pathname === '/api/analytics') {
       return Response.json({ id: env.GA_MEASUREMENT_ID || null }, { headers: { 'Cache-Control': 'no-store' } })
