@@ -169,13 +169,14 @@ function open(on){
  choose(opts.current()?.key??(sets.findLast(s=>night(s)<=opts.now())??sets[0]).key);
  if(!admin)note('Every time sent in is checked before it goes on the timeline.');
 }
-// A track ID's dot was dropped at a new moment, `to`, which now starts the track with this key.
+// Says what was just done to a track ID, with an Undo for a while.
 let undoTimer=0;
-function moved(text,undo){
+export function moved(text,undo){
  const box=$('dotNote');clearTimeout(undoTimer);
  box.firstElementChild.textContent=text;box.lastElementChild.hidden=!undo;box.lastElementChild.onclick=undo;box.hidden=false;
  undoTimer=setTimeout(()=>{box.hidden=true},undo?12000:5000);
 }
+// A track ID's dot was dropped at a new moment, `to`, which now starts the track with this key.
 export async function moveDot(c,k,to){
  if(!admin){open(true);choose(k,{start:to},c.id);note('Send this and the start moves once it is checked.');return}
  const was={tape:c.tape,sec:c.sec},item='d'+c.id+':'+k,time=m=>({tape:m.tape,sec:m.sec});

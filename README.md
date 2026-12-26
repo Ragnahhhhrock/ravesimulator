@@ -26,7 +26,7 @@ No published tracklist for Entropy III has been found. `dist/tracklist.js` lists
 
 Type in the comment bar under the timeline to leave a comment at that moment of the tape, like on SoundCloud or Mixcloud, so listeners can name tracks as they hear them. Comments show as dots on the timeline, pop up as the tape plays and are listed under Archive → Comments. Anyone can post with a name, with no sign-in.
 
-Comments are stored in the `ravesim-comments` D1 database (see `wrangler.toml` and `comments-api.mjs`). To hide one, run `UPDATE comments SET hidden = 1 WHERE id = <id>;` in the D1 console. Each row keeps a one-way hash of the poster's IP address, so comments from the same person can be grouped. Without the API, such as on a local `http.server`, comments are saved in the browser only.
+Comments are stored in the `ravesim-comments` D1 database (see `wrangler.toml` and `comments-api.mjs`). To hide one, run `UPDATE comments SET hidden = 1 WHERE id = <id>;` in the D1 console. Each row keeps a one-way hash of the poster's IP address, so comments from the same person can be grouped. With Mal's private link, every track ID has a Delete button, on its row in the tracklist and under Archive → Comments. An ID that repeats an already named track has no row of its own, so it shows as Also named under that track, to Mal only. Deleting sets the same `hidden` column, with an Undo for 12 seconds; after that, set `hidden` back to 0 to restore one. Without the API, such as on a local `http.server`, comments are saved in the browser only.
 
 ## Ravers counter
 
