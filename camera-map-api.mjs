@@ -1,11 +1,14 @@
-// The camera map (dist/camera-map): where the camcorder was, and where the venue's objects stood. Anyone can suggest a
-// change. Suggestions wait in map_suggestions until Mal approves or rejects them; only then do they join Mal's own changes.
+// The camera map (dist/camera-map): where the camcorder was, and where the venue's objects stood. Anyone can set
+// the camera's position: it is saved at once as a new row, so whatever it covers is still there if Mal undoes it. Object
+// changes and notes from other people wait in map_suggestions until Mal approves or rejects them.
 // Mal's own link carries a key, sent as X-Map-Key. Only its SHA-256 is kept here. To change the key, replace this hash.
 // Tables, each with data as JSON written by the page:
-//   camera_corrections(id, data, saved_at)  changes to the camera, Mal's own and approved ones (these have `by`)
+//   camera_corrections(id, data, saved_at)  changes to the camera, the newest wins. Other people's have `by`, and
+//                                           `open` until Mal has chosen to keep them
 //   venue_objects(id, data, saved_at)       one row an object, in the form described in dist/objects.js
 //   map_suggestions(id, kind, data, name, ip_hash, status, saved_at, decided_at)
-//                                           kind is camera or object; status is pending, approved or rejected
+//                                           kind is camera or object; status is pending, approved, rejected or saved, for a
+//                                           camera position in use that Mal has not looked at yet
 const KEY_HASH = '97300170c6d028302121549f184a335e7daf6efefd64fa405eb92db40b71e353'
 const table = (name, columns) => `CREATE TABLE IF NOT EXISTS ${name} (id TEXT PRIMARY KEY, ${columns})`
 const SAVED = 'data TEXT NOT NULL, saved_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP'
@@ -54,6 +57,17 @@ function readCamera(c) {
   for (const k of ['was', 'now']) if (c[k] !== undefined) { out[k] = numbers(c[k], POSE); if (!out[k]) return null }
   return c.kind === 'move' && !out.now || c.kind === 'note' && !out.note ? null : out
 }
+// Other people's positions are used without a check by Mal, so they must be ones the page allows.
+const sensible = (c) => {
+  const { was, now } = c, within = (v, low, high) => v >= low && v <= high
+  return !!was && c.start >= 0 && c.start <= c.t + 0.1 && c.t <= c.end && c.end <= 9300 &&
+    within(now.x, -30, 16) && within(now.z, -19, 25) && within(now.y, 0, 6.5) && within(now.tilt, -91, 91) && within(now.fov, 3, 100) &&
+    Math.abs(now.x - was.x - c.dx) < 0.05 && Math.abs(now.z - was.z - c.dz) < 0.05 &&
+    Math.abs(c.dd) <= 720 && Math.abs(c.dy ?? 0) <= 10 && Math.abs(c.dp ?? 0) <= 180 && Math.abs(c.df ?? 0) <= 100
+}
+// The camera row made from a suggestion. The page works this out too.
+const rowFor = (suggestion) => 'c' + suggestion.replace(/-/g, '').slice(0, 20)
+const FROM_ROW = "'c' || substr(replace(id, '-', ''), 1, 20) = ?"
 function readObject(o) {
   const place = numbers(o, PLACE)
   if (!place || typeof o.id !== 'string' || !OBJECT_ID.test(o.id)) return null
@@ -115,9 +129,19 @@ export async function cameraMap(request, env) {
       const change = (s.kind === 'object' ? readObject : readCamera)(input.data ?? JSON.parse(s.data))
       if (!change || s.kind === 'object' && change.id !== JSON.parse(s.data).id) return refuse('The change could not be read.')
       change.by = s.name || 'A visitor'
-      const id = 'c' + input.decide.replace(/-/g, '').slice(0, 20)
+      const id = rowFor(input.decide)
       await run(s.kind === 'object' ? saveObject(change) : saveCamera(change, id), close)
       return json({ decided: input.decide, id: s.kind === 'object' ? change.id : id, change })
+    }
+
+    if (input.keep !== undefined) {
+      if (!admin) return refuse('Only the admin can decide.', 403)
+      if (typeof input.keep !== 'string' || !ID.test(input.keep)) return refuse('That change is not valid.')
+      await run(
+        db.prepare("UPDATE camera_corrections SET data = json_remove(data, '$.open') WHERE id = ?").bind(input.keep),
+        db.prepare(`UPDATE map_suggestions SET status = 'approved', decided_at = CURRENT_TIMESTAMP WHERE status = 'saved' AND ${FROM_ROW}`).bind(input.keep)
+      )
+      return json({ kept: input.keep })
     }
 
     const kind = input.kind === 'object' ? 'object' : 'camera'
@@ -129,15 +153,23 @@ export async function cameraMap(request, env) {
       return json({ saved: input.id }, 201)
     }
     if (input.website || kind === 'camera' && change.kind === 'ok') return refuse('The suggestion could not be sent.')
+    const direct = change.kind === 'move'
+    if (direct && !sensible(change)) return refuse('That position is not possible.')
     const address = await hash((request.headers.get('CF-Connecting-IP') || '') + '|ravesim-map')
     const [recent, waiting] = await run(
       db.prepare("SELECT COUNT(*) AS n FROM map_suggestions WHERE ip_hash = ? AND saved_at > datetime('now', '-1 hour')").bind(address),
-      db.prepare("SELECT COUNT(*) AS n FROM map_suggestions WHERE status = 'pending'")
+      db.prepare("SELECT COUNT(*) AS n FROM map_suggestions WHERE status IN ('pending', 'saved')")
     )
     if (recent.results[0].n >= HOURLY || waiting.results[0].n >= WAITING) return refuse('Too many suggestions for now. Try again later.', 429)
     const id = crypto.randomUUID()
-    await run(db.prepare('INSERT INTO map_suggestions (id, kind, data, name, ip_hash) VALUES (?, ?, ?, ?, ?)')
-      .bind(id, kind, JSON.stringify(change), clean(input.from, 40), address))
+    const name = clean(input.from, 40)
+    const note = db.prepare('INSERT INTO map_suggestions (id, kind, data, name, ip_hash, status) VALUES (?, ?, ?, ?, ?, ?)')
+      .bind(id, kind, JSON.stringify(change), name, address, direct ? 'saved' : 'pending')
+    if (direct) {
+      await run(note, saveCamera({ ...change, by: name || 'A visitor', open: true }, rowFor(id)))
+      return json({ suggested: id, saved: rowFor(id), change: { ...change, open: true } }, 201)
+    }
+    await run(note)
     return json({ suggested: id }, 201)
   }
 
@@ -146,13 +178,17 @@ export async function cameraMap(request, env) {
     const suggestion = query.get('suggestion')
     if (suggestion !== null) {
       if (!SUGGESTION_ID.test(suggestion)) return refuse('That suggestion is not valid.')
-      await run(db.prepare("DELETE FROM map_suggestions WHERE id = ? AND status = 'pending'").bind(suggestion))
+      await run(
+        db.prepare("DELETE FROM camera_corrections WHERE id = ? AND EXISTS (SELECT 1 FROM map_suggestions WHERE id = ? AND status = 'saved')").bind(rowFor(suggestion), suggestion),
+        db.prepare("DELETE FROM map_suggestions WHERE id = ? AND status IN ('pending', 'saved')").bind(suggestion)
+      )
       return json({ removed: suggestion })
     }
     if (!admin) return refuse('Only the admin can remove that.', 403)
     const object = query.get('object'), id = object ?? query.get('id') ?? ''
     if (!(object !== null ? OBJECT_ID : ID).test(id)) return refuse('That change is not valid.')
     await run(db.prepare(`DELETE FROM ${object !== null ? 'venue_objects' : 'camera_corrections'} WHERE id = ?`).bind(id))
+    if (object === null) await run(db.prepare(`UPDATE map_suggestions SET status = 'rejected', decided_at = CURRENT_TIMESTAMP WHERE status IN ('saved', 'approved') AND ${FROM_ROW}`).bind(id))
     return json({ removed: id })
   }
   return refuse('Method not allowed.', 405)
