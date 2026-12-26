@@ -6,6 +6,7 @@
 import {tracks} from './tracklist.js';
 import {sets} from './lineup.js';
 import {track} from './track.js';
+import {timeText,pinching} from './zoom.js';
 const API='/api/comments',LOCAL='ravesim-comments',NAME='ravesim-comment-name';
 let comments=[],shared=true,starts=[],total=0,axis=()=>null,axisMax=0,axisKey='',tape=0,sec=0,lastShown=null,opts={};
 const $=id=>document.getElementById(id);
@@ -204,7 +205,7 @@ function renderSegments(){
   const a=axis(e.tape,e.sec),b=axis(e.tape,e.end);
   lane^=1;if(a===null||b===null)continue;
   const seg=document.createElement('span');seg.className='track-seg lane'+lane+(e.known?'':' unknown');
-  seg.style.left=(100*a/axisMax)+'%';seg.style.width=Math.max(.15,100*(b-a)/axisMax)+'%';
+  seg.style.left=(100*a/axisMax)+'%';seg.style.width=100*(b-a)/axisMax+'%';
   e.seg=seg;bar.append(seg);
  }
 }
@@ -239,7 +240,10 @@ function render(){
 // The comment bar sits under the timeline and always shows the current moment. Once
 // someone starts typing, the moment is held so the comment lands where they heard it.
 let held=null;
-function stamp(){const at=held||{tape,sec};$('commentAt').textContent=starts.length?format(starts[at.tape]+at.sec):where(at)}
+function stamp(){const at=held||{tape,sec};$('commentAt').textContent=timeText((starts[at.tape]??0)+at.sec)}
+// Moving the timeline by hand while a comment is being written moves the comment with it.
+let moved=false;
+export function repin(){moved=!!held}
 function hold(){if(!held)held={tape,sec};stamp()}
 function release(){held=null;const t=$('commentText');if(t.dataset.prompt){t.placeholder=t.dataset.prompt;delete t.dataset.prompt}stamp()}
 
@@ -260,8 +264,11 @@ export function initComments(options){
  wrap.addEventListener('pointerleave',()=>{tip.hidden=true});
  // Clicking a striped (unknown) bar opens the comment bar to name it. The bars sit under
  // the slider, so this listens on the wrapper and only takes clicks on the bar strip.
+ // A drag that happens to end on the strip only moves the playhead.
+ let press=null;
+ wrap.addEventListener('pointerdown',ev=>{press=[ev.clientX,ev.clientY]},true);
  wrap.addEventListener('click',ev=>{
-  if(!axisMax)return;
+  if(!axisMax||pinching()||(press&&Math.hypot(ev.clientX-press[0],ev.clientY-press[1])>4))return;
   const r=$('trackSegments').getBoundingClientRect();if(ev.clientY<r.top-3||ev.clientY>r.bottom+3)return;
   const e=segmentAt((ev.clientX-r.left)/r.width*axisMax,4/r.width*axisMax);
   if(e&&!e.known){ev.preventDefault();nameTrack(e)}
@@ -298,6 +305,7 @@ export function commentsTick(t,s,timeline){
   axisMax=axis(0,0)===null?0:timeline.axisMax;render();
  }
  tape=t;sec=s;
+ if(moved){moved=false;if(held){held={tape,sec};stamp()}}
  if(!held)stamp();
  const playing=timeline.live?playlistAt(t,s):null;
  if(playing!==lastNow){

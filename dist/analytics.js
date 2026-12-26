@@ -2,6 +2,7 @@
 // (GA_MEASUREMENT_ID, set at deploy), so previews and local copies are never tracked.
 // Visitor names and comment text are never sent: they are free text and can be personal.
 import {track} from './track.js';
+import {position} from './zoom.js';
 const $=id=>document.getElementById(id);
 let id='',queue=[];
 // send_to keeps these events out of the main 30 Products 30 Days property.
@@ -11,7 +12,7 @@ addEventListener('ravesim:track',e=>{if(id)send(e.detail);else queue?.push(e.det
 // Tape changes and jumps restart the player, so play and pause only count when the state
 // lasts: a pause is sent once the tape has stayed paused for a moment.
 const video=$('recording');
-const at=()=>({position_seconds:Math.round(+$('scrub').value)||0});
+const at=()=>({position_seconds:Math.round(position())||0});
 let playing=false,pausing=0;
 addEventListener('ravesim:track',e=>{if(e.detail.name==='video_complete')playing=false});
 video.addEventListener('play',()=>clearTimeout(pausing));
