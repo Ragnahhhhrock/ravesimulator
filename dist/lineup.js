@@ -18,7 +18,10 @@ export const sets = [
  // Mal: DJ Kev is on the decks at 8:46, 9:24 and 9:48, with Hutcho standing behind him at 9:24. Hutcho is last
  // seen mixing at 6:00 and the changeover is not on camera, so Kev's first sighting at 8:46 is used.
  {name:'DJ Kev',detail:'Jump-up, happy hardcore, trancecore · 2 hr set',tape:0,sec:526},
- {name:'DJ Paul Holden',detail:'Likely hard house / hardcore',tape:1,sec:0,direct:0},
+ // Mal, 26 December 2026: DJ Kev says he, not Paul Holden, played Q-Tex "Power of Love '97" (28:27 to 30:05). Paul
+ // Holden is first seen on the decks at 30:24 (Mal). The changeover is not on camera, so the start of the next
+ // track at 30:05 is used: an estimate.
+ {name:'DJ Paul Holden',detail:'Likely hard house / hardcore',tape:1,sec:147.9,direct:0},
  // The MC introduces "the one and only Ultra-Sonic" on tape 2 at 04:40 to 05:00.
  // UltraSonic's part starts at 32:30 overall (tape 2 04:32), where the camera moves to the stage (Mal).
  {name:'UltraSonic',detail:'Live PA · hardcore / happy hardcore',tape:1,sec:272.5,direct:3859},

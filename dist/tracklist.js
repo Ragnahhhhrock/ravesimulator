@@ -37,7 +37,7 @@ export const tracks=[
   {sec:1488,end:1578,mix:6,start:'weak'},
   {sec:1578,end:1620,start:'strong'},
   {sec:1620,end:1677,start:'weak'}],
- // Tape 2 · Paul Holden, UltraSonic
+ // Tape 2 · DJ Kev (to 30:05), Paul Holden, UltraSonic
  [{sec:0,end:71,start:'tape'},
   {sec:61,end:140,mix:10,start:'weak'},
   {sec:140,end:272.5,start:'id'},
