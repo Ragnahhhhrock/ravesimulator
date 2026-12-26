@@ -6,8 +6,8 @@
 import {tracks} from './tracklist.js';
 import {sets} from './lineup.js';
 import {track} from './track.js';
-import {timeText,pinching} from './zoom.js';
-import {initMarks,applyTracks} from './marks.js';
+import {timeText,pinching,timeAt,nudge} from './zoom.js';
+import {initMarks,applyTracks,startMark,moveDot} from './marks.js';
 const API='/api/comments',LOCAL='ravesim-comments',NAME='ravesim-comment-name';
 let comments=[],shared=true,starts=[],total=0,axis=()=>null,axisMax=0,axisKey='',tape=0,sec=0,lastShown=null,opts={};
 const $=id=>document.getElementById(id);
@@ -103,15 +103,22 @@ function buildPlaylist(){
   const next=tape[j+1];
   return {key:'t'+k+'-'+t.sec,tape:k,sec:t.sec,end:t.end,mix:t.mix||0,number:t.number,start:t.start,stop:next?next.start:'tape',hint:t.hint,title:'Unknown track',known:false,by:''};
  }));
+ // A dot dragged to a track's start names that track, whatever the audio says.
+ const ids=comments.filter(isId).sort((a,b)=>a.sec-b.sec),placed=new Set();
+ for(const c of ids){
+  const e=list.find(e=>{const m=startMark(e.key);return !e.known&&m&&m.tape===c.tape&&Math.abs(m.sec-c.sec)<.06});
+  if(e){Object.assign(e,{title:c.body,known:true,by:c.name,comment:c.id,idAt:Math.min(c.sec,e.sec)});placed.add(c)}
+ }
  // Each ID names the latest track that starts at or before it (a few seconds' leeway,
  // since people name a track just as it comes in). The first ID for a track wins.
- for(const c of comments.filter(isId).sort((a,b)=>a.sec-b.sec)){
+ for(const c of ids){
+  if(placed.has(c))continue;
   const e=list.findLast(e=>e.tape===c.tape&&e.sec<=c.sec+3&&c.sec<e.end);
-  const named={title:c.body,known:true,by:c.name,idAt:c.sec};
-  if(e&&!e.known)Object.assign(e,named);
+  const named={title:c.body,known:true,by:c.name,comment:c.id,idAt:c.sec},own=keyOf(c)&&startMark(keyOf(c));
+  if(e&&!own&&!e.known)Object.assign(e,named);
   // A second ID well inside a named track splits it there: the audio missed a change.
-  else if(e&&c.sec-e.idAt>=20){const n={...e,...named,key:keyOf(c),sec:c.sec,mix:0,start:'idonly',number:undefined};e.end=c.sec;e.stop='idonly';list.push(n)}
-  else if(!e)list.push({key:keyOf(c),tape:c.tape,sec:c.sec,end:c.sec+60,mix:0,start:'id',stop:'weak',title:c.body,known:true,by:c.name,idAt:c.sec});
+  else if(e&&(own||c.sec-e.idAt>=20)){const n={...e,...named,key:keyOf(c),sec:c.sec,mix:0,start:'idonly',number:undefined};e.end=c.sec;e.stop='idonly';list.push(n)}
+  else if(!e)list.push({key:keyOf(c),tape:c.tape,sec:c.sec,end:c.sec+60,mix:0,start:'id',stop:'weak',title:c.body,known:true,by:c.name,comment:c.id,idAt:c.sec});
  }
  const inOrder=()=>list.sort((a,b)=>a.tape-b.tape||a.sec-b.sec);
  inOrder();applyTracks(list);inOrder();
@@ -222,6 +229,41 @@ function segmentAt(x,slack){
  }
  return gap<=slack?best:null;
 }
+// Which track a dot dropped at this moment starts: its own, or a track with no name yet that starts close by. Failing both,
+// the track ID starts a track of its own there, so no other ID loses its track.
+function trackFor(c,to){
+ const own=list.find(e=>e.comment===c.id),row=list.filter(e=>e.tape===to.tape&&e.key&&e!==own),free=row.filter(e=>!e.known),gap=e=>Math.abs(e.sec-to.sec);
+ const near=free.reduce((a,b)=>a&&gap(a)<=gap(b)?a:b,null),before=own&&row.findLast(e=>e.sec<own.sec);
+ if(own?.key&&own.tape===to.tape&&to.sec>(before?before.sec:-1)&&to.sec<own.end-1&&!(near&&gap(near)<10&&gap(near)<gap(own)))return own.key;
+ return near&&gap(near)<=45?near.key:keyOf(c);
+}
+// Drag a track ID's dot to where the track starts. Holding it at either end of a zoomed timeline moves the timeline along.
+function draggable(m,c){
+ let x0=0,x=0,timer=0;
+ const tip=$('segmentTip'),night=()=>Math.min(Math.max(timeAt(x),0),axisMax-.1);
+ const follow=()=>{
+  nudge(x);const t=night(),w=$('scrub').getBoundingClientRect();
+  m.style.left=100*t/axisMax+'%';tip.hidden=false;tip.textContent=c.body+' · starts at '+timeText(t);
+  tip.style.left=Math.min(Math.max(x-w.left,90),w.width-90)+'px';
+ };
+ const stop=()=>{clearInterval(timer);timer=0;m.classList.remove('dragging');tip.hidden=true};
+ m.classList.add('movable');m.title+=' · drag to where the track starts';
+ m.onpointerdown=e=>{if(e.button)return;e.stopPropagation();x0=x=e.clientX;m.dragged=false;m.setPointerCapture(e.pointerId)};
+ m.onpointermove=e=>{
+  if(!m.hasPointerCapture(e.pointerId))return;
+  e.stopPropagation();x=e.clientX;
+  if(!m.dragged&&Math.abs(x-x0)<4)return;
+  if(!m.dragged){m.dragged=true;m.classList.add('dragging');timer=setInterval(follow,30)}
+  follow();
+ };
+ m.onpointerup=e=>{
+  if(!timer)return;
+  e.stopPropagation();follow();const t=night();stop();
+  const tape=Math.max(0,starts.findLastIndex(s=>s<=t)),to={tape,sec:Math.round((t-starts[tape])*10)/10};
+  moveDot(c,trackFor(c,to),to);
+ };
+ m.onpointercancel=()=>{if(timer){stop();render()}};
+}
 function render(){
  buildPlaylist();renderPlaylist();renderSegments();
  const list=$('commentList'),marks=$('commentMarks');if(!list||!marks)return;
@@ -235,7 +277,8 @@ function render(){
   const m=document.createElement('button');m.type='button';m.className='comment-mark';
   m.style.left=(100*at/axisMax)+'%';
   m.title=format(starts[c.tape]+c.sec)+' · '+c.name+': '+c.body;m.setAttribute('aria-label','Comment at '+m.title);
-  m.onclick=()=>opts.jump?.(c.tape,c.sec);marks.append(m);
+  m.onclick=()=>{if(!m.dragged)opts.jump?.(c.tape,c.sec)};marks.append(m);
+  if(isId(c)&&keyOf(c))draggable(m,c);
  }
  marks.hidden=!axisMax;
 }
@@ -277,7 +320,7 @@ export function initComments(options){
   if(e&&!e.known){ev.preventDefault();nameTrack(e)}
  });
  $('commentName').value=localStorage.getItem(NAME)||'';
- initMarks({starts:()=>starts,total:()=>axisMax,tracks:()=>list,current:()=>playlistAt(tape,sec),now:()=>starts[tape]+sec,
+ initMarks({starts:()=>starts,total:()=>axisMax,tracks:()=>list,comment:id=>comments.find(c=>c.id===id),reload:load,current:()=>playlistAt(tape,sec),now:()=>starts[tape]+sec,
   go:t=>{const k=Math.max(0,starts.findLastIndex(s=>s<=t));opts.jump?.(k,t-starts[k])},
   changed:()=>{render();opts.setsMoved?.()}});
  $('commentIsId').checked=localStorage.getItem(NAME+'-id')!=='0';
