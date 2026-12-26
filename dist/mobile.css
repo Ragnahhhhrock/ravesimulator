@@ -96,7 +96,7 @@
  .link-form input{font-size:16px;min-height:44px}
  .link-form button{min-height:44px;font-size:15px}
  .row-links{margin-bottom:0}
- .row-links :is(a.yt,.add-link){min-height:40px;display:inline-flex;align-items:center;padding:0 12px;font-size:13px}
+ .row-links :is(a.yt,.add-link,.delete-id){min-height:40px;display:inline-flex;align-items:center;padding:0 12px;font-size:13px}
  .row-links a.yt{padding:0}
  [data-sheet] .view-tools{display:block}
  .view-tools .tool-label{font-size:13px;min-height:40px;display:flex;align-items:center;padding:0 48px 0 0}

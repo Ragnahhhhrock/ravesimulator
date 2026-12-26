@@ -133,6 +133,8 @@ a.yt{font-size:11px;color:#9fd4ff;text-decoration:none;white-space:nowrap}a.yt:h
 .now-track a.yt{pointer-events:auto}
 .playlist-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px}
 .row-links{display:flex;align-items:center;gap:12px;margin:0 0 6px 40px}
+.row-links{flex-wrap:wrap}.repeat-id{font-size:11px;color:var(--muted)}.repeat-id span{flex:1 1 150px;min-width:0;overflow-wrap:anywhere}
+button.name-it.delete-id{border-color:#ff9c8a99;color:#ff9c8a}button.name-it.delete-id:is(:hover,:focus-visible){background:#ff9c8a22}#commentList .delete-id{justify-self:start;margin:0 0 6px 10px}
 .link-form{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}.link-form[hidden],.link-form [hidden]{display:none}
 .link-form input{flex:1 1 150px;min-width:0;font:inherit;font-size:13px;color:var(--ink);background:#0b0a12cc;border:1px solid #ffffff30;border-radius:6px;padding:6px 9px}.link-form input:focus{outline:1px solid var(--lime);border-color:var(--lime)}
 .link-form button{width:auto;margin:0;padding:6px 14px;font-size:13px}.link-form .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}

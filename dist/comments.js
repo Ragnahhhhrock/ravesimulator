@@ -7,7 +7,7 @@ import {tracks} from './tracklist.js';
 import {sets} from './lineup.js';
 import {track} from './track.js';
 import {timeText,pinching,timeAt,nudge} from './zoom.js';
-import {initMarks,applyTracks,startMark,moveDot,adminKey} from './marks.js';
+import {initMarks,applyTracks,startMark,moveDot,moved as done,adminKey} from './marks.js';
 const API='/api/comments',LINKS='/api/links',LOCAL='ravesim-comments',NAME='ravesim-comment-name';
 let comments=[],shared=true,starts=[],total=0,axis=()=>null,axisMax=0,axisKey='',tape=0,sec=0,lastShown=null,opts={};
 const $=id=>document.getElementById(id);
@@ -91,6 +91,28 @@ async function sendLink(method,query,body){
  }catch(err){$('linkError').textContent=err.message;$('linkForm').scrollIntoView({block:'nearest'})}
  finally{buttons.forEach(b=>{b.disabled=false})}
 }
+// Mal can delete a track ID that is wrong or that repeats another. The site only hides it, so Undo brings it back whole.
+async function changeId(method,query,body){
+ const r=await fetch(API+query,{method,headers:{accept:'application/json','x-map-key':adminKey()??'',...(body&&{'content-type':'application/json'})},...(body&&{body:JSON.stringify(body)})}).catch(()=>null);
+ const data=await r?.json().catch(()=>null);
+ if(!r?.ok||!data)throw new Error(data?.error||'That did not go through. Check your connection and try again.');
+}
+function deleteButton(c){
+ if(!c||!shared||!adminKey()||!isId(c)||!Number.isInteger(c.id))return null;
+ const b=document.createElement('button');b.type='button';b.className='name-it delete-id';b.textContent='Delete';
+ b.title='Delete this track ID';b.setAttribute('aria-label','Delete track ID: '+c.body+', by '+c.name+' at '+where(c));
+ b.onclick=async()=>{
+  b.disabled=true;
+  try{
+   await changeId('DELETE','?id='+c.id);
+   comments=comments.filter(x=>x.id!==c.id);render();
+   done('Deleted: '+c.body,async()=>{
+    try{await changeId('POST','',{restore:c.id});if(!comments.some(x=>x.id===c.id))comments.push(c);render();done('Put back.')}catch(err){done(err.message)}
+   });
+  }catch(err){b.disabled=false;done(err.message)}
+ };
+ return b;
+}
 function sorted(){return [...comments].sort((a,b)=>a.tape-b.tape||a.sec-b.sec)}
 function line(c,withWhen=true){
  const b=document.createElement('button');b.type='button';b.className='comment-item';
@@ -129,7 +151,9 @@ function buildPlaylist(){
   if(e&&!own&&!e.known)Object.assign(e,named);
   // A second ID well inside a named track splits it there: the audio missed a change.
   else if(e&&(own||c.sec-e.idAt>=20)){const n={...e,...named,key:keyOf(c),sec:c.sec,mix:0,start:'idonly',number:undefined};e.end=c.sec;e.stop='idonly';list.push(n)}
-  else if(!e)list.push({key:keyOf(c),tape:c.tape,sec:c.sec,end:c.sec+60,mix:0,start:'id',stop:'weak',title:c.body,known:true,by:c.name,comment:c.id,idAt:c.sec});
+  // Any other ID for a named track is a repeat, which only Mal sees, to delete.
+  else if(e)(e.repeats??=[]).push(c);
+  else list.push({key:keyOf(c),tape:c.tape,sec:c.sec,end:c.sec+60,mix:0,start:'id',stop:'weak',title:c.body,known:true,by:c.name,comment:c.id,idAt:c.sec});
  }
  const inOrder=()=>list.sort((a,b)=>a.tape-b.tape||a.sec-b.sec);
  inOrder();applyTracks(list);inOrder();
@@ -207,7 +231,12 @@ function renderPlaylist(){
    by.textContent=[e.known?'ID by '+e.by:e.hint,e.mix?'mixed in':''].filter(Boolean).join(' · ');
    b.append(num,t,title,by);b.onclick=()=>{track('track_select',{set_name:e.set.name,identified:e.known?'yes':'no'});opts.jump?.(e.tape,e.sec);if(innerWidth<=800)$('closePlaylist').click()};e.button=b;
    row.append(b);
-   if(e.known){const links=document.createElement('span');links.className='row-links';links.append(...[youtubeAnchor(e),linkButton(e)].filter(Boolean));row.append(links);if(linking!==null&&e.comment===linking)form=row}
+   if(e.known){const links=document.createElement('span');links.className='row-links';links.append(...[youtubeAnchor(e),linkButton(e),deleteButton(comments.find(c=>c.id===e.comment))].filter(Boolean));row.append(links);
+   for(const c of adminKey()?e.repeats??[]:[]){
+    const also=document.createElement('div'),text=document.createElement('span');also.className='row-links repeat-id';text.textContent='Also named: '+c.body+' · ID by '+c.name+' at '+where(c);
+    also.append(...[text,deleteButton(c)].filter(Boolean));row.append(also);
+   }
+   if(linking!==null&&e.comment===linking)form=row}
    else{const ask=document.createElement('button');ask.type='button';ask.className='name-it';ask.textContent='Name it';ask.title='Know this track? Add its name';ask.onclick=()=>nameTrack(e);row.append(ask)}
    group.append(row);
   }
@@ -283,7 +312,7 @@ function draggable(m,c){
 function render(){
  buildPlaylist();renderPlaylist();renderSegments();
  const list=$('commentList'),marks=$('commentMarks');if(!list||!marks)return;
- list.replaceChildren(...sorted().map(c=>line(c)));
+ list.replaceChildren(...sorted().flatMap(c=>[line(c),deleteButton(c)].filter(Boolean)));
  $('commentTotal').textContent=comments.length?String(comments.length):'';
  $('commentEmpty').hidden=!!comments.length;
  $('commentNote').textContent=shared?'Comments are public. Anyone visiting the site can read them.':'Shared comments are unavailable here, so comments are saved on this device only.';

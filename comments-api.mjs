@@ -4,7 +4,10 @@
 // discogs holds a Discogs release or master URL for a track ID, set by hand in D1.
 // video, from track_links, is the YouTube video added for a track ID (links-api.mjs).
 // A comment is hidden from the site with: UPDATE comments SET hidden = 1 WHERE id = ?;
+// Deleting a track ID on the site does the same, so it can be put back. Only Mal can, known by the same key as on the
+// camera map (camera-map-api.mjs): DELETE ?id=<id>, and POST {"restore": <id>} to undo it.
 import { LINKS_TABLE } from './links-api.mjs'
+import { checkKey } from './camera-map-api.mjs'
 const TAPES = 7
 const MAX_SEC = 2000
 
@@ -22,6 +25,15 @@ async function hash(text) {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
+// Hides a track ID, or shows it again. Its link and marks stay in their tables, so putting it back restores them too.
+async function setHidden(request, env, id, hidden) {
+  if (!(await checkKey(request.headers.get('X-Map-Key') || ''))) return json({ error: 'Only the admin can delete track IDs.' }, 403)
+  if (!Number.isInteger(id) || id < 1) return json({ error: 'That track ID is not valid.' }, 400)
+  const row = await env.DB.prepare('UPDATE comments SET hidden = ? WHERE id = ? AND is_id = 1 RETURNING id').bind(hidden, id).first()
+  if (!row) return json({ error: 'That track ID is no longer there.' }, 404)
+  return json(hidden ? { deleted: id } : { restored: id })
+}
+
 export async function comments(request, env) {
   if (!env.DB) return json({ error: 'Comments are not set up.' }, 503)
 
@@ -34,10 +46,11 @@ export async function comments(request, env) {
     return json({ comments: results })
   }
 
-  if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405)
+  if (!['POST', 'DELETE'].includes(request.method)) return json({ error: 'Method not allowed.' }, 405)
   if (request.headers.get('Origin') && new URL(request.headers.get('Origin')).host !== new URL(request.url).host) {
-    return json({ error: 'Comments can only be posted from the site.' }, 403)
+    return json({ error: 'Comments can only be changed from the site.' }, 403)
   }
+  if (request.method === 'DELETE') return setHidden(request, env, Number(new URL(request.url).searchParams.get('id')), 1)
 
   let input
   try {
@@ -45,6 +58,7 @@ export async function comments(request, env) {
   } catch {
     return json({ error: 'The comment could not be read.' }, 400)
   }
+  if (input?.restore !== undefined) return setHidden(request, env, input.restore, 0)
   const tape = Number(input.tape)
   const sec = Math.round(Number(input.sec) * 10) / 10
   const name = clean(input.name, 40)
