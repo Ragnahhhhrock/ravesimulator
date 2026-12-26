@@ -131,8 +131,13 @@
 @media (prefers-reduced-motion:reduce){.feed-item{animation:none}}
 a.yt{font-size:11px;color:#9fd4ff;text-decoration:none;white-space:nowrap}a.yt:hover,a.yt:focus-visible{text-decoration:underline}a.yt.search{color:var(--muted)}
 .now-track a.yt{pointer-events:auto}
-.playlist-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px}.playlist-row a.yt{padding:0 4px}
-@media(max-width:800px){.comment-feed{left:10px;right:10px;width:auto;bottom:auto;top:280px}.feed-item{font-size:13px;padding:6px 10px}.playlist-row{grid-template-columns:1fr}.playlist-row a.yt{padding:0 0 4px 38px}}
+.playlist-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px}
+.row-links{display:flex;align-items:center;gap:12px;margin:0 0 6px 40px}
+.link-form{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}.link-form[hidden],.link-form [hidden]{display:none}
+.link-form input{flex:1 1 150px;min-width:0;font:inherit;font-size:13px;color:var(--ink);background:#0b0a12cc;border:1px solid #ffffff30;border-radius:6px;padding:6px 9px}.link-form input:focus{outline:1px solid var(--lime);border-color:var(--lime)}
+.link-form button{width:auto;margin:0;padding:6px 14px;font-size:13px}.link-form .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+#linkError{flex-basis:100%;margin:0;font-size:12px;color:#ff9c8a}#linkError:empty{display:none}
+@media(max-width:800px){.comment-feed{left:10px;right:10px;width:auto;bottom:auto;top:280px}.feed-item{font-size:13px;padding:6px 10px}.playlist-row{grid-template-columns:1fr}}
 .comment-kind{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);white-space:nowrap;cursor:pointer}.comment-kind input{accent-color:var(--lime);margin:0}
 .feed-item.chat{border-color:#ffffff30}
 #trackSegments{position:absolute;left:0;right:0;top:calc(50% + 7px);height:4px;pointer-events:none}
@@ -158,7 +163,6 @@ a.yt{font-size:11px;color:#9fd4ff;text-decoration:none;white-space:nowrap}a.yt:h
 .set-group .playlist-row{grid-template-columns:1fr;gap:0}
 .set-group .playlist-item{grid-template-columns:22px 1fr;column-gap:8px}
 .set-group .playlist-item time{grid-column:2;font-size:11px}.set-group .playlist-item strong,.set-group .playlist-item small{grid-column:2}
-.set-group .playlist-row a.yt{padding:0 0 6px 40px}
 #trackSegments{height:5px}
 #trackSegments{height:6px}.track-seg{background:#cdf64daa}.track-seg.current{background:#fff;box-shadow:0 0 6px var(--lime)}
 #segmentTip{max-width:440px}

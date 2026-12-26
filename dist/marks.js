@@ -51,6 +51,9 @@ export function applyTracks(list){
 // Where a track was marked as starting, for matching the track ID whose dot was dragged there.
 export const startMark=k=>marks.get(k+':start');
 
+// Mal's key, once the site has accepted it.
+export const adminKey=()=>admin?key:null;
+
 async function api(method,query='',body){
  const r=await fetch(API+query,{method,headers:{accept:'application/json',...(body&&{'content-type':'application/json'}),...(key&&{'x-map-key':key})},...(body&&{body:JSON.stringify(body)})});
  const data=await r.json().catch(()=>null);

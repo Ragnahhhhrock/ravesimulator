@@ -2,7 +2,9 @@
 // Table: comments(id, tape, sec, name, body, created_at, ip_hash, hidden, discogs, is_id).
 // is_id is 1 when the comment names a track (it then joins the playlist).
 // discogs holds a Discogs release or master URL for a track ID, set by hand in D1.
+// video, from track_links, is the YouTube video added for a track ID (links-api.mjs).
 // A comment is hidden from the site with: UPDATE comments SET hidden = 1 WHERE id = ?;
+import { LINKS_TABLE } from './links-api.mjs'
 const TAPES = 7
 const MAX_SEC = 2000
 
@@ -24,9 +26,11 @@ export async function comments(request, env) {
   if (!env.DB) return json({ error: 'Comments are not set up.' }, 503)
 
   if (request.method === 'GET') {
-    const { results } = await env.DB.prepare(
-      'SELECT id, tape, sec, name, body, created_at, discogs, is_id FROM comments WHERE hidden = 0 ORDER BY tape, sec LIMIT 5000'
-    ).all()
+    const [, { results }] = await env.DB.batch([
+      env.DB.prepare(LINKS_TABLE),
+      env.DB.prepare(`SELECT c.id, c.tape, c.sec, c.name, c.body, c.created_at, c.discogs, c.is_id, l.video
+        FROM comments c LEFT JOIN track_links l ON l.comment_id = c.id WHERE c.hidden = 0 ORDER BY c.tape, c.sec LIMIT 5000`)
+    ])
     return json({ comments: results })
   }
 

@@ -46,6 +46,7 @@ Events go to this site's own property only, and never include visitor names or c
 | `track_id_submit` | A comment is posted with Track ID ticked | `set_name` |
 | `name_track_start` | Name it is chosen, or an unknown track's bar is clicked | `set_name` |
 | `youtube_click` | A track's YouTube link is opened | `link_type` (video or search), `track_name` for known videos |
+| `youtube_link_add` | A YouTube link is added to a track | |
 | `set_select`, `track_select` | A DJ's set or a playlist track is chosen, or reached with the previous and next buttons | `set_name`, `identified`, `method` (`next` or `previous`, buttons only) |
 | `view_change` | The visitor changes the view (the roaming camera is not counted) | `view_name`, `method` |
 | `setting_change` | Roam camera, strobe or mute is switched | `setting`, `state` |
@@ -58,7 +59,7 @@ Playlist lists every track under each DJ's set (from `dist/lineup.js`) as collap
 
 Comments float up on screen as the tape reaches them and stay for 10 seconds. A comment posted with Track ID ticked (the default) is a track ID. Playlist (top right) lists them in time order with the tracks already named in `dist/tracklist.js`; select one to jump there. While a named track plays, its title shows on screen under Now playing until the next ID starts, for up to 7 minutes.
 
-Each ID links to YouTube. A video found by hand is listed by track name in `ytVideos` in `dist/comments.js`; otherwise the link searches YouTube for the comment text.
+Each ID links to YouTube: to its video if one has been added, otherwise to a search for the comment text. Add link, on the track's row in the playlist and under Now playing, lets anyone paste a YouTube address, which shows straight away (`links-api.mjs`, the `track_links` table). The link is kept with the track ID comment that names the track. Only addresses of a single YouTube video are taken, and the first link stays. Mal's private link shows Change link instead, to replace or remove one.
 
 ## People on the night
 
