@@ -26,10 +26,12 @@
 <link rel="stylesheet" href="nightmap.css">
 <link rel="stylesheet" href="launch.css">
 <link rel="stylesheet" href="mobile.css">
+<link rel="stylesheet" href="screens.css">
 </head>
 <body>
 <main id="experience">
 <div id="venue" aria-label="Interactive three-dimensional dancefloor"></div>
+<canvas id="footageGlow" width="32" height="24" hidden></canvas>
 <div class="vignette"></div>
 <header class="hud-top">
  <div class="brand"><div class="mark-row"><div class="event-mark">ENTROPY<span>III</span></div><div id="ravers" class="ravers" title="Everyone who has visited, each browser counted once" hidden><span>Ravers <span>through the door</span></span> <strong id="raverCount"></strong></div></div><div class="event-info">20 DEC 1997 · EMBASSY BALLROOM · PERTH, WA</div></div>
@@ -50,8 +52,13 @@
  <nav><button id="playlistBtn" class="pill" title="Every track played, by DJ set" aria-controls="playlistPanel" aria-pressed="false">♫ <span>Tracklist</span></button><button id="archiveBtn" class="pill" title="Lineup, comments and notes on the night">◉ <span>The Night</span></button><button id="fullBtn" class="square" title="Full screen">⛶</button></nav>
 </header>
 <div class="scene-tag"><i></i><span id="zone">DANCEFLOOR</span><span class="separator"></span><span>3D RECONSTRUCTION</span></div>
+<div id="sceneBar" hidden><strong>3D recreation</strong>
+ <button id="sceneSwap" aria-label="Make the 3D recreation the main screen" title="Make the 3D recreation the main screen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h13M12 3l4 4-4 4M17 13H4M8 9l-4 4 4 4"/></svg></button>
+ <button id="sceneHide" aria-label="Hide 3D recreation" title="Hide 3D recreation"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button></div>
+<button id="sceneShow" hidden>Show 3D</button>
 <aside id="monitor" hidden aria-label="Original camera footage">
  <div id="camBar"><strong>Footage</strong>
+  <button id="footageSwap" aria-label="Make the footage the main screen" title="Make the footage the main screen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h13M12 3l4 4-4 4M17 13H4M8 9l-4 4 4 4"/></svg></button>
   <button id="cameraZoom" aria-label="Enlarge footage" title="Enlarge footage" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg></button>
   <button id="cameraHide" aria-label="Hide footage" title="Hide footage"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button></div>
  <button id="cameraPicture" aria-label="Toggle footage size">
