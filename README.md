@@ -46,7 +46,7 @@ Events go to this site's own property only, and never include visitor names or c
 | `track_id_submit` | A comment is posted with Track ID ticked | `set_name` |
 | `name_track_start` | Name it is chosen, or an unknown track's bar is clicked | `set_name` |
 | `youtube_click` | A track's YouTube link is opened | `link_type` (video or search), `track_name` for known videos |
-| `set_select`, `track_select` | A DJ's set or a playlist track is chosen, or a track is reached with the previous or next track button | `set_name`, `identified`, `method` (`next` or `previous`, buttons only) |
+| `set_select`, `track_select` | A DJ's set or a playlist track is chosen, or reached with the previous and next buttons | `set_name`, `identified`, `method` (`next` or `previous`, buttons only) |
 | `view_change` | The visitor changes the view (the roaming camera is not counted) | `view_name`, `method` |
 | `setting_change` | Roam camera, strobe or mute is switched | `setting`, `state` |
 | `panel_open` | Playlist or Archive is opened | `panel` |
@@ -54,7 +54,7 @@ Events go to this site's own property only, and never include visitor names or c
 
 ## Playlist
 
-Playlist lists every track under each DJ's set (from `dist/lineup.js`) as collapsible lists, with its start, end and length; Play set jumps to the set and each track jumps to its start. The previous and next track buttons beside play step through the same list; previous returns to the start of the current track first, unless pressed in its first 3 seconds. A track ID comment names the track it falls in; a second ID well inside an already named track splits it there. Tracks with no ID show as Unknown track with a Name it button, which jumps there and pins the comment bar to that track. The timeline shows every track as a bar across its whole length, in two alternating lanes so mixes show as overlaps; named tracks are bright, unknown ones striped, and clicking a striped bar starts naming it. Times marked ~ are estimates. The player has one timeline, the seven camera tapes (2:33:57); the Vimeo direct recording and the extended replay were removed at Mal's request.
+Playlist lists every track under each DJ's set (from `dist/lineup.js`) as collapsible lists, with its start, end and length; Play set jumps to the set and each track jumps to its start. The previous and next track buttons beside play step through the same list, and the double-arrow buttons outside them step through the DJ sets; previous returns to the start of the current track or set first, unless pressed in its first 3 seconds. A track ID comment names the track it falls in; a second ID well inside an already named track splits it there. Tracks with no ID show as Unknown track with a Name it button, which jumps there and pins the comment bar to that track. The timeline shows every track as a bar across its whole length, in two alternating lanes so mixes show as overlaps; named tracks are bright, unknown ones striped, and clicking a striped bar starts naming it. Times marked ~ are estimates. The player has one timeline, the seven camera tapes (2:33:57); the Vimeo direct recording and the extended replay were removed at Mal's request.
 
 Comments float up on screen as the tape reaches them and stay for 10 seconds. A comment posted with Track ID ticked (the default) is a track ID. Playlist (top right) lists them in time order with the tracks already named in `dist/tracklist.js`; select one to jump there. While a named track plays, its title shows on screen under Now playing until the next ID starts, for up to 7 minutes.
 

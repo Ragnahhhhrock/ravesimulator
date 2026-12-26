@@ -2003,8 +2003,8 @@ function viewHint(){toast(matchMedia('(pointer:coarse)').matches?'Tap the scene 
 function begin(){entered=true;$('intro').hidden=true;audioSetup();chooseView('fly');roamAt=performance.now();if(clips.length){jumpTime(0,true);viewHint()}else toast('Loading the original recordings…')}
 function togglePlay(){if(vimeo){vSend(vRun?'pause':'play');return}if(nightOver){if(extended)jumpExtended(0);else jumpTime(0);return}if(!entered){begin();return}audioSetup();if(video.paused){video.play().catch(()=>toast('Press play to start.'))}else video.pause()}
 $('playBtn').onclick=togglePlay;
-video.addEventListener('play',()=>{entered=true;paused=false;$('intro').hidden=true;$('playBtn').textContent='Ⅱ';$('playStatus').textContent='Playing original footage';audioSetup()});
-video.addEventListener('pause',()=>{if(vimeo)return;paused=true;$('playBtn').textContent='▶';$('playStatus').textContent=nightOver?'End of the night':'Paused'});
+video.addEventListener('play',()=>{entered=true;paused=false;$('intro').hidden=true;$('playBtn').classList.add('playing');$('playStatus').textContent='Playing original footage';audioSetup()});
+video.addEventListener('pause',()=>{if(vimeo)return;paused=true;$('playBtn').classList.remove('playing');$('playStatus').textContent=nightOver?'End of the night':'Paused'});
 video.addEventListener('ended',()=>{if(vimeo)return;if(extended&&current===0){jumpExtended(starts[1]);return}if(mode==='full'&&current===6){nightOver=true;paused=true;$('playStatus').textContent='End of the night';return}selectClip(current+1,true)});
 video.addEventListener('loadedmetadata',()=>{if(pendingSeek!==null){video.currentTime=clamp(pendingSeek,0,Math.max(0,video.duration-.2));pendingSeek=null}positionClock()});
 video.addEventListener('timeupdate',positionClock);
