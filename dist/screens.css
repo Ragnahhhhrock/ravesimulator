@@ -36,7 +36,7 @@
  .footageMain #nightMap{--w:var(--small)}
  .footageMain #mapPlan{height:min(calc(var(--small)*1.19),calc(100dvh - var(--sceneTop) - var(--small)*.75 - var(--player-h,118px) - 145px))}
 }
-@media(max-height:715px) and (min-width:801px){.footageMain #experience{--small:174px}}
+@media(max-height:715px) and (min-width:801px){.footageMain #experience{--small:174px}.footageMain #sceneBar strong{letter-spacing:.04em}}
 @media(max-height:610px) and (min-width:801px){.footageMain #experience{--sceneTop:76px;--small:134px;--side:12px}}
 
 /* Phones: the footage spans the width under the title, with the recreation and the map side by side below it. */
