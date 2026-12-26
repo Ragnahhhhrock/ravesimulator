@@ -1,5 +1,6 @@
 // Audio and the reconstructed scene own the clock. These silent players follow it.
 // Segments start on two-minute boundaries with a new keyframe every two seconds.
+import {drawGlow,footageMain,setWatching} from './screens.js';
 export function cameraMonitor(recording, format) {
  const el=id=>document.getElementById(id);
  const panel=el('monitor'), viewport=el('cameraPicture'), badge=el('camPosition'),
@@ -18,6 +19,7 @@ export function cameraMonitor(recording, format) {
  const pause=()=>{for(const p of players)if(!p.paused)p.pause()};
  function layout(){
   panel.hidden=!started||!open;
+  setWatching(!panel.hidden);
   show.hidden=!started||open;
   panel.classList.toggle('large',large);
   zoom.setAttribute('aria-pressed',String(large));
@@ -31,6 +33,8 @@ export function cameraMonitor(recording, format) {
  function resize(){large=!large;layout()}
  zoom.onclick=resize;
  viewport.onclick=()=>{
+  // As the main screen the picture works like any video: a tap plays or pauses it, or closes an open sheet.
+  if(!retry&&footageMain()){if(document.body.dataset.sheet)el('sheetClose').click();else el('playBtn').click();return}
   if(!retry){resize();return}
   blocked=false;waitingSince=null;active.load();notice('Loading footage…');
  };
@@ -94,6 +98,7 @@ export function cameraMonitor(recording, format) {
     ctx.drawImage(recording,0,0,excerpt.width,excerpt.height);
     lastFrame=recording.currentTime
    }
+   drawGlow(excerpt);
    ready();return
   }
   lastFrame=-1;
@@ -116,7 +121,7 @@ export function cameraMonitor(recording, format) {
    waiting(url,'Finding frame…',true);return
   }
   if(!active.videoWidth||!active.videoHeight){unavailable(true);return}
-  active.hidden=false;ready();
+  active.hidden=false;ready();drawGlow(active);
   if(running&&active.paused&&!active.ended){
    const p=active;
    p.play().catch(e=>{if(p===active&&e.name!=='AbortError')blocked=true});

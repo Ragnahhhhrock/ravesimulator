@@ -14,7 +14,7 @@ export function performerLabels(layer,camera){
   if(enabled&&inHall&&anchors.length){
    camera.updateMatrixWorld();
    occupied.length=0;
-   const w=innerWidth,h=innerHeight;
+   const w=layer.clientWidth,h=layer.clientHeight;
    for(const a of anchors.sort((a,b)=>a.priority-b.priority)){
     // At the back of the room, one label for the live act keeps the stage clear.
     if(visible.has('pa')&&a.priority>0&&camera.position.distanceTo(a.position)>11)continue;

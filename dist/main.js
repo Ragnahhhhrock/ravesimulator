@@ -7,6 +7,7 @@ import {nightMap} from './nightmap.js';
 import * as THREE from './vendor/three.module.js';
 import {track} from './track.js';
 import {placed,carry,same} from './objects.js';
+import {footageMain,sceneVisible,swapScreens} from './screens.js';
 // Opened inside the camera map (/?shot in a frame), the page is only a lens: no controls, sound or footage, and
 // the map sets the moment and the camera through window.raveShot below.
 const shotView=self!==parent&&new URLSearchParams(location.search).has('shot');let shot=null;document.body.classList.toggle('shotView',shotView);
@@ -1999,7 +2000,8 @@ function toggleMode(){if(!clips.length)return;if(extended){let at=vimeo?directSc
  selectClip(mode==='full'?(c.tape??(current===7?1:current)):excerpt>=0?excerpt:current,play,mode==='full'?c.offset+pt:excerpt>=0?pt-clips[excerpt].offset:0);toast(mode==='full'?'Playing the original footage':'Showing the original video excerpt')}
 
 fetch('archive/clips.json').then(r=>r.json()).then(c=>{clips=c;setTimeline();if(shotView)return;if(entered)jumpTime(0,true);else selectClip(0,false)}).catch(e=>toast('The recordings are unavailable.'));
-function viewHint(){toast(matchMedia('(pointer:coarse)').matches?'Tap the scene to change view':'Click the scene to change view')}
+// Waits a moment, because the footage takes the main screen just after the night starts and a tap means something else there.
+function viewHint(){setTimeout(()=>{if(!footageMain())toast(matchMedia('(pointer:coarse)').matches?'Tap the scene to change view':'Click the scene to change view')},400)}
 function begin(){entered=true;$('intro').hidden=true;audioSetup();chooseView('eye');roamAt=performance.now();if(clips.length){jumpTime(0,true);viewHint()}else toast('Loading the original recordings…')}
 function togglePlay(){if(vimeo){vSend(vRun?'pause':'play');return}if(nightOver){if(extended)jumpExtended(0);else jumpTime(0);return}if(!entered){begin();return}audioSetup();if(video.paused){video.play().catch(()=>toast('Press play to start.'))}else video.pause()}
 $('playBtn').onclick=togglePlay;
@@ -2258,7 +2260,7 @@ window.addEventListener('pointerdown',e=>{
 },true);
 can.addEventListener('pointerup',e=>{
  const a=tap;tap=null;if(!a||a.id!==e.pointerId||performance.now()-a.t>400||Math.hypot(e.clientX-a.x,e.clientY-a.y)>10)return;
- stepView(1)
+ if(footageMain())swapScreens();else stepView(1)
 });
 can.addEventListener('pointercancel',()=>tap=null);
 // The opening screen's UltraSonic button starts at the beginning of their part, 32:30 (Mal).
@@ -2303,9 +2305,10 @@ const hazeCol=new THREE.Color();const clock=new THREE.Clock();let time=0,lastMap
  for(let k=0;k<movingLights.length;k++){let ss=spots[k*4],l=movingLights[k];l.color.copy(ss.lens.material.color);l.target.position.copy(ss.origin).addScaledVector(down.clone().applyQuaternion(ss.group.quaternion),16);l.intensity=house?0:19+pulse*22;}
  projectionMat.color.set(house?0x8b8a9c:0xe2c8ff);downMat.color.set(house?0xfff1d8:0x2c2a30);for(const o of houseOnly)o.visible=house;if(Math.floor(t*12)!==lastProjection){project(safe?t*.15:t);lastProjection=Math.floor(t*12)}uvMat.color.set(house?0x68528b:0x7c39ff);
  rig(t,pulse);fillFloor(t);animatePeople(t,energy);dustPts.rotation.y=Math.sin(t*.03)*.02;dustPts.visible=!house;
- if(time-lastMap>.055){positionClock();if(entered&&!shotView)venueMap.update(eyePose(nightNow()));lastMap=time}renderer.render(scene,cam);labels.draw();
+ if(time-lastMap>.055){positionClock();if(entered&&!shotView)venueMap.update(eyePose(nightNow()));lastMap=time}if(sceneVisible()){renderer.render(scene,cam);labels.draw()}
 }
-window.addEventListener('resize',()=>{renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()});
+// The scene fills the window or, with the footage as the main screen, a small panel. Drawn at once, since resizing clears it.
+new ResizeObserver(()=>{const w=$('venue').clientWidth,h=$('venue').clientHeight;if(!w||!h)return;renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();renderer.render(scene,cam)}).observe($('venue'));
 // The camera map's lens. pose is an eyePath row: [night second, x, y, z, yaw, pitch, vertical field of view].
 if(shotView){
  entered=true;roam=false;$('intro').hidden=true;setView('eye');
