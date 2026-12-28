@@ -52,17 +52,22 @@ def fitting(row):
 
 
 def lift(rows, view, way, mic=None):
-    n = len(rows)
-    k = np.zeros((n, 17, 3))
+    k = np.zeros((len(rows), 17, 3))
     for i, r in enumerate(rows):
         joints = fitting(r)
         if joints is None:
             continue
         k[i] = joints / [r['h'], r['h'], 1]
-        if (k[i, 6, 0] > k[i, 5, 0]) != (view == 'back'):
-            k[i] = k[i, SWAP]
+    table, found, close, turned, _ = poses(k, view, way, mic)
+    return table[::EVERY], found, close, turned
+
+
+def poses(k, view, way, mic=None, fps=FPS):
+    """The poses for joints in picture heights, one row a frame, with no confidence where someone was not seen."""
+    n, rate = len(k), fps / FPS
+    k = np.where(((k[:, 6, 0] > k[:, 5, 0]) != (view == 'back'))[:, None, None], k[:, SWAP], k)
     seen = np.where(k[:, :, 2] < .35, 0, k[:, :, 2]) ** 2
-    xy = np.stack([np.stack([smooth(k[:, j, a], seen[:, j], 1.4) for a in (0, 1)], 1) for j in range(17)], 1)
+    xy = np.stack([np.stack([smooth(k[:, j, a], seen[:, j], 1.4 * rate) for a in (0, 1)], 1) for j in range(17)], 1)
     ones = np.ones(n)
     sh, hip = xy[:, [5, 6]].mean(1), xy[:, [11, 12]].mean(1)
     hips = np.minimum(seen[:, 11], seen[:, 12])
@@ -72,12 +77,12 @@ def lift(rows, view, way, mic=None):
     if close:
         scale = np.full(n, np.percentile(width, 85) / SHOULDERS)
     else:
-        scale = smooth(np.linalg.norm(sh - hip, axis=1), hips + 1e-6, 8) / TORSO
+        scale = smooth(np.linalg.norm(sh - hip, axis=1), hips + 1e-6, 8 * rate) / TORSO
     px = lambda a, b: (xy[:, b] - xy[:, a]) / scale[:, None] * [1, -1]
     # From behind, 0 is facing straight away from the camera, and turning to the right of the picture is negative.
-    turn = np.arccos(np.clip(smooth(width / scale, np.minimum(seen[:, 5], seen[:, 6]) + 1e-6, 4) / SHOULDERS, 0, 1))
+    turn = np.arccos(np.clip(smooth(width / scale, np.minimum(seen[:, 5], seen[:, 6]) + 1e-6, 4 * rate) / SHOULDERS, 0, 1))
     side = 1 if way == 'right' else -1
-    yaw = smooth(-side * turn if view == 'back' else np.pi + side * turn, ones, 3)
+    yaw = smooth(-side * turn if view == 'back' else np.pi + side * turn, ones, 3 * rate)
     c, s = np.cos(yaw), np.sin(yaw)
 
     def bone(a, b, length, deep):
@@ -86,7 +91,7 @@ def lift(rows, view, way, mic=None):
         away = np.sqrt(np.maximum(0, length ** 2 - (d ** 2).sum(1))) * deep
         both = [np.stack([d[:, 0] * c - z * s, d[:, 1], d[:, 0] * s + z * c], 1) for z in (away, -away)]
         v = np.where((both[0][:, 2] < both[1][:, 2])[:, None], both[0], both[1])
-        v = np.stack([smooth(v[:, q], ones, 1) for q in range(3)], 1)
+        v = np.stack([smooth(v[:, q], ones, 1 * rate) for q in range(3)], 1)
         return v / np.maximum(np.linalg.norm(v, axis=1), 1e-9)[:, None]
 
     parts = [bone(a, b, m, deep) for a, b, m, deep in ((5, 7, UPPER, 1), (6, 8, UPPER, 1), (7, 9, FORE, 1), (8, 10, FORE, 1),
@@ -97,7 +102,7 @@ def lift(rows, view, way, mic=None):
         out = 1 if mic else -1
         rests[mic], rests[mic + 2] = (.25 * out, -.82, -.5), (-.53 * out, .78, -.33)
     t = np.arange(n)
-    near = np.exp(-.5 * ((t[:, None] - t[None]) / 3) ** 2)
+    near = np.exp(-.5 * ((t[:, None] - t[None]) / 3 / rate) ** 2)
     shown = lambda j: np.clip((near @ seen[:, j] / near.sum(1) - .05) / .25, 0, 1)[:, None]
     for q, (joint, rest) in enumerate(zip((7, 8, 9, 10), rests)):
         w = shown(joint) if q < 2 else np.minimum(shown(joint), shown(joint - 2))
@@ -106,10 +111,10 @@ def lift(rows, view, way, mic=None):
     legs = np.minimum(seen[:, 13], seen[:, 14])
     if close or (legs > .2).mean() < .4:
         parts[4:] = [np.tile([x, -.99, -.05], (n, 1)) for x in (-.08, .08)]
-    lean = np.zeros(n) if close else np.clip(smooth((sh - hip)[:, 0] / scale, hips + 1e-6, 2), -.3, .3)
+    lean = np.zeros(n) if close else np.clip(smooth((sh - hip)[:, 0] / scale, hips + 1e-6, 2 * rate), -.3, .3)
     table = np.column_stack([yaw - yaw.mean(), lean * c, lean * s, *parts])
     found = float((seen[:, 5:11].max(1) > 0).mean())
-    return (table[::EVERY] * 100).round().astype(int).tolist(), found, close, round(float(yaw.mean()), 2)
+    return (table * 100).round().astype(int).tolist(), found, close, round(float(yaw.mean()), 2), float(np.median(scale))
 
 
 if __name__ == '__main__':
