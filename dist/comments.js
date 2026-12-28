@@ -193,8 +193,32 @@ function claim(e,isFree){
 }
 function setOf(t,s){return sets.findLast(x=>t>x.tape||(t===x.tape&&s>=x.sec))??sets[0]}
 export function playlistAt(t,s){
- // Inside a mix, the incoming track takes over halfway through the overlap.
- return list.findLast(e=>e.tape===t&&s>=e.sec+(e.mix||0)/2-(e.start==='mark'?0:1)&&s<e.end)??null;
+ // Exactly from the track's start to its end, as drawn on the timeline. Where two overlap, the later one shows.
+ // A track whose end was marked by hand keeps its place until then, whatever is estimated to start inside it.
+ // The .05 is for a jump to a start, which can land a hair before it.
+ const on=list.filter(e=>e.tape===t&&s>=e.sec-.05&&s<e.end-.05),last=on.at(-1);
+ return (last&&estimate(last.start)&&on.findLast(e=>e.stop==='mark'))||last||null;
+}
+// While the playhead is being dragged, the box shows the track under it rather than the one still heard.
+let dragged=null;
+export function scrubbing(at){dragged=at;if(lastTimeline)showPlaying()}
+let lastTimeline=null;
+function showPlaying(){
+ let t=tape,s=sec;
+ if(dragged!==null&&starts.length){t=Math.max(0,starts.findLastIndex(x=>x<=dragged));s=dragged-starts[t]}
+ const playing=lastTimeline.live?playlistAt(t,s):null;
+ if(playing===lastNow)return;
+ lastNow=playing;
+ for(const e of list){e.button?.toggleAttribute('aria-current',e===playing);e.seg?.classList.toggle('current',e===playing)}
+ if(playing?.set.group&&!playing.set.group.open)playing.set.group.open=true;
+ $('nowTrack').hidden=!playing;
+ $('nowTrack').classList.toggle('unknown',!!playing&&!playing.known);
+ if(playing?.known){$('nowTrackTitle').textContent=playing.title;$('nowTrackBy').replaceChildren('ID by '+playing.by,...[youtubeAnchor(playing),linkButton(playing),editButton(playing)].filter(Boolean).flatMap(x=>[' · ',x]))}
+ else if(playing){
+  const ask=document.createElement('button');ask.type='button';ask.className='name-it';ask.textContent='Know it? Name it';ask.onclick=()=>nameTrack(playing);
+  $('nowTrackTitle').textContent='Track '+(playing.number??'')+' · ID needed';$('nowTrackBy').replaceChildren(span(playing)+' · ',ask);
+ }
+ playing?.button?.scrollIntoView({block:'nearest'});
 }
 // The previous and next buttons, for tracks and for DJ sets. Like a music player, previous
 // goes back to the start of the current track or set first, and to the one before when
@@ -570,22 +594,9 @@ export function commentsTick(t,s,timeline){
  tape=t;sec=s;
  if(moved){moved=false;if(held){held={tape,sec};stamp()}}
  if(!held)stamp();
- const playing=timeline.live?playlistAt(t,s):null;
- if(playing!==lastNow){
-  lastNow=playing;
-  for(const e of list){e.button?.toggleAttribute('aria-current',e===playing);e.seg?.classList.toggle('current',e===playing)}
-  if(playing?.set.group&&!playing.set.group.open)playing.set.group.open=true;
-  $('nowTrack').hidden=!playing;
-  $('nowTrack').classList.toggle('unknown',!!playing&&!playing.known);
-  if(playing?.known){$('nowTrackTitle').textContent=playing.title;$('nowTrackBy').replaceChildren('ID by '+playing.by,...[youtubeAnchor(playing),linkButton(playing),editButton(playing)].filter(Boolean).flatMap(x=>[' · ',x]))}
-  else if(playing){
-   const ask=document.createElement('button');ask.type='button';ask.className='name-it';ask.textContent='Know it? Name it';ask.onclick=()=>nameTrack(playing);
-   $('nowTrackTitle').textContent='Track '+(playing.number??'')+' · ID needed';$('nowTrackBy').replaceChildren(span(playing)+' · ',ask);
-  }
-  playing?.button?.scrollIntoView({block:'nearest'});
- }
+ lastTimeline=timeline;showPlaying();
  // Comments float up on screen as the tape reaches them and stay for FEED_SECONDS.
- const due=timeline.live?comments.filter(c=>c.tape===t&&s>=c.sec-.5&&s-c.sec<FEED_SECONDS).sort((a,b)=>a.sec-b.sec).slice(-3):[];
+ const due=timeline.live?comments.filter(c=>c.tape===t&&s>=c.sec-.05&&s-c.sec<FEED_SECONDS).sort((a,b)=>a.sec-b.sec).slice(-3):[];
  const key=due.map(c=>c.id).join();
  if(key===lastShown)return;lastShown=key;
  const feed=$('commentFeed');feed.hidden=!due.length;
