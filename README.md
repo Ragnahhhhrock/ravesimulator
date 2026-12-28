@@ -16,7 +16,7 @@ Windows up to 800px wide get one simplified portrait layout from `dist/mobile.cs
 
 Camera tapes follow the recorded timeline, including cuts. Venue dimensions, lighting, crowd movement and set changes are reconstructed.
 
-The `dist/archive` folder contains excerpts, thumbnails and timing data. Audio is in `dist/audio`, and the silent camera segments are in `dist/camera`. The Three.js licence is in `dist/vendor/THREE-LICENSE.txt`.
+The `dist/archive` folder contains excerpts, thumbnails and timing data. Audio is in `dist/audio`, as MP4 (indexed, so that every browser jumps to the exact moment) with an Ogg copy of each for browsers that can't play those. Make an MP4 again after changing its Ogg with `ffmpeg -i tapeN.ogg -c copy -movflags +faststart tapeN.mp4`. The silent camera segments are in `dist/camera`. The Three.js licence is in `dist/vendor/THREE-LICENSE.txt`.
 
 ## Tracklist
 
@@ -24,7 +24,7 @@ No published tracklist for Entropy III has been found. `dist/tracklist.js` lists
 
 ## Comments
 
-Type in the comment bar under the timeline to leave a comment at that moment of the tape, like on SoundCloud or Mixcloud, so listeners can name tracks as they hear them. Comments show as dots on the timeline, pop up as the tape plays and are listed under Archive → Comments. Anyone can post with a name, with no sign-in.
+Type in the comment bar under the timeline to leave a comment at that moment of the tape, like on SoundCloud or Mixcloud, so listeners can name tracks as they hear them. Comments show as dots on the timeline, pop up as the tape plays (a track ID pops up at its track's start, together with the now playing box) and are listed under Archive → Comments. Anyone can post with a name, with no sign-in.
 
 With Track ID ticked, the bar has separate fields for the artist, the title and the version or mix, which are kept as one line, `Artist - Title (Version)`, and three optional ones: a start time, an end time and a YouTube link. Every time box takes 12:15 or 12.15, and 1:12:40 or 1.12.40. Now fills in the current moment. Naming a track that has no name yet fills in the start and end it has on the timeline; unless they are changed, they stay estimates. Times are positions on the whole night's timeline and show at once, with no approval, because they belong to the new ID: the start is the comment's own second, and the `id_times` table says it was given and holds the end. An ID with a start names the unnamed track that starts closest, within 45 seconds, or else starts a track of its own; unnamed tracks inside its start and end become part of it (`buildPlaylist` in `dist/comments.js`). Deleting the ID takes its times away too. If the track already has a name, the times are saved for that track instead, and the link is added if the track has none. Times in `timeline_marks` win over an ID's own.
 
