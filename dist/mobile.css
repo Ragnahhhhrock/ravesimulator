@@ -81,7 +81,17 @@
  .commenting .comment-kind{display:flex;order:0;font-size:14px;min-height:32px}
  .commenting #commentName{display:block;order:2;flex:1 1 120px}
  .commenting #commentSend{display:block;order:3;min-height:44px;padding:6px 26px;font-size:15px}
+ .comment-bar .id-name,.commenting .naming #commentText{display:none}
+ .commenting .naming .id-name{display:block;order:1;flex:1 1 calc(50% - 4px)}
+ .id-times{display:none}
+ .commenting .id-times:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;order:2}
+ .id-times span{flex-wrap:wrap;gap:4px 6px}.id-times label{flex:1 0 100%;font-size:13px}.id-times .id-link{grid-column:1/-1}
+ .id-times :is(#idStart,#idEnd){flex:1;width:0}.id-link label{display:none}.id-times button{min-height:44px;font-size:14px}
+ .commenting .naming :is(#commentName,#commentSend){order:3}
  .commenting #commentError{order:4}
+ .commenting .track-info{display:none}
+ /* With the keyboard up there may not be room for every field, so the form scrolls. */
+ .commenting .transport{max-height:calc(100dvh - var(--keyboard,0px));overflow-y:auto;overscroll-behavior:contain}
  .commenting :is(#mobileBar,.player-controls,.volume){display:none}
 
  #mobileBar{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
