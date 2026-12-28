@@ -2020,7 +2020,8 @@ function animatePeople(t,energy){
  elbow=[side*(.34+.12*up),sh-.28+up*reach*.6,-.14+.07*beat];
  hand=[side*(.35+.20*Math.sin(ph*.48+j)),sh-.23+up*reach,-.28+.13*Math.sin(ph+j)]
  }else if(!closing&&(mic||(!st&&p.glow&&j===1)||p.style===0||(p.style===1&&j===1))){let up=.50+.50*Math.sin(ph*.5+j*1.7),raise=(dance||mic)? .24+up*.53:up*.62;elbow=[side*(.34+.13*up),sh-.23+raise,-.10+Math.cos(ph)*.11];hand=[side*(.47+.14*Math.sin(ph*.55)),sh-.12+raise+.24,-.13+Math.sin(ph+j)*.15]}else{elbow=[side*(.32+.065*Math.sin(ph+j)),sh-.24,-.01+Math.cos(ph+j)*.13];hand=[side*(.31+.14*Math.cos(ph*.7+j)),sh-.43+.14*Math.sin(ph+j),-.25+Math.sin(ph*.61+j)*.16]}
- if(mo){const q=mo.upper[j],v=mo.fore[j];let e=shoulder.map((o,i)=>o+q[i]*.27),h=e.map((o,i)=>o+v[i]*.27);
+ // a hand at the mouth or a microphone, timed by eye, is surer than the captured arm
+ if(mo&&!(p.when&&[4,6,9].includes(p.mcUp))){const q=mo.upper[j],v=mo.fore[j];let e=shoulder.map((o,i)=>o+q[i]*.27),h=e.map((o,i)=>o+v[i]*.27);
   // a mic hand close to the face is brought to the mouth, which the capture alone is too coarse to do
   if(mo.mic===j){const mouth=[side*.1,hd-.147,-.262],near=clamp((.4-Math.hypot(...h.map((o,i)=>o-mouth[i])))/.16,0,1);h=toward(h,mouth,near);e=toward(e,[side*.31,sh-.21,-.13],near*.6)}
   elbow=toward(elbow,e,mo.w);hand=toward(hand,h,mo.w)}
