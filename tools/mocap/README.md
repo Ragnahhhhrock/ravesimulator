@@ -13,7 +13,7 @@ python tools/mocap/lift.py red.json 15 back right a.pkl
 What the trial found, on the 256 x 192 site footage:
 
 - Man in red on stage (1:04:13, 6 s): outlined in 90 of 90 frames, joints in 86. Without the outline check, a wider 12 s stretch gave a person in 89% of frames, with some wrong joints.
-- Two people on stage (2:27:17, 6 s): both followed throughout.
+- Two people on stage (2:27:31, 6 s): both followed throughout.
 - Crowd at 10:45: outlines are lost within a second, because of strobes, haze and people crossing. Joints are found in single frames (77%).
 - Painting the background white did not help the joint finder: 14 of 15 frames against 15 of 15 (man in red), 13 of 15 against 15 of 15 (two on stage). Painting whatever stays still automatically did worse, because the moving lights stay and still people vanish.
 - The 480 to 576 pixel excerpts in `dist/archive` gave fewer finds than the site footage on the same shot (64% against 89%).
