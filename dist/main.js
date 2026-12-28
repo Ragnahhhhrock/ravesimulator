@@ -3,7 +3,7 @@ import {sets,currentSet,cueTime,paIn,paOut,packerIn} from './lineup.js';
 // The recreation follows the footage, so UltraSonic walk on and off at these times even if the set's times are marked elsewhere.
 const paOn={...sets[8]},paOff={...sets[9]};
 import {tracks,trackCount,trackName} from './tracklist.js';
-import {initComments,commentsTick,playlistAt,repin} from './comments.js';
+import {initComments,commentsTick,playlistAt,repin,scrubbing} from './comments.js';
 import {place as placeClock,position,pinching,timeText} from './zoom.js';
 import {cameraMonitor} from './camera.js';
 import {nightMap} from './nightmap.js';
@@ -2065,12 +2065,14 @@ video.addEventListener('loadedmetadata',()=>{if(pendingSeek!==null){video.curren
 video.addEventListener('timeupdate',positionClock);
 const nightEnd=155.9;
 video.addEventListener('timeupdate',()=>{if(vimeo||mode!=='full'||current!==6||nightOver||video.currentTime<nightEnd)return;nightOver=true;track('video_complete');video.pause();video.currentTime=nightEnd-.05});
-let seeking=false,resumeSeek=false;
-$('scrub').onpointerdown=()=>{seeking=true;resumeSeek=!video.paused};
-function seekTo(at){seeking=false;if(extended)jumpExtended(at,resumeSeek||vRun||!video.paused);else if(vimeo)vSend('setCurrentTime',at);else if(mode==='full'){if(at>=starts[current]&&at<starts[current]+clips[current].fullDuration){nightOver=false;video.currentTime=at-starts[current]}else jumpTime(at,resumeSeek||!video.paused)}else video.currentTime=at;resumeSeek=false;repin();positionClock()}
+let seeking=false,resumeSeek=false,letGo=0;
+// Letting go of the playhead where it was picked up sends no change event, so the clock is set running again here.
+for(const type of ['pointerup','pointercancel'])addEventListener(type,()=>{if(seeking)letGo=setTimeout(()=>{seeking=false;scrubbing(null);positionClock()},300)});
+$('scrub').onpointerdown=()=>{clearTimeout(letGo);seeking=true;resumeSeek=!video.paused};
+function seekTo(at){clearTimeout(letGo);seeking=false;scrubbing(null);if(extended)jumpExtended(at,resumeSeek||vRun||!video.paused);else if(vimeo)vSend('setCurrentTime',at);else if(mode==='full'){if(at>=starts[current]&&at<starts[current]+clips[current].fullDuration){nightOver=false;video.currentTime=at-starts[current]}else jumpTime(at,resumeSeek||!video.paused)}else video.currentTime=at;resumeSeek=false;repin();positionClock()}
 for(const [id,step] of [['back30',-30],['fwd30',30]])$(id).onclick=()=>{if(clips.length)seekTo(clamp(position()+step,0,timelineLength()))};
-$('scrub').oninput=()=>{if(pinching())return;seeking=true;$('currentTime').textContent=timeText(+$('scrub').value)};
-$('scrub').onchange=()=>{if(pinching()){seeking=false;return}seekTo(+$('scrub').value)};
+$('scrub').oninput=()=>{if(pinching())return;seeking=true;$('currentTime').textContent=timeText(+$('scrub').value);scrubbing(+$('scrub').value)};
+$('scrub').onchange=()=>{if(pinching()){seeking=false;scrubbing(null);return}seekTo(+$('scrub').value)};
 window.addEventListener('pointercancel',()=>seeking=false);
 window.addEventListener('pointerup',()=>seeking=false);
 $('vol').oninput=()=>{if(vimeo)vSend('setVolume',muted?0:Number($('vol').value));if(gain)gain.gain.value=muted?0:Number($('vol').value);else video.volume=muted?0:Number($('vol').value)};
