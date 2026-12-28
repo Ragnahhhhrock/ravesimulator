@@ -11,7 +11,7 @@ import {initMarks,applyTracks,startMark,stopMark,isMarked,moveDot,moved as done,
 const API='/api/comments',LINKS='/api/links',LOCAL='ravesim-comments',NAME='ravesim-comment-name';
 let comments=[],shared=true,starts=[],total=0,axis=()=>null,axisMax=0,axisKey='',tape=0,sec=0,lastShown=null,opts={};
 const $=id=>document.getElementById(id);
-const format=t=>{let s=Math.max(0,Math.floor(t)),h=Math.floor(s/3600);return (h?h+':':'')+String(Math.floor(s/60)%60).padStart(h?2:1,'0')+':'+String(s%60).padStart(2,'0')};
+const format=t=>{let s=Math.max(0,Math.floor(t+.051)),h=Math.floor(s/3600);return (h?h+':':'')+String(Math.floor(s/60)%60).padStart(h?2:1,'0')+':'+String(s%60).padStart(2,'0')};
 // Every time shown is the position on the whole night's timeline, never a tape and its own clock.
 const where=c=>format((starts.length?starts[c.tape]:0)+c.sec);
 
@@ -445,7 +445,7 @@ function readEdit(){
  if(end<=start)wrong('idEnd','The end time has to come after the start time.');
  for(const [id,t,name] of [['idStart',start,'start'],['idEnd',end,'stop']]){
   if(!differs(id))continue;
-  if(t<from-.05||t>last+.05)wrong(id,'This track is in the footage from '+clock(from)+' to '+clock(last)+'. The footage breaks there.');
+  if(t<Math.floor(from)||t>last+.05)wrong(id,'This track is in the footage from '+clock(from)+' to '+clock(last)+'. The footage breaks there.');
   change[name]={tape,sec:Math.round(Math.max(0,t-from)*10)/10};
  }
  if(differs('idLink'))change.url=$('idLink').value.trim();
@@ -465,7 +465,7 @@ async function saveEdit(){
 // Reads the fields: where the ID goes, and what is posted with it. Throws what is wrong, with the field to go to.
 function readTimes(at){
  const start=readField('idStart'),end=readField('idEnd'),url=$('idLink').value.trim();
- if(start!==null){const k=Math.max(0,starts.findLastIndex(s=>s<=start));at={tape:k,sec:Math.round((start-starts[k])*10)/10}}
+ if(start!==null){const k=Math.max(0,starts.findLastIndex(s=>Math.floor(s)<=start));at={tape:k,sec:Math.round(Math.max(0,start-starts[k])*10)/10}}
  if(end!==null){
   const from=starts[at.tape]+at.sec,last=starts[at.tape+1]??axisMax;
   if(end<=from)wrong(start===null?'idStart':'idEnd',start===null?'Add the start time too, because the end is before '+clock(from)+'.':'The end time has to come after the start time.');
