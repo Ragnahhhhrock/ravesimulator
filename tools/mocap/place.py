@@ -14,7 +14,7 @@ import numpy as np
 from lift import poses
 
 RATE, GAP, MOST = 7.5, .5, 8
-SPAN = 600
+SPAN, END = 600, 9237  # seconds in a file, and where the night ends on the site
 # Ultra-Sonic are traced already (usCue in dist/main.js), so anyone found on stage during their set is one of them.
 BAND = (1950, 3715)
 STAGE = (-6.8, 8.4, -15.7, -9.95)
@@ -66,6 +66,9 @@ def look(person):
         c, around = c[::-1], around[::-1]
         if around.max() > 45:
             # Enough light to see by: the colour itself, with half of the light's own tint taken out.
+            if rank > .8 and c.max() > 140 and c.min() > .48 * c.max():
+                out.append(0xe6e2da)  # white cloth takes the colour of whatever light is on it
+                continue
             c = c * (around.mean() / np.maximum(around, 12)) ** .5
             c = np.clip(c * (1.25 if rank < .8 else 1.1), 18, 236).astype(int)
             out.append(int(c[0]) << 16 | int(c[1]) << 8 | int(c[2]))
@@ -105,7 +108,7 @@ def main():
     ends = lambda p: (p['at'], p['at'] + (p['frame'][-1] - p['frame'][0]) / RATE)
     for p in sorted(people, key=lambda p: -(9 if p.get('cast') else p['conf']) * min(4, len(p['frame']) / RATE)):
         a, b = ends(p)
-        if a < lo or b > hi or any(abs(a - w) < .1 for w in wrong):
+        if a < lo or b > hi or a > END or any(abs(a - w) < .1 for w in wrong):
             continue
         # Shots captured one by one, from an outline, are better than this.
         if any(min(b, e) - max(a, s) > 0 for s, e in stage):
