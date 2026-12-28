@@ -7,12 +7,15 @@
 // given, and holds the end. They belong to the comment, so hiding it takes them off the timeline too.
 //   id_times(comment_id, tape, timed, stop)   timed is 1 when sec is a start time that was given; stop is a second into tape
 // A comment is hidden from the site with: UPDATE comments SET hidden = 1 WHERE id = ?;
-// Deleting a track ID on the site does the same, so it can be put back. Only Mal can, known by the same key as on the
-// camera map (camera-map-api.mjs): DELETE ?id=<id>, and POST {"restore": <id>} to undo it.
+// Deleting a track ID on the site does the same, so it can be put back. Anyone can (Mal's rule, 28 December
+// 2026): DELETE ?id=<id>, and POST {"restore": <id>} to undo it, from the same address or with Mal's key (camera-map-api.mjs).
+// Each deletion is kept in edit_history (marks-api.mjs) with item x<id>.
 import { LINKS_TABLE, videoId, lookUp } from './links-api.mjs'
 import { checkKey } from './camera-map-api.mjs'
+import { HISTORY_TABLE } from './marks-api.mjs'
 const TAPES = 7
 const MAX_SEC = 2000
+const DELETIONS = 60 // an hour, from one address, Mal's aside
 const TIMES_TABLE = `CREATE TABLE IF NOT EXISTS id_times (comment_id INTEGER PRIMARY KEY, tape INTEGER NOT NULL,
   timed INTEGER NOT NULL DEFAULT 0, stop REAL)`
 
@@ -32,10 +35,21 @@ async function hash(text) {
 
 // Hides a track ID, or shows it again. Its link and marks stay in their tables, so putting it back restores them too.
 async function setHidden(request, env, id, hidden) {
-  if (!(await checkKey(request.headers.get('X-Map-Key') || ''))) return json({ error: 'Only the admin can delete track IDs.' }, 403)
   if (!Number.isInteger(id) || id < 1) return json({ error: 'That track ID is not valid.' }, 400)
-  const row = await env.DB.prepare('UPDATE comments SET hidden = ? WHERE id = ? AND is_id = 1 RETURNING id').bind(hidden, id).first()
+  const admin = await checkKey(request.headers.get('X-Map-Key') || ''), item = 'x' + id
+  const address = await hash((request.headers.get('CF-Connecting-IP') || '') + '|ravesim-marks')
+  const [, { results: [recent] }, { results: [mine] }] = await env.DB.batch([
+    env.DB.prepare(HISTORY_TABLE),
+    env.DB.prepare("SELECT COUNT(*) AS n FROM edit_history WHERE item LIKE 'x%' AND ip_hash = ? AND saved_at > datetime('now', '-1 hour')").bind(address),
+    env.DB.prepare('SELECT ip_hash FROM edit_history WHERE item = ? AND undone = 0 ORDER BY saved_at DESC LIMIT 1').bind(item)
+  ])
+  if (hidden && !admin && recent.n >= DELETIONS) return json({ error: 'Too many deletions for now. Try again later.' }, 429)
+  if (!hidden && !admin && mine?.ip_hash !== address) return json({ error: 'Only the person who deleted it can put it back.' }, 403)
+  const row = await env.DB.prepare('UPDATE comments SET hidden = ? WHERE id = ? AND is_id = 1 AND hidden <> ? RETURNING id, tape, sec, name, body').bind(hidden, id, hidden).first()
   if (!row) return json({ error: 'That track ID is no longer there.' }, 404)
+  await (hidden
+    ? env.DB.prepare("INSERT INTO edit_history (id, item, was, sent, ip_hash) VALUES (?, ?, ?, 'delete', ?)").bind(crypto.randomUUID(), item, JSON.stringify(row), address)
+    : env.DB.prepare('UPDATE edit_history SET undone = 1 WHERE item = ?').bind(item)).run()
   return json(hidden ? { deleted: id } : { restored: id })
 }
 
