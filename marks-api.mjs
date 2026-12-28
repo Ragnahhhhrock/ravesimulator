@@ -10,11 +10,12 @@
 // The timeline_suggestions table is left from when times waited for approval. Nothing reads it.
 import { json, refuse, clean, hash, checkKey } from './camera-map-api.mjs'
 import { LINKS_TABLE, videoId, lookUp } from './links-api.mjs'
+export const HISTORY_TABLE = `CREATE TABLE IF NOT EXISTS edit_history (id TEXT PRIMARY KEY, item TEXT NOT NULL, was TEXT NOT NULL,
+  sent TEXT NOT NULL, by_name TEXT, ip_hash TEXT NOT NULL, saved_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, undone INTEGER NOT NULL DEFAULT 0)`
 const TABLES = [
   `CREATE TABLE IF NOT EXISTS timeline_marks (id TEXT PRIMARY KEY, tape INTEGER NOT NULL, sec REAL NOT NULL, by_name TEXT,
     saved_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)`,
-  `CREATE TABLE IF NOT EXISTS edit_history (id TEXT PRIMARY KEY, item TEXT NOT NULL, was TEXT NOT NULL, sent TEXT NOT NULL,
-    by_name TEXT, ip_hash TEXT NOT NULL, saved_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, undone INTEGER NOT NULL DEFAULT 0)`,
+  HISTORY_TABLE,
   LINKS_TABLE
 ]
 const HOURLY = 200 // edits from one address, Mal's aside
@@ -76,7 +77,9 @@ export async function marks(request, env) {
     if (!EDIT.test(input.undo)) return refuse('That edit cannot be undone.')
     const [found] = await run(db.prepare('SELECT item, was FROM edit_history WHERE id = ? AND undone = 0').bind(input.undo))
     if (!found.results.length) return refuse('That edit has already been undone.', 404)
-    const { item, dot } = readItem(found.results[0].item), was = JSON.parse(found.results[0].was)
+    const edited = readItem(found.results[0].item)
+    if (!edited) return refuse('That edit cannot be undone.')
+    const { item, dot } = edited, was = JSON.parse(found.results[0].was)
     await run(
       clearMarks(item),
       ...was.marks.map((m) => db.prepare('INSERT OR REPLACE INTO timeline_marks (id, tape, sec, by_name) VALUES (?, ?, ?, ?)').bind(m.id, m.tape, m.sec, m.by_name)),

@@ -91,17 +91,26 @@ async function sendLink(body){
  }catch(err){$('linkError').textContent=err.message;$('linkForm').scrollIntoView({block:'nearest'})}
  finally{$('linkSave').disabled=false}
 }
-// Mal can delete a track ID that is wrong or that repeats another. The site only hides it, so Undo brings it back whole.
+// Anyone can delete a track ID that is wrong or that repeats another, once they have said they are sure. The site only
+// hides it, so Undo brings it back whole.
 async function changeId(method,query,body){
  const r=await fetch(API+query,{method,headers:{accept:'application/json','x-map-key':adminKey()??'',...(body&&{'content-type':'application/json'})},...(body&&{body:JSON.stringify(body)})}).catch(()=>null);
  const data=await r?.json().catch(()=>null);
  if(!r?.ok||!data)throw new Error(data?.error||'That did not go through. Check your connection and try again.');
 }
 function deleteButton(c){
- if(!c||!shared||!adminKey()||!isId(c)||!Number.isInteger(c.id))return null;
+ if(!c||!shared||!isId(c)||!Number.isInteger(c.id))return null;
  const b=document.createElement('button');b.type='button';b.className='name-it delete-id';b.textContent='Delete';
  b.title='Delete this track ID';b.setAttribute('aria-label','Delete track ID: '+c.body+', by '+c.name+' at '+where(c));
- b.onclick=async()=>{
+ b.onclick=()=>{
+  const ask=document.createElement('span'),yes=b.cloneNode(true),no=document.createElement('button');
+  ask.className='sure';ask.setAttribute('role','group');ask.setAttribute('aria-label','Delete '+c.body+'?');yes.textContent='Yes, delete';
+  no.type='button';no.className='name-it';no.textContent='Cancel';
+  no.onclick=()=>{ask.replaceWith(b);b.focus()};yes.onclick=()=>remove(yes);
+  ask.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();no.onclick()}};
+  ask.append('Are you sure? ',yes,no);b.replaceWith(ask);no.focus();
+ };
+ const remove=async b=>{
   b.disabled=true;
   try{
    await changeId('DELETE','?id='+c.id);
@@ -172,7 +181,7 @@ function buildPlaylist(){
   if(e&&!own&&!e.known)Object.assign(e,named);
   // A second ID well inside a named track splits it there: the audio missed a change.
   else if(e&&(own||c.sec-e.idAt>=20&&!(c.sec<e.idStop-NEAR))){const n={...e,...named,key:keyOf(c),sec:c.sec,mix:0,start:'idonly',number:undefined};e.end=c.sec;e.stop='idonly';list.push(n)}
-  // Any other ID for a named track is a repeat, which only Mal sees, to delete.
+  // Any other ID for a named track is a repeat, listed under it so that it can be deleted.
   else if(e)(e.repeats??=[]).push(c);
   else list.push({key:keyOf(c),tape:c.tape,sec:c.sec,end:c.sec+60,mix:0,start:'id',stop:'weak',title:c.body,known:true,by:c.name,comment:c.id,idAt:c.sec,...idTimes(c)});
  }
@@ -290,7 +299,7 @@ function renderPlaylist(){
    b.append(num,t,title,by);b.onclick=()=>{track('track_select',{set_name:e.set.name,identified:e.known?'yes':'no'});opts.jump?.(e.tape,e.sec);if(innerWidth<=800)$('closePlaylist').click()};e.button=b;
    row.append(b);
    if(e.known){const links=document.createElement('span');links.className='row-links';links.append(...[youtubeAnchor(e),linkButton(e),editButton(e),deleteButton(comments.find(c=>c.id===e.comment))].filter(Boolean));row.append(links);
-   for(const c of adminKey()?e.repeats??[]:[]){
+   for(const c of e.repeats??[]){
     const also=document.createElement('div'),text=document.createElement('span');also.className='row-links repeat-id';text.textContent='Also named: '+c.body+' · ID by '+c.name+' at '+where(c);
     also.append(...[text,deleteButton(c)].filter(Boolean));row.append(also);
    }
