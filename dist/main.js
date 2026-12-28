@@ -2050,8 +2050,11 @@ const monitor=cameraMonitor(video,format),venueMap=nightMap(venueItems,()=>{if(!
 function tapeLabel(c){let tape=c.file.match(/_(\d)\.avi/)[1];return 'Original footage'}
 // The night's sound comes as Opus in MP4, whose index gives the exact place of every moment, so a jump lands where
 // the clock says. The Ogg copies have no index and a browser may guess the place, so they are only for browsers that can't play the MP4.
-let soundType=video.canPlayType('audio/mp4; codecs="opus"')?'mp4':'ogg';
-function selectClip(i,play=entered&&!video.paused,seek=null){if(!clips.length)return;if(vimeo)exitDirect();let length=mode==='full'?7:clips.length;current=(i+length)%length;let c=clips[current],full=mode==='full'&&c.fullPath;pendingSeek=seek;sourceSec=(seek??0)+(full?0:c.offset);video.src=full?c.fullPath.replace(/ogg$/,soundType):c.path;if(full)video.removeAttribute('poster');else video.poster=c.poster;video.classList.toggle('audioOnly',!!full);video.load();$('clipCount').textContent=full?'NIGHT':String(current+1).padStart(2,'0')+' / '+String(clips.length).padStart(2,'0');$('scrub').value=0;$('currentTime').textContent='0:00';$('duration').textContent=full?format(c.fullDuration):format(c.duration);if(play){audioSetup();video.play().catch(()=>toast('Press play to start.'))}}
+// Both spellings are asked about: Safari says it can play "Opus" but not "opus".
+let soundType=['Opus','opus'].some(c=>video.canPlayType('audio/mp4; codecs="'+c+'"'))?'mp4':'ogg';
+let failures=0,retryTimer=0; // failed loads in a row, and the wait before the next try
+let wanted=false; // whether the visitor wants it playing: a browser may pause a tape itself when it fails to load
+function selectClip(i,play=entered&&!video.paused,seek=null){if(!clips.length)return;clearTimeout(retryTimer);wanted=play;if(vimeo)exitDirect();let length=mode==='full'?7:clips.length;current=(i+length)%length;let c=clips[current],full=mode==='full'&&c.fullPath;pendingSeek=seek;sourceSec=(seek??0)+(full?0:c.offset);video.src=full?c.fullPath.replace(/ogg$/,soundType):c.path;if(full)video.removeAttribute('poster');else video.poster=c.poster;video.classList.toggle('audioOnly',!!full);video.load();$('clipCount').textContent=full?'NIGHT':String(current+1).padStart(2,'0')+' / '+String(clips.length).padStart(2,'0');$('scrub').value=0;$('currentTime').textContent='0:00';$('duration').textContent=full?format(c.fullDuration):format(c.duration);if(play){audioSetup();video.play().catch(()=>{if(!video.error)toast('Press play to start.')})}}
 function toggleMode(){if(!clips.length)return;if(extended){let at=vimeo?directScene(vTime):starts[current]+video.currentTime;jumpTime(at,true);return}if(vimeo){exitDirect();selectClip(current,true,video.currentTime);return}let c=clips[current];if(!c.fullPath){toast('Full audio is not yet available.');return}let pt=video.currentTime,play=!video.paused;mode=mode==='full'?'excerpt':'full';let excerpt=mode==='excerpt'?clips.findIndex(r=>r.file===c.file&&pt>=r.offset&&pt<r.offset+r.duration):-1;
  selectClip(mode==='full'?(c.tape??(current===7?1:current)):excerpt>=0?excerpt:current,play,mode==='full'?c.offset+pt:excerpt>=0?pt-clips[excerpt].offset:0);toast(mode==='full'?'Playing the original footage':'Showing the original video excerpt')}
 
@@ -2059,12 +2062,27 @@ fetch('archive/clips.json').then(r=>r.json()).then(c=>{clips=c;setTimeline();if(
 // Waits a moment, because the footage takes the main screen just after the night starts and a tap means something else there.
 function viewHint(){setTimeout(()=>{if(!footageMain())toast(matchMedia('(pointer:coarse)').matches?'Tap the scene to change view':'Click the scene to change view')},400)}
 function begin(){entered=true;$('intro').hidden=true;audioSetup();chooseView('eye');roamAt=performance.now();if(clips.length){jumpTime(0,true);viewHint()}else toast('Loading the original recordings…')}
-function togglePlay(){if(vimeo){vSend(vRun?'pause':'play');return}if(nightOver){if(extended)jumpExtended(0);else jumpTime(0);return}if(!entered){begin();return}audioSetup();if(video.paused){video.play().catch(()=>toast('Press play to start.'))}else video.pause()}
+function togglePlay(){if(vimeo){vSend(vRun?'pause':'play');return}if(nightOver){if(extended)jumpExtended(0);else jumpTime(0);return}if(!entered){begin();return}if(video.error){failures=0;reloadTape(true);return}audioSetup();if(video.paused){video.play().catch(()=>toast('Press play to start.'))}else video.pause()}
 $('playBtn').onclick=togglePlay;
-video.addEventListener('play',()=>{entered=true;paused=false;$('intro').hidden=true;$('playBtn').classList.add('playing');$('playStatus').textContent='Playing original footage';audioSetup()});
-video.addEventListener('pause',()=>{if(vimeo)return;paused=true;$('playBtn').classList.remove('playing');$('playStatus').textContent=nightOver?'End of the night':'Paused'});
+video.addEventListener('play',()=>{entered=true;paused=false;wanted=true;$('intro').hidden=true;$('playBtn').classList.add('playing');$('playStatus').textContent='Playing original footage';audioSetup()});
+video.addEventListener('pause',()=>{if(vimeo)return;if(!video.error&&pendingSeek===null)wanted=false;paused=true;if(video.error&&wanted)return;$('playBtn').classList.remove('playing');$('playStatus').textContent=nightOver?'End of the night':'Paused'});
 video.addEventListener('ended',()=>{if(vimeo)return;if(extended&&current===0){jumpExtended(starts[1]);return}if(mode==='full'&&current===6){nightOver=true;paused=true;$('playStatus').textContent='End of the night';return}selectClip(current+1,true)});
-video.addEventListener('error',()=>{if(mode!=='full'||soundType!=='mp4'||video.error?.code<3)return;soundType='ogg';selectClip(current,undefined,pendingSeek??video.currentTime)});
+// A tape that fails to load is most likely a dropped connection, which a browser reports the same way as a file it can't
+// play. So the same file is tried again after 1, 2 and 4 seconds, from the same moment. The Ogg copy, whose clock can be wrong,
+// is used only when the MP4 can't be decoded, or still won't load although the site can be reached.
+// The clock keeps showing the moment asked for meanwhile, so that nothing is counted, or saved, from the wrong place.
+const reloadTape=play=>{selectClip(current,play,pendingSeek??video.currentTime);positionClock()};
+function giveUp(){paused=true;wanted=false;$('playBtn').classList.remove('playing');$('playStatus').textContent='The recording could not be loaded · press play to try again';if(entered)toast('The recording could not be loaded. Press play to try again.')}
+video.addEventListener('error',async()=>{
+ const code=video.error?.code,src=video.src;if(mode!=='full'||!code||code===1)return;
+ positionClock();
+ if(code===3&&soundType==='mp4'){soundType='ogg';reloadTape(wanted);return}
+ if(failures<3){$('playStatus').textContent='Connection trouble · trying again…';retryTimer=setTimeout(()=>reloadTape(wanted),1000*2**failures++);return}
+ const reached=soundType==='mp4'&&await fetch(src,{headers:{range:'bytes=0-0'}}).then(r=>r.ok,()=>false);
+ if(video.src!==src||!video.error)return; // the visitor has moved on meanwhile
+ if(reached){soundType='ogg';failures=0;reloadTape(wanted)}else giveUp()
+});
+video.addEventListener('canplay',()=>{if(failures){failures=0;$('playStatus').textContent=wanted?'Playing original footage':'Paused'}});
 video.addEventListener('loadedmetadata',()=>{if(pendingSeek!==null){video.currentTime=clamp(pendingSeek,0,Math.max(0,video.duration-.2));pendingSeek=null}positionClock()});
 video.addEventListener('timeupdate',positionClock);
 const nightEnd=155.9;
@@ -2073,7 +2091,7 @@ let seeking=false,resumeSeek=false,letGo=0;
 // Letting go of the playhead where it was picked up sends no change event, so the clock is set running again here.
 for(const type of ['pointerup','pointercancel'])addEventListener(type,()=>{if(seeking)letGo=setTimeout(()=>{seeking=false;scrubbing(null);positionClock()},300)});
 $('scrub').onpointerdown=()=>{clearTimeout(letGo);seeking=true;resumeSeek=!video.paused};
-function seekTo(at){clearTimeout(letGo);seeking=false;scrubbing(null);if(extended)jumpExtended(at,resumeSeek||vRun||!video.paused);else if(vimeo)vSend('setCurrentTime',at);else if(mode==='full'){if(at>=starts[current]&&at<starts[current]+clips[current].fullDuration){nightOver=false;video.currentTime=at-starts[current]}else jumpTime(at,resumeSeek||!video.paused)}else video.currentTime=at;resumeSeek=false;repin();positionClock()}
+function seekTo(at){clearTimeout(letGo);seeking=false;scrubbing(null);if(extended)jumpExtended(at,resumeSeek||vRun||!video.paused);else if(vimeo)vSend('setCurrentTime',at);else if(mode==='full'){if(!video.error&&at>=starts[current]&&at<starts[current]+clips[current].fullDuration){nightOver=false;video.currentTime=at-starts[current]}else jumpTime(at,resumeSeek||!video.paused||wanted)}else video.currentTime=at;resumeSeek=false;repin();positionClock()}
 for(const [id,step] of [['back30',-30],['fwd30',30]])$(id).onclick=()=>{if(clips.length)seekTo(clamp(position()+step,0,timelineLength()))};
 $('scrub').oninput=()=>{if(pinching())return;seeking=true;$('currentTime').textContent=timeText(+$('scrub').value);scrubbing(+$('scrub').value)};
 $('scrub').onchange=()=>{if(pinching()){seeking=false;scrubbing(null);return}seekTo(+$('scrub').value)};
@@ -2167,7 +2185,7 @@ function jumpTime(at,play=true){
  if(!clips.length)return;
  if(vimeo)exitDirect();
  let i=starts.findLastIndex(v=>v<=at);if(i<0)i=0;
- mode='full';nightOver=false;selectClip(i,play,clamp(at-starts[i],0,clips[i].fullDuration-.05))
+ mode='full';nightOver=false;failures=0;selectClip(i,play,clamp(at-starts[i],0,clips[i].fullDuration-.05))
 }
 const timelineLength=()=>extended?longDuration():vimeo?vDuration:mode==='full'?total:clips[current].duration;
 function positionClock(){
