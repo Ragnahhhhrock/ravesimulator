@@ -16,7 +16,7 @@ Windows up to 800px wide get one simplified portrait layout from `dist/mobile.cs
 
 Camera tapes follow the recorded timeline, including cuts. Venue dimensions, lighting, crowd movement and set changes are reconstructed.
 
-The `dist/archive` folder contains excerpts, thumbnails and timing data. Audio is in `dist/audio`, as MP4 (indexed, so that every browser jumps to the exact moment) with an Ogg copy of each for browsers that can't play those. Make an MP4 again after changing its Ogg with `ffmpeg -i tapeN.ogg -c copy -movflags +faststart tapeN.mp4`. The silent camera segments are in `dist/camera`. The Three.js licence is in `dist/vendor/THREE-LICENSE.txt`.
+The `dist/archive` folder contains excerpts, thumbnails and timing data. Audio is in `dist/audio`, as MP4 (indexed, so that every browser jumps to the exact moment) with an Ogg copy of each for browsers that can't play those. Make an MP4 again after changing its Ogg with `ffmpeg -i tapeN.ogg -c copy -movflags +faststart tapeN.mp4`. The silent camera segments are in `dist/camera`. How the two are kept together is in `docs/sound-sync.md`. The Three.js licence is in `dist/vendor/THREE-LICENSE.txt`.
 
 ## Tracklist
 

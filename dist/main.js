@@ -5,7 +5,7 @@ const paOn={...sets[8]},paOff={...sets[9]};
 import {tracks,trackCount,trackName} from './tracklist.js';
 import {initComments,commentsTick,playlistAt,repin,scrubbing} from './comments.js';
 import {place as placeClock,position,pinching,timeText} from './zoom.js';
-import {cameraMonitor} from './camera.js';
+import {cameraMonitor,pictureAt,sounding} from './camera.js';
 import {nightMap} from './nightmap.js';
 import * as THREE from './vendor/three.module.js';
 import {track} from './track.js';
@@ -353,7 +353,7 @@ const eyePath=[[0,6,2.5,-12.4,-1.2,-.05,32,1],[4.5,6,2.5,-12.4,-1.25,-.05,32],[5
  [9081.6,0,2.9,-10.4,3.29,-.2,42,1],[9096.4,0,2.9,-10.4,2.99,-.2,42],[9096.6,-6.5,2.6,-12.6,-2.02,-.05,46,1],[9107.4,-6.5,2.6,-12.6,-1.88,-.05,46],[9107.6,0,2.9,-10.4,3.29,-.2,42,1],[9155,0,2.9,-10.4,2.99,-.2,42],[9202.4,0,2.9,-10.4,3.24,-.2,42],
  [9202.6,0,2.6,-12.6,3.04,-.1,44,1],[9206.4,0,2.6,-12.6,3.24,-.1,44],[9206.6,0,2.9,-10.4,3.29,-.2,42,1],[9221.8,0,2.9,-10.4,2.99,-.2,42],[9237,0,2.9,-10.4,3.24,-.2,42],
  [9237.2,0,2.9,-10.4,3.24,-.2,42]];
-let eyeAt=null;const eyeEnd=9237.4,nightNow=()=>(starts[tapeNow]??0)+localSec,eyeOn=()=>nightNow()<eyeEnd;
+let eyeAt=null;const eyeEnd=9237.4,nightNow=()=>(starts[tapeNow]??0)+pictureAt(tapeNow,localSec),eyeOn=()=>(starts[tapeNow]??0)+localSec<eyeEnd;
 function eyePose(t){let k=eyePath.findLastIndex(r=>t>=r[0]);if(k<0)k=0;const a=eyePath[k],b=eyePath[k+1];if(!b||b[7])return a;const u=(t-a[0])/(b[0]-a[0]),e=u*u*(3-2*u);return a.map((v,i)=>v+(b[i]-v)*e)}
 let mvKey=null,mvOn=true,mvT=0,mvBase=null,mvSet=[0,0];
 function camDrift(dt,walking){
@@ -2258,10 +2258,10 @@ function updateStory(t){
  if(entered&&clips.length&&!shotView){
   // Use the same tape and seconds as the scene, including the estimated Vimeo mapping.
   const rate=vimeo?Math.round(clamp((directScene(t+.1)-directScene(t))*10,.25,2)*1000)/1000:video.playbackRate;
-  const moving=vimeo?vRun&&performance.now()-vSample<600:!video.paused&&!video.seeking&&video.readyState>=3;
+  const moving=vimeo?vRun&&performance.now()-vSample<600:sounding(video);
   // The direct recording includes a changeover with no matching tape segment.
   const hasCoverage=!vimeo||t<paOut||t>=packerIn;
-  monitor.update(i,sec,clips[i],!vimeo&&mode==='excerpt',vimeo,moving,rate,hasCoverage,starts[i]+sec);
+  monitor.update(i,sec,clips[i],!vimeo&&mode==='excerpt',vimeo,moving,rate,hasCoverage,starts[i]+sec,Math.min(.5,ac?.outputLatency||0));
  }
  closing=i===6&&sec>=157;cast(i,sec,t);tapeNow=i;localSec=sec;
  let crowd=i===0?(sec<150?6:6+1494*clamp((sec-150)/1090,0,1)):i<3?1500:i===3?1410:i===4?1220:i===5?1190-425*sec/1688:Math.max(6,750-290*clamp(sec/145,0,1)-250*clamp((sec-145)/27,0,1)-205*clamp((sec-172)/265,0,1));
