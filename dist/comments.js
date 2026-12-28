@@ -150,7 +150,7 @@ function buildPlaylist(){
  for(const c of ids){
   if(placed.has(c)||!c.timed||startMark(keyOf(c)))continue;
   const free=e=>!e.known&&!taken(e,c),gap=e=>{
-   const p=list[list.indexOf(e)-1],moved=p&&p.tape===e.tape&&p.idStop!==undefined?p.idStop:e.sec;
+   const p=list[list.indexOf(e)-1],moved=startMark(e.key)?.sec??(p&&p.tape===e.tape?p.idStop??stopMark(p.key)?.sec:undefined)??e.sec;
    return Math.min(Math.abs(e.sec-c.sec),Math.abs(moved-c.sec));
   };
   let e=list.filter(e=>e.tape===c.tape&&free(e)).reduce((a,b)=>a&&gap(a)<=gap(b)?a:b,null);
@@ -256,8 +256,8 @@ function nameTrack(e){
  closeEdit();
  track('name_track_start',{set_name:e.set.name});
  opts.jump?.(e.tape,e.sec+(e.mix||0)+1);
- held={tape:e.tape,sec:e.sec+(e.mix||0)+1};stamp();
- $('commentIsId').checked=true;switchKind();clearTimes();stamp();firstField().focus();
+ held={tape:e.tape,sec:e.sec+(e.mix||0)+1};
+ $('commentIsId').checked=true;switchKind();clearTimes();fillTimes(e);firstField().focus();
  if(innerWidth<=800)$('closePlaylist').click();
 }
 const showTimes=()=>{const on=$('commentIsId').checked;$('idTimes').hidden=!on;$('commentForm').classList.toggle('naming',on)};
@@ -394,7 +394,22 @@ function stamp(){
  $('commentAt').textContent=start!==null&&start<axisMax?clock(start):timeText((starts[at.tape]??0)+at.sec);
 }
 // The start, end and link fields for a track ID. All three can be left empty; the ID is then pinned where it was typed.
-function clearTimes(){for(const id of ['idStart','idEnd','idLink'])$(id).value=''}
+function clearTimes(){for(const id of ['idStart','idEnd','idLink'])$(id).value='';filled=null}
+// Naming a track that has no name yet starts from the times it has on the timeline. Left as they are, they are not sent
+// as times someone gave, so estimates stay marked as estimates; `at` is then where the ID goes to name that track.
+// A start that a neighbour's marked end has moved is sent, because the audio alone would put the ID on the neighbour.
+let filled=null;
+const asFilled=id=>!!filled&&$(id).value.trim()===filled[id];
+function fillTimes(e){
+ if(editing||!$('commentIsId').checked||['idStart','idEnd'].some(id=>$(id).value.trim()&&!asFilled(id)))return;
+ filled=null;
+ if(e&&!e.known&&starts.length){
+  const heard=Number(/^t\d-(.+)$/.exec(e.key)?.[1]??e.sec);
+  filled={idStart:clock(starts[e.tape]+e.sec),idEnd:clock(starts[e.tape]+e.end),at:{tape:e.tape,sec:e.sec},moved:Math.abs(e.sec-heard)>2};
+ }
+ for(const id of ['idStart','idEnd'])$(id).value=filled?.[id]??'';
+ stamp();
+}
 const wrong=(id,text)=>{throw Object.assign(new Error(text),{field:$(id)})};
 function readField(id){
  const text=$(id).value.trim(),t=text?read(text):null;
@@ -465,15 +480,17 @@ async function saveEdit(){
 // Reads the fields: where the ID goes, and what is posted with it. Throws what is wrong, with the field to go to.
 function readTimes(at){
  const start=readField('idStart'),end=readField('idEnd'),url=$('idLink').value.trim();
- if(start!==null){const k=Math.max(0,starts.findLastIndex(s=>Math.floor(s)<=start));at={tape:k,sec:Math.round(Math.max(0,start-starts[k])*10)/10}}
- if(end!==null){
+ const given=start!==null&&(!asFilled('idStart')||filled.moved);
+ if(filled&&!given)at=filled.at;
+ if(given){const k=Math.max(0,starts.findLastIndex(s=>Math.floor(s)<=start));at={tape:k,sec:Math.round(Math.max(0,start-starts[k])*10)/10}}
+ if(end!==null&&(given||!asFilled('idEnd'))){
   const from=starts[at.tape]+at.sec,last=starts[at.tape+1]??axisMax;
   if(end<=from)wrong(start===null?'idStart':'idEnd',start===null?'Add the start time too, because the end is before '+clock(from)+'.':'The end time has to come after the start time.');
   if(end>last+1)wrong('idEnd','The footage breaks at '+clock(last)+', so the track ends there at the latest.');
   end>last&&($('idEnd').value=clock(last));
-  return {at,extra:{timed:start!==null,stop:Math.round((Math.min(end,last)-starts[at.tape])*10)/10,url}};
+  return {at,extra:{timed:given,stop:Math.round((Math.min(end,last)-starts[at.tape])*10)/10,url}};
  }
- return {at,extra:{timed:start!==null,url}};
+ return {at,extra:{timed:given,url}};
 }
 // Someone already named this track. What was sent with the new ID goes to the track itself: times, and the link if it
 // has none.
@@ -511,7 +528,7 @@ function switchKind(){
  const isTrack=$('commentIsId').checked,text=$('commentText');
  if(isTrack){if(text.value.trim()&&!NAMES.some(id=>$(id).value.trim())){$('idTitle').value=text.value.trim().slice(0,110)}text.value=''}
  else{$('commentIsId').checked=true;const was=typed();$('commentIsId').checked=false;if(!text.value.trim())text.value=was;for(const id of NAMES)$(id).value=''}
- showTimes();stamp();
+ showTimes();if(held)fillTimes(playlistAt(held.tape,held.sec));stamp();
 }
 
 export function initComments(options){
@@ -551,7 +568,7 @@ export function initComments(options){
  $('idStart').oninput=stamp;
  for(const id of ['idStart','idEnd'])$(id).onchange=()=>{const t=read($(id).value);if(t!==null)$(id).value=clock(t)};
  for(const id of ['commentText',...NAMES]){
-  $(id).addEventListener('focus',hold);$(id).addEventListener('input',hold);
+  $(id).addEventListener('focus',()=>{const fresh=!held&&!typed();hold();if(fresh)fillTimes(playlistAt(held.tape,held.sec))});$(id).addEventListener('input',hold);
   $(id).addEventListener('blur',e=>{if(!NAMES.includes(e.relatedTarget?.id)&&!['commentText',...NAMES].some(id=>$(id).value.trim()))release()});
  }
  $('commentForm').onsubmit=async e=>{
@@ -592,7 +609,7 @@ export function commentsTick(t,s,timeline){
   axisMax=axis(0,0)===null?0:timeline.axisMax;render();
  }
  tape=t;sec=s;
- if(moved){moved=false;if(held){held={tape,sec};stamp()}}
+ if(moved){moved=false;if(held){held={tape,sec};fillTimes(playlistAt(tape,sec));stamp()}}
  if(!held)stamp();
  lastTimeline=timeline;showPlaying();
  // Comments float up on screen as the tape reaches them and stay for FEED_SECONDS.
