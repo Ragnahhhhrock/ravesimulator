@@ -27,3 +27,4 @@ What has been found so far, on the 256 x 192 site footage:
 - In the dark crowd most people are lost within a second, so few are used.
 - Painting the background white does not help the joint finder. It found the man in red in 14 of 15 frames against 15 of 15 unpainted, and two men on stage in 13 against 15. Automatically painting whatever stays still did much worse, because moving lights stay and still people vanish.
 - The larger excerpts in `dist/archive` gave fewer finds than the site footage on the same shot (64% against 89%).
+- The captures so far were made from the older 256 by 192 footage at 15 frames a second. The footage is now 640 by 480 at 25, on the same seconds. Joints are in pixels, so check `people.py` and `track.py` against the new size before mixing old and new scans.

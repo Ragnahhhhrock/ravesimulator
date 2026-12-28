@@ -20,14 +20,16 @@ for path in sorted(glob.glob('dist/camera/t*.mp4')):
     if os.path.exists(done) or only and name not in only:
         continue
     began, cap, rows, i = time.time(), cv2.VideoCapture(path), [], 0
+    fps = cap.get(cv2.CAP_PROP_FPS)
+    step = round(fps / 7.5)
     while True:
         ok, image = cap.read()
         if not ok:
             break
-        if i % 2 == 0:
+        if i % step == 0:
             r = model(image, imgsz=640, conf=.15, classes=[0], verbose=False)[0]
             small = cv2.resize(image, (32, 24), interpolation=cv2.INTER_AREA)
-            rows.append(dict(t=i / 15, box=r.boxes.xyxy.numpy().astype('f4'), conf=r.boxes.conf.numpy().astype('f4'),
+            rows.append(dict(t=i / fps, box=r.boxes.xyxy.numpy().astype('f4'), conf=r.boxes.conf.numpy().astype('f4'),
                              joints=r.keypoints.data.numpy().astype('f4') if len(r.boxes) else np.zeros((0, 17, 3), 'f4'), small=small))
         i += 1
     with open(done + '.part', 'wb') as f:

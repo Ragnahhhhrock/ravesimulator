@@ -37,6 +37,25 @@ def footage_at(tape, sec):
     return np.maximum(0, line(m['picture'], at, True))
 
 
+def lag_table():
+    """LAG for dist/camera.js: [second of the sound, seconds the picture is behind that number], to 0.02 s."""
+    rows = []
+    for i, t in enumerate(M['tapes']):
+        x = np.arange(0, SOUND[i] + 1, .5)
+        y = x - footage_at(i, x)
+        y[x < 1] = y[np.argmax(x >= 1)]
+        keep, todo = {0, len(x) - 1}, [(0, len(x) - 1)]
+        while todo:
+            a, b = todo.pop()
+            off = abs(y[a:b + 1] - np.interp(x[a:b + 1], [x[a], x[b]], [y[a], y[b]]))
+            k = a + int(off.argmax())
+            if off.max() > .02:
+                keep.add(k)
+                todo += [(a, k), (k, b)]
+        rows.append(' [' + ','.join('[%g,%g]' % (x[k], round(y[k], 2)) for k in sorted(keep)) + ']')
+    return 'const LAG=[\n' + ',\n'.join(rows) + '\n];'
+
+
 def frames_for(tape, footage):
     """Frame numbers on the disc for these footage seconds."""
     f = np.rint(line(M['tapes'][tape]['picture'], footage) * FPS).astype(int)
@@ -152,13 +171,18 @@ def cut(a, tape, starts, sec, length, args, path):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--ffmpeg', default='ffmpeg')
-    p.add_argument('--discs', required=True)
-    p.add_argument('--old', required=True)
-    p.add_argument('--work', required=True)
+    p.add_argument('--lag', action='store_true', help='only print LAG for dist/camera.js')
+    p.add_argument('--discs')
+    p.add_argument('--old')
+    p.add_argument('--work')
     p.add_argument('--only')
     p.add_argument('--disc', type=int)
     p.add_argument('--sample', action='store_true', help='one short stretch, for judging quality')
     a = p.parse_args()
+    if a.lag:
+        return print(lag_table())
+    if not (a.discs and a.old and a.work):
+        p.error('--discs, --old and --work are needed')
     if a.only in (None, 'audio', 'excerpts'):
         starts = tape_starts(a)
     if a.only in (None, 'audio'):
