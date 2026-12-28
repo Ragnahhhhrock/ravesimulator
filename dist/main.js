@@ -1389,9 +1389,10 @@ const solidLevel=(x,z,y)=>{const plan=y<.4?solid.floor:y>.7&&y<1.15?solid.raised
 // One time, once the plan exists: anyone whose spot is inside an object moves to the nearest clear ground. People standing
 // at something (the bar, the decks, a desk) are only near it and stay; seated people stay on their seats. Shirt lettering
 // drawn for a moved figure moves with it.
+function stepOut(p,far){for(let r=.05;r<far;r+=.05)for(let k=0;k<16;k++){const b=k*Math.PI/8,x=p.x+Math.cos(b)*r,z=p.z+Math.sin(b)*r;if(solidLevel(x,z,p.y)<2)return[x+Math.cos(b)*.08,z+Math.sin(b)*.08]}return null}
 function settlePeople(){
  for(const g of allGuests)if(inSolid(g.x,g.z,0)){const c=clearSpot(g.x,g.z,0,walkable);if(c){g.x=c[0];g.z=c[1]}}
- const moves=[];for(let i=nearLimit;i<people.length;i++){const p=people[i];if(p.sit||p.role==='seated'||p.role==='keys'||p.role==='dj'||solidLevel(p.x,p.z,p.y)<2)continue;let c=null;if(p.when){for(let r=.05;r<2&&!c;r+=.05)for(let k=0;k<16;k++){const b=k*Math.PI/8,x=p.x+Math.cos(b)*r,z=p.z+Math.sin(b)*r;if(solidLevel(x,z,p.y)<2){c=[x+Math.cos(b)*.08,z+Math.sin(b)*.08];break}}}else c=clearSpot(p.x,p.z,p.y); // footage-placed figures move the least, to keep their shots matched
+ const moves=[];for(let i=nearLimit;i<people.length;i++){const p=people[i];if(p.sit||p.role==='seated'||p.role==='keys'||p.role==='dj'||solidLevel(p.x,p.z,p.y)<2)continue;let c=null;if(p.when)c=stepOut(p,2);else c=clearSpot(p.x,p.z,p.y); // footage-placed figures move the least, to keep their shots matched
   if(!c)continue;moves.push([p.x,p.z,c[0]-p.x,c[1]-p.z,p.y]);p.x=c[0];p.z=c[1]}
  if(moves.length)scene.traverse(o=>{if(!o.userData.rider)return;for(const m of moves)if(Math.hypot(o.position.x-m[0],o.position.z-m[1])<.5&&o.position.y>m[4]&&o.position.y<m[4]+2){o.position.x+=m[2];o.position.z+=m[3];break}});
  solid.moved=moves
@@ -1447,7 +1448,7 @@ function fillFloor(t){
  let stickCount=0;nearN=0;farVisible.length=0;const cs=Math.cos(yaw),sn=Math.sin(yaw);crowdLight(t);
  const beat=safe?.25:Math.max(.13,.45*Math.pow(Math.abs(Math.cos(beatTime*Math.PI)),6));
  for(let i=0;i<attendance;i++){
- let p=allGuests[i],dx=p.x-cam.position.x,dz=p.z-cam.position.z,d2=dx*dx+dz*dz;if(p.gone)continue;
+ let p=allGuests[i],dx=p.x-cam.position.x,dz=p.z-cam.position.z,d2=dx*dx+dz*dz;if(p.gone||clearShots.length&&inTheWay(dx,dz))continue;
  if(d2<1.12&&cam.position.y<2.7)continue;
  const lum=p.lum=lumAt(p,beat);
  if(p.whistle)whistleCue(p,t,dx,dz,d2);
@@ -1532,7 +1533,7 @@ const usMC=[[1192,.5,-13.2,2.3,0],[1236,.5,-13.2,2.3,0],[1241,.3,-10.9,3.14,0],[
 // 2:27:14 to 2:28:24, read at two frames a second: the man in white dances with his back to the camera beside a man in a black t-shirt with yellow lettering on the back; hands on hips at 2:28:02, arm up at 2:28:10 and 2:28:16.
 const mcTrace=[[3849,3863,0,0,-10.5,3.14,1],[3883,3887,0,-4.2,-11.6,2.7],[3967,3971,0,-4.2,-11.6,2.7],[4121,4124,0,-4.2,-11.6,2.7],[4128,4131,0,-4.2,-11.6,2.7],[4137,4139,0,-4.2,-11.6,2.7],[4170,4172,0,-4.2,-11.6,2.7],[4179,4183,0,-4.2,-11.6,2.7],[4221,4271,0,-4.2,-11.6,-1.95],[4295,4307,0,0,-10.5,3.14],[4307,4331,0,-4.2,-11.6,2.7],[4391,4403,0,-4.2,-11.6,2.7],[4487,4503,0,-4.2,-11.6,2.7],[4511,4514,0,-4.2,-11.6,2.7],[4677,4687,0,-2.3,-10.7,3.14],[4687,4688.5,0,-2.3,-10.7,3.14,1],[4688.5,4703,0,-2.3,-10.7,3.14],[4670,4693.5,1,-1.4,-10.7,3.14],[4693.5,4695.5,1,-1.4,-10.7,3.14,1],[4695.5,4703,1,-1.4,-10.7,3.14],[4799,4806,1,-4.2,-11.6,2.7],[4812,4813,1,-4.2,-11.6,2.7],[4824,4826,1,-4.2,-11.6,2.7],[5015,5019,1,-4.2,-11.6,2.7],[5108,5120,1,-4.2,-11.6,2.7],[5466,5494,1,-2.6,-10.8,3.14],[5503,5510,1,-2.6,-10.8,3.14],[5520,5529,1,-2.6,-10.8,3.14],[5529,5531.5,1,-2.6,-10.8,3.14,1],[5531.5,5535,1,-2.6,-10.8,3.14],[5538,5543,1,-2.6,-10.8,3.14],[5639,5648,0,-4.2,-11.6,2.7],[6003,6009,1,-4.2,-11.6,2.7],[7770,7780,1,-4.2,-11.6,2.7,1],[7887,7890,0,-4.2,-11.6,2.7],[7896,7898,0,-4.2,-11.6,2.7],[7915,7921,0,-4.2,-11.6,2.7],[7927,7929,0,-4.2,-11.6,2.7],[7934,7956,0,-4.2,-11.5,3.14],[7956,7958.5,0,-4.2,-11.5,3.14,1],[7958.5,7984,0,-4.2,-11.5,3.14],[8147,8157,1,-4.2,-11.6,2.7],[8163,8170,1,-4.2,-11.6,2.7],[8802,8882,9,0.5,-10.7,3.14],[8882,8888,9,0.5,-10.7,3.14,2],[8888,8890,9,0.5,-10.7,3.14],[8890,8893,9,0.5,-10.7,3.14,1],[8893,8896,9,0.5,-10.7,3.14],[8896,8898,9,0.5,-10.7,3.14,1],[8898,8903,9,0.5,-10.7,3.14],[8906,8912,1,-4.2,-11.6,2.7],[8942,8948,0,-3.2,-11,2.9],[8942,8948,1,-4.5,-12,2.6]];
 // Mal (2026-12-24): the man in white and blue jeans dancing at the front of the stage at 2:27:14 is Mal, and the man beside him is DJ Rousa in a black Mossimo t-shirt. Rows: [from, to, x, z, facing].
-const malTrace=[[8802,8903,.5,-10.7,3.14]];
+const malTrace=[[8802,8848.5,.5,-10.7,3.14],[8883,8903,.5,-10.7,3.14]];
 const mcAt=(n,t)=>mcTrace.find(c=>c[2]===n&&t>=c[0]-.5&&t<c[1]+.5),mcAny=t=>mcTrace.some(c=>t>=c[0]-.5&&t<c[1]+.5);
 const usCue=(list,t)=>{let k=list.findLastIndex(c=>t>=c[0]);return k<0||k>=list.length-1||list[k][1]<0&&list[k].length===4||list[k][4]<0?null:[list[k],list[k+1],(t-list[k][0])/(list[k+1][0]-list[k][0])]};
 let usSpread=1.9;const dancers=[],unitY=new THREE.Vector3(0,1,0),ballGeo=new THREE.SphereGeometry(1,14,10),linkGeo=new THREE.CylinderGeometry(.83,1,1,12);
@@ -1683,7 +1684,7 @@ function paWalk(delay){const w=clamp((paT-paEnter-delay)/6.5,0,1);return w*w*(3-
 // camera's position at that moment. Looks are read from the footage; nobody here is named. d is the distance from
 // the lens in metres, side is metres to the right of centre, back means they have their back to the camera.
 const castAt=(t0,t1,o={})=>{const e=eyePose((t0+t1)/2),d=o.d??2.2,sd=o.side??0,fx=-Math.sin(e[4]),fz=-Math.cos(e[4]),x=e[1]+fx*d-fz*sd,z=e[3]+fz*d+fx*sd;
- add(x,z,o.role??'crowd',{when:[t0-.5,t1+.5],ang:o.back?e[4]:e[4]+Math.PI,amp:o.amp??.7,skin:0xe7ba97,scale:1,...o})};
+ add(x,z,o.role??'crowd',{when:[t0-.5,t1+.5],move:t0+'/'+sd,ang:o.back?e[4]:e[4]+Math.PI,amp:o.amp??.7,skin:0xe7ba97,scale:1,...o})};
 const blk=0x17171c,wht=0xf2efe8,jeans=0x2f456e,dkj=0x23252e,blond=0xd9b877,brn=0x3a2a20,drk=0x1c1614;
 // 6:00 to 12:00
 castAt(389,393,{d:2.4,side:-.5,shirt:0x2a2c36,pants:dkj,hair:brn,amp:.1});castAt(389,393,{d:2.4,side:.6,shirt:0x8a8f99,pants:jeans,hair:drk,amp:.1});
@@ -1794,8 +1795,10 @@ castAt(8690,8700.5,{d:2.8,shirt:wht,pants:jeans,hair:drk,amp:1.2,cues:[[8690.4,8
 castAt(8762,8765.4,{d:2.6,side:.3,shirt:blk,pants:dkj,hair:drk,amp:.6,cues:[[8761,8764.6,1]]});castAt(8764,8775.4,{d:2.4,side:-.3,shirt:0xb9b3d6,pants:jeans,hair:brn,amp:.6,cues:[[8766,8772.6,10],[8774.4,8775.6,10]]});
 // 2:30:05 to 2:30:18: a wide eyed woman with her hair pulled back, right at the lens, then looking up at the stage beside a man in black.
 castAt(9005,9012.9,{d:2.3,fem:true,shirt:blk,top:'singlet',pants:blk,hair:brn,amp:.3});castAt(9011.5,9014.9,{d:2.6,side:.5,shirt:blk,pants:dkj,hair:drk,amp:.2});castAt(9015.5,9018,{d:2.5,side:-.4,shirt:blk,top:'long',pants:dkj,hair:drk,amp:.5});castAt(9015.5,9018,{d:2.3,side:.4,back:true,shirt:blk,pants:dkj,hair:0xe7ba97,amp:.4});
+// 2:27:30 to 2:28:10 (Mal, 28 December 2026): the man in the white top and black jeans is DJ Kev.
+add(.45,-10.7,'crowd',{when:[8848.5,8883],move:'kev',y:.89,ang:Math.PI,amp:1,skin:0xe7ba97,scale:1,shirt:wht,pants:blk,hair:brn});
 // DJ Rousa (Mal): black Mossimo t-shirt, yellow lettering on the back reading SIGHT / FOR / SORE / EYES, the type slightly blurred as if seen through sore eyes.
-add(-1.1,-10.75,'crowd',{when:[8833.5,8904],y:.89,ang:Math.PI,amp:1,skin:0xe7ba97,scale:1,shirt:blk,pants:jeans,hair:drk,track:true});
+add(-1.1,-10.75,'crowd',{when:[8833.5,8904],move:'rousa',y:.89,ang:Math.PI,amp:1,skin:0xe7ba97,scale:1,shirt:blk,pants:jeans,hair:drk,track:true});
 {const who=people[people.length-1],tex=new THREE.CanvasTexture(paint(256,300,(g,w,h)=>{g.clearRect(0,0,w,h);g.textAlign='center';g.font='bold 62px Arial,sans-serif';for(const [dx,dy,al] of [[-5,0,.16],[5,0,.16],[0,-4,.16],[0,4,.16],[-3,-2,.22],[3,2,.22],[0,0,.55]]){g.fillStyle=`rgba(236,200,48,${al})`;['SIGHT','FOR','SORE','EYES'].forEach((s,i)=>g.fillText(s,w*.5+dx,66+i*70+dy))}}));tex.colorSpace=THREE.SRGBColorSpace;
  const sh=mesh(new THREE.PlaneGeometry(.26,.305),new THREE.MeshBasicMaterial({map:tex,transparent:true,toneMapped:false}),-1.1,.89+1.22,-10.9);sh.visible=false;sh.userData.rider=true;
  const was=scene.onBeforeRender;scene.onBeforeRender=function(){was.apply(this,arguments);const n=eyeAt??nightNow();sh.visible=n>=8833&&n<8904.5&&who.px!=null;if(sh.visible){sh.position.set(who.px+Math.sin(who.pa)*.215,.89+1.2,who.pz+Math.cos(who.pa)*.215);sh.rotation.y=who.pa}}}
@@ -1824,6 +1827,8 @@ function onStage(p){
  }
 }
 
+// Spare figures for people captured from the footage who have no figure of their own (seatNewcomers).
+const spareFigures=[],nobody={...people[people.length-1],when:[-1,-1],cues:null,track:false};for(let i=0;i<8;i++){spareFigures.push(people.length);people.push(nobody)}
 const n=people.length;
 const partMaterial=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.83,metalness:0});
 const parts={};function part(name,geo,qty=1,m=partMaterial){let ob=new THREE.InstancedMesh(geo,m,n*qty);ob.instanceMatrix.setUsage(THREE.DynamicDrawUsage);ob.frustumCulled=false;scene.add(ob);parts[name]={ob,qty};return ob}
@@ -1840,9 +1845,33 @@ $('labelToggle').onclick=()=>{
 };
 // Moves captured from the footage (tools/mocap): the turn, lean, arms and thighs of whoever a clear stage shot shows, for the
 // length of that shot. The place and general facing still come from mcTrace or castAt. Each frame is described in lift.py.
-let moves=[];fetch('moves.json').then(r=>r.ok?r.json():[]).then(m=>moves=m).catch(()=>{});
+let moves=[];fetch('moves.json').then(r=>r.ok?r.json():[]).then(m=>moves.push(...m)).catch(()=>{});
+// The whole night's captures come in ten minute files, fetched as the night reaches them. Someone who is not already one of the
+// figures placed by hand has `new` with their place and clothes, and borrows one of the spare figures while they are in shot.
+const moveFiles=new Set(),newcomers=[];
+function loadMoves(k){
+ if(k<0||k*600>eyeEnd||moveFiles.has(k))return;moveFiles.add(k);
+ fetch(`moves/${k}.json`).then(r=>r.ok?r.json():[]).then(l=>{for(const m of l){moves.push(m);if(m.new)newcomers.push({...nobody,hair:[drk,brn,0x4a3626][Math.floor(m.at)%3],...m.new,when:[m.at-.3,m.at+(m.frames.length-1)/m.fps+.3],moves:m,move:null,phase:m.at%6})}}).catch(()=>{})
+}
+// Seen from the camcorder's own spot, nobody from the general crowd stands between it and someone it had a clear shot of.
+const clearShots=[];
+function sightLines(n){
+ clearShots.length=0;const e=eyePose(n);if(Math.hypot(cam.position.x-e[1],cam.position.z-e[3])>.8)return;
+ for(const p of seenNow)if(p.fy<.5&&(p.moves||p.move&&captured(p,n))){const x=p.fx-cam.position.x,z=p.fz-cam.position.z,d=Math.hypot(x,z);if(d>.8&&d<7)clearShots.push([x/d,z/d,d])}
+}
+const inTheWay=(dx,dz)=>clearShots.some(([x,z,d])=>{const a=dx*x+dz*z;return a>0&&a<d-.3&&Math.abs(dx*z-dz*x)<.3+.12*a});
+function seatNewcomers(){
+ const n=eyeAt??nightNow(),k=Math.floor(n/600);loadMoves(k);loadMoves(k+1);if(n%600<20)loadMoves(k-1);
+ sightLines(n);
+ let j=0;for(const p of newcomers){if(n<p.when[0]||n>=p.when[1]||j>=spareFigures.length)continue;
+  if(p.fits===undefined&&solid.floor){ // no room for them: inside an object, off the floor, or on top of someone who must stay put
+   const c=solidLevel(p.x,p.z,p.y)<2?[p.x,p.z]:stepOut(p,.7);p.fits=!!c&&(p.y>.4||walkable(...c));if(c)[p.x,p.z]=c;
+   if(seenNow.some(q=>q.rank===3&&!newcomers.includes(q)&&Math.abs((q.fy??0)-p.y)<.5&&Math.hypot(q.fx-p.x,q.fz-p.z)<.5))p.fits=false}
+  if(p.fits)people[spareFigures[j++]]=p}
+ while(j<spareFigures.length)people[spareFigures[j++]]=nobody
+}
 function captured(p,at){
- const m=moves.find(m=>at>=m.at&&at<m.at+(m.frames.length-1)/m.fps&&(m.cast?p.move===m.cast:p.role==='host'&&p.number===m.host));if(!m)return null;
+ const m=p.moves??moves.find(m=>at>=m.at&&at<m.at+(m.frames.length-1)/m.fps&&(m.cast?p.move===m.cast:!m.new&&p.role==='host'&&p.number===m.host));if(!m||at<m.at||at>=m.at+(m.frames.length-1)/m.fps)return null;
  const f=(at-m.at)*m.fps,k=Math.floor(f),v=m.frames[k].map((q,i)=>(q+(m.frames[k+1][i]-q)*(f-k))/100),dir=(i,j)=>v.slice(3+(i*2+j)*3,6+(i*2+j)*3);
  // eased in and out over a third of a second, so the figure does not jump
  return{w:clamp(Math.min(at-m.at,m.at+(m.frames.length-1)/m.fps-at)*3,0,1),mic:m.mic,turn:v[0],lean:[v[1],v[2]],upper:[dir(0,0),dir(0,1)],fore:[dir(1,0),dir(1,1)],thigh:[dir(2,0),dir(2,1)]}
@@ -1851,7 +1880,7 @@ const toward=(a,b,w)=>a.map((q,i)=>q+(b[i]-q)*w);
 function animatePeople(t,energy){
  labels.begin();
  const act=entered?currentSet(tapeNow,localSec,vimeo?t:null):null;
- for(let i=0;i<n;i++){if(i>=nearN&&i<nearLimit){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}let p=people[i];if(p.cues){const n=eyeAt??nightNow();p.mcUp=0;for(const c of p.cues)if(n>=c[0]&&n<c[1])p.mcUp=c[2]}lumNow=p.role==='crowd'?p.lum??1:p.role==='podium'?lumAt(p,.3):1;if(p.role==='dj'){djBase??={cap:p.cap,shirt:p.shirt,pants:p.pants,top:p.top,beard:false,glasses:false};Object.assign(p,djBase,act&&!(act.name==='DJ Kev'&&host===1)?djLooks[act.name]:null)}const mo=p.role==='host'||p.move?captured(p,eyeAt??nightNow()):null;let st=p.role!=='crowd',dance=p.role==='guestStage'||p.role==='podium',talk=p.role==='host',quiet=p.z>9||['staff','crew','line'].includes(p.role),mic=p.role==='mc'||p.mcUp===6||mo?.mic!=null||talk&&p.number===(change<.5?prior:host),dj=p.role==='dj'||p.role==='keys';
+ for(let i=0;i<n;i++){if(i>=nearN&&i<nearLimit){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}let p=people[i];if(p.cues){const n=eyeAt??nightNow();p.mcUp=0;for(const c of p.cues)if(n>=c[0]&&n<c[1])p.mcUp=c[2]}lumNow=p.role==='crowd'?p.lum??1:p.role==='podium'?lumAt(p,.3):1;if(p.role==='dj'){djBase??={cap:p.cap,shirt:p.shirt,pants:p.pants,top:p.top,beard:false,glasses:false};Object.assign(p,djBase,act&&!(act.name==='DJ Kev'&&host===1)?djLooks[act.name]:null)}const mo=p.role==='host'||p.move||p.moves?captured(p,eyeAt??nightNow()):null;let st=p.role!=='crowd',dance=p.role==='guestStage'||p.role==='podium',talk=p.role==='host',quiet=p.z>9||['staff','crew','line'].includes(p.role),mic=p.role==='mc'||p.mcUp===6||mo?.mic!=null||talk&&p.number===(change<.5?prior:host),dj=p.role==='dj'||p.role==='keys';
  if(!onStage(p)){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}
  let ph=beatTime*Math.PI*(dj?.5:1)+p.phase,beat=Math.sin(ph),sway=Math.sin(ph*.5),bounce=Math.abs(beat)*(.05+.035*energy)*p.amp,scale=p.scale;
  if(quiet){ph=t*1.13+p.phase;beat=Math.sin(ph);bounce=.008*beat;sway=beat*.46}
@@ -2327,7 +2356,7 @@ const hazeCol=new THREE.Color();const clock=new THREE.Clock();let time=0,lastMap
  let colors=[0x477aff,0x9666ff,0x8cffe5,0x36ff91,0xffdc98,0xd153ff,0x91bcff,0xe5dfed];let colorIndex=Math.floor(t/(safe?18:12)+i*.9)%colors.length;let co=colors[colorIndex];st.lens.material.color.set(co);st.cone.material.color.set(co);st.tight.material.color.set(co);st.glowSprite.material.color.set(co);let strength=house?0:safe?.065:.07+pulse*.075;st.cone.material.opacity=strength;st.tight.material.opacity=strength*.56;st.glowSprite.material.opacity=house?.07:.32+pulse*.7;let L=17+Math.sin(t*.17*slow+i)*5;st.cone.scale.set(1.29,L,1.29);st.tight.scale.set(.285,L,.285);}
  for(let k=0;k<movingLights.length;k++){let ss=spots[k*4],l=movingLights[k];l.color.copy(ss.lens.material.color);l.target.position.copy(ss.origin).addScaledVector(down.clone().applyQuaternion(ss.group.quaternion),16);l.intensity=house?0:19+pulse*22;}
  projectionMat.color.set(house?0x8b8a9c:0xe2c8ff);downMat.color.set(house?0xfff1d8:0x2c2a30);for(const o of houseOnly)o.visible=house;if(Math.floor(t*12)!==lastProjection){project(safe?t*.15:t);lastProjection=Math.floor(t*12)}uvMat.color.set(house?0x68528b:0x7c39ff);
- rig(t,pulse);fillFloor(t);animatePeople(t,energy);dustPts.rotation.y=Math.sin(t*.03)*.02;dustPts.visible=!house;
+ rig(t,pulse);fillFloor(t);seatNewcomers();animatePeople(t,energy);dustPts.rotation.y=Math.sin(t*.03)*.02;dustPts.visible=!house;
  if(time-lastMap>.055){positionClock();if(entered&&!shotView)venueMap.update(eyePose(nightNow()));lastMap=time}if(sceneVisible()){renderer.render(scene,cam);labels.draw()}
 }
 // The scene fills the window or, with the footage as the main screen, a small panel. Drawn at once, since resizing clears it.
