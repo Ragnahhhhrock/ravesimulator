@@ -151,11 +151,11 @@ let undoTimer=0;
 export function moved(text,undo){
  const box=$('dotNote');clearTimeout(undoTimer);
  box.firstElementChild.textContent=text;box.lastElementChild.hidden=!undo;box.lastElementChild.onclick=undo;box.hidden=false;
- undoTimer=setTimeout(()=>{box.hidden=true},undo?12000:5000);
+ const warn=text.includes('⚠');box.classList.toggle('warn',warn);undoTimer=setTimeout(()=>{box.hidden=true},warn?20000:undo?12000:5000);
 }
 // A track ID's dot was dropped at a new moment, `to`, which now starts the track with this key.
 export async function moveDot(c,k,to){
- try{const undo=await editTrack(c.id,k,{start:to});track('dot_move');moved(c.body+' starts at '+clock(night(to)),undo)}
+ try{const undo=await editTrack(c.id,k,{start:to});track('dot_move');moved(opts.clash(c.id,k)||c.body+' starts at '+clock(night(to)),undo)}
  catch(e){moved(e.message);opts.changed()}
 }
 export function initMarks(options){
@@ -197,7 +197,7 @@ export function initMarks(options){
   $('markSave').disabled=true;
   try{
    await api('POST','',body);track('mark_times_send',{item_type:item.group==='Sets'?'set':'track'});
-   await refresh(k);note('Saved.');
+   await refresh(k);const warn=item?.group==='Tracks'&&opts.clash(null,k);note(warn?'Saved. '+warn:'Saved.',!!warn);
   }catch(err){note(err.message,true);draw()}
  };
  // The site's own keys (walking, pause, zoom) stay out of the form.

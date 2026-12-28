@@ -225,3 +225,7 @@ button.name-it:hover,button.name-it:focus-visible{background:#cdf64d22}
  .view-tools{max-height:calc(100dvh - var(--player-h,154px) - 175px);overflow:auto}
 }
 @media(min-width:801px) and (max-height:760px){.player-note{display:none}}
+/* Two named tracks that claim the same moment. */
+.clash-note{color:#ffb4a8;font-size:12px;line-height:1.35;overflow-wrap:anywhere}.playlist-row .clash-note{grid-column:1/-1}.now-track .clash-note{display:block;margin-top:3px}
+#trackSegments .track-seg.clash:not(.current){background:#ff7a66}
+#dotNote.warn{border-color:#ff9c8a;max-width:min(560px,calc(100vw - 32px))}
