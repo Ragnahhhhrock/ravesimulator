@@ -107,6 +107,8 @@
 .comment-bar #commentError{flex-basis:100%}
 .comment-bar .id-name{flex:1 1 120px}.comment-bar #idTitle{flex-grow:1.4}.comment-bar #idMix{flex-grow:.8}.comment-bar:not(.naming) .id-name{display:none}
 @media(min-width:801px){.naming #commentText{display:none}.naming .id-times{flex:1 1 calc(100% - 80px);order:1}.naming #commentSend{order:2}.naming #commentError{order:3}}
+#editLabel{flex:1 0 100%;font-size:13px;font-weight:700;color:var(--lime);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#editLabel[hidden],#editCancel[hidden],.editing :is(.comment-at,.comment-kind,#commentName){display:none}
+#editCancel{padding:5px 12px;font-size:13px;order:2}#editLabel{order:-1}@media(min-width:801px){.editing .id-times{flex-basis:calc(100% - 170px)}}
 /* The optional times and YouTube link of a track ID. */
 .id-times{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;min-width:0}.id-times[hidden]{display:none}
 .id-times span{display:flex;align-items:center;gap:6px;min-width:0}.id-times label{font-size:12px;color:var(--muted);white-space:nowrap}
