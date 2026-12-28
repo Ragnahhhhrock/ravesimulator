@@ -1397,7 +1397,7 @@ function settlePeople(){
  if(moves.length)scene.traverse(o=>{if(!o.userData.rider)return;for(const m of moves)if(Math.hypot(o.position.x-m[0],o.position.z-m[1])<.5&&o.position.y>m[4]&&o.position.y<m[4]+2){o.position.x+=m[2];o.position.z+=m[3];break}});
  solid.moved=moves
 }
-const guestGrid=new Map(),gCell=.62,gKey=(x,z)=>Math.floor(x/gCell)*4096+Math.floor(z/gCell),yielding=new Set();let peopleFrame=0;
+const guestGrid=new Map(),gCell=.62,gKey=(x,z)=>Math.floor(x/gCell)*4096+Math.floor(z/gCell),yielding=new Set(),replaced=new Set();let peopleFrame=0;
 // A guest pushed towards an object takes the clearest ground beside it instead: off the object, and as far as it can get
 // from the figure that pushed it and from the other guests giving way.
 const near=(x,z,fn)=>{const cx=Math.floor(x/gCell),cz=Math.floor(z/gCell);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const l=guestGrid.get((cx+a)*4096+cz+b);if(l)for(const g of l)fn(g)}};
@@ -1420,7 +1420,10 @@ function yieldCrowd(){
  if(!guestGrid.size)for(const g of allGuests){g.hx=g.x;g.hz=g.z;g.ox=g.oz=g.tx=g.tz=0;const k=gKey(g.x,g.z);(guestGrid.get(k)||guestGrid.set(k,[]).get(k)).push(g)}
  for(const g of yielding){g.tx=g.tz=0;g.gone=false}
  const shove=(g,x,z,R)=>{let dx=g.hx+g.tx-x,dz=g.hz+g.tz-z,d=Math.hypot(dx,dz);if(d>=R)return;if(d<.02){dx=Math.cos(g.phase);dz=Math.sin(g.phase);d=1}g.tx+=dx/d*(R-d);g.tz+=dz/d*(R-d);yielding.add(g)};
- for(const p of seenNow)if(p.fy<.5)near(p.fx,p.fz,g=>shove(g,p.fx,p.fz,.5));
+ // someone captured from the footage takes the place of whoever stood there; for anyone else the guests make room
+ for(const g of replaced)g.gone=false;replaced.clear();
+ for(const p of seenNow)if(p.fy<.5&&p.moves)near(p.fx,p.fz,g=>{if(Math.hypot(g.hx-p.fx,g.hz-p.fz)<.5){g.gone=true;replaced.add(g)}});
+ for(const p of seenNow)if(p.fy<.5)near(p.fx,p.fz,g=>g.gone||shove(g,p.fx,p.fz,.5));
  for(const g of yielding)slideGuest(g);
  for(const a of [...yielding])if(Math.abs(a.tx)+Math.abs(a.tz)>.04)near(a.hx+a.tx,a.hz+a.tz,g=>{if(g!==a&&Math.abs(g.tx)+Math.abs(g.tz)<.04)shove(g,a.hx+a.tx,a.hz+a.tz,.44)});
  for(const g of yielding)slideGuest(g);
@@ -1851,13 +1854,13 @@ let moves=[];fetch('moves.json').then(r=>r.ok?r.json():[]).then(m=>moves.push(..
 const moveFiles=new Set(),newcomers=[];
 function loadMoves(k){
  if(k<0||k*600>eyeEnd||moveFiles.has(k))return;moveFiles.add(k);
- fetch(`moves/${k}.json`).then(r=>r.ok?r.json():[]).then(l=>{for(const m of l){moves.push(m);if(m.new)newcomers.push({...nobody,hair:[drk,brn,0x4a3626][Math.floor(m.at)%3],...m.new,when:[m.at-.3,m.at+(m.frames.length-1)/m.fps+.3],moves:m,move:null,phase:m.at%6})}}).catch(()=>{})
+ fetch(`moves/${k}.json`).then(r=>r.ok?r.json():[]).then(l=>{for(const m of l){moves.push(m);if(m.new)newcomers.push({...nobody,role:'crowd',hair:[drk,brn,0x4a3626][Math.floor(m.at)%3],...m.new,when:[m.at-.3,m.at+(m.frames.length-1)/m.fps+.3],moves:m,move:null,phase:m.at%6})}}).catch(()=>{})
 }
 // Seen from the camcorder's own spot, nobody from the general crowd stands between it and someone it had a clear shot of.
 const clearShots=[];
 function sightLines(n){
  clearShots.length=0;const e=eyePose(n);if(Math.hypot(cam.position.x-e[1],cam.position.z-e[3])>.8)return;
- for(const p of seenNow)if(p.fy<.5&&(p.moves||p.move&&captured(p,n))){const x=p.fx-cam.position.x,z=p.fz-cam.position.z,d=Math.hypot(x,z);if(d>.8&&d<7)clearShots.push([x/d,z/d,d])}
+ for(const p of seenNow)if(p.fy<.5&&(p.moves||p.move&&captured(p,n))){const x=p.fx-cam.position.x,z=p.fz-cam.position.z,d=Math.hypot(x,z);if(d>.8&&d<8)clearShots.push([x/d,z/d,d])}
 }
 const inTheWay=(dx,dz)=>clearShots.some(([x,z,d])=>{const a=dx*x+dz*z;return a>0&&a<d-.3&&Math.abs(dx*z-dz*x)<.3+.12*a});
 function seatNewcomers(){

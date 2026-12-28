@@ -41,6 +41,16 @@ def spot(person, scale, t):
     side = (sh[0] - .5 * person['w'] / person['h']) * 2 * wide * d
     px, pz = x - math.sin(yaw) * d + math.cos(yaw) * side, z - math.cos(yaw) * d - math.sin(yaw) * side
     on = STAGE[0] < px < STAGE[1] and STAGE[2] < pz < STAGE[3]
+    # Shoulders far too low for the stage belong to the front rows, seen over its edge.
+    if on and y + d * (math.tan(pitch) + (.5 - sh[1]) * 2 * wide) < 1.8 and pz > z + .3:
+        far = (STAGE[3] + .6 - z) / (pz - z)
+        d, side, px, pz, on = d * far, side * far, x + (px - x) * far, STAGE[3] + .6, False
+    # From up on the stage, someone on the floor must be far enough out to come into the picture at all.
+    down = math.radians(fov) * .2 - pitch
+    if not on and y > 2 and down > .1:
+        far = (y - 1.39) / math.tan(down) / d
+        if far > 1:
+            d, side, px, pz = d * far, side * far, x + (px - x) * far, z + (pz - z) * far
     return d, float(side), float(px), float(pz), bool(on), yaw
 
 
@@ -87,9 +97,10 @@ def main():
     lo, hi = map(float, sys.argv[2:4]) if len(sys.argv) > 3 else (0, 1e9)
     wrong = [w['at'] for w in json.load(open('tools/mocap/leave-out.json'))]
     known_to_be = json.load(open('tools/mocap/known.json'))
-    casts = json.loads(subprocess.run(['node', 'tools/mocap/casts.mjs'], capture_output=True, text=True, check=True).stdout)
+    found = json.loads(subprocess.run(['node', 'tools/mocap/casts.mjs'], capture_output=True, text=True, check=True).stdout)
+    casts, mcs = found['casts'], found['mcs']
     stage = [(m['at'], m['at'] + len(m['frames']) / m['fps']) for m in json.load(open('dist/moves.json'))]
-    out, count = {}, dict(matched=0, new=0, disagree=0, crowded=0, stage=0, band=0)
+    out, count = {}, dict(matched=0, new=0, disagree=0, crowded=0, stage=0, band=0, mc=0)
     taken, placed, known, used = [], [], set(), []
     ends = lambda p: (p['at'], p['at'] + (p['frame'][-1] - p['frame'][0]) / RATE)
     for p in sorted(people, key=lambda p: -(9 if p.get('cast') else p['conf']) * min(4, len(p['frame']) / RATE)):
@@ -120,6 +131,27 @@ def main():
                 fits.append((off + clothes * .3, c['id']))
             elif off < .32:
                 blocked = True
+        # On stage, a red or a light top beside an MC's place is that MC (0 is MC Preecha in red, 1 the MC in white).
+        mc = None
+        for s, e, who, mx, mz, facing in (m[:6] for m in mcs) if on else ():
+            if who > 1 or min(b, e) - max(a, s) < .6 or any(i == who and min(b, f) > max(a, g) for i, g, f in taken):
+                continue
+            q = eye(mid)
+            ahead = -math.sin(q[3]) * (mx - q[0]) - math.cos(q[3]) * (mz - q[2])
+            across = math.cos(q[3]) * (mx - q[0]) - math.sin(q[3]) * (mz - q[2])
+            red = top is not None and (top >> 16) > 1.6 * max(top >> 8 & 255, top & 255) and (top >> 16) > 90
+            # Two light tops in shot together: no telling which is the MC.
+            pair = who == 1 and any(q is not p and min(b, ends(q)[1]) > max(a, ends(q)[0]) and (light(look(q)[0]) or 0) > .6 for q in people)
+            if not pair and (red if who == 0 else (light(top) or 0) > .6) and ahead > .3 and abs(across / ahead - side / d) < .6:
+                mc = who if (math.cos(facing - yaw) > 0) == (p['view'] == 'back') else -1
+        if mc is not None:
+            if mc < 0:
+                count['disagree'] += 1
+                continue
+            taken.append((mc, a, b))
+            out.setdefault(int(a // SPAN), []).append(entry | dict(host=mc))
+            count['mc'] += 1
+            continue
         cast = p.get('cast') or next((w['cast'] for w in known_to_be if abs(a - w.get('at', -9)) < .1), None)
         if cast:
             fits = [(0, cast)]
