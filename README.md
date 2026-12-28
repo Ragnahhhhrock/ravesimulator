@@ -66,6 +66,8 @@ Each ID links to YouTube: to its video if one has been added, otherwise to a sea
 
 Edit, in the Now playing box and on each named track's row, opens the form under the timeline filled in with that track's artist, title, version or mix, start, end and link. Anyone can edit, and only what was changed is saved. A new start moves the track ID's dot too; clearing the link removes it.
 
+Only one track plays at a time (`dist/overlap.js`). A track with no name is trimmed, moved or left out to make room for a named one, and an estimated start or end gives way to a neighbour. Times set by hand are never changed: where two named tracks both claim a stretch, saving warns with both names and the times, and the clash stays marked on both rows, on the timeline and in the Now playing box until one is changed. Nothing in the database changes; this is worked out each time the list is drawn.
+
 ## People on the night
 
 MC Preecha wore a red shirt and jeans. DJ Kev wore a white shirt and black jeans and also MCed throughout. DJ Hutcho wore a black hat and glasses and had a beard. Rob Fender is on the mic from 27:22 on the first tape. Some ravers wore white gloves.

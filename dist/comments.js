@@ -7,6 +7,7 @@ import {tracks} from './tracklist.js';
 import {sets} from './lineup.js';
 import {track} from './track.js';
 import {timeText,pinching,timeAt,nudge} from './zoom.js';
+import {onePerMoment} from './overlap.js';
 import {initMarks,applyTracks,startMark,stopMark,isMarked,moveDot,moved as done,adminKey,editTrack,clock,read} from './marks.js';
 const API='/api/comments',LINKS='/api/links',LOCAL='ravesim-comments',NAME='ravesim-comment-name';
 let comments=[],shared=true,starts=[],total=0,axis=()=>null,axisMax=0,axisKey='',tape=0,sec=0,lastShown=null,opts={};
@@ -189,6 +190,7 @@ function buildPlaylist(){
  for(const e of [...list])if(e.known&&list.includes(e))claim(e,x=>!x.known);
  applyTracks(list);inOrder();
  for(const e of list)e.set=setOf(e.tape,e.sec+(e.mix||0));
+ list=onePerMoment(list);
 }
 // The times a track ID was posted with, for the track it names. Unnamed tracks heard inside that stretch are part of it.
 const NEAR=45;
@@ -222,7 +224,7 @@ function showPlaying(){
  if(playing?.set.group&&!playing.set.group.open)playing.set.group.open=true;
  $('nowTrack').hidden=!playing;
  $('nowTrack').classList.toggle('unknown',!!playing&&!playing.known);
- if(playing?.known){$('nowTrackTitle').textContent=playing.title;$('nowTrackBy').replaceChildren('ID by '+playing.by,...[youtubeAnchor(playing),linkButton(playing),editButton(playing)].filter(Boolean).flatMap(x=>[' · ',x]))}
+ if(playing?.known){$('nowTrackTitle').textContent=playing.title;$('nowTrackBy').replaceChildren('ID by '+playing.by,...[youtubeAnchor(playing),linkButton(playing),editButton(playing)].filter(Boolean).flatMap(x=>[' · ',x]),...[clashLine(playing)].filter(Boolean))}
  else if(playing){
   const ask=document.createElement('button');ask.type='button';ask.className='name-it';ask.textContent='Know it? Name it';ask.onclick=()=>nameTrack(playing);
   $('nowTrackTitle').textContent='Track '+(playing.number??'')+' · ID needed';$('nowTrackBy').replaceChildren(span(playing)+' · ',ask);
@@ -258,6 +260,14 @@ function skipSet(step){
  skipTo(e,e?.sec,step,'set');
 }
 const span=e=>{const a=starts.length?starts[e.tape]:0;return (estimate(e.start)?'~':'')+format(a+e.sec)+' – '+(estimate(e.stop)?'~':'')+format(a+e.end)};
+// What to say about a named track that runs into another one. It stays up until someone changes either track's times.
+const clashText=e=>(e?.clashes??[]).map(c=>'Overlaps '+c.with.title+' from '+format(starts[e.tape]+c.from)+' to '+format(starts[e.tape]+c.to)).join('. ');
+const clashLine=e=>{const text=clashText(e);if(!text)return null;const p=document.createElement('span');p.className='clash-note';p.textContent='⚠ '+text;return p};
+// After a save: names both tracks, or nothing when there is no clash.
+function clashNow(id,key){
+ const e=list.find(e=>id!=null&&e.comment===id)??list.find(e=>e.known&&e.key===key),text=starts.length?clashText(e):'';
+ return text&&'⚠ '+e.title+' '+text[0].toLowerCase()+text.slice(1)+'. Only one can play at a time, so change the times of one.';
+}
 const dur=e=>{const s=Math.round(e.end-e.sec);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const how=e=>'Start: '+sure[e.start]+'. End: '+(e.stop==='tape'?'a break in the footage':sure[e.stop])+'.'+(e.mix?' Mixed in over '+Math.round(e.mix)+' s.':'');
 // Pins the comment bar to a track with no ID so the next comment names it.
@@ -294,10 +304,11 @@ function renderPlaylist(){
    const num=document.createElement('b'),t=document.createElement('time'),title=document.createElement('strong'),by=document.createElement('small');
    row.classList.toggle('unknown',!e.known);
    num.textContent=String(++n).padStart(2,'0');t.textContent=span(e)+' · '+dur(e);t.title=how(e);
-   title.textContent=e.title;
+   title.textContent=e.title;row.classList.toggle('clash',!!e.clashes?.length);
    by.textContent=[e.known?'ID by '+e.by:e.hint,e.mix?'mixed in':''].filter(Boolean).join(' · ');
    b.append(num,t,title,by);b.onclick=()=>{track('track_select',{set_name:e.set.name,identified:e.known?'yes':'no'});opts.jump?.(e.tape,e.sec);if(innerWidth<=800)$('closePlaylist').click()};e.button=b;
    row.append(b);
+   const warn=clashLine(e);if(warn){warn.classList.add('row-links');row.append(warn)}
    if(e.known){const links=document.createElement('span');links.className='row-links';links.append(...[youtubeAnchor(e),linkButton(e),editButton(e),deleteButton(comments.find(c=>c.id===e.comment))].filter(Boolean));row.append(links);
    for(const c of e.repeats??[]){
     const also=document.createElement('div'),text=document.createElement('span');also.className='row-links repeat-id';text.textContent='Also named: '+c.body+' · ID by '+c.name+' at '+where(c);
@@ -326,7 +337,7 @@ function renderSegments(){
   if(e.tape!==lastTape){lane=0;lastTape=e.tape}
   const a=axis(e.tape,e.sec),b=axis(e.tape,e.end);
   lane^=1;if(a===null||b===null)continue;
-  const seg=document.createElement('span');seg.className='track-seg lane'+lane+(e.known?'':' unknown');
+  const seg=document.createElement('span');seg.className='track-seg lane'+lane+(e.known?'':' unknown')+(e.clashes?.length?' clash':'');
   seg.style.left=(100*a/axisMax)+'%';seg.style.width=100*(b-a)/axisMax+'%';
   e.seg=seg;bar.append(seg);
  }
@@ -482,7 +493,7 @@ async function saveEdit(){
  const {id,key}=editing,btn=$('commentSend');btn.disabled=true;$('commentError').textContent='';
  try{
   const undo=await editTrack(id,key,change,$('commentName').value.trim());
-  track('track_edit');closeEdit();done('Saved: '+(comments.find(c=>c.id===id)?.body??''),undo);
+  track('track_edit');closeEdit();done(clashNow(id,key)||'Saved: '+(comments.find(c=>c.id===id)?.body??''),undo);
  }catch(err){$('commentError').textContent=err.message}
  btn.disabled=false;
 }
@@ -567,7 +578,7 @@ export function initComments(options){
   if(e&&!e.known){ev.preventDefault();nameTrack(e)}
  });
  $('commentName').value=localStorage.getItem(NAME)||'';
- initMarks({starts:()=>starts,total:()=>axisMax,tracks:()=>list,comment:id=>comments.find(c=>c.id===id),reload:load,current:()=>playlistAt(tape,sec),now:()=>starts[tape]+sec,
+ initMarks({starts:()=>starts,total:()=>axisMax,tracks:()=>list,comment:id=>comments.find(c=>c.id===id),reload:load,clash:clashNow,current:()=>playlistAt(tape,sec),now:()=>starts[tape]+sec,
   go:t=>{const k=Math.max(0,starts.findLastIndex(s=>s<=t));opts.jump?.(k,t-starts[k])},
   changed:()=>{render();opts.setsMoved?.()}});
  $('commentIsId').checked=localStorage.getItem(NAME+'-id')!=='0';
@@ -595,7 +606,8 @@ export function initComments(options){
    if(c?.video)track('youtube_link_add');
    track('comment_submit',{comment_type:isTrack?'track_id':'comment',set_name:setOf(at.tape,at.sec).name});
    if(isTrack)track('track_id_submit',{set_name:setOf(at.tape,at.sec).name});
-   localStorage.setItem(NAME,name);clearText();release();$('commentForm').dispatchEvent(new Event('posted'));opts.toast?.(said)}
+   localStorage.setItem(NAME,name);clearText();release();$('commentForm').dispatchEvent(new Event('posted'));
+   const warn=isTrack&&c&&clashNow(e?.comment??c.id,e?.key);if(warn)done(said+(/[.]$/.test(said)?' ':'. ')+warn);else opts.toast?.(said)}
   catch(err){$('commentError').textContent=err.message}
   btn.disabled=false;
  };
