@@ -7,7 +7,7 @@ import {tracks} from './tracklist.js';
 import {sets} from './lineup.js';
 import {track} from './track.js';
 import {timeText,pinching,timeAt,nudge} from './zoom.js';
-import {initMarks,applyTracks,startMark,isMarked,moveDot,moved as done,adminKey,sendTimes,clock,read} from './marks.js';
+import {initMarks,applyTracks,startMark,stopMark,isMarked,moveDot,moved as done,adminKey,editTrack,clock,read} from './marks.js';
 const API='/api/comments',LINKS='/api/links',LOCAL='ravesim-comments',NAME='ravesim-comment-name';
 let comments=[],shared=true,starts=[],total=0,axis=()=>null,axisMax=0,axisKey='',tape=0,sec=0,lastShown=null,opts={};
 const $=id=>document.getElementById(id);
@@ -56,30 +56,29 @@ function youtubeAnchor(e){
  a.title=d.exact?'Play this track on YouTube':'Search YouTube for this track';return a;
 }
 // The field for adding a track's video. There is one form, which moves to the row it is opened on. Anyone can add a
-// link where there is none; Mal can also change or remove one.
+// link where there is none, and change or remove one with Edit.
 let linking=null;
-const canLink=e=>shared&&Number.isInteger(e.comment)&&(!videoOf(e)||!!adminKey());
+const canLink=e=>shared&&Number.isInteger(e.comment)&&!videoOf(e);
 function linkButton(e){
  if(!canLink(e))return null;
- const b=document.createElement('button');b.type='button';b.className='name-it add-link';b.textContent=videoOf(e)?'Change link':'Add link';
- b.title=videoOf(e)?'Change or remove this track’s YouTube link':'Add the YouTube link for this track';
+ const b=document.createElement('button');b.type='button';b.className='name-it add-link';b.textContent='Add link';
+ b.title='Add the YouTube link for this track';
  b.setAttribute('aria-label',b.textContent+': '+e.title);b.onclick=()=>openLink(e);return b;
 }
 function openLink(e){
  const same=linking===e.comment&&!$('playlistPanel').hidden;closeLink();if(same)return;
  if($('playlistPanel').hidden)$('playlistBtn').click();
- linking=e.comment;const video=videoOf(e);
- $('linkUrl').value=video?'https://www.youtube.com/watch?v='+video:'';$('linkRemove').hidden=!video;$('linkSave').textContent=video?'Save':'Add';
+ linking=e.comment;$('linkUrl').value='';
  $('linkUrl').setAttribute('aria-label','YouTube link for '+e.title);
  e.set.group.open=true;e.row.append($('linkForm'));$('linkForm').hidden=false;
  $('linkUrl').focus({preventScroll:true});e.row.scrollIntoView({block:'nearest'});
 }
 function closeLink(){linking=null;$('linkForm').hidden=true;$('linkError').textContent=''}
-async function sendLink(method,query,body){
- const id=linking,key=adminKey(),buttons=[$('linkSave'),$('linkRemove')];
- buttons.forEach(b=>{b.disabled=true});$('linkError').textContent='';
+async function sendLink(body){
+ const id=linking;
+ $('linkSave').disabled=true;$('linkError').textContent='';
  try{
-  const r=await fetch(LINKS+query,{method,headers:{accept:'application/json',...(body&&{'content-type':'application/json'}),...(key&&{'x-map-key':key})},...(body&&{body:JSON.stringify(body)})}).catch(()=>null);
+  const r=await fetch(LINKS,{method:'POST',headers:{accept:'application/json','content-type':'application/json'},body:JSON.stringify(body)}).catch(()=>null);
   const data=await r?.json().catch(()=>null),c=comments.find(c=>c.id===id);
   // Someone else got there first: show their link.
   if(r?.status===409&&c&&data?.video){c.video=data.video;closeLink();render();opts.toast?.(data.error);return}
@@ -87,10 +86,10 @@ async function sendLink(method,query,body){
   if(c)c.video=data.video??null;
   if(linking===id)closeLink();
   render();
-  if(method==='POST')track('youtube_link_add');
-  opts.toast?.(method==='DELETE'?'Link removed':data.title?'Link added: '+data.title:'Link added');
+  track('youtube_link_add');
+  opts.toast?.(data.title?'Link added: '+data.title:'Link added');
  }catch(err){$('linkError').textContent=err.message;$('linkForm').scrollIntoView({block:'nearest'})}
- finally{buttons.forEach(b=>{b.disabled=false})}
+ finally{$('linkSave').disabled=false}
 }
 // Mal can delete a track ID that is wrong or that repeats another. The site only hides it, so Undo brings it back whole.
 async function changeId(method,query,body){
@@ -149,7 +148,7 @@ function buildPlaylist(){
  // It leaves alone any track that an older ID names.
  const taken=(e,c)=>ids.some(x=>!x.timed&&!placed.has(x)&&(!c||x.id<c.id)&&x.tape===e.tape&&list.findLast(y=>y.tape===x.tape&&y.sec<=x.sec+3&&x.sec<y.end)===e);
  for(const c of ids){
-  if(placed.has(c)||!c.timed)continue;
+  if(placed.has(c)||!c.timed||startMark(keyOf(c)))continue;
   const free=e=>!e.known&&!taken(e,c),gap=e=>{
    const p=list[list.indexOf(e)-1],moved=p&&p.tape===e.tape&&p.idStop!==undefined?p.idStop:e.sec;
    return Math.min(Math.abs(e.sec-c.sec),Math.abs(moved-c.sec));
@@ -178,7 +177,7 @@ function buildPlaylist(){
   else list.push({key:keyOf(c),tape:c.tape,sec:c.sec,end:c.sec+60,mix:0,start:'id',stop:'weak',title:c.body,known:true,by:c.name,comment:c.id,idAt:c.sec,...idTimes(c)});
  }
  inOrder();
- for(const e of [...list])if(e.known&&e.idStart===undefined&&list.includes(e))claim(e,x=>!x.known);
+ for(const e of [...list])if(e.known&&list.includes(e))claim(e,x=>!x.known);
  applyTracks(list);inOrder();
  for(const e of list)e.set=setOf(e.tape,e.sec+(e.mix||0));
 }
@@ -186,9 +185,10 @@ function buildPlaylist(){
 const NEAR=45;
 const idTimes=c=>({idStart:c.timed?c.sec:undefined,idStop:c.stop>c.sec?c.stop:undefined});
 function claim(e,isFree){
- if(e.idStop===undefined)return;
- const from=e.idStart??e.sec,inside=list.filter(x=>x!==e&&x.tape===e.tape&&x.sec>=from-1&&x.end<=e.idStop+15&&isFree(x)&&!isMarked(x.key));
- for(const x of inside)e.end=Math.max(e.end,x.end);
+ const mark=find=>{const m=find(e.key);return m?.tape===e.tape?m.sec:undefined},start=mark(startMark)??e.idStart,stop=mark(stopMark)??e.idStop;
+ if(start===undefined&&stop===undefined)return;
+ const from=start??e.sec,to=stop??e.end,inside=list.filter(x=>x!==e&&x.tape===e.tape&&x.sec>=from-1&&x.end<=to+15&&isFree(x)&&!isMarked(x.key));
+ for(const x of inside){e.end=Math.max(e.end,x.end);if(x.sec<e.sec){e.sec=x.sec;e.mix=x.mix}}
  list=list.filter(x=>!inside.includes(x));
 }
 function setOf(t,s){return sets.findLast(x=>t>x.tape||(t===x.tape&&s>=x.sec))??sets[0]}
@@ -229,6 +229,7 @@ const dur=e=>{const s=Math.round(e.end-e.sec);return Math.floor(s/60)+':'+String
 const how=e=>'Start: '+sure[e.start]+'. End: '+(e.stop==='tape'?'a break in the footage':sure[e.stop])+'.'+(e.mix?' Mixed in over '+Math.round(e.mix)+' s.':'');
 // Pins the comment bar to a track with no ID so the next comment names it.
 function nameTrack(e){
+ closeEdit();
  track('name_track_start',{set_name:e.set.name});
  opts.jump?.(e.tape,e.sec+(e.mix||0)+1);
  held={tape:e.tape,sec:e.sec+(e.mix||0)+1};stamp();
@@ -264,7 +265,7 @@ function renderPlaylist(){
    by.textContent=[e.known?'ID by '+e.by:e.hint,e.mix?'mixed in':''].filter(Boolean).join(' · ');
    b.append(num,t,title,by);b.onclick=()=>{track('track_select',{set_name:e.set.name,identified:e.known?'yes':'no'});opts.jump?.(e.tape,e.sec);if(innerWidth<=800)$('closePlaylist').click()};e.button=b;
    row.append(b);
-   if(e.known){const links=document.createElement('span');links.className='row-links';links.append(...[youtubeAnchor(e),linkButton(e),deleteButton(comments.find(c=>c.id===e.comment))].filter(Boolean));row.append(links);
+   if(e.known){const links=document.createElement('span');links.className='row-links';links.append(...[youtubeAnchor(e),linkButton(e),editButton(e),deleteButton(comments.find(c=>c.id===e.comment))].filter(Boolean));row.append(links);
    for(const c of adminKey()?e.repeats??[]:[]){
     const also=document.createElement('div'),text=document.createElement('span');also.className='row-links repeat-id';text.textContent='Also named: '+c.body+' · ID by '+c.name+' at '+where(c);
     also.append(...[text,deleteButton(c)].filter(Boolean));row.append(also);
@@ -370,11 +371,76 @@ function stamp(){
 }
 // The start, end and link fields for a track ID. All three can be left empty; the ID is then pinned where it was typed.
 function clearTimes(){for(const id of ['idStart','idEnd','idLink'])$(id).value=''}
+const wrong=(id,text)=>{throw Object.assign(new Error(text),{field:$(id)})};
+function readField(id){
+ const text=$(id).value.trim(),t=text?read(text):null;
+ if(text&&(t===null||t>=axisMax+1))wrong(id,'Write the '+(id==='idStart'?'start':'end')+' time like 1:02:03.');
+ return t;
+}
+// Editing a named track uses the same form, filled in with what is there. Only what was changed is saved, and anyone's
+// edit shows at once.
+let editing=null;
+function editButton(e){
+ if(!shared||!e.known||!e.key||!Number.isInteger(e.comment))return null;
+ const b=document.createElement('button');b.type='button';b.className='name-it';b.textContent='Edit';
+ b.title='Change this track’s name, times or link';b.setAttribute('aria-label','Edit '+e.title);b.onclick=()=>openEdit(e);return b;
+}
+function splitName(text){
+ const m=/^(.*?\S)\s+[-–—]\s+(.+)$/.exec(text),rest=m?m[2]:text,mix=/^(.*\S)\s*\(([^()]*)\)$/.exec(rest);
+ return [m?m[1]:'',mix?mix[1]:rest,mix?mix[2]:''];
+}
+function editMode(on){
+ $('commentForm').classList.toggle('editing',on);
+ $('editLabel').hidden=$('editCancel').hidden=!on;$('commentSend').textContent=on?'Save':'Post';
+}
+function openEdit(e){
+ if(document.body.classList.contains('marking'))$('markClose').click();
+ const wasId=editing?editing.wasId:$('commentIsId').checked,video=videoOf(e);
+ clearText();$('commentError').textContent='';$('commentIsId').checked=true;switchKind();
+ splitName(e.title).forEach((text,k)=>{$(NAMES[k]).value=text});
+ $('idStart').value=clock(starts[e.tape]+e.sec);$('idEnd').value=clock(starts[e.tape]+e.end);$('idLink').value=video?'https://youtu.be/'+video:'';
+ editing={id:e.comment,key:e.key,tape:e.tape,title:e.title,wasId,was:Object.fromEntries([...NAMES,'idStart','idEnd','idLink'].map(id=>[id,$(id).value]))};
+ $('editLabel').textContent='Editing '+e.title;editMode(true);
+ if(innerWidth<=800&&!$('playlistPanel').hidden)$('closePlaylist').click();
+ $('commentForm').dispatchEvent(new Event('editing'));
+ if(innerWidth>800)$('idArtist').focus();
+}
+function closeEdit(){
+ if(!editing)return;
+ const {wasId}=editing;editing=null;editMode(false);clearText();$('commentError').textContent='';
+ $('commentIsId').checked=wasId;showTimes();release();$('commentForm').dispatchEvent(new Event('posted'));
+}
+// What was changed, as the site stores it.
+function readEdit(){
+ const {was,tape}=editing,differs=id=>$(id).value.trim()!==was[id],change={},from=starts[tape],last=starts[tape+1]??axisMax;
+ if(!typed())wrong('idArtist','Add the artist or the title first.');
+ if(NAMES.some(differs))change.body=typed();
+ const start=readField('idStart'),end=readField('idEnd');
+ if(start===null)wrong('idStart','Add the start time.');
+ if(end===null)wrong('idEnd','Add the end time.');
+ if(end<=start)wrong('idEnd','The end time has to come after the start time.');
+ for(const [id,t,name] of [['idStart',start,'start'],['idEnd',end,'stop']]){
+  if(!differs(id))continue;
+  if(t<from-.05||t>last+.05)wrong(id,'This track is in the footage from '+clock(from)+' to '+clock(last)+'. The footage breaks there.');
+  change[name]={tape,sec:Math.round(Math.max(0,t-from)*10)/10};
+ }
+ if(differs('idLink'))change.url=$('idLink').value.trim();
+ return change;
+}
+async function saveEdit(){
+ let change;
+ try{change=readEdit()}catch(err){$('commentError').textContent=err.message;err.field?.focus();return}
+ if(!Object.keys(change).length){closeEdit();return}
+ const {id,key}=editing,btn=$('commentSend');btn.disabled=true;$('commentError').textContent='';
+ try{
+  const undo=await editTrack(id,key,change,$('commentName').value.trim());
+  track('track_edit');closeEdit();done('Saved: '+(comments.find(c=>c.id===id)?.body??''),undo);
+ }catch(err){$('commentError').textContent=err.message}
+ btn.disabled=false;
+}
 // Reads the fields: where the ID goes, and what is posted with it. Throws what is wrong, with the field to go to.
 function readTimes(at){
- const wrong=(id,text)=>{throw Object.assign(new Error(text),{field:$(id)})};
- const time=id=>{const text=$(id).value.trim(),t=text?read(text):null;if(text&&(t===null||t>=axisMax+1))wrong(id,'Write the '+(id==='idStart'?'start':'end')+' time like 1:02:03.');return t};
- const start=time('idStart'),end=time('idEnd'),url=$('idLink').value.trim();
+ const start=readField('idStart'),end=readField('idEnd'),url=$('idLink').value.trim();
  if(start!==null){const k=Math.max(0,starts.findLastIndex(s=>s<=start));at={tape:k,sec:Math.round((start-starts[k])*10)/10}}
  if(end!==null){
   const from=starts[at.tape]+at.sec,last=starts[at.tape+1]??axisMax;
@@ -385,13 +451,13 @@ function readTimes(at){
  }
  return {at,extra:{timed:start!==null,url}};
 }
-// Someone already named this track. What was sent with the new ID goes to the track itself: times to be checked, and the
-// link if it has none.
+// Someone already named this track. What was sent with the new ID goes to the track itself: times, and the link if it
+// has none.
 async function passOn(c,e){
  const said=[],at=sec=>({tape:c.tape,sec});
  if(c.timed||c.stop!=null){
-  const mine=await sendTimes(e.key,{...(c.timed&&{start:at(c.sec)}),...(c.stop!=null&&{stop:at(c.stop)})},c.name);
-  said.push(mine?'Its times are saved.':'Your times will show once they are checked.');
+  await editTrack(null,e.key,{...(c.timed&&{start:at(c.sec)}),...(c.stop!=null&&{stop:at(c.stop)})},c.name);
+  said.push('Your times are saved.');
  }
  const named=comments.find(x=>x.id===e.comment);
  if(c.video&&named&&!named.video){
@@ -466,6 +532,7 @@ export function initComments(options){
  }
  $('commentForm').onsubmit=async e=>{
   e.preventDefault();
+  if(editing){saveEdit();return}
   const name=$('commentName').value.trim(),body=typed(),btn=$('commentSend');
   if(!body){$('commentError').textContent=$('commentIsId').checked?'Add the artist or the title first.':'Write a comment first.';firstField().focus();return}
   if(!name){$('commentError').textContent='Add your name so others know who named it.';$('commentName').focus();return}
@@ -482,13 +549,13 @@ export function initComments(options){
   catch(err){$('commentError').textContent=err.message}
   btn.disabled=false;
  };
- $('commentForm').addEventListener('keydown',e=>{if(e.key==='Escape'){clearText();release()}e.stopPropagation()});
+ $('commentForm').addEventListener('keydown',e=>{if(e.key==='Escape'){if(editing)closeEdit();else{clearText();release()}}e.stopPropagation()});
+ $('editCancel').onclick=closeEdit;
  $('linkForm').onsubmit=e=>{
   e.preventDefault();const url=$('linkUrl').value.trim();
   if(!url){$('linkError').textContent='Paste a YouTube link first.';$('linkUrl').focus();return}
-  sendLink('POST','',{track:linking,url,website:$('linkSite').value});
+  sendLink({track:linking,url,website:$('linkSite').value});
  };
- $('linkRemove').onclick=()=>sendLink('DELETE','?track='+linking);
  $('linkForm').addEventListener('keydown',e=>{if(e.key==='Escape')closeLink();e.stopPropagation()});
  load();
 }
@@ -510,7 +577,7 @@ export function commentsTick(t,s,timeline){
   if(playing?.set.group&&!playing.set.group.open)playing.set.group.open=true;
   $('nowTrack').hidden=!playing;
   $('nowTrack').classList.toggle('unknown',!!playing&&!playing.known);
-  if(playing?.known){$('nowTrackTitle').textContent=playing.title;$('nowTrackBy').replaceChildren('ID by '+playing.by,...[youtubeAnchor(playing),!videoOf(playing)&&linkButton(playing)].filter(Boolean).flatMap(x=>[' · ',x]))}
+  if(playing?.known){$('nowTrackTitle').textContent=playing.title;$('nowTrackBy').replaceChildren('ID by '+playing.by,...[youtubeAnchor(playing),linkButton(playing),editButton(playing)].filter(Boolean).flatMap(x=>[' · ',x]))}
   else if(playing){
    const ask=document.createElement('button');ask.type='button';ask.className='name-it';ask.textContent='Know it? Name it';ask.onclick=()=>nameTrack(playing);
    $('nowTrackTitle').textContent='Track '+(playing.number??'')+' · ID needed';$('nowTrackBy').replaceChildren(span(playing)+' · ',ask);

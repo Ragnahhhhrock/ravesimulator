@@ -21,8 +21,9 @@ addEventListener('keydown',e=>{if(e.key==='Escape')sheet()});
 
 const commenting=on=>body.classList.toggle('commenting',on);
 text.addEventListener('focus',()=>{commenting(true);if(phone.matches&&form.classList.contains('naming'))$('idArtist').focus()});
+form.addEventListener('editing',()=>{sheet();commenting(true)});
 form.addEventListener('posted',()=>commenting(false));
-document.addEventListener('pointerdown',e=>{if(!form.contains(e.target))commenting(false)});
+document.addEventListener('pointerdown',e=>{if(!form.contains(e.target)&&!form.classList.contains('editing'))commenting(false)});
 
 const prompt=text.placeholder;
 function fit(){
