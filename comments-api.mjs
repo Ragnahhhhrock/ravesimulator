@@ -3,13 +3,18 @@
 // is_id is 1 when the comment names a track (it then joins the playlist).
 // discogs holds a Discogs release or master URL for a track ID, set by hand in D1.
 // video, from track_links, is the YouTube video added for a track ID (links-api.mjs).
+// A track ID can be posted with its own start, end and link. Its start is the comment's own sec; id_times says that it was
+// given, and holds the end. They belong to the comment, so hiding it takes them off the timeline too.
+//   id_times(comment_id, tape, timed, stop)   timed is 1 when sec is a start time that was given; stop is a second into tape
 // A comment is hidden from the site with: UPDATE comments SET hidden = 1 WHERE id = ?;
 // Deleting a track ID on the site does the same, so it can be put back. Only Mal can, known by the same key as on the
 // camera map (camera-map-api.mjs): DELETE ?id=<id>, and POST {"restore": <id>} to undo it.
-import { LINKS_TABLE } from './links-api.mjs'
+import { LINKS_TABLE, videoId, lookUp } from './links-api.mjs'
 import { checkKey } from './camera-map-api.mjs'
 const TAPES = 7
 const MAX_SEC = 2000
+const TIMES_TABLE = `CREATE TABLE IF NOT EXISTS id_times (comment_id INTEGER PRIMARY KEY, tape INTEGER NOT NULL,
+  timed INTEGER NOT NULL DEFAULT 0, stop REAL)`
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -38,10 +43,13 @@ export async function comments(request, env) {
   if (!env.DB) return json({ error: 'Comments are not set up.' }, 503)
 
   if (request.method === 'GET') {
-    const [, { results }] = await env.DB.batch([
+    const [, , { results }] = await env.DB.batch([
       env.DB.prepare(LINKS_TABLE),
-      env.DB.prepare(`SELECT c.id, c.tape, c.sec, c.name, c.body, c.created_at, c.discogs, c.is_id, l.video
-        FROM comments c LEFT JOIN track_links l ON l.comment_id = c.id WHERE c.hidden = 0 ORDER BY c.tape, c.sec LIMIT 5000`)
+      env.DB.prepare(TIMES_TABLE),
+      env.DB.prepare(`SELECT c.id, c.tape, c.sec, c.name, c.body, c.created_at, c.discogs, c.is_id, l.video,
+          t.timed, CASE WHEN t.tape = c.tape THEN t.stop END AS stop
+        FROM comments c LEFT JOIN track_links l ON l.comment_id = c.id LEFT JOIN id_times t ON t.comment_id = c.id
+        WHERE c.hidden = 0 ORDER BY c.tape, c.sec LIMIT 5000`)
     ])
     return json({ comments: results })
   }
@@ -69,9 +77,26 @@ export async function comments(request, env) {
   }
   if (!name || !body) return json({ error: 'Add your name and a comment.' }, 400)
 
+  const isId = input.isId !== false, timed = isId && input.timed === true
+  const stop = isId && typeof input.stop === 'number' ? Math.round(input.stop * 10) / 10 : null
+  if (stop !== null && !(stop > sec && stop <= MAX_SEC)) return json({ error: 'The end has to come after the start.' }, 400)
+  const url = isId ? String(input.url ?? '').trim().slice(0, 500) : '', video = url ? videoId(url) : null
+  if (url && !video) return json({ error: 'That is not a link to a YouTube video.' }, 400)
+  if (video && (await lookUp(video)).missing) return json({ error: 'YouTube has no video at that link. Check it and try again.' }, 400)
+
   const ipHash = await hash((request.headers.get('CF-Connecting-IP') || '') + '|ravesim-comments')
   const comment = await env.DB.prepare(
     'INSERT INTO comments (tape, sec, name, body, ip_hash, is_id) VALUES (?, ?, ?, ?, ?, ?) RETURNING id, tape, sec, name, body, created_at, discogs, is_id'
-  ).bind(tape, sec, name, body, ipHash, input.isId === false ? 0 : 1).first()
-  return json({ comment }, 201)
+  ).bind(tape, sec, name, body, ipHash, isId ? 1 : 0).first()
+  const extras = []
+  if (timed || stop !== null) {
+    extras.push(env.DB.prepare(TIMES_TABLE), env.DB.prepare('INSERT OR REPLACE INTO id_times (comment_id, tape, timed, stop) VALUES (?, ?, ?, ?)')
+      .bind(comment.id, tape, timed ? 1 : 0, stop))
+  }
+  if (video) {
+    extras.push(env.DB.prepare(LINKS_TABLE), env.DB.prepare('INSERT OR REPLACE INTO track_links (comment_id, video, ip_hash) VALUES (?, ?, ?)')
+      .bind(comment.id, video, await hash((request.headers.get('CF-Connecting-IP') || '') + '|ravesim-links')))
+  }
+  if (extras.length) await env.DB.batch(extras)
+  return json({ comment: { ...comment, video, timed: timed ? 1 : 0, stop } }, 201)
 }

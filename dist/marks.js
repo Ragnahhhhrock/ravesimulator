@@ -31,14 +31,14 @@ function applySets(){
   s.end=stop&&order(stop)>order(s)&&(!next||order(stop)<order(next))?{tape:stop.tape,sec:stop.sec}:undefined;
  });
 }
-// Called with the tracks in order, each with a key; moves them to their marks.
+// Called with the tracks in order, each with a key; moves them to their marks, or else to the times their track ID was posted with.
 export function applyTracks(list){
- const mark=(e,end)=>{const m=e.key&&marks.get(e.key+':'+end);return m&&m.tape===e.tape?m.sec:null};
+ const mark=(e,end)=>{const m=e.key&&marks.get(e.key+':'+end);return m&&m.tape===e.tape?m.sec:(end==='start'?e.idStart:e.idStop)??null};
  const rows=list.map((e,k)=>{const p=list[k-1];return {e,start:mark(e,'start'),stop:mark(e,'stop'),joined:!!p&&p.tape===e.tape&&p.end>=e.sec-.05}});
  rows.forEach((r,k)=>{
   const p=rows[k-1],mix=r.e.mix||0;let touched=false;
   if(r.start!==null){r.e.sec=r.start;r.e.start='mark';touched=true}
-  else if(r.joined&&p.stop!==null){r.e.sec=Math.max(0,p.stop-mix);r.e.start='mark';touched=true}
+  else if(r.joined&&p.stop!==null&&p.stop-mix<r.e.end){r.e.sec=Math.max(0,p.stop-mix);r.e.start='mark';touched=true}
   if(p&&p.e.tape===r.e.tape){
    if(p.stop!==null){p.e.end=p.stop;p.e.stop='mark';touched=true}
    else if(r.joined&&r.start!==null){p.e.end=r.start+mix;p.e.stop='mark'}
@@ -50,6 +50,14 @@ export function applyTracks(list){
 
 // Where a track was marked as starting, for matching the track ID whose dot was dragged there.
 export const startMark=k=>marks.get(k+':start');
+
+export const isMarked=k=>marks.has(k+':start')||marks.has(k+':stop');
+// Sends times for a track that already has a name. Mal's save at once; anyone else's wait to be checked.
+export async function sendTimes(item,times,name){
+ await api('POST','',{item,...times,...(!admin&&{name})});track('mark_times_send',{item_type:'track'});
+ if(admin)await refresh();
+ return admin;
+}
 
 // Mal's key, once the site has accepted it.
 export const adminKey=()=>admin?key:null;
@@ -71,8 +79,8 @@ async function load(){
 const waitingText=()=>queue.length===1?'1 suggested time to review':queue.length+' suggested times to review';
 
 // ---- The form. Every time in it is a position on the whole night's timeline.
-const clock=t=>{const n=Math.round(t*10),s=Math.floor(n/10),h=Math.floor(s/3600);return (h?h+':':'')+String(Math.floor(s/60)%60).padStart(h?2:1,'0')+':'+String(s%60).padStart(2,'0')+'.'+n%10};
-function read(text){
+export const clock=t=>{const n=Math.round(t*10),s=Math.floor(n/10),h=Math.floor(s/3600);return (h?h+':':'')+String(Math.floor(s/60)%60).padStart(h?2:1,'0')+':'+String(s%60).padStart(2,'0')+'.'+n%10};
+export function read(text){
  const p=text.trim().split(':').map(x=>x.trim()===''?NaN:Number(x));
  return p.length>3||p.some(x=>!(x>=0))?null:p.reduce((a,x)=>a*60+x,0);
 }

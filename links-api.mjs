@@ -23,7 +23,7 @@ export function videoId(text) {
 
 // Asks YouTube about the video. It answers 400 or 404 when there is no such video. Any other trouble, such as a video
 // that cannot be embedded or YouTube being slow, is no reason to turn a link away.
-async function lookUp(video) {
+export async function lookUp(video) {
   try {
     const watch = encodeURIComponent('https://www.youtube.com/watch?v=' + video)
     const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + watch, { signal: AbortSignal.timeout(4000) })

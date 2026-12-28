@@ -7,7 +7,7 @@ import {tracks} from './tracklist.js';
 import {sets} from './lineup.js';
 import {track} from './track.js';
 import {timeText,pinching,timeAt,nudge} from './zoom.js';
-import {initMarks,applyTracks,startMark,moveDot,moved as done,adminKey} from './marks.js';
+import {initMarks,applyTracks,startMark,isMarked,moveDot,moved as done,adminKey,sendTimes,clock,read} from './marks.js';
 const API='/api/comments',LINKS='/api/links',LOCAL='ravesim-comments',NAME='ravesim-comment-name';
 let comments=[],shared=true,starts=[],total=0,axis=()=>null,axisMax=0,axisKey='',tape=0,sec=0,lastShown=null,opts={};
 const $=id=>document.getElementById(id);
@@ -24,15 +24,16 @@ async function load(){
  }catch{comments=local().map(c=>({...c,mine:true}));shared=false}
  render();
 }
-async function post(body,name,at){
+// extra holds what a track ID can be posted with: timed (at is a start time that was typed in), stop and url.
+async function post(body,name,at,extra){
  const c={tape:at.tape,sec:Math.round(at.sec*10)/10,name,body,is_id:$('commentIsId').checked?1:0};
  if(shared){
-  const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...c,isId:!!c.is_id,website:$('commentSite').value})});
+  const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...c,...extra,isId:!!c.is_id,website:$('commentSite').value})});
   const data=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(data.error||'The comment could not be posted. Try again.');
-  comments.push(data.comment);
+  comments.push(data.comment);render();return data.comment;
  }else{
-  const saved={...c,id:'l'+Date.now(),created_at:new Date().toISOString()};
+  const {url,...times}=extra,saved={...c,...times,video:/(?:v=|youtu\.be\/|shorts\/|live\/|embed\/)([\w-]{11})/.exec(url)?.[1],id:'l'+Date.now(),created_at:new Date().toISOString()};
   localStorage.setItem(LOCAL,JSON.stringify([...local(),saved]));comments.push({...saved,mine:true});
  }
  render();
@@ -142,22 +143,53 @@ function buildPlaylist(){
   const e=list.find(e=>{const m=startMark(e.key);return !e.known&&m&&m.tape===c.tape&&Math.abs(m.sec-c.sec)<.06});
   if(e){Object.assign(e,{title:c.body,known:true,by:c.name,comment:c.id,idAt:Math.min(c.sec,e.sec)});placed.add(c)}
  }
- // Each ID names the latest track that starts at or before it (a few seconds' leeway,
+ const inOrder=()=>list.sort((a,b)=>a.tape-b.tape||a.sec-b.sec);
+ for(const c of placed){const e=list.find(e=>e.comment===c.id);e.idStop=idTimes(c).idStop}
+ // An ID posted with its start names the unnamed track that starts closest by, or else starts a track of its own there.
+ // It leaves alone any track that an older ID names.
+ const taken=(e,c)=>ids.some(x=>!x.timed&&!placed.has(x)&&(!c||x.id<c.id)&&x.tape===e.tape&&list.findLast(y=>y.tape===x.tape&&y.sec<=x.sec+3&&x.sec<y.end)===e);
+ for(const c of ids){
+  if(placed.has(c)||!c.timed)continue;
+  const free=e=>!e.known&&!taken(e,c),gap=e=>{
+   const p=list[list.indexOf(e)-1],moved=p&&p.tape===e.tape&&p.idStop!==undefined?p.idStop:e.sec;
+   return Math.min(Math.abs(e.sec-c.sec),Math.abs(moved-c.sec));
+  };
+  let e=list.filter(e=>e.tape===c.tape&&free(e)).reduce((a,b)=>a&&gap(a)<=gap(b)?a:b,null);
+  const named={title:c.body,known:true,by:c.name,comment:c.id,idAt:c.sec,...idTimes(c)};
+  if(e&&gap(e)<=NEAR)Object.assign(e,named);
+  else{
+   const around=list.findLast(e=>e.tape===c.tape&&e.sec<=c.sec&&c.sec<e.end);
+   if(!around||!free(around))continue;
+   e={...around,...named,key:keyOf(c),sec:c.sec,mix:0,number:undefined};around.end=c.sec;around.stop='idonly';list.push(e);
+  }
+  placed.add(c);inOrder();claim(e,x=>!x.known&&!taken(x));
+ }
+ // Each other ID names the latest track that starts at or before it (a few seconds' leeway,
  // since people name a track just as it comes in). The first ID for a track wins.
  for(const c of ids){
   if(placed.has(c))continue;
   const e=list.findLast(e=>e.tape===c.tape&&e.sec<=c.sec+3&&c.sec<e.end);
-  const named={title:c.body,known:true,by:c.name,comment:c.id,idAt:c.sec},own=keyOf(c)&&startMark(keyOf(c));
+  const named={title:c.body,known:true,by:c.name,comment:c.id,idAt:c.sec,...idTimes(c)},own=keyOf(c)&&startMark(keyOf(c));
   if(e&&!own&&!e.known)Object.assign(e,named);
   // A second ID well inside a named track splits it there: the audio missed a change.
-  else if(e&&(own||c.sec-e.idAt>=20)){const n={...e,...named,key:keyOf(c),sec:c.sec,mix:0,start:'idonly',number:undefined};e.end=c.sec;e.stop='idonly';list.push(n)}
+  else if(e&&(own||c.sec-e.idAt>=20&&!(c.sec<e.idStop-NEAR))){const n={...e,...named,key:keyOf(c),sec:c.sec,mix:0,start:'idonly',number:undefined};e.end=c.sec;e.stop='idonly';list.push(n)}
   // Any other ID for a named track is a repeat, which only Mal sees, to delete.
   else if(e)(e.repeats??=[]).push(c);
-  else list.push({key:keyOf(c),tape:c.tape,sec:c.sec,end:c.sec+60,mix:0,start:'id',stop:'weak',title:c.body,known:true,by:c.name,comment:c.id,idAt:c.sec});
+  else list.push({key:keyOf(c),tape:c.tape,sec:c.sec,end:c.sec+60,mix:0,start:'id',stop:'weak',title:c.body,known:true,by:c.name,comment:c.id,idAt:c.sec,...idTimes(c)});
  }
- const inOrder=()=>list.sort((a,b)=>a.tape-b.tape||a.sec-b.sec);
- inOrder();applyTracks(list);inOrder();
+ inOrder();
+ for(const e of [...list])if(e.known&&e.idStart===undefined&&list.includes(e))claim(e,x=>!x.known);
+ applyTracks(list);inOrder();
  for(const e of list)e.set=setOf(e.tape,e.sec+(e.mix||0));
+}
+// The times a track ID was posted with, for the track it names. Unnamed tracks heard inside that stretch are part of it.
+const NEAR=45;
+const idTimes=c=>({idStart:c.timed?c.sec:undefined,idStop:c.stop>c.sec?c.stop:undefined});
+function claim(e,isFree){
+ if(e.idStop===undefined)return;
+ const from=e.idStart??e.sec,inside=list.filter(x=>x!==e&&x.tape===e.tape&&x.sec>=from-1&&x.end<=e.idStop+15&&isFree(x)&&!isMarked(x.key));
+ for(const x of inside)e.end=Math.max(e.end,x.end);
+ list=list.filter(x=>!inside.includes(x));
 }
 function setOf(t,s){return sets.findLast(x=>t>x.tape||(t===x.tape&&s>=x.sec))??sets[0]}
 export function playlistAt(t,s){
@@ -200,9 +232,10 @@ function nameTrack(e){
  track('name_track_start',{set_name:e.set.name});
  opts.jump?.(e.tape,e.sec+(e.mix||0)+1);
  held={tape:e.tape,sec:e.sec+(e.mix||0)+1};stamp();
- $('commentIsId').checked=true;const t=$('commentText');t.dataset.prompt??=t.placeholder;t.placeholder='Name this track: Artist – Title';t.focus();
+ $('commentIsId').checked=true;switchKind();clearTimes();stamp();firstField().focus();
  if(innerWidth<=800)$('closePlaylist').click();
 }
+const showTimes=()=>{const on=$('commentIsId').checked;$('idTimes').hidden=!on;$('commentForm').classList.toggle('naming',on)};
 // Tracks grouped under each DJ's set, as collapsible lists. The set heading jumps to
 // the set; each track jumps to its start.
 function renderPlaylist(){
@@ -331,12 +364,65 @@ function render(){
 // The comment bar sits under the timeline and always shows the current moment. Once
 // someone starts typing, the moment is held so the comment lands where they heard it.
 let held=null;
-function stamp(){const at=held||{tape,sec};$('commentAt').textContent=timeText((starts[at.tape]??0)+at.sec)}
+function stamp(){
+ const at=held||{tape,sec},start=$('commentIsId').checked?read($('idStart').value):null;
+ $('commentAt').textContent=start!==null&&start<axisMax?clock(start):timeText((starts[at.tape]??0)+at.sec);
+}
+// The start, end and link fields for a track ID. All three can be left empty; the ID is then pinned where it was typed.
+function clearTimes(){for(const id of ['idStart','idEnd','idLink'])$(id).value=''}
+// Reads the fields: where the ID goes, and what is posted with it. Throws what is wrong, with the field to go to.
+function readTimes(at){
+ const wrong=(id,text)=>{throw Object.assign(new Error(text),{field:$(id)})};
+ const time=id=>{const text=$(id).value.trim(),t=text?read(text):null;if(text&&(t===null||t>=axisMax+1))wrong(id,'Write the '+(id==='idStart'?'start':'end')+' time like 1:02:03.');return t};
+ const start=time('idStart'),end=time('idEnd'),url=$('idLink').value.trim();
+ if(start!==null){const k=Math.max(0,starts.findLastIndex(s=>s<=start));at={tape:k,sec:Math.round((start-starts[k])*10)/10}}
+ if(end!==null){
+  const from=starts[at.tape]+at.sec,last=starts[at.tape+1]??axisMax;
+  if(end<=from)wrong(start===null?'idStart':'idEnd',start===null?'Add the start time too, because the end is before '+clock(from)+'.':'The end time has to come after the start time.');
+  if(end>last+1)wrong('idEnd','The footage breaks at '+clock(last)+', so the track ends there at the latest.');
+  end>last&&($('idEnd').value=clock(last));
+  return {at,extra:{timed:start!==null,stop:Math.round((Math.min(end,last)-starts[at.tape])*10)/10,url}};
+ }
+ return {at,extra:{timed:start!==null,url}};
+}
+// Someone already named this track. What was sent with the new ID goes to the track itself: times to be checked, and the
+// link if it has none.
+async function passOn(c,e){
+ const said=[],at=sec=>({tape:c.tape,sec});
+ if(c.timed||c.stop!=null){
+  const mine=await sendTimes(e.key,{...(c.timed&&{start:at(c.sec)}),...(c.stop!=null&&{stop:at(c.stop)})},c.name);
+  said.push(mine?'Its times are saved.':'Your times will show once they are checked.');
+ }
+ const named=comments.find(x=>x.id===e.comment);
+ if(c.video&&named&&!named.video){
+  const r=await fetch(LINKS,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({track:named.id,url:'https://youtu.be/'+c.video})}),data=await r.json().catch(()=>null);
+  if(r.ok&&data){named.video=data.video;render();said.push('Your link is added.')}
+ }
+ return ['That track already has an ID.',...said].join(' ');
+}
 // Moving the timeline by hand while a comment is being written moves the comment with it.
 let moved=false;
 export function repin(){moved=!!held}
 function hold(){if(!held)held={tape,sec};stamp()}
-function release(){held=null;const t=$('commentText');if(t.dataset.prompt){t.placeholder=t.dataset.prompt;delete t.dataset.prompt}stamp()}
+function release(){held=null;stamp()}
+// A track ID is typed as an artist, a title and a version or mix, and kept as one line: Artist - Title (Version).
+// Any other comment has the one field.
+const NAMES=['idArtist','idTitle','idMix'];
+function typed(){
+ if(!$('commentIsId').checked)return $('commentText').value.trim();
+ const [artist,title,mix]=NAMES.map(id=>$(id).value.replace(/\s+/g,' ').trim()),named=[artist,title].filter(Boolean).join(' - ');
+ return named&&mix?named+' ('+mix.replace(/^\((.*)\)$/,'$1')+')':named;
+}
+function clearText(){for(const id of ['commentText',...NAMES])$(id).value='';clearTimes();document.activeElement?.blur()}
+// On a phone the one line stands for the form until it is tapped, and mobile.js then moves on to the artist.
+const firstField=()=>$('commentIsId').checked&&$('idArtist').offsetParent?$('idArtist'):$('commentText');
+// Changing between a track ID and a comment takes along what has been typed.
+function switchKind(){
+ const isTrack=$('commentIsId').checked,text=$('commentText');
+ if(isTrack){if(text.value.trim()&&!NAMES.some(id=>$(id).value.trim())){$('idTitle').value=text.value.trim().slice(0,110)}text.value=''}
+ else{$('commentIsId').checked=true;const was=typed();$('commentIsId').checked=false;if(!text.value.trim())text.value=was;for(const id of NAMES)$(id).value=''}
+ showTimes();stamp();
+}
 
 export function initComments(options){
  opts=options;
@@ -369,25 +455,34 @@ export function initComments(options){
   go:t=>{const k=Math.max(0,starts.findLastIndex(s=>s<=t));opts.jump?.(k,t-starts[k])},
   changed:()=>{render();opts.setsMoved?.()}});
  $('commentIsId').checked=localStorage.getItem(NAME+'-id')!=='0';
- $('commentIsId').onchange=()=>localStorage.setItem(NAME+'-id',$('commentIsId').checked?'1':'0');
- $('commentText').addEventListener('focus',hold);
- $('commentText').addEventListener('input',hold);
- $('commentText').addEventListener('blur',()=>{if(!$('commentText').value.trim())release()});
+ $('commentIsId').onchange=()=>{localStorage.setItem(NAME+'-id',$('commentIsId').checked?'1':'0');switchKind()};
+ showTimes();
+ for(const [button,id] of [['idStartNow','idStart'],['idEndNow','idEnd']])$(button).onclick=()=>{$(id).value=clock(starts[tape]+sec);$('commentError').textContent='';stamp()};
+ $('idStart').oninput=stamp;
+ for(const id of ['idStart','idEnd'])$(id).onchange=()=>{const t=read($(id).value);if(t!==null)$(id).value=clock(t)};
+ for(const id of ['commentText',...NAMES]){
+  $(id).addEventListener('focus',hold);$(id).addEventListener('input',hold);
+  $(id).addEventListener('blur',e=>{if(!NAMES.includes(e.relatedTarget?.id)&&!['commentText',...NAMES].some(id=>$(id).value.trim()))release()});
+ }
  $('commentForm').onsubmit=async e=>{
   e.preventDefault();
-  const name=$('commentName').value.trim(),body=$('commentText').value.trim(),btn=$('commentSend');
-  if(!body){$('commentError').textContent='Write a comment first.';$('commentText').focus();return}
+  const name=$('commentName').value.trim(),body=typed(),btn=$('commentSend');
+  if(!body){$('commentError').textContent=$('commentIsId').checked?'Add the artist or the title first.':'Write a comment first.';firstField().focus();return}
   if(!name){$('commentError').textContent='Add your name so others know who named it.';$('commentName').focus();return}
-  const at=held||{tape,sec};btn.disabled=true;$('commentError').textContent='';
-  const isTrack=$('commentIsId').checked;
-  try{await post(body,name,at);
+  const isTrack=$('commentIsId').checked;let at=held||{tape,sec},extra={};
+  try{if(isTrack)({at,extra}=readTimes(at))}catch(err){$('commentError').textContent=err.message;err.field?.focus();return}
+  btn.disabled=true;$('commentError').textContent='';
+  try{const c=await post(body,name,at,extra),e=c&&list.find(e=>e.repeats?.includes(c)&&e.key);
+   let said=(isTrack?'Track ID':'Comment')+' added at '+where(at);
+   if(e&&(c.timed||c.stop!=null||c.video))said=await passOn(c,e).catch(()=>'Your track ID was added, but not its times or link. Add them with Mark times and Add link.');
+   if(c?.video)track('youtube_link_add');
    track('comment_submit',{comment_type:isTrack?'track_id':'comment',set_name:setOf(at.tape,at.sec).name});
    if(isTrack)track('track_id_submit',{set_name:setOf(at.tape,at.sec).name});
-   localStorage.setItem(NAME,name);$('commentText').value='';$('commentText').blur();release();$('commentForm').dispatchEvent(new Event('posted'));opts.toast?.('Comment added at '+where(at))}
+   localStorage.setItem(NAME,name);clearText();release();$('commentForm').dispatchEvent(new Event('posted'));opts.toast?.(said)}
   catch(err){$('commentError').textContent=err.message}
   btn.disabled=false;
  };
- $('commentForm').addEventListener('keydown',e=>{if(e.key==='Escape'){$('commentText').value='';$('commentText').blur();release()}e.stopPropagation()});
+ $('commentForm').addEventListener('keydown',e=>{if(e.key==='Escape'){clearText();release()}e.stopPropagation()});
  $('linkForm').onsubmit=e=>{
   e.preventDefault();const url=$('linkUrl').value.trim();
   if(!url){$('linkError').textContent='Paste a YouTube link first.';$('linkUrl').focus();return}

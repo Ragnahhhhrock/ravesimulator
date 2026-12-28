@@ -105,6 +105,13 @@
 #commentName{flex:0 1 110px}#commentText{flex:1 1 180px}
 .comment-bar .primary{width:auto;margin:0;padding:6px 14px;font-size:13px}
 .comment-bar #commentError{flex-basis:100%}
+.comment-bar .id-name{flex:1 1 120px}.comment-bar #idTitle{flex-grow:1.4}.comment-bar #idMix{flex-grow:.8}.comment-bar:not(.naming) .id-name{display:none}
+@media(min-width:801px){.naming #commentText{display:none}.naming .id-times{flex:1 1 calc(100% - 80px);order:1}.naming #commentSend{order:2}.naming #commentError{order:3}}
+/* The optional times and YouTube link of a track ID. */
+.id-times{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;min-width:0}.id-times[hidden]{display:none}
+.id-times span{display:flex;align-items:center;gap:6px;min-width:0}.id-times label{font-size:12px;color:var(--muted);white-space:nowrap}
+.id-times :is(#idStart,#idEnd){width:88px;font-variant-numeric:tabular-nums}.id-times .id-link{flex:1 1 160px}.id-times #idLink{flex:1}
+.id-times button{min-height:30px;padding:3px 10px;font-size:12px}
 @media(max-width:800px){#commentName{flex:1 1 80px}#commentText{flex:1 1 calc(100% - 76px)}.comment-at{font-size:11px}}
 .now-track{position:absolute;top:92px;left:50%;transform:translateX(-50%);max-width:min(560px,calc(100vw - 340px));display:grid;justify-items:center;gap:2px;padding:9px 20px;border:1px solid #cdf64d66;border-radius:9px;background:#0e0d16e0;backdrop-filter:blur(12px);text-align:center;pointer-events:none;box-shadow:0 6px 30px #0008}
 .now-track[hidden]{display:none}
