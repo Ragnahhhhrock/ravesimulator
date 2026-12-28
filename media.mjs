@@ -1,5 +1,5 @@
 // Serve single byte ranges for browser media seeks when the asset binding
-// returns the whole recording. Each media file in this release is under 8 MB.
+// returns the whole recording. Each footage file is under 9 MB and each sound file under 16 MB.
 import { comments } from './comments-api.mjs'
 import { links } from './links-api.mjs'
 import { ravers } from './ravers-api.mjs'

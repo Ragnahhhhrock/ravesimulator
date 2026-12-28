@@ -338,8 +338,8 @@ const api=async(method,query='',body)=>{const r=await fetch('/api/camera-map'+qu
 addEventListener('beforeunload',e=>{if(obj.draft||draft&&(moved(draft)||draft.note.trim()))e.preventDefault()});
 
 // ---- footage: two-minute pieces, fetched whole so that seeking works everywhere
-// The footage runs at 15 frames a second. A frame is counted from the start of its two-minute piece.
-const FPS=15,clipAt=t=>Math.max(0,data.clips.findLastIndex(c=>t>=c[0]-1e-4)),frameAt=t=>Math.floor((t-data.clips[clipAt(t)][0])*FPS+.01),lastFrame=i=>Math.round(data.clips[i][2]*FPS)-1;
+// The footage runs at 25 frames a second. A frame is counted from the start of its two-minute piece.
+const FPS=25,clipAt=t=>Math.max(0,data.clips.findLastIndex(c=>t>=c[0]-1e-4)),frameAt=t=>Math.floor((t-data.clips[clipAt(t)][0])*FPS+.01),lastFrame=i=>Math.round(data.clips[i][2]*FPS)-1;
 const snap=t=>{const i=clipAt(t);return data.clips[i][0]+Math.max(0,Math.min(frameAt(t),lastFrame(i)))/FPS};
 const stepFrames=n=>{if(playing)stop();let i=clipAt(t),f=Math.min(frameAt(t),lastFrame(i))+n;if(f<0){if(!i)f=0;else{i--;f=lastFrame(i)}}else if(f>lastFrame(i)){if(!data.clips[i+1])f=lastFrame(i);else{i++;f=0}}seek(data.clips[i][0]+f/FPS)};
 const film=$('film'),cache=new Map();let clip=-1;
@@ -372,7 +372,7 @@ function show(){const p=pose(t),o=pose(t,false),s=shotAt(t),h=p.fov/2/D,r=11,min
  solid?.show(p,o);lensShow(p);
  if(!dragging){const q=obj.on&&obj.sel?nowOf(obj.sel):p,w=obj.on&&obj.sel?Math.min(43.4,Math.max(9,Math.max(q.w,q.d)*1.5)):18.8,h=w*41.6/43.4;
   map.setAttribute('viewBox',close?`${Math.min(14.8-w,Math.max(-29.6,q.x-w/2))} ${Math.min(24.2-h,Math.max(-17.4,q.z-h/2))} ${w} ${h}`:'-28.6 -17.4 43.4 41.6')}
- $('clock').textContent=fmt(t);$('frame').textContent='frame '+(Math.floor((t%1)*FPS+.01)+1)+' of 15';{const f=$('fine');f.max=Math.max(1,Math.ceil((s.b-s.a)*FPS)-1);if(document.activeElement!==f||playing)f.value=Math.floor((t-s.a)*FPS+.01);f.setAttribute('aria-valuetext',fmt(t)+', '+$('frame').textContent)}$('scrub').value=t;$('scrub').setAttribute('aria-valuetext',fmt(t));
+ $('clock').textContent=fmt(t);$('frame').textContent='frame '+(Math.floor((t%1)*FPS+.01)+1)+' of '+FPS;{const f=$('fine');f.max=Math.max(1,Math.ceil((s.b-s.a)*FPS)-1);if(document.activeElement!==f||playing)f.value=Math.floor((t-s.a)*FPS+.01);f.setAttribute('aria-valuetext',fmt(t)+', '+$('frame').textContent)}$('scrub').value=t;$('scrub').setAttribute('aria-valuetext',fmt(t));
  $('where').textContent=place(p.x,p.z)+', facing '+facing(p.dir)+'.';
  const c=recent((s.a+s.b)/2,()=>true),tag=$('tag');tag.hidden=!(mine||p.fixed||c||s.guess);tag.className='tag'+(mine||p.fixed||c?' ok':'');
  tag.textContent=mine&&moved(draft)?'Not saved yet':p.fixed&&preview?.kind==='camera'&&covers(preview.data,t)?'Suggested by '+(preview.name||'a visitor'):admin?p.fixed?(fixAt(t).by?'Set by '+fixAt(t).by:'Your correction'):c?(c.kind==='ok'?'You said this is right':'You left a note'):'Guess':c?.mine?'Your change':p.fixed?(fixAt(t).open?'Set by a visitor':'Corrected'):c?'Checked':'Guess';

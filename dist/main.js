@@ -353,7 +353,7 @@ const eyePath=[[0,6,2.5,-12.4,-1.2,-.05,32,1],[4.5,6,2.5,-12.4,-1.25,-.05,32],[5
  [9081.6,0,2.9,-10.4,3.29,-.2,42,1],[9096.4,0,2.9,-10.4,2.99,-.2,42],[9096.6,-6.5,2.6,-12.6,-2.02,-.05,46,1],[9107.4,-6.5,2.6,-12.6,-1.88,-.05,46],[9107.6,0,2.9,-10.4,3.29,-.2,42,1],[9155,0,2.9,-10.4,2.99,-.2,42],[9202.4,0,2.9,-10.4,3.24,-.2,42],
  [9202.6,0,2.6,-12.6,3.04,-.1,44,1],[9206.4,0,2.6,-12.6,3.24,-.1,44],[9206.6,0,2.9,-10.4,3.29,-.2,42,1],[9221.8,0,2.9,-10.4,2.99,-.2,42],[9237,0,2.9,-10.4,3.24,-.2,42],
  [9237.2,0,2.9,-10.4,3.24,-.2,42]];
-let eyeAt=null;const eyeEnd=9237.4,nightNow=()=>(starts[tapeNow]??0)+pictureAt(tapeNow,localSec),eyeOn=()=>(starts[tapeNow]??0)+localSec<eyeEnd;
+let eyeAt=null;const eyeEnd=9237.4,nightNow=()=>(starts[tapeNow]??0)+localSec,eyeOn=()=>(starts[tapeNow]??0)+localSec<eyeEnd;
 function eyePose(t){let k=eyePath.findLastIndex(r=>t>=r[0]);if(k<0)k=0;const a=eyePath[k],b=eyePath[k+1];if(!b||b[7])return a;const u=(t-a[0])/(b[0]-a[0]),e=u*u*(3-2*u);return a.map((v,i)=>v+(b[i]-v)*e)}
 let mvKey=null,mvOn=true,mvT=0,mvBase=null,mvSet=[0,0];
 function camDrift(dt,walking){
@@ -1133,7 +1133,7 @@ const dimLight=new THREE.Color(),hueColor=new THREE.Color(),scanDir=new THREE.Ve
 // Tape 4, 19:54–20:02. Four samples a second of the colour changes at the stack.
 const colours={w:0xffefc0,p:0xff2273,r:0xff4727,o:0xff8e27,b:0x306aff,v:0x9a3bff,y:0xffdf26,c:0x28dfff,g:0x18fa92};
 const frames='ww pp ww pb pp vv wo rb ro bp pv pr yp wc cp yy pv bc pw cg cw cg wv gg gg gg gy gy gv bb pv cc'.split(' ');
-let tapeNow=1,localSec=0;
+let tapeNow=1,localSec=0,soundSec=0; // localSec is the footage's second, soundSec the sound's
 // Lighting rigged in the ceiling along both sides of the dancefloor (Mal): a truss each side
 // with cans angled in over the crowd. Spacing and count are estimates.
 const sideLens=new THREE.MeshBasicMaterial({color:0x4288ff}),sideBeam=new THREE.MeshBasicMaterial({color:0x4288ff,map:beamFade,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.08,side:THREE.DoubleSide}),sideHalos=[];
@@ -1665,7 +1665,7 @@ function cast(tape,sec,t){
  crewCount=afterPA?clamp(5+Math.floor((vimeo?t-packerIn:tape===2?sec-paOff.sec:600)/32),5,tape>=5?7:11):0;
  prep=!livePA&&!closing&&(tape<2||tape===2&&sec<780);
  // Mal: tape 1 01:00 to 01:20 is UltraSonic's sound test before doors, Mallorca Lee testing the microphone.
- soundTest=!vimeo&&tape===0&&sec>=60&&sec<80;boxGuests=!vimeo&&tape===0&&sec>=338&&sec<353;dressing=!vimeo&&tape===0&&sec>=1398&&sec<1420;
+ soundTest=!vimeo&&tape===0&&localSec>=60&&localSec<80;boxGuests=!vimeo&&tape===0&&localSec>=338&&localSec<353;dressing=!vimeo&&tape===0&&localSec>=1398&&localSec<1420;
  malOn=!closing&&!livePA&&tape>=1;malFigure??=people.find(p=>p.mal);if(malFigure){const m=malFigure,n=eyeAt??nightNow(),mt=malTrace.find(c=>n>=c[0]-.5&&n<c[1]+.5);m.base??=[m.z,m.ang];m.x=mt?mt[2]:Math.floor(t/300)%2?-5.5:5.5;m.z=mt?mt[3]:m.base[0];m.ang=mt?mt[4]:m.base[1];if(mt)malOn=true}
  waiting=tape===0?Math.round(sec<150?17:sec<1400?17+53*clamp((sec-150)/300,0,1):70*clamp(1-(sec-1400)/300,0,1)):0;
  // Clothing and positions follow the tape cuts. The intervening changes are estimated.
@@ -1882,7 +1882,7 @@ function captured(p,at){
 const toward=(a,b,w)=>a.map((q,i)=>q+(b[i]-q)*w);
 function animatePeople(t,energy){
  labels.begin();
- const act=entered?currentSet(tapeNow,localSec,vimeo?t:null):null;
+ const act=entered?currentSet(tapeNow,soundSec,vimeo?t:null):null;
  for(let i=0;i<n;i++){if(i>=nearN&&i<nearLimit){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}let p=people[i];if(p.cues){const n=eyeAt??nightNow();p.mcUp=0;for(const c of p.cues)if(n>=c[0]&&n<c[1])p.mcUp=c[2]}lumNow=p.role==='crowd'?p.lum??1:p.role==='podium'?lumAt(p,.3):1;if(p.role==='dj'){djBase??={cap:p.cap,shirt:p.shirt,pants:p.pants,top:p.top,beard:false,glasses:false};Object.assign(p,djBase,act&&!(act.name==='DJ Kev'&&host===1)?djLooks[act.name]:null)}const mo=p.role==='host'||p.move||p.moves?captured(p,eyeAt??nightNow()):null;let st=p.role!=='crowd',dance=p.role==='guestStage'||p.role==='podium',talk=p.role==='host',quiet=p.z>9||['staff','crew','line'].includes(p.role),mic=p.role==='mc'||p.mcUp===6||mo?.mic!=null||talk&&p.number===(change<.5?prior:host),dj=p.role==='dj'||p.role==='keys';
  if(!onStage(p)||p.role==='guestStage'&&!p.mal&&clearShots.length&&inTheWay(p.x-cam.position.x,p.z-cam.position.z)){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}
  let ph=beatTime*Math.PI*(dj?.5:1)+p.phase,beat=Math.sin(ph),sway=Math.sin(ph*.5),bounce=Math.abs(beat)*(.05+.035*energy)*p.amp,scale=p.scale;
@@ -2263,20 +2263,20 @@ function updateStory(t){
   const hasCoverage=!vimeo||t<paOut||t>=packerIn;
   monitor.update(i,sec,clips[i],!vimeo&&mode==='excerpt',vimeo,moving,rate,hasCoverage,starts[i]+sec,Math.min(.5,ac?.outputLatency||0));
  }
- closing=i===6&&sec>=157;cast(i,sec,t);tapeNow=i;localSec=sec;
+ closing=i===6&&sec>=157;tapeNow=i;soundSec=sec;localSec=shot?sec:pictureAt(i,sec);cast(i,sec,t);
  let crowd=i===0?(sec<150?6:6+1494*clamp((sec-150)/1090,0,1)):i<3?1500:i===3?1410:i===4?1220:i===5?1190-425*sec/1688:Math.max(6,750-290*clamp(sec/145,0,1)-250*clamp((sec-145)/27,0,1)-205*clamp((sec-172)/265,0,1));
  attendance=clamp(Math.round(crowd),0,1500);
  if(closing!==autoHouse){autoHouse=closing;manualHouse=false}
  house=shot?.lights||(manualHouse?!autoHouse:autoHouse);
  let data=cues[i],k=Math.floor(sec/10),frac=sec/10-k;
  let b=data?.b;beatTime=!entered?t*2.85:vimeo?t*(livePA?171:165)/60:b&&k+1<b.length?b[k]*(1-frac)+b[k+1]*frac:sec*2.7;
- let rgb=data?.c[Math.floor(sec*2)]||[60,112,240],max=Math.max(...rgb),min=Math.min(...rgb);
+ let rgb=data?.c[Math.floor(localSec*2)]||[60,112,240],max=Math.max(...rgb),min=Math.min(...rgb);
  let baseHue=max-min<42?[65,103,255]:rgb.map(c=>Math.min(255,Math.round(36+218*(c-min)/(max-min))));
  if(safe)baseHue=[89,119,240];
  showColor=(baseHue[0]<<16)+(baseHue[1]<<8)+baseHue[2];
  if(!entered)showColor=0x396aff;
  if(closing)beatTime=sec*.16;
- for(let dancer of dancers)dancer.update(beatTime,sec);
+ for(let dancer of dancers)dancer.update(beatTime,localSec);
 
 }
 function setTimeline(){

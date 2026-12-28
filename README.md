@@ -16,7 +16,7 @@ Windows up to 800px wide get one simplified portrait layout from `dist/mobile.cs
 
 Camera tapes follow the recorded timeline, including cuts. Venue dimensions, lighting, crowd movement and set changes are reconstructed.
 
-The `dist/archive` folder contains excerpts, thumbnails and timing data. Audio is in `dist/audio`, as MP4 (indexed, so that every browser jumps to the exact moment) with an Ogg copy of each for browsers that can't play those. Make an MP4 again after changing its Ogg with `ffmpeg -i tapeN.ogg -c copy -movflags +faststart tapeN.mp4`. The silent camera segments are in `dist/camera`. How the two are kept together is in `docs/sound-sync.md`. The Three.js licence is in `dist/vendor/THREE-LICENSE.txt`.
+The `dist/archive` folder contains excerpts, thumbnails and timing data. Audio is in `dist/audio`, as MP4 (indexed, so that every browser jumps to the exact moment) with an Ogg copy of each for browsers that can't play those. Make an MP4 again after changing its Ogg with `ffmpeg -i tapeN.ogg -c copy -movflags +faststart tapeN.mp4`. The silent camera segments are in `dist/camera`. All of it is made from the two DVDs by `tools/media/build.py`, except `cues.json`. How sound and footage are kept together is in `docs/sound-sync.md`. Keep each file under 25 MB, the most Cloudflare takes. The Three.js licence is in `dist/vendor/THREE-LICENSE.txt`.
 
 ## Tracklist
 
@@ -82,7 +82,7 @@ Anyone can set the camera's position there without the key. It is saved at once 
 
 Other people's object changes and notes wait in the `map_suggestions` table as `pending`, seen only by Mal and the browser that sent them. Mal's link shows them under "Suggestions to review", with Preview, Approve and Reject; approving copies the change into Mal's tables with `by`. Never apply a pending or rejected suggestion to the site. A visitor's camera position also has a row in `map_suggestions`, as `saved`, so that the browser that sent it can take it back. Notes and names are not sent to visitors, IP addresses are kept only as a hash, and one address can send 40 changes an hour.
 
-The footage steps one frame at a time (15 a second). The map has top-down, isometric and 3D views; `views.js` builds the last two from the same plan paths (`PLAN` in `index.html`), so change the layout there. Furniture is placed separately in each file. Behind camera shows the full recreation through the camcorder's lens: the page loads the site itself in a frame as `/?shot`, where `dist/main.js` hides the controls and takes the moment and camera from the map through `window.raveShot`. That frame is not counted as a visit.
+The footage steps one frame at a time (25 a second). The map has top-down, isometric and 3D views; `views.js` builds the last two from the same plan paths (`PLAN` in `index.html`), so change the layout there. Furniture is placed separately in each file. Behind camera shows the full recreation through the camcorder's lens: the page loads the site itself in a frame as `/?shot`, where `dist/main.js` hides the controls and takes the moment and camera from the map through `window.raveShot`. That frame is not counted as a visit.
 
 Move objects, on the same page, is for moving, turning and resizing the venue's furniture, equipment and decorations in every view. Each one is named where it is built in `dist/main.js` with `item(id, name)`; add the same call for anything new that should be movable. Saved places go to the `venue_objects` table, one row an object, and show on the map and in its Behind camera view only. To put them on the site, copy each row's `x, y, z, turn, w, h, d` into `placed` in `dist/objects.js`, which explains the form. They are absolute, so a row left in the table does no harm. Performers, crowd and the `walkable` rules in `dist/main.js` do not follow a moved object, apart from the dancers on the dance boxes, so check those. After adding, renaming or rebuilding an object, run `node tools/camera-map/objects.mjs` (needs Playwright) to refresh `objects.json`.
 
@@ -90,7 +90,7 @@ After any change to `eyePath` in `dist/main.js`, or to the guessed stretches in 
 
 ## Footage as the main screen
 
-The original footage fills the main screen and the 3D recreation plays in the small window, matched to the footage by the Sync to video view. The swap button on the small window, or a tap on the small 3D picture, changes them over; a tap on the large footage plays or pauses. `dist/screens.js` holds which one is large and `dist/screens.css` lays them out from `body.footageMain`. The footage is 256 by 192, so it is soft at this size. When it is hidden, or the device asks for reduced motion, the 3D recreation keeps the main screen until Show footage is pressed.
+The original footage fills the main screen and the 3D recreation plays in the small window, matched to the footage by the Sync to video view. The swap button on the small window, or a tap on the small 3D picture, changes them over; a tap on the large footage plays or pauses. `dist/screens.js` holds which one is large and `dist/screens.css` lays them out from `body.footageMain`. The footage is 640 by 480 at 25 frames a second, made from the DVDs. When it is hidden, or the device asks for reduced motion, the 3D recreation keeps the main screen until Show footage is pressed.
 
 ## Zooming the timeline
 
