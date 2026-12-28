@@ -621,14 +621,16 @@ export function commentsTick(t,s,timeline){
  if(moved){moved=false;if(held){held={tape,sec};fillTimes(playlistAt(tape,sec));stamp()}}
  if(!held)stamp();
  lastTimeline=timeline;showPlaying();
- // Comments float up on screen as the tape reaches them and stay for FEED_SECONDS.
- const due=timeline.live?comments.filter(c=>c.tape===t&&s>=c.sec-.05&&s-c.sec<FEED_SECONDS).sort((a,b)=>a.sec-b.sec).slice(-3):[];
- const key=due.map(c=>c.id).join();
+ // Comments float up on screen as the tape reaches them and stay for FEED_SECONDS. A track ID comes up at its
+ // track's start and goes with its track, in step with the now playing box, whenever in the track it was posted.
+ const now=playlistAt(t,s),at=c=>isId(c)?now?.comment===c.id?now.sec:Infinity:c.sec;
+ const due=timeline.live?comments.filter(c=>c.tape===t&&s>=at(c)-.05&&s-at(c)<FEED_SECONDS).sort((a,b)=>at(a)-at(b)).slice(-3):[];
+ const key=due.map(c=>c.id+'@'+at(c)).join();
  if(key===lastShown)return;lastShown=key;
  const feed=$('commentFeed');feed.hidden=!due.length;
  feed.replaceChildren(...due.map(c=>{
   const d=document.createElement('div'),who=document.createElement('strong'),text=document.createElement('span'),when=document.createElement('time');
-  d.className='feed-item';who.textContent=c.name;text.textContent=c.body;when.textContent=format(starts.length?starts[c.tape]+c.sec:c.sec);
+  d.className='feed-item';who.textContent=c.name;text.textContent=c.body;when.textContent=format(starts.length?starts[c.tape]+at(c):at(c));
   d.append(when,who,text);d.classList.toggle('chat',!isId(c));if(isId(c)){const a=youtubeAnchor({...c,title:c.body});if(a)d.append(a)}return d;
  }));
 }
