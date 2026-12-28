@@ -81,8 +81,9 @@ async function load(){
 // Whole seconds. A moment is kept as tenths into its own recording, and recordings do not start on a whole second, so a
 // time typed as 58:20 can come back as 58:19.96: hence the .051.
 export const clock=t=>{const s=Math.floor(t+.051),h=Math.floor(s/3600);return (h?h+':':'')+String(Math.floor(s/60)%60).padStart(h?2:1,'0')+':'+String(s%60).padStart(2,'0')};
+// Colons, full stops and semicolons all separate hours, minutes and seconds: 12.15 is 12:15, never a fraction.
 export function read(text){
- const p=text.trim().split(':').map(x=>x.trim()===''?NaN:Number(x));
+ const p=text.trim().split(/[:.;]/).map(x=>x.trim()===''?NaN:Number(x));
  return p.length>3||p.some(x=>!(x>=0))?null:p.reduce((a,x)=>a*60+x,0);
 }
 const night=p=>opts.starts()[p.tape]+p.sec;
