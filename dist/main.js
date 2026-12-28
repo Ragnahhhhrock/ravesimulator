@@ -1856,11 +1856,11 @@ function loadMoves(k){
  if(k<0||k*600>eyeEnd||moveFiles.has(k))return;moveFiles.add(k);
  fetch(`moves/${k}.json`).then(r=>r.ok?r.json():[]).then(l=>{for(const m of l){moves.push(m);if(m.new)newcomers.push({...nobody,role:'crowd',hair:[drk,brn,0x4a3626][Math.floor(m.at)%3],...m.new,when:[m.at-.3,m.at+(m.frames.length-1)/m.fps+.3],moves:m,move:null,phase:m.at%6})}}).catch(()=>{})
 }
-// Seen from the camcorder's own spot, nobody from the general crowd stands between it and someone it had a clear shot of.
+// Seen from the camcorder's own spot, nobody from the general crowd, or dancing at the side of the stage, stands between it and someone it had a clear shot of.
 const clearShots=[];
 function sightLines(n){
  clearShots.length=0;const e=eyePose(n);if(Math.hypot(cam.position.x-e[1],cam.position.z-e[3])>.8)return;
- for(const p of seenNow)if(p.fy<.5&&(p.moves||p.move&&captured(p,n))){const x=p.fx-cam.position.x,z=p.fz-cam.position.z,d=Math.hypot(x,z);if(d>.8&&d<8)clearShots.push([x/d,z/d,d])}
+ for(const p of seenNow)if((p.moves||p.move&&captured(p,n))){const x=p.fx-cam.position.x,z=p.fz-cam.position.z,d=Math.hypot(x,z);if(d>.8&&d<8)clearShots.push([x/d,z/d,d])}
 }
 const inTheWay=(dx,dz)=>clearShots.some(([x,z,d])=>{const a=dx*x+dz*z;return a>0&&a<d-.3&&Math.abs(dx*z-dz*x)<.3+.12*a});
 function seatNewcomers(){
@@ -1884,7 +1884,7 @@ function animatePeople(t,energy){
  labels.begin();
  const act=entered?currentSet(tapeNow,localSec,vimeo?t:null):null;
  for(let i=0;i<n;i++){if(i>=nearN&&i<nearLimit){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}let p=people[i];if(p.cues){const n=eyeAt??nightNow();p.mcUp=0;for(const c of p.cues)if(n>=c[0]&&n<c[1])p.mcUp=c[2]}lumNow=p.role==='crowd'?p.lum??1:p.role==='podium'?lumAt(p,.3):1;if(p.role==='dj'){djBase??={cap:p.cap,shirt:p.shirt,pants:p.pants,top:p.top,beard:false,glasses:false};Object.assign(p,djBase,act&&!(act.name==='DJ Kev'&&host===1)?djLooks[act.name]:null)}const mo=p.role==='host'||p.move||p.moves?captured(p,eyeAt??nightNow()):null;let st=p.role!=='crowd',dance=p.role==='guestStage'||p.role==='podium',talk=p.role==='host',quiet=p.z>9||['staff','crew','line'].includes(p.role),mic=p.role==='mc'||p.mcUp===6||mo?.mic!=null||talk&&p.number===(change<.5?prior:host),dj=p.role==='dj'||p.role==='keys';
- if(!onStage(p)){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}
+ if(!onStage(p)||p.role==='guestStage'&&!p.mal&&clearShots.length&&inTheWay(p.x-cam.position.x,p.z-cam.position.z)){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}
  let ph=beatTime*Math.PI*(dj?.5:1)+p.phase,beat=Math.sin(ph),sway=Math.sin(ph*.5),bounce=Math.abs(beat)*(.05+.035*energy)*p.amp,scale=p.scale;
  if(quiet){ph=t*1.13+p.phase;beat=Math.sin(ph);bounce=.008*beat;sway=beat*.46}
  if(dance)bounce*=1.34;
