@@ -78,7 +78,9 @@ async function load(){
 }
 
 // ---- The form. Every time in it is a position on the whole night's timeline.
-export const clock=t=>{const n=Math.round(t*10),s=Math.floor(n/10),h=Math.floor(s/3600);return (h?h+':':'')+String(Math.floor(s/60)%60).padStart(h?2:1,'0')+':'+String(s%60).padStart(2,'0')+'.'+n%10};
+// Whole seconds. A moment is kept as tenths into its own recording, and recordings do not start on a whole second, so a
+// time typed as 58:20 can come back as 58:19.96: hence the .051.
+export const clock=t=>{const s=Math.floor(t+.051),h=Math.floor(s/3600);return (h?h+':':'')+String(Math.floor(s/60)%60).padStart(h?2:1,'0')+':'+String(s%60).padStart(2,'0')};
 export function read(text){
  const p=text.trim().split(':').map(x=>x.trim()===''?NaN:Number(x));
  return p.length>3||p.some(x=>!(x>=0))?null:p.reduce((a,x)=>a*60+x,0);
@@ -111,9 +113,9 @@ function limits(){
  const s=opts.starts();return [s[item.tape],s[item.tape+1]??opts.total()];
 }
 function set(end,t){
- const [a,b]=limits(),to=Math.round(Math.min(Math.max(t,a),b)*10)/10;
+ const [a,b]=limits(),to=Math.min(Math.max(Math.floor(t+.051),a),b);
  draft[end]=to;draft.moved.add(end);
- note(Math.abs(to-t)>.15?'The footage breaks at '+clock(to)+', so the track '+end+'s there.':draft.stop<=draft.start?'The stop has to come after the start.':'',draft.stop<=draft.start);
+ note(Math.abs(to-t)>1.1?'The footage breaks at '+clock(to)+', so the track '+end+'s there.':draft.stop<=draft.start?'The stop has to come after the start.':'',draft.stop<=draft.start);
  draw();
 }
 function choose(k){
@@ -128,7 +130,7 @@ function fill(){
  const groups={};
  for(const i of items()){
   const g=groups[i.group]??=Object.assign(document.createElement('optgroup'),{label:i.group});
-  g.append(Object.assign(document.createElement('option'),{value:i.key,textContent:clock(i.start).slice(0,-2)+'  '+i.name}));
+  g.append(Object.assign(document.createElement('option'),{value:i.key,textContent:clock(i.start)+'  '+i.name}));
  }
  $('markItem').replaceChildren(...Object.values(groups));
 }
@@ -162,11 +164,11 @@ export function initMarks(options){
  $('markItem').onchange=()=>choose($('markItem').value);
  for(const end of ['start','stop']){
   const f=field[end],h=handle[end];
-  f.onchange=()=>{const t=read(f.value);if(t===null)note('Write the time like 1:02:03.4',true);else set(end,t);f.value=clock(draft[end])};
+  f.onchange=()=>{const t=read(f.value);if(t===null)note('Write the time like 1:02:03',true);else if(f.value.trim()!==clock(draft[end]))set(end,t);f.value=clock(draft[end])};
   f.onkeydown=e=>{
    if(e.key==='Enter'){e.preventDefault();f.onchange()}
    const by={ArrowUp:1,ArrowDown:-1}[e.key];if(!by)return;
-   e.preventDefault();set(end,(read(f.value)??draft[end])+by*(e.shiftKey?1:.1));f.value=clock(draft[end]);
+   e.preventDefault();set(end,(read(f.value)??draft[end])+by*(e.shiftKey?10:1));f.value=clock(draft[end]);
   };
   $(end==='start'?'markStartNow':'markStopNow').onclick=()=>{f.blur();set(end,opts.now())};
   $(end==='start'?'markStartHear':'markStopHear').onclick=()=>opts.go(Math.max(0,draft[end]-3));
@@ -176,7 +178,7 @@ export function initMarks(options){
   h.onpointermove=e=>{if(grip===null)return;const r=h.parentElement.getBoundingClientRect();set(end,(e.clientX-grip-r.left)/r.width*opts.total())};
   h.onpointerup=h.onpointercancel=()=>{grip=null};
   h.onclick=e=>e.stopPropagation();
-  h.onkeydown=e=>{const by={ArrowLeft:-1,ArrowRight:1}[e.key];if(!by)return;e.preventDefault();e.stopPropagation();set(end,draft[end]+by*(e.shiftKey?1:.1))};
+  h.onkeydown=e=>{const by={ArrowLeft:-1,ArrowRight:1}[e.key];if(!by)return;e.preventDefault();e.stopPropagation();set(end,draft[end]+by*(e.shiftKey?10:1))};
  }
  $('markBack').onclick=async()=>{
   const k=item.key;$('markBack').disabled=true;
