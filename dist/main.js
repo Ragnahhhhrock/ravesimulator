@@ -1806,7 +1806,7 @@ add(-1.1,-10.75,'crowd',{when:[8833.5,8904],y:.89,ang:Math.PI,amp:1,skin:0xe7ba9
 // man in red sings out to the crowd with his back to the camera, arm up at 2:12:36, with a man in a dark top and then one in a white t-shirt beside the camera.
 add(-1.9,-10.6,'crowd',{when:[5471.5,5481.5],y:.89,ang:Math.PI/2,amp:.4,skin:0xe7ba97,scale:1,shirt:wht,pants:jeans,hair:brn,cap:true,capColor:0xd9d2bd});
 add(-3.5,-10.7,'crowd',{when:[5478,5481.5],y:.89,ang:Math.PI,amp:.6,skin:0xe7ba97,scale:1,shirt:wht,pants:jeans,hair:drk});
-castAt(7964,7975,{role:'staff',y:.89,d:2.3,side:-.9,shirt:0x2a2c36,top:'long',pants:dkj,hair:0xb89a6a,amp:.3});castAt(7979,7984,{role:'staff',y:.89,d:2.4,side:.6,shirt:wht,pants:jeans,hair:drk,amp:.3});
+castAt(7964,7975,{role:'staff',y:.89,d:2.3,side:-.9,shirt:0x2a2c36,top:'long',pants:dkj,hair:0xb89a6a,amp:.3});castAt(7979,7984,{move:'w1',role:'staff',y:.89,d:2.4,side:.6,shirt:wht,pants:jeans,hair:drk,amp:.3});
 function onStage(p){
  if(p.when){const n=eyeAt??nightNow();return n>=p.when[0]&&n<p.when[1]}
  switch(p.role){
@@ -1838,10 +1838,20 @@ $('labelToggle').onclick=()=>{
  $('labelToggle').setAttribute('aria-pressed',String(on));
  $('labelToggle').textContent=on?'Name labels on':'Name labels off';
 };
+// Moves captured from the footage (tools/mocap): the turn, lean, arms and thighs of whoever a clear stage shot shows, for the
+// length of that shot. The place and general facing still come from mcTrace or castAt. Each frame is described in lift.py.
+let moves=[];fetch('moves.json').then(r=>r.ok?r.json():[]).then(m=>moves=m).catch(()=>{});
+function captured(p,at){
+ const m=moves.find(m=>at>=m.at&&at<m.at+(m.frames.length-1)/m.fps&&(m.cast?p.move===m.cast:p.role==='host'&&p.number===m.host));if(!m)return null;
+ const f=(at-m.at)*m.fps,k=Math.floor(f),v=m.frames[k].map((q,i)=>(q+(m.frames[k+1][i]-q)*(f-k))/100),dir=(i,j)=>v.slice(3+(i*2+j)*3,6+(i*2+j)*3);
+ // eased in and out over a third of a second, so the figure does not jump
+ return{w:clamp(Math.min(at-m.at,m.at+(m.frames.length-1)/m.fps-at)*3,0,1),mic:m.mic,turn:v[0],lean:[v[1],v[2]],upper:[dir(0,0),dir(0,1)],fore:[dir(1,0),dir(1,1)],thigh:[dir(2,0),dir(2,1)]}
+}
+const toward=(a,b,w)=>a.map((q,i)=>q+(b[i]-q)*w);
 function animatePeople(t,energy){
  labels.begin();
  const act=entered?currentSet(tapeNow,localSec,vimeo?t:null):null;
- for(let i=0;i<n;i++){if(i>=nearN&&i<nearLimit){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}let p=people[i];if(p.cues){const n=eyeAt??nightNow();p.mcUp=0;for(const c of p.cues)if(n>=c[0]&&n<c[1])p.mcUp=c[2]}lumNow=p.role==='crowd'?p.lum??1:p.role==='podium'?lumAt(p,.3):1;if(p.role==='dj'){djBase??={cap:p.cap,shirt:p.shirt,pants:p.pants,top:p.top,beard:false,glasses:false};Object.assign(p,djBase,act&&!(act.name==='DJ Kev'&&host===1)?djLooks[act.name]:null)}let st=p.role!=='crowd',dance=p.role==='guestStage'||p.role==='podium',talk=p.role==='host',quiet=p.z>9||['staff','crew','line'].includes(p.role),mic=p.role==='mc'||p.mcUp===6||talk&&p.number===(change<.5?prior:host),dj=p.role==='dj'||p.role==='keys';
+ for(let i=0;i<n;i++){if(i>=nearN&&i<nearLimit){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}let p=people[i];if(p.cues){const n=eyeAt??nightNow();p.mcUp=0;for(const c of p.cues)if(n>=c[0]&&n<c[1])p.mcUp=c[2]}lumNow=p.role==='crowd'?p.lum??1:p.role==='podium'?lumAt(p,.3):1;if(p.role==='dj'){djBase??={cap:p.cap,shirt:p.shirt,pants:p.pants,top:p.top,beard:false,glasses:false};Object.assign(p,djBase,act&&!(act.name==='DJ Kev'&&host===1)?djLooks[act.name]:null)}const mo=p.role==='host'||p.move?captured(p,eyeAt??nightNow()):null;let st=p.role!=='crowd',dance=p.role==='guestStage'||p.role==='podium',talk=p.role==='host',quiet=p.z>9||['staff','crew','line'].includes(p.role),mic=p.role==='mc'||p.mcUp===6||mo?.mic!=null||talk&&p.number===(change<.5?prior:host),dj=p.role==='dj'||p.role==='keys';
  if(!onStage(p)){for(let [key,part] of Object.entries(parts))for(let j=0;j<part.qty;j++)hide(key,i,j);continue}
  let ph=beatTime*Math.PI*(dj?.5:1)+p.phase,beat=Math.sin(ph),sway=Math.sin(ph*.5),bounce=Math.abs(beat)*(.05+.035*energy)*p.amp,scale=p.scale;
  if(quiet){ph=t*1.13+p.phase;beat=Math.sin(ph);bounce=.008*beat;sway=beat*.46}
@@ -1850,7 +1860,7 @@ function animatePeople(t,energy){
  if(talk){const incoming=p.number===host;px=change<1?(incoming?1:-1)*(.37+4.1*Math.pow(incoming?Math.max(0,1-2*change):Math.max(0,2*change-1),2)):Math.sin(t*.49)*.32;pz=-10.41}
  if(p.role==='host'){const m=mcAt(p.number,eyeAt??nightNow());p.ang0??=p.ang;if(m){px=m[3]+Math.sin(t*.9+p.phase)*.18;pz=m[4]+Math.cos(t*.7+p.phase)*.1;p.ang=m[5]}else p.ang=p.ang0;p.mcUp=m&&m[6]||0}
  if(i>=nearLimit){if(p.ox||p.oz){const l0=solid.floor?solidLevel(px,pz,p.y):9;if(solidLevel(px+p.ox,pz+p.oz,p.y)<=l0){px+=p.ox;pz+=p.oz}else{const ox=p.ox,oz=p.oz;p.ox=p.oz=0;for(const [a,b] of [[-oz,ox],[oz,-ox]])if(solidLevel(px+a,pz+b,p.y)<=l0){p.ox=a;p.oz=b;px+=a;pz+=b;break}}}p.fx=px;p.fz=pz;p.fy=p.y;p.seen=peopleFrame}
- let a=p.ang+(talk&&change<1?(p.number===host?-1:1)*1.24:Math.sin(ph*.23)*(dj?.075:quiet?.125:dance?.42:.25+.07*energy)),co=Math.cos(a),si=Math.sin(a),rootY=p.y, bob=bounce-(dj?.015:0);let bodyQ=new THREE.Quaternion().setFromAxisAngle(Y,a);if(p.track){p.px=px;p.pz=pz;p.pa=a}
+ let a=p.ang+(mo?mo.turn*mo.w:0)+(mo?1-mo.w:1)*(talk&&change<1?(p.number===host?-1:1)*1.24:Math.sin(ph*.23)*(dj?.075:quiet?.125:dance?.42:.25+.07*energy)),co=Math.cos(a),si=Math.sin(a),rootY=p.y, bob=bounce-(dj?.015:0);let bodyQ=new THREE.Quaternion().setFromAxisAngle(Y,a);if(p.track){p.px=px;p.pz=pz;p.pa=a}
  let tooClose=(!free&&Math.hypot(px-cam.position.x,pz-cam.position.z)<.78);
  let prone=p.role==='client',press=p.role==='therapist',knead=.5+.5*Math.sin(t*3.32);
  const dip=p.artist?.5+.5*Math.cos(2.8*(t-316.75)):0;
@@ -1859,9 +1869,10 @@ function animatePeople(t,energy){
  if(p.role==='mc'&&tapeNow===1){const c=usCue(usMC,localSec);if(c){const e=c[2]*c[2]*(3-2*c[2]),L=(k)=>c[0][k]+(c[1][k]-c[0][k])*e,moving=Math.hypot(c[1][1]-c[0][1],c[1][2]-c[0][2])>.5;px=L(1);pz=L(2);a=moving?Math.atan2(-(c[1][1]-c[0][1]),-(c[1][2]-c[0][2])):L(3);co=Math.cos(a);si=Math.sin(a);bodyQ.setFromAxisAngle(Y,a);bob-=.2*L(4);if(moving)bob+=.03*Math.sin(t*9)}}
  if(press){px=14.68+RM[0]+.07*Math.sin(t*1.65);pz=10.075+RM[1];bob=-.088-.051*knead;co=-1;si=0}
  if(prone){bob=.005*Math.sin(t*2);sway=0;bodyQ.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,0,1),new THREE.Vector3(-1,0,0),new THREE.Vector3(0,1,0)))}
- const pt=(x,y,z)=>prone?new THREE.Vector3(p.x-y*scale,p.y+z*scale,p.z+x*scale):new THREE.Vector3(px+(x*co+z*si)*scale,rootY+y*scale,pz+(-x*si+z*co)*scale+(press?.31*clamp((y-.76)/.75,0,1):0));
+ const pt=(x,y,z)=>{if(mo&&y>.79){const h=(y-.79)/.56*mo.w;x+=mo.lean[0]*h;z+=mo.lean[1]*h}return prone?new THREE.Vector3(p.x-y*scale,p.y+z*scale,p.z+x*scale):new THREE.Vector3(px+(x*co+z*si)*scale,rootY+y*scale,pz+(-x*si+z*co)*scale+(press?.31*clamp((y-.76)/.75,0,1):0))};
  function object(name,x,y,z,sx,sy,sz,c,sub=0){let o=pt(x,y,z);if(tooClose)hide(name,i,sub);else place(name,i,o.x,o.y,o.z,sx*scale,sy*scale,sz*scale,bodyQ,c,sub)}
  function segment(name,a,b,r,c,j=0,zfac=1){if(tooClose){hide(name,i,j);return}let u=pt(...a),v=pt(...b);D.subVectors(v,u);let l=D.length();Q.setFromUnitVectors(Y,D.normalize());place(name,i,(u.x+v.x)/2,(u.y+v.y)/2,(u.z+v.z)/2,r*scale,l,r*scale*zfac,Q,c,j)}
+ if(mo){bob*=1-mo.w;sway*=1-mo.w}
  if(p.sit)bob-=.37;let hip=.79+bob*.58,tor=1.14+bob,sh=1.39+bob,hd=1.64+bob;
  if(!tooClose&&act&&!act.break&&(dj||mic)){
   const head=pt(sway*.035,hd+(p.cap?.24:.21),-.012);
@@ -1931,6 +1942,7 @@ function animatePeople(t,energy){
  else object('hair',sway*.035,hd+(p.long?-.063:.075),p.long?.091:.023,.13,p.long?.263:p.cap||p.beanie?.072:p.style===3?.15:.11,p.style===3?.135:.126,p.hair);object('nose',sway*.035,hd-.015,-.135,.036,.045,.041,p.skin);for(let j=0;j<2;j++)object('eyes',sway*.035+(j?1:-1)*.049,hd+.019,-.12,.018,.012,.012,0x342324,j);
  for(let j=0;j<2;j++){let side=j?1:-1;let k=[side*(.12+.07*(.5+.5*Math.sin(ph*.5+j*Math.PI))),.42+Math.max(0,Math.sin(ph+j*Math.PI))*.045,Math.sin(ph*.55+j*Math.PI)*.065];let ankle=[side*(.15+.055*Math.sin(ph*.52+j)),.09,Math.sin(ph*.55+j*Math.PI)*.15];if(prone){k=[side*.13,.44,0];ankle=[side*.14,.085,0]} if(p.sit){k=[side*.16,.53,-.42];ankle=[side*.16,.09,-.48]}
  if(dance){let step=Math.max(0,Math.sin(ph*.5+j*Math.PI));ankle[0]+=step*side*.11;ankle[1]+=.135*step;ankle[2]-=.13*step;k[1]+=.12*step;k[2]-=.25*step}
+ if(mo){const q=mo.thigh[j];k=toward(k,[side*.12+q[0]*.37,hip+q[1]*.37,q[2]*.37],mo.w);ankle=toward(ankle,[k[0],.09,k[2]+.05],mo.w)}
  segment('thigh',[side*.12,hip,0],k,p.mal||p.baggy?.132:p.fem?.1:.112,p.pants,j,.95);segment('calf',k,ankle,p.shorts?.07:p.mal||p.baggy?.12:.09,p.shorts?p.skin:p.pants,j);object('shoe',ankle[0],ankle[1]-.024,ankle[2]-.041,.104,.071,.17,p.mal?0x2b5fc4:p.shoe??(p.style===1?0xbfc1c6:0x22222b),j);let shoulder=[side*.246*bw,sh,0],elbow,hand;
  if(p.cues&&p.mcUp){const c=p.mcUp,up=()=>{elbow=[side*.33,sh+.12,-.1];hand=[side*.36,hd+.3+Math.abs(beat)*.09,-.14]};
   if(c===3||c===1&&j===0)up();else if(c===2){elbow=[side*.43,sh-.24,-.03];hand=[side*.2,sh-.5,.03]}else if(c===4&&j===1){elbow=[.3,sh-.2,-.15];hand=[.08,hd-.13,-.2]}else if(c===5&&j===1){elbow=[.28,sh-.05,-.3];hand=[.15,hd,-.6]}else if(c===6&&j===1){elbow=[.31,sh-.21,-.13];hand=[.1,hd-.147,-.262]}else if(c===9){elbow=[side*.28,sh-.2,-.15];hand=[side*.05,hd-.13,-.2]}else if(c===10){elbow=[side*.3,sh+.15,-.1];hand=[side*(.04+.13*Math.abs(Math.sin(t*7))),hd+.32,-.12]}else if(c===8){elbow=[side*.3,sh-.25,-.12];hand=[side*.12,sh-.08+Math.abs(beat)*.04,-.3]}else{elbow=[side*.3,sh-.28,-.02];hand=[side*.3,sh-.55,-.02]}
@@ -1979,13 +1991,18 @@ function animatePeople(t,energy){
  elbow=[side*(.34+.12*up),sh-.28+up*reach*.6,-.14+.07*beat];
  hand=[side*(.35+.20*Math.sin(ph*.48+j)),sh-.23+up*reach,-.28+.13*Math.sin(ph+j)]
  }else if(!closing&&(mic||(!st&&p.glow&&j===1)||p.style===0||(p.style===1&&j===1))){let up=.50+.50*Math.sin(ph*.5+j*1.7),raise=(dance||mic)? .24+up*.53:up*.62;elbow=[side*(.34+.13*up),sh-.23+raise,-.10+Math.cos(ph)*.11];hand=[side*(.47+.14*Math.sin(ph*.55)),sh-.12+raise+.24,-.13+Math.sin(ph+j)*.15]}else{elbow=[side*(.32+.065*Math.sin(ph+j)),sh-.24,-.01+Math.cos(ph+j)*.13];hand=[side*(.31+.14*Math.cos(ph*.7+j)),sh-.43+.14*Math.sin(ph+j),-.25+Math.sin(ph*.61+j)*.16]}
+ if(mo){const q=mo.upper[j],v=mo.fore[j];let e=shoulder.map((o,i)=>o+q[i]*.27),h=e.map((o,i)=>o+v[i]*.27);
+  // a mic hand close to the face is brought to the mouth, which the capture alone is too coarse to do
+  if(mo.mic===j){const mouth=[side*.1,hd-.147,-.262],near=clamp((.4-Math.hypot(...h.map((o,i)=>o-mouth[i])))/.16,0,1);h=toward(h,mouth,near);e=toward(e,[side*.31,sh-.21,-.13],near*.6)}
+  elbow=toward(elbow,e,mo.w);hand=toward(hand,h,mo.w)}
  const sleeveCol=bareArms?p.skin:p.shirt;object('shoulder',...shoulder,bareArms?.09:.105,bareArms?.1:.116,.095,sleeveCol,j);let sleeve=[shoulder[0]+(elbow[0]-shoulder[0])*.44,shoulder[1]+(elbow[1]-shoulder[1])*.44,shoulder[2]+(elbow[2]-shoulder[2])*.44];segment('upperArm',shoulder,sleeve,.083,sleeveCol,j);segment('forearm',sleeve,elbow,.068,p.skin,j); // elbow to hand via extended tapered skin segment in place of sleeve cuff
  // Forearm length has a bent elbow: use the existing segment from elbow to wrist, upper arm sleeve covers shoulder.
  segment('forearm',elbow,hand,p.top==='long'?.062:.055,p.top==='long'?p.shirt:p.skin,j);
  // Lengthen upper arm to elbow; darker sleeve gives believable separate silhouette.
  segment('upperArm',shoulder,elbow,bareArms?.066:.074,sleeveCol,j);
  object('hand',...hand,.06,.073,.053,p.gloves?0xf3f2ee:p.skin,j);
- if(j===1){if(p.glow&&!st&&!closing){let tilt=.72*Math.sin(ph*.59),tip=[hand[0]+.31*Math.sin(tilt),hand[1]+.31*Math.cos(tilt),hand[2]-.06];segment('glowstick',hand,tip,.016,p.glowColor)}else hide('glowstick',i);if(mic){let tip=[hand[0]-.073,hand[1]+.105,hand[2]+.078];segment('mic',[hand[0]+.047,hand[1]-.079,hand[2]-.055],tip,.026,0x17151b);object('grille',...tip,.048,.049,.049,0x565862)}else {hide('mic',i);hide('grille',i)}}
+ if(j===1){if(p.glow&&!st&&!closing){let tilt=.72*Math.sin(ph*.59),tip=[hand[0]+.31*Math.sin(tilt),hand[1]+.31*Math.cos(tilt),hand[2]-.06];segment('glowstick',hand,tip,.016,p.glowColor)}else hide('glowstick',i);if(!mic){hide('mic',i);hide('grille',i)}}
+ if(mic&&j===(mo?.mic??1)){const tip=[hand[0]-side*.073,hand[1]+.105,hand[2]+.078];segment('mic',[hand[0]+side*.047,hand[1]-.079,hand[2]-.055],tip,.026,0x17151b);object('grille',...tip,.048,.049,.049,0x565862)}
  }
  }
  separatePeople();

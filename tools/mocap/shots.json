@@ -1,0 +1,10 @@
+[
+ {"name":"p1","host":0,"at":3850.6,"seconds":11.4,"box":[0.42,0.32,0.7,0.98],"view":"back","way":"right","mic":1},
+ {"name":"p2","host":0,"at":4677.6,"seconds":14.4,"box":[0.5,0.3,0.8,1],"view":"back","way":"left","mic":0},
+ {"name":"k2","host":1,"at":4678.6,"seconds":24.5,"box":[0.57,0.35,0.7,0.9],"view":"back","way":"left"},
+ {"name":"p3","host":0,"at":4700,"seconds":3.3,"box":[0.2,0.2,0.47,0.98],"view":"back","way":"left","mic":0},
+ {"name":"k0","host":1,"at":5503.4,"seconds":4.2,"box":[0,0.27,0.3,0.9],"view":"back","way":"right","mic":1},
+ {"name":"k3","host":1,"at":5520.5,"seconds":10.5,"box":[0.2,0.2,0.8,1],"view":"back","way":"right","mic":1},
+ {"name":"p4","host":0,"at":7944.6,"seconds":4,"box":[0,0.02,0.68,0.98],"view":"back","way":"right","mic":1},
+ {"name":"w1","cast":"w1","at":7979.6,"seconds":3.6,"box":[0.3,0.2,0.6,0.98],"view":"back","way":"right"}
+]
