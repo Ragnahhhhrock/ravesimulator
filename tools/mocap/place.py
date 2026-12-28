@@ -15,6 +15,8 @@ from lift import poses
 
 RATE, GAP, MOST = 7.5, .5, 8
 SPAN = 600
+# Ultra-Sonic are traced already (usCue in dist/main.js), so anyone found on stage during their set is one of them.
+BAND = (1950, 3715)
 STAGE = (-6.8, 8.4, -15.7, -9.95)
 rows = json.load(open('dist/camera-map/path.json'))['rows']
 
@@ -87,7 +89,7 @@ def main():
     known_to_be = json.load(open('tools/mocap/known.json'))
     casts = json.loads(subprocess.run(['node', 'tools/mocap/casts.mjs'], capture_output=True, text=True, check=True).stdout)
     stage = [(m['at'], m['at'] + len(m['frames']) / m['fps']) for m in json.load(open('dist/moves.json'))]
-    out, count = {}, dict(matched=0, new=0, disagree=0, crowded=0, stage=0)
+    out, count = {}, dict(matched=0, new=0, disagree=0, crowded=0, stage=0, band=0)
     taken, placed, known, used = [], [], set(), []
     ends = lambda p: (p['at'], p['at'] + (p['frame'][-1] - p['frame'][0]) / RATE)
     for p in sorted(people, key=lambda p: -(9 if p.get('cast') else p['conf']) * min(4, len(p['frame']) / RATE)):
@@ -129,6 +131,9 @@ def main():
         else:
             if blocked:
                 count['disagree'] += 1
+                continue
+            if on and BAND[0] < a < BAND[1]:
+                count['band'] += 1
                 continue
             for c in casts:
                 if min(b, c['t1']) + .5 > max(a, c['t0']) - .5:
