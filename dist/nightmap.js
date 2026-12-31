@@ -1,6 +1,8 @@
 // A small floor plan over the scene, showing where the camcorder was and which way it faced as the night plays.
 // The visitor can hide it; the choice is kept in this browser.
 import {PLAN} from './plan.js';
+// Mal's own link ends in #key=..., for the camera map. Keep the key in this browser and take it out of the address.
+{const k=/^#key=([0-9a-f]{32})$/.exec(location.hash);if(k){try{localStorage.setItem('cameraMapKey',k[1])}catch{}history.replaceState(null,'',location.pathname+location.search)}}
 const NS='http://www.w3.org/2000/svg',D=180/Math.PI,KEY='nightMap';
 const FIXTURES={stage:'#6b5a86',djbox:'#c2574f',bar:'#9a4a66','bar-corner':'#9a4a66','bar-side':'#9a4a66','low-wall':'#8d7f9c','brick-wall':'#8d7f9c','stack-left':'#15121f','stack-right':'#15121f','lights-desk':'#6b5a86','podium-1':'#6b5a86','podium-2':'#6b5a86'};
 
