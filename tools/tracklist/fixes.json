@@ -1,0 +1,13 @@
+[
+ {"line": "0:04:12 - 0:06:20 | ID needed ~start", "use": "0:04:12 - 0:06:06 | ID needed ~start", "why": "Ran into Helixcoid, which starts at 0:06:06."},
+ {"line": "0:57:25 - 1:50:50 | Ultra-Sonic - We Want One More", "use": "0:57:25 - 1:00:50 | Ultra-Sonic - We Want One More", "why": "Read as a slip for 1:00:50, because Greg Packer starts at 1:01:55."},
+ {"line": "1:07:29 - 1:12:30 | D.H.S.S. - Purple (B Side)", "use": "1:07:29 - 1:08:28 | D.H.S.S. - Purple (B Side)", "why": "Ran over Blue (B Side), which starts at 1:08:28, and Oh Boy."},
+ {"line": "2:19:45 - 2:20:30 | ID needed ~start ~end", "use": null, "why": "Left over from the old export; named tracks cover it."},
+ {"line": "2:20:30 - 2:23:44 | ID needed ~start ~end", "use": null, "why": "Same."},
+ {"line": "2:23:44 - 2:24:34 | ID needed ~start ~end", "use": null, "why": "Same."},
+ {"line": "2:24:34 - 2:25:52 | ID needed ~start ~end", "use": null, "why": "Same."},
+ {"line": "2:25:52 - 2:27:05 | ID needed ~start ~end", "use": null, "why": "Same."},
+ {"line": "2:27:05 - 2:28:25 | ID needed ~start ~end", "use": null, "why": "Same."},
+ {"line": "2:28:25 - 2:31:21 | ID needed ~start", "use": null, "why": "Same."},
+ {"line": "2:31:21 - 2:33:57 | ID needed", "use": null, "why": "Same."}
+]

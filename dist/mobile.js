@@ -20,14 +20,11 @@ $('venue').addEventListener('pointerdown',()=>{if(!phone.matches)return;sheet();
 addEventListener('keydown',e=>{if(e.key==='Escape')sheet()});
 
 const commenting=on=>body.classList.toggle('commenting',on);
-text.addEventListener('focus',()=>{commenting(true);if(phone.matches&&form.classList.contains('naming'))$('idArtist').focus()});
-form.addEventListener('editing',()=>{sheet();commenting(true)});
+text.addEventListener('focus',()=>commenting(true));
 form.addEventListener('posted',()=>commenting(false));
-document.addEventListener('pointerdown',e=>{if(!form.contains(e.target)&&!form.classList.contains('editing'))commenting(false)});
+document.addEventListener('pointerdown',e=>{if(!form.contains(e.target))commenting(false)});
 
-const prompt=text.placeholder;
 function fit(){
- text.placeholder=phone.matches?'Know this track? Name it…':prompt;
  if(!phone.matches){sheet();commenting(false)}
 }
 phone.addEventListener('change',fit);fit();

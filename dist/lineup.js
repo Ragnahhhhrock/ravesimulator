@@ -16,24 +16,21 @@ export const sets = [
  // (Mr.T); Hutcho is first seen at 4:34. The changeover is not on the tape, so 4:34 is used.
  {name:'DJ Hutcho',detail:'Techno / trancecore',tape:0,sec:274},
  // Mal: DJ Kev is on the decks at 8:46, 9:24 and 9:48, with Hutcho standing behind him at 9:24. Hutcho is last
- // seen mixing at 6:00 and the changeover is not on camera, so Kev's first sighting at 8:46 is used.
- {name:'DJ Kev',detail:'Jump-up, happy hardcore, trancecore · 2 hr set',tape:0,sec:526},
- // Mal, 26 December 2026: DJ Kev says he, not Paul Holden, played Q-Tex "Power of Love '97" (28:27 to 30:05). Paul
- // Holden is first seen on the decks at 30:24 (Mal). The changeover is not on camera, so the start of the next
- // track at 30:05 is used: an estimate.
- {name:'DJ Paul Holden',detail:'Likely hard house / hardcore',tape:1,sec:147.9,direct:0},
+ // seen mixing at 6:00 and the changeover is not on camera. DJ Rousa's tracklist starts Kev's first track at 8:40.
+ {name:'DJ Kev',detail:'Jump-up, happy hardcore, trancecore · 2 hr set',tape:0,sec:520},
+ // DJ Rousa's tracklist: Paul Holden takes over at 29:06, after Q-Tex "Power of Love '97", which DJ Kev says he played himself.
+ {name:'DJ Paul Holden',detail:'Likely hard house / hardcore',tape:1,sec:68.51,direct:0},
  // The MC introduces "the one and only Ultra-Sonic" on tape 2 at 04:40 to 05:00.
  // UltraSonic's part starts at 32:30 overall (tape 2 04:32), where the camera moves to the stage (Mal).
  {name:'UltraSonic',detail:'Live PA · hardcore / happy hardcore',tape:1,sec:272.5,direct:3859},
  // UltraSonic's set ends at 1:01:56 overall (tape 3 05:56), and Greg Packer follows from there (Mal).
  {name:'Greg Packer',detail:'Jungle / hardcore',tape:2,sec:356,direct:7205},
  {name:'Daz Willott',detail:'Tek house',tape:2,sec:1640},
- {name:'Greg Packer',detail:'Old school breakbeat rave',tape:4,sec:130},
- {name:'Mr.T',detail:'Closing mix · style unknown',tape:5,sec:800},
+ {name:'Greg Packer',detail:'Old school breakbeat rave',tape:3,sec:457.14}, // 1:32:40, DJ Rousa
+ {name:'Mr.T',detail:'Closing mix',tape:6,sec:73.41}, // 2:32:35, DJ Rousa
 ];
 export const paIn=sets[8].direct, paOut=7168, packerIn=sets[9].direct;
 const change={name:'Stage change',detail:'After UltraSonic',break:true};
-const gap={name:'Between sets',detail:'No DJ set at this point',break:true};
 const close={name:'House lights',detail:'End of the night',break:true};
 export function currentSet(tape,sec,directTime=null){
  if(directTime!==null){
@@ -41,9 +38,7 @@ export function currentSet(tape,sec,directTime=null){
   return sets.findLast(s=>s.direct!==undefined&&directTime>=s.direct)??sets[7];
  }
  if(tape===6&&sec>=157)return close;
- const s=sets.findLast(s=>tape>s.tape||(tape===s.tape&&sec>=s.sec))??sets[0];
- // `end` is only there when a set was marked as stopping before the next one starts (dist/marks.js).
- return s.end&&(tape>s.end.tape||(tape===s.end.tape&&sec>=s.end.sec))?gap:s;
+ return sets.findLast(s=>tape>s.tape||(tape===s.tape&&sec>=s.sec))??sets[0];
 }
 export function cueTime(s,starts,extended,duration){
  if(!extended||s.tape===0)return starts[s.tape]+s.sec;

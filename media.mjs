@@ -1,17 +1,13 @@
 // Serve single byte ranges for browser media seeks when the asset binding
 // returns the whole recording. Each footage file is under 9 MB and each sound file under 16 MB.
 import { comments } from './comments-api.mjs'
-import { links } from './links-api.mjs'
 import { ravers } from './ravers-api.mjs'
-import { marks } from './marks-api.mjs'
 import { cameraMap } from './camera-map-api.mjs'
 
 export default {
   async fetch(request, env) {
     if (new URL(request.url).pathname === '/api/comments') return comments(request, env)
-    if (new URL(request.url).pathname === '/api/links') return links(request, env)
     if (new URL(request.url).pathname === '/api/ravers') return ravers(request, env)
-    if (new URL(request.url).pathname === '/api/marks') return marks(request, env)
     if (new URL(request.url).pathname === '/api/camera-map') return cameraMap(request, env)
     if (new URL(request.url).pathname === '/api/analytics') {
       return Response.json({ id: env.GA_MEASUREMENT_ID || null }, { headers: { 'Cache-Control': 'no-store' } })

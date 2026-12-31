@@ -2,8 +2,8 @@ import {performerLabels} from './labels.js';
 import {sets,currentSet,cueTime,paIn,paOut,packerIn} from './lineup.js';
 // The recreation follows the footage, so UltraSonic walk on and off at these times even if the set's times are marked elsewhere.
 const paOn={...sets[8]},paOff={...sets[9]};
-import {tracks,trackCount,trackName} from './tracklist.js';
-import {initComments,commentsTick,playlistAt,repin,scrubbing} from './comments.js';
+import {initPlaylist,playlistTick,trackAt,scrubbing} from './playlist.js';
+import {initComments,commentsTick,repin} from './comments.js';
 import {place as placeClock,position,pinching,timeText} from './zoom.js';
 import {cameraMonitor,pictureAt,sounding} from './camera.js';
 import {nightMap} from './nightmap.js';
@@ -2133,7 +2133,7 @@ function move(dx,dz){
 }
 
 const chapters=[
- [0,0,'Pre-event · venue setup','street'],[0,64,'Stage equipment','tech'],[0,145,'Ticket office','tickets'],[0,237,'Rear bar','bar'],[0,311,'Massage table','massage'],[0,313,'Temporary tattoos','tattoo'],[0,324,'Behind the bar','bar'],[0,370,'Early dancefloor','floor'],[0,880,'Floor fills'],[1,0,'Main room','floor'],[1,435,'Projection & scans'],[1,1030,'Live PA · estimated start'],[1,1296,'UltraSonic · dancers'],[1,1420,'From the brick wall','wall'],[1,1530,'From the stage','audience'],[1,1655,'Green wash'],[2,25,'Live PA · crowd'],[2,356,'Greg Packer · estimated','after'],[2,488,'MC Preecha','after'],[2,1640,'Daz Willott · estimated','after'],[3,0,'Late night','floor'],[3,400,'On stage · grey shirt','after'],[3,1194,'Scanner fans','rig'],[4,130,'Greg Packer · old school','after'],[5,0,'Final sets'],[6,0,'Last tracks']
+ [0,0,'Pre-event · venue setup','street'],[0,64,'Stage equipment','tech'],[0,145,'Ticket office','tickets'],[0,237,'Rear bar','bar'],[0,311,'Massage table','massage'],[0,313,'Temporary tattoos','tattoo'],[0,324,'Behind the bar','bar'],[0,370,'Early dancefloor','floor'],[0,880,'Floor fills'],[1,0,'Main room','floor'],[1,435,'Projection & scans'],[1,1030,'Live PA · estimated start'],[1,1296,'UltraSonic · dancers'],[1,1420,'From the brick wall','wall'],[1,1530,'From the stage','audience'],[1,1655,'Green wash'],[2,25,'Live PA · crowd'],[2,356,'Greg Packer · estimated','after'],[2,488,'MC Preecha','after'],[2,1640,'Daz Willott · estimated','after'],[3,0,'Late night','floor'],[3,400,'On stage · grey shirt','after'],[3,457.14,'Greg Packer · old school','after'],[3,1194,'Scanner fans','rig'],[5,0,'Final sets'],[6,0,'Last tracks']
 ];
 let cues=[],total=0,starts=[],manualHouse=false,autoHouse=false,nightOver=false,selectedChapter=-1,sourceSec=0;
 let extended=false,vSeek=null,autoDirect=false,autoPlayV=false;
@@ -2183,21 +2183,15 @@ function positionClock(){
  $('clipCount').textContent='EXTENDED';$('reconstructionNote').textContent=vimeo?'Estimated sets':'Extended replay · approximate joins';
  }
  updateLineup(i,sourceSec,ch);
- commentsTick(i,sourceSec,{axis:tapeOnAxis,axisKey:(extended?'x':vimeo?'v':mode)+Math.round(extended?longDuration():total),axisMax:extended?longDuration():total,live:entered&&!vimeo,starts,total});
+ const timeline={live:entered&&!vimeo&&mode==='full',starts,total};playlistTick(at,timeline);commentsTick(i,sourceSec,timeline);
 }
 let lastAct=null,lastClock='',lastSetContext='';
 const setButtons=[];
-const trackButtons=[];let lastTrack,lastId;
-function updateTrack(i,sec){
- const id=entered&&!vimeo?playlistAt(i,sec):null,track=id&&mode==='full'?tracks[i].find(t=>t.number===id.number)??null:null;
- if(track===lastTrack&&id===lastId)return;
- lastTrack=track;lastId=id;
- for(const {button,track:t} of trackButtons){
-  if(t===track)button.setAttribute('aria-current','true');else button.removeAttribute('aria-current');
- }
- $('trackNow').hidden=!track;
- if(track){const set=currentSet(i,sec),style=set.break?'':set.detail.replace(/^Likely /,'');$('trackNow').textContent='♪ Track '+track.number+' · '+trackName(track)+(track.artist||track.title?'':style?' · '+style.toLowerCase():' · est. start')}
- if(id?.known){$('trackNow').hidden=false;$('trackNow').textContent='♪ '+id.title}
+let lastTrack=null;
+function updateTrack(at){
+ const now=entered&&!vimeo&&mode==='full'?trackAt(at):null;
+ if(now===lastTrack)return;
+ lastTrack=now;$('trackNow').hidden=!now;$('trackNow').textContent=now?'♪ '+now.title:'';
 }
 if(innerHeight<840||innerWidth<=800)$('viewsBox').open=false;
 function buildLineup(){
@@ -2230,7 +2224,7 @@ function updateLineup(i,sec,ch){
   for(const {act,when} of setButtons)when.textContent=format(Math.ceil(cueTime(act,starts,long,vDuration)));
  }
  const act=entered?currentSet(i,sec,vimeo?vTime:null):null;
- updateTrack(i,sec);
+ updateTrack(starts[i]+sec);
  const context=vimeo?'Direct recording':mode==='full'?chapters[ch]?.[2]:clips[current].title;
  if(lastAct===act&&lastSetContext===context)return;
  lastAct=act;lastSetContext=context;
@@ -2284,7 +2278,7 @@ function setTimeline(){
  clips[6].fullDuration=Math.min(clips[6].fullDuration,nightEnd);
  starts=[];total=0;for(let c of clips.slice(0,7)){starts.push(total);total+=c.fullDuration}
  buildLineup();
- initComments({jump:(k,sec)=>{entered=true;$('intro').hidden=true;$('archivePanel').hidden=true;const ext=extended&&tapeOnAxis(k,sec);if(ext!==false&&ext!==null)jumpExtended(ext);else{if(extended)toast('Switched to the main footage to play this moment. Its timeline runs '+format(total)+'.');jumpTime(starts[k]+sec)}},setsMoved:()=>{lastClock=lastAct=null},pause:()=>{if(!vimeo&&!video.paused)video.pause()},toast});
+ const player={jump:(k,sec)=>{entered=true;$('intro').hidden=true;$('archivePanel').hidden=true;const ext=extended&&tapeOnAxis(k,sec);if(ext!==false&&ext!==null)jumpExtended(ext);else{if(extended)toast('Switched to the main footage to play this moment. Its timeline runs '+format(total)+'.');jumpTime(starts[k]+sec)}},toast};initPlaylist(player);initComments(player);
  for(let [i,t,label,view] of chapters){
  let btn=document.createElement('button');btn.textContent=label;let sm=document.createElement('span');sm.textContent=format(starts[i]+t);btn.prepend(sm);btn.onclick=()=>{jumpTime(starts[i]+t);$('archivePanel').hidden=true;if(view)chooseView(view);else if(label.includes('dancers'))chooseView('duo')};$('chapters').append(btn)}
 }

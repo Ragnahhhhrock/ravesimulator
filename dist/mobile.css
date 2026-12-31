@@ -50,9 +50,8 @@
  .player,#mobileBar{grid-column:1/-1;min-width:0}
  .player-controls{flex-wrap:wrap;justify-content:space-between;gap:2px 8px}
  /* The two times share the line under the timeline, which leaves the next line to the buttons. */
- .player-controls :is(#currentTime,#markBtn,#duration,#zoomTools){order:-1}
+ .player-controls :is(#currentTime,#duration,#zoomTools){order:-1}
  .player-controls :is(#currentTime,#duration){flex:1 1 0}
- .player-controls #markBtn{min-height:40px;padding:2px 8px}
  #zoomTools button{min-width:40px;min-height:40px}#zoomTools #zoomAll{min-width:50px;padding:2px}
  .player-controls #zoomMap{order:-2;flex:1 0 100%;height:28px}
  #zoomMap:before{top:11px}#zoomPart{top:8px;height:12px}#zoomHead{top:6px;height:16px}
@@ -64,33 +63,17 @@
  .player-controls #currentTime,.player-controls #duration{min-width:44px}
  #duration{text-align:right}
 
- #markBar :is(input:not(.hp),select){font-size:16px;min-height:44px}#markBar button{min-height:44px}
- .mark-times{flex-wrap:wrap}.mark-times>div{flex:1 0 100%}.mark-times label{width:38px}#markStart,#markStop{flex:1}
- .time-row>label{display:none}.time-row:last-child{flex-wrap:wrap}#markName{flex:1}#markNote{flex:1 0 100%}#markNote:empty{display:none}
- #markClose{min-width:44px}
- .marking :is(#mobileBar,.track-info,.volume){display:none}
 
- /* One line until it is tapped; then the name, the Track ID tick and Post appear. */
+ /* One line until it is tapped; then the name and Post appear. */
  .comment-bar{gap:8px;margin-top:8px}
  .comment-bar input:not([type=checkbox]){font-size:16px;min-height:44px}
  .comment-at{font-size:13px}
  #commentText{flex:1 1 150px}
- #commentName,.comment-kind,#commentSend{display:none}
+ #commentName,#commentSend{display:none}
  .commenting #commentText{order:1;flex-basis:100%}
  .commenting .comment-at{order:0;flex:1}
- .commenting .comment-kind{display:flex;order:0;font-size:14px;min-height:32px}
  .commenting #commentName{display:block;order:2;flex:1 1 120px}
  .commenting #commentSend{display:block;order:3;min-height:44px;padding:6px 26px;font-size:15px}
- .comment-bar .id-name,.commenting .naming #commentText{display:none}
- .commenting .naming .id-name{display:block;order:1;flex:1 1 calc(50% - 4px)}
- .id-times{display:none}
- .commenting .id-times:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;order:2}
- .id-times span{flex-wrap:wrap;gap:4px 6px}.id-times label{flex:1 0 100%;font-size:13px}.id-times .id-link{grid-column:1/-1}
- .id-times :is(#idStart,#idEnd){flex:1;width:0}.id-link label{display:none}.id-times button{min-height:44px;font-size:14px}
- .commenting .naming :is(#commentName,#commentSend){order:3}
- .commenting .editing :is(.comment-at,.comment-kind,#commentName){display:none}
- .commenting .editing #idArtist{flex-basis:100%}
- .commenting .editing #commentSend{flex:1}.editing #editCancel{order:3;min-height:44px;padding:6px 22px;font-size:15px}
  .commenting #commentError{order:4}
  .commenting .track-info{display:none}
  /* With the keyboard up there may not be room for every field, so the form scrolls. */
@@ -105,11 +88,8 @@
  .view-tools,.playlist-panel{left:0;right:0;top:auto;bottom:0;width:auto;margin:0;padding:14px 16px calc(env(safe-area-inset-bottom) + 14px);border:1px solid #ffffff2b;border-width:1px 0 0;border-radius:16px 16px 0 0;background:#14111df5;box-shadow:0 -10px 50px #000a;z-index:8}
  .view-tools{display:none;max-height:calc(100dvh - 20px);overflow:auto}
  .playlist-panel{max-height:75dvh;overscroll-behavior:contain}
- .playlist-panel:has(#linkForm:focus-within){bottom:var(--keyboard,0px);max-height:calc(75dvh - var(--keyboard,0px))}
- .link-form input{font-size:16px;min-height:44px}
- .link-form button{min-height:44px;font-size:15px}
  .row-links{margin-bottom:0}
- .row-links :is(a.yt,.name-it){min-height:40px;display:inline-flex;align-items:center;padding:0 12px;font-size:13px}
+ .row-links a.yt{min-height:40px;display:inline-flex;align-items:center;padding:0 12px;font-size:13px}
  .row-links a.yt{padding:0}
  [data-sheet] .view-tools{display:block}
  .view-tools .tool-label{font-size:13px;min-height:40px;display:flex;align-items:center;padding:0 48px 0 0}

@@ -1,142 +1,87 @@
-// Every track heard on the seven camera tapes, with where it starts and ends. Times are
-// seconds into each tape. Found by analysing the tape audio (scripts/track-boundaries.py):
-// a track change shows up as a lasting shift in harmony, timbre and rhythm. Where two
-// tracks are mixed together, the next track starts before the last one ends, and `mix`
-// is how many seconds they overlap. The camera stopped between shots, so a track can
-// also end at a cut.
-// `start` says how sure the start is:
-//   'id'     a track ID comment that matches a change in the audio
-//   'set'    a set change Mal timed
-//   'strong' a clear change in the audio
-//   'weak'   a smaller change in the audio; could be a breakdown within one track
-//   'tape'   the start of a camera tape
-// Names come from track ID comments on the site (dist/comments.js), not from this file.
-// IDs with no matching change in the audio within 12 s were not used to place a start,
-// because some were saved while the comment clock was stuck on the Vimeo recording:
-// tape 1 09:16, tape 2 00:30 and 03:12, tape 3 01:17 and 22:33, tape 4 10:35 and
-// 24:34, tape 6 12:16.
+// The tracks played on the night, by DJ Rousa. This is the only track list the site uses.
+// Made by tools/tracklist/build.mjs from DJ Rousa's own file; change that file and run it again instead of editing here.
+// from and to are seconds on the whole night's timeline. A track plays from one up to the other, and nothing plays in
+// between. set is its place in lineup.js. A track with no name still needs an ID. aboutFrom and aboutTo mark estimates.
+export const credit='DJ Rousa';
 export const tracks=[
- // Tape 1 · doors, Mr.T, DJ Hutcho, DJ Kev
- [{sec:60,end:109,start:'set'},
-  // Mal: the first set starts at 3:27, so this track is started there by hand.
-  {sec:207,end:252,start:'set'},
-  {sec:252,end:368,start:'weak'},
-  {sec:368,end:489,start:'strong'},
-  {sec:466,end:527,mix:23,start:'id'},
-  {sec:514,end:594,mix:13,start:'id'},
-  {sec:583,end:617,mix:11,start:'weak'},
-  {sec:617,end:750,start:'strong'},
-  {sec:750,end:810,start:'strong'},
-  {sec:810,end:1018,start:'id'},
-  {sec:1018,end:1061,start:'id'},
-  {sec:1061,end:1125,start:'strong'},
-  {sec:1125,end:1175,start:'weak'},
-  {sec:1175,end:1254,start:'weak'},
-  {sec:1254,end:1420,start:'strong'},
-  {sec:1420,end:1494,start:'id'},
-  {sec:1488,end:1578,mix:6,start:'weak'},
-  {sec:1578,end:1620,start:'strong'},
-  {sec:1620,end:1677,start:'weak'}],
- // Tape 2 · DJ Kev (to 30:05), Paul Holden, UltraSonic
- [{sec:0,end:71,start:'tape'},
-  {sec:61,end:140,mix:10,start:'weak'},
-  {sec:140,end:272.5,start:'id'},
-  {sec:272.5,end:307,start:'set'},
-  {sec:307,end:424,start:'strong'},
-  {sec:424,end:516,start:'weak'},
-  {sec:516,end:571,start:'weak'},
-  {sec:558,end:743,mix:13,start:'weak'},
-  {sec:743,end:817,start:'strong'},
-  {sec:817,end:851,start:'weak'},
-  {sec:851,end:918,start:'id'},
-  {sec:918,end:968,start:'weak'},
-  {sec:968,end:1009,start:'strong'},
-  {sec:999,end:1061,mix:10,start:'weak'},
-  {sec:1061,end:1090,start:'weak'},
-  {sec:1090,end:1200,start:'weak'},
-  {sec:1173,end:1262,mix:27,start:'strong'},
-  {sec:1262,end:1384,start:'id'},
-  {sec:1384,end:1487,start:'strong'},
-  {sec:1475,end:1509,mix:12,start:'id'},
-  {sec:1509,end:1681,start:'weak'}],
- // Tape 3 · UltraSonic, Greg Packer, Daz Willott
- [{sec:0,end:33,start:'tape'},
-  {sec:33,end:85,start:'strong'},
-  {sec:85,end:126,start:'strong'},
-  {sec:126,end:215,start:'weak'},
-  {sec:215,end:263,start:'weak'},
-  {sec:263,end:289,start:'weak'},
-  {sec:289,end:356,start:'strong'},
-  {sec:356,end:429,start:'set'},
-  {sec:429,end:590,start:'weak'},
-  {sec:590,end:668,start:'weak'},
-  {sec:660,end:759,mix:8,start:'weak'},
-  {sec:759,end:991,start:'strong'},
-  {sec:991,end:1222,start:'id'},
-  {sec:1222,end:1251,start:'strong'},
-  {sec:1251,end:1330,start:'id'},
-  {sec:1330,end:1485,start:'weak'},
-  {sec:1485,end:1628,start:'strong'},
-  {sec:1628,end:1719,start:'weak'},
-  {sec:1719,end:1743,start:'id'}],
- // Tape 4 · late night
- [{sec:0,end:164,start:'tape'},
-  {sec:155,end:367,mix:9,start:'weak'},
-  {sec:367,end:412,start:'strong'},
-  {sec:412,end:471,start:'weak'},
-  {sec:471,end:725,start:'weak'},
-  {sec:725,end:833,start:'weak'},
-  {sec:833,end:911,start:'strong'},
-  {sec:911,end:940,start:'id'},
-  {sec:940,end:994,start:'strong'},
-  {sec:994,end:1019,start:'id'},
-  {sec:1019,end:1185,start:'weak'},
-  {sec:1185,end:1317,start:'weak'},
-  {sec:1317,end:1419,start:'strong'},
-  {sec:1419,end:1536,start:'strong'},
-  {sec:1536,end:1561,start:'weak'},
-  {sec:1561,end:1731,start:'strong'}],
- // Tape 5 · Greg Packer, old school
- [{sec:0,end:30,start:'tape'},
-  {sec:23,end:172,mix:7,start:'id'},
-  {sec:172,end:197,start:'weak'},
-  {sec:197,end:369,start:'strong'},
-  {sec:369,end:437,start:'weak'},
-  {sec:437,end:462,start:'weak'},
-  {sec:462,end:497,start:'strong'},
-  {sec:497,end:559,start:'strong'}],
- // Tape 6 · final sets
- [{sec:0,end:51,start:'tape'},
-  {sec:51,end:77,start:'weak'},
-  {sec:77,end:111,start:'strong'},
-  {sec:111,end:187,start:'weak'},
-  {sec:157,end:313,mix:30,start:'strong'},
-  {sec:313,end:614,start:'strong'},
-  {sec:614,end:656,start:'strong'},
-  {sec:656,end:991,start:'weak'},
-  {sec:991,end:1063,start:'weak'},
-  {sec:1036,end:1230,mix:27,start:'weak'},
-  {sec:1230,end:1280,start:'weak'},
-  {sec:1280,end:1358,start:'weak'},
-  {sec:1358,end:1431,start:'weak'},
-  {sec:1431,end:1511,start:'strong'},
-  {sec:1511,end:1687,start:'weak'}],
- // Tape 7 · last track. Mal had the short track that followed it (from 02:02) removed, so this one runs to the end.
- [{sec:0,end:155.9,start:'tape'}]
-
-];
-// Numbered across the night so a track can be referred to as "track 23".
-let n=0;
-for(const tape of tracks)for(const t of tape)t.number=++n;
-export const trackCount=n;
-export function trackName(t){
- return (t.artist&&t.title?t.artist+' – '+t.title:t.title||t.artist||'ID needed')+(t.likely?' (likely)':'');
-}
-export function currentTrack(tape,sec){
- return tracks[tape]?.findLast(t=>sec>=t.sec)??null;
-}
-
-// Tracks Mal remembers from the night that have not yet been named in a track ID comment.
-export const remembered=[
- {artist:'Fabulous Baker Boys',title:'Oh Boy'},
+ {from:60,to:109,set:0},
+ {from:207,to:252,set:4,aboutTo:true},
+ {from:252,to:366,set:4,aboutFrom:true},
+ {from:366,to:392,set:5,name:"Unknown Structure - Helixcoid",video:"IeaXrpUZwVs"},
+ {from:470,to:479,set:5,name:"Ultra-Sonic - Love Me Right",video:"jWENVrdH9hE"},
+ {from:480,to:508,set:5,name:"Silk Cuts - Vol 6 (Shine)",video:"IlPkjJsxT1E"},
+ {from:520,to:578,set:6,name:"Love Nation - Positive (Adman Remix)",video:"vEmQ-QDTpYw"},
+ {from:584,to:720,set:6,name:"Supreme & UFO - Paradise",video:"CGO2v9uG-hg"},
+ {from:743,to:760,set:6,name:"Underground Movement - Instant Love",video:"Srxghb8WWz8"},
+ {from:760,to:802,set:6,name:"Ikon - Love Somebody Else (Demo Remix)",video:"iv5ednt2Rp4"},
+ {from:802,to:982,set:6,name:"Vinylgroover - Time",video:"4C3IQnO5HUU"},
+ {from:1011,to:1168,set:6,name:"Supreme & UFO - Forever Autumn",video:"Y94ylbJ2JuE"},
+ {from:1168,to:1240,set:6,aboutTo:true},
+ {from:1240,to:1352,set:6,aboutFrom:true,name:"DJ Fury & Helix - Y-Not",video:"yA2ppci36F0"},
+ {from:1380,to:1420,set:6,name:"DHSS - Red",video:"T0g8_AIsvF0"},
+ {from:1420,to:1490,set:6,name:"Force and Styles - Paradise and Dreams",video:"w3WyueHXBIg"},
+ {from:1490,to:1520,set:6,name:"Supreme & UFO - Always In My Dreams",video:"0lxsFPpfxxQ"},
+ {from:1520,to:1746,set:6,name:"Q-Tex - Power Of Love '97 (Digital Boy Rave Remix)",video:"xFe611N-EXg"},
+ {from:1746,to:1773,set:7,name:"Genlog - Mockmoon (Remix)",video:"eOrCdueHLgY"},
+ {from:1774,to:1824,set:7,name:"Eruption - Let The Music (Bang The Future Remix)",video:"PBFSLjxReiY"},
+ {from:1824,to:1840,set:7,name:"DJ Demo and Slush & Puppie - The Finest",video:"WblVueiPSOg"},
+ {from:1840,to:1925,set:7,name:"Charlie Lownoise and Mental Theo - Wonderful Days",video:"9crRLsMZ51c"},
+ {from:1925,to:1984,set:7,aboutTo:true},
+ {from:2000,to:2091,set:8,name:"Ultra-Sonic - Hardcore Will Never Die",video:"L8cWBh_zGQk"},
+ {from:2091,to:2231,set:8,name:"Ultra-Sonic - Check Your Head",video:"FfkgyS2uSTQ"},
+ {from:2231,to:2282,set:8,name:"Ultra-Sonic - Party Non Stop",video:"wyGsn-rwimI"},
+ {from:2282,to:2447,set:8,name:"Ultra-Sonic - I Want Your Love",video:"Fm1rdooTED0"},
+ {from:2447,to:2492,set:8,name:"Ultra-Sonic - ?"},
+ {from:2520,to:2712,set:8,name:"Ultra-Sonic - 1,2,3,4",video:"Nxx1m_7tpGA"},
+ {from:2743,to:2882,set:8,name:"Ultra-Sonic - Let The Bass Drum Go",video:"s-5kXpio0i4"},
+ {from:2939,to:3140,set:8,aboutTo:true,name:"Ultra-Sonic - I Just Can't Stop",video:"WXjD4S1CdAE"},
+ {from:3165,to:3393,set:8,name:"Ultra-Sonic - Annihilating Rhythm",video:"JhjuiOwE1Cw"},
+ {from:3445,to:3650,set:8,name:"Ultra-Sonic - We Want One More",video:"de1QyCNzheA"},
+ {from:3775,to:3850,set:9,name:"DHSS - Purple (A Side)",video:"nJohBPkgr6o"},
+ {from:3850,to:3996,set:9,name:"Future Collective - Look 4 The Truth (Billy \"Daniel\" Bunter + D'Zyne Remix)",video:"aEBOVgS2oEE"},
+ {from:3996,to:4016,set:9,name:"D.H.S.S. - Red (Side B)",video:"T0g8_AIsvF0"},
+ {from:4049,to:4108,set:9,name:"D.H.S.S. - Purple (B Side)",video:"4dVlMn4wCBc"},
+ {from:4108,to:4237,set:9,name:"D.H.S.S. - Blue (B Side)",video:"rU5tKsgVw-8"},
+ {from:4237,to:4357,set:9,name:"Fabulous Baker Boys - Oh Boy (Force & Styles Sands Of Time Mix)",video:"3WaVXfBdJqI"},
+ {from:4357,to:4465,set:9,name:"Silk Cuts - Vol 4 (Bellissima)",video:"jpv2Qt-SSVA"},
+ {from:4585,to:4720,set:9,aboutTo:true,name:"DJ Zinc - Ready or Not",video:"_Yb0CJwPW14"},
+ {from:4720,to:4829,set:9,name:"Natural Born Chillers - Rock The Funky Beats (Remix)",video:"MWllaffqddg"},
+ {from:4829,to:4844,set:9,aboutFrom:true,aboutTo:true,name:"Aladdin - Summer Breeze",video:"W5X7ntThblg"},
+ {from:5078,to:5165,set:10,name:"Ruff Kutz - The Chemist (Rollercoaster's Beach Mix)",video:"mnAAFYM2cfM",videoAt:82},
+ {from:5165,to:5243,set:10,name:"Marradona - Out Of My Head 97",video:"AuB6aQysfjk"},
+ {from:5243,to:5286,set:10,name:"Burger Queen - Boom + Pound",video:"zyuwlhXnwTk"},
+ {from:5560,to:5660,set:11,name:"M.A.N.I.C. - Feel It (True Blood Mix)",video:"xrEJDmoLMtM"},
+ {from:5660,to:5737,set:11,name:"Eternal - Eternal (Carl Cox Remix)",video:"0St-QwvpFgg"},
+ {from:5737,to:5840,set:11,aboutFrom:true,aboutTo:true,name:"Jonny L - Hurt You So (the 'L' mix)",video:"mToiZXzTg9U"},
+ {from:5840,to:5874,set:11,name:"Chemical Company - Tronic Equator",video:"nxDlhhGiL_I"},
+ {from:5874,to:5900,set:11,name:"Cosmo & Dibs - Sonic Rush",video:"AsOdYp0Lr1s"},
+ {from:5900,to:5962,set:11,name:"Q-Bass - Dancin' People",video:"-JU2h9oOw8Q"},
+ {from:6030,to:6070,set:11,name:"2 Bad Mice - Bombscare (Remix)",video:"ipXAuGNUdeQ"},
+ {from:6070,to:6148,set:11,name:"Urban Hype - The Trumpton Remix",video:"zX4K30O-rOU"},
+ {from:6148,to:6315,set:11,name:"Energizer - Energizer 2B",video:"iAtfprh5dhQ"},
+ {from:6370,to:6405,set:11,name:"The Hedgehog Affair - Come On Let's Have Some Fun",video:"d_xkpKNj8wM"},
+ {from:6405,to:6531,set:11,name:"DJ's Unite - DJ's Unite Vol. 2",video:"cz20nTEnVgM"},
+ {from:6531,to:6562,set:11,name:"DJ Seduction - Higher Now",video:"PCKPivfvfYA"},
+ {from:6562,to:6627,set:11,aboutFrom:true,aboutTo:true,name:"Krome & Time - This Sound is for the Underground",video:"RmTxEaUSJWQ"},
+ {from:6627,to:6633,set:11,name:"Sonz of a Loop Da Loop Era - Far Out",video:"3Lzjj7FQr7o"},
+ {from:6633,to:6685,set:11,name:"The Hedgehog Affair - Oh My God I'm A DJ",video:"2LGmJn31QVo"},
+ {from:6685,to:6768,set:11,name:"DJ Phantasy & DJ Gemini - Switch To 33",video:"wzkMZqmiHFY"},
+ {from:6768,to:6843,set:11,name:"DJ's Unite - DJ's Unite Vol 3"},
+ {from:6843,to:6928,set:11,aboutTo:true,name:"Edge 1 - Compounded",video:"MacBNj5WLJs"},
+ {from:6928,to:7080,set:11,name:"Megadrive - Mega 1A",video:"hGkMu2ftmGA"},
+ {from:7080,to:7205,set:11,name:"Megadrive - Mega 2B",video:"nNP1d52cYI8"},
+ {from:7205,to:7276,set:11,name:"Oz Beat - Oz Beat A",video:"FMt1eIdArM8"},
+ {from:7276,to:7396,set:11,name:"Tango - Can't Stop The Bumrush (Remix)",video:"ifuPr-7O8A0"},
+ {from:7396,to:7447,set:11,name:"Oz Beat - Oz Beat A",video:"FMt1eIdArM8"},
+ {from:7447,to:7660,set:11,name:"Tango - Can't Stop The Bumrush (Remix)",video:"ifuPr-7O8A0"},
+ {from:7660,to:7740,set:11,name:"Sonz of a Loop Da Loop Era - Peace & Loveizm (4 Hero Remix)",video:"JoKsBvd0Jjs"},
+ {from:7740,to:7855,set:11,name:"DJ Slam - Looking Into The Light",video:"cRYyDym7Rnk"},
+ {from:7855,to:8030,set:11,name:"DJ SS & EQ - Total Xstacy '93",video:"7n_ULapG9-E"},
+ {from:8069,to:8246,set:11,name:"Blame - Piano Takes You",video:"L3l9hXLvekQ"},
+ {from:8246,to:8395,set:11,name:"Krome & Time - Manic Stampede",video:"-m7Cj3U7oSc"},
+ {from:8395,to:8492,set:11,name:"One II One - I Want You (Manix Remix)",video:"yTCaplje5fk"},
+ {from:8492,to:8611,set:11,name:"MC Lethal - The Rave Digger",video:"o0yoCvauREA"},
+ {from:8611,to:8884,set:11,name:"Energizer - Energizer 2A",video:"725fCzHJhNI"},
+ {from:8920,to:9155,set:11,name:"Cosmo & Dibs - Body Rock",video:"zgv_pTbTq40"},
+ {from:9155,to:9215,set:12,name:"L.T.J. Bukem - Demon's Theme",video:"cFxtSUc2cZg"}
 ];

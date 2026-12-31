@@ -106,16 +106,6 @@
 #commentName{flex:0 1 110px}#commentText{flex:1 1 180px}
 .comment-bar .primary{width:auto;margin:0;padding:6px 14px;font-size:13px}
 .comment-bar #commentError{flex-basis:100%}
-.comment-bar .id-name{flex:1 1 120px}.comment-bar #idTitle{flex-grow:1.4}.comment-bar #idMix{flex-grow:.8}.comment-bar:not(.naming) .id-name{display:none}
-@media(min-width:801px){.naming #commentText{display:none}.naming .id-times{flex:1 1 calc(100% - 80px);order:1}.naming #commentSend{order:2}.naming #commentError{order:3}}
-#editLabel{flex:1 0 100%;font-size:13px;font-weight:700;color:var(--lime);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#editLabel[hidden],#editCancel[hidden],.editing :is(.comment-at,.comment-kind,#commentName){display:none}
-#editCancel{padding:5px 12px;font-size:13px;order:2}#editLabel{order:-1}@media(min-width:801px){.editing .id-times{flex-basis:calc(100% - 170px)}}
-.sure{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#ff9c8a}#commentList .sure{margin:0 0 8px 10px}#commentList .sure .delete-id{margin:0}
-/* The optional times and YouTube link of a track ID. */
-.id-times{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;min-width:0}.id-times[hidden]{display:none}
-.id-times span{display:flex;align-items:center;gap:6px;min-width:0}.id-times label{font-size:12px;color:var(--muted);white-space:nowrap}
-.id-times :is(#idStart,#idEnd){width:88px;font-variant-numeric:tabular-nums}.id-times .id-link{flex:1 1 160px}.id-times #idLink{flex:1}
-.id-times button{min-height:30px;padding:3px 10px;font-size:12px}
 @media(max-width:800px){#commentName{flex:1 1 80px}#commentText{flex:1 1 calc(100% - 76px)}.comment-at{font-size:11px}}
 .now-track{position:absolute;top:92px;left:50%;transform:translateX(-50%);max-width:min(560px,calc(100vw - 340px));display:grid;justify-items:center;gap:2px;padding:9px 20px;border:1px solid #cdf64d66;border-radius:9px;background:#0e0d16e0;backdrop-filter:blur(12px);text-align:center;pointer-events:none;box-shadow:0 6px 30px #0008}
 .now-track[hidden]{display:none}
@@ -125,6 +115,7 @@
 .playlist-panel{position:absolute;top:84px;right:24px;width:330px;max-height:calc(100dvh - 260px);overflow:auto;padding:14px;border:1px solid #ffffff2b;border-radius:9px;background:var(--panel);backdrop-filter:blur(15px);z-index:6;box-shadow:0 9px 45px #0009}
 .playlist-panel[hidden]{display:none}
 .playlist-head{display:flex;justify-content:space-between;align-items:center}.playlist-head h2{margin:0;font-size:18px}
+.playlist-credit{margin:4px 0 0;font-size:14px}.playlist-credit strong{color:var(--lime)}
 .playlist-note{font-size:12px;color:var(--muted);margin:6px 0 10px}.playlist-note[hidden]{display:none}
 #playlist{display:grid;gap:3px}
 .playlist-item{display:grid;grid-template-columns:24px 58px 1fr;column-gap:6px;row-gap:1px;text-align:left;padding:8px 9px;font-size:13px}
@@ -144,14 +135,7 @@ a.yt{font-size:11px;color:#9fd4ff;text-decoration:none;white-space:nowrap}a.yt:h
 .now-track a.yt{pointer-events:auto}
 .playlist-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px}
 .row-links{display:flex;align-items:center;gap:12px;margin:0 0 6px 40px}
-.row-links{flex-wrap:wrap}.repeat-id{font-size:11px;color:var(--muted)}.repeat-id span{flex:1 1 150px;min-width:0;overflow-wrap:anywhere}
-button.name-it.delete-id{border-color:#ff9c8a99;color:#ff9c8a}button.name-it.delete-id:is(:hover,:focus-visible){background:#ff9c8a22}#commentList .delete-id{justify-self:start;margin:0 0 6px 10px}
-.link-form{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}.link-form[hidden],.link-form [hidden]{display:none}
-.link-form input{flex:1 1 150px;min-width:0;font:inherit;font-size:13px;color:var(--ink);background:#0b0a12cc;border:1px solid #ffffff30;border-radius:6px;padding:6px 9px}.link-form input:focus{outline:1px solid var(--lime);border-color:var(--lime)}
-.link-form button{width:auto;margin:0;padding:6px 14px;font-size:13px}.link-form .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
-#linkError{flex-basis:100%;margin:0;font-size:12px;color:#ff9c8a}#linkError:empty{display:none}
 @media(max-width:800px){.comment-feed{left:10px;right:10px;width:auto;bottom:auto;top:280px}.feed-item{font-size:13px;padding:6px 10px}.playlist-row{grid-template-columns:1fr}}
-.comment-kind{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);white-space:nowrap;cursor:pointer}.comment-kind input{accent-color:var(--lime);margin:0}
 .feed-item.chat{border-color:#ffffff30}
 #trackSegments{position:absolute;left:0;right:0;top:calc(50% + 7px);height:4px;pointer-events:none}
 #trackSegments[hidden],#segmentTip[hidden]{display:none}
@@ -187,11 +171,7 @@ button.name-it.delete-id{border-color:#ff9c8a99;color:#ff9c8a}button.name-it.del
 #trackSegments .track-seg.current{background:#fff;box-shadow:0 0 6px var(--lime)}
 #trackSegments .track-seg.unknown.current{background:repeating-linear-gradient(135deg,#fff 0 3px,#ffffff80 3px 6px)}
 .now-track.unknown strong{color:var(--muted)}
-.now-track button.name-it{pointer-events:auto}
-button.name-it{font:inherit;font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid #cdf64d99;background:transparent;color:var(--lime);cursor:pointer;white-space:nowrap}
-button.name-it:hover,button.name-it:focus-visible{background:#cdf64d22}
 .playlist-row.unknown .playlist-item strong{color:var(--muted);font-weight:500}
-.set-group .playlist-row.unknown button.name-it{justify-self:start;margin:0 0 6px 40px}
 /* Mute: a speaker with sound waves; when muted the waves become an X. */
 .volume .mute{display:inline-grid;place-items:center;padding:4px 10px}
 .volume .mute svg{display:block}
@@ -225,7 +205,3 @@ button.name-it:hover,button.name-it:focus-visible{background:#cdf64d22}
  .view-tools{max-height:calc(100dvh - var(--player-h,154px) - 175px);overflow:auto}
 }
 @media(min-width:801px) and (max-height:760px){.player-note{display:none}}
-/* Two named tracks that claim the same moment. */
-.clash-note{color:#ffb4a8;font-size:12px;line-height:1.35;overflow-wrap:anywhere}.playlist-row .clash-note{grid-column:1/-1}.now-track .clash-note{display:block;margin-top:3px}
-#trackSegments .track-seg.clash:not(.current){background:#ff7a66}
-#dotNote.warn{border-color:#ff9c8a;max-width:min(560px,calc(100vw - 32px))}
