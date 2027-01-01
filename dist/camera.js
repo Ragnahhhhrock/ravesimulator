@@ -1,6 +1,6 @@
 // Audio and the reconstructed scene own the clock. These silent players follow it.
 // Segments start on two-minute boundaries with a new keyframe every two seconds.
-import {drawGlow,footageMain,setWatching} from './screens.js';
+import {drawGlow,footageMain,setWatching,sideBySide} from './screens.js';
 
 // The footage keeps the seconds that the camera path and the captured moves were matched to, and the sound keeps the seconds of
 // every saved track time. The two drift apart by up to 3.5 s, because the old copies they came from lost step with each other.
@@ -65,8 +65,8 @@ export function cameraMonitor(recording, format) {
  function resize(){large=!large;layout()}
  zoom.onclick=resize;
  viewport.onclick=()=>{
-  // As the main screen the picture works like any video: a tap plays or pauses it, or closes an open sheet.
-  if(!retry&&footageMain()){if(document.body.dataset.sheet)el('sheetClose').click();else el('playBtn').click();return}
+  // As the main screen, or beside the recreation, the picture works like any video: a tap plays or pauses it, or closes an open sheet.
+  if(!retry&&(footageMain()||sideBySide())){if(document.body.dataset.sheet)el('sheetClose').click();else el('playBtn').click();return}
   if(!retry){resize();return}
   blocked=false;waitingSince=null;active.load();notice('Loading footage…');
  };

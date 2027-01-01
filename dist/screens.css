@@ -62,3 +62,50 @@
  .footageMain #sceneBar strong{font-size:0}.footageMain #sceneBar strong:before{margin:0}
  .footageMain :is(#nightMap,#mapShow){display:none}
 }
+
+/* Side by side: footage on the left, recreation on the right, both 4:3 and the same size (--w). */
+.sideBySide #experience{isolation:isolate;overflow:hidden;--side:24px;--tools:244px;--gap:14px;--bar:33px;--pairTop:116px;
+ --pairBottom:calc(var(--player-h,154px) + 52px);--room:calc(100vw - var(--side) - var(--tools));
+ --w:min(calc((var(--room) - var(--gap))/2),calc((100dvh - var(--pairTop) - var(--pairBottom) - var(--bar))*4/3));
+ --x:calc(var(--side) + (var(--room) - var(--gap))/2 - var(--w))}
+.sideBySide #footageGlow{z-index:-2}
+.sideBySide .vignette{z-index:-1}
+.sideBySide #experience #monitor{top:var(--pairTop);left:var(--x);width:var(--w);min-width:0;z-index:1;backdrop-filter:none}
+.sideBySide #sceneBar{top:var(--pairTop);left:calc(var(--x) + var(--w) + var(--gap));width:var(--w);height:calc(var(--bar) + 1px);z-index:1}
+.sideBySide #venue{inset:auto;top:calc(var(--pairTop) + var(--bar) + 1px);left:calc(var(--x) + var(--w) + var(--gap));width:var(--w);height:calc((var(--w) - 2px)*.75 + 1px);z-index:1;overflow:hidden;border:1px solid #e7deff47;border-top:0;border-radius:0 0 9px 9px;background:#100c19}
+.sideBySide #camBar{height:var(--bar)}
+.sideBySide #cameraPicture{cursor:pointer}
+.sideBySide #cameraNotice{font-size:16px}
+/* The approximate-match note would make the footage's window taller than the other. */
+.sideBySide #cameraApprox{position:absolute;right:0;bottom:0;padding:4px 8px;border-radius:6px 0 0;pointer-events:none}
+.sideBySide :is(#camPosition,#cameraZoom,.scene-tag){display:none}
+.sideBySide .now-track{top:auto;bottom:calc(var(--pairBottom) + 8px);left:calc(var(--side) + var(--room)/2);z-index:2}
+@media(min-width:801px){.sideBySide :is(#nightMap,#mapShow){display:none}}
+@media(max-height:610px) and (min-width:801px){.sideBySide #experience{--pairTop:76px;--side:12px}}
+@media(max-width:800px){
+ .sideBySide #experience{--side:8px;--tools:8px;--gap:6px;--bar:36px;--pairTop:var(--top);--pairBottom:var(--above)}
+ .sideBySide #sceneBar{padding:1px 3px 1px 8px}
+ .sideBySide :is(#sceneBar,#camBar) strong{font-size:9px;letter-spacing:0}.sideBySide :is(#sceneBar,#camBar) strong:before{margin-right:5px}
+ .sideBySide #sceneBar button{width:36px;height:34px}
+ .sideBySide #cameraNotice{font-size:12px}
+ .sideBySide .performerLabel{display:none}
+ .sideBySide :is(#nightMap,#mapShow){top:calc(var(--pairTop) + 36px + (50vw - 11px)*.75 + 10px);left:var(--side)}
+ .sideBySide #nightMap{--w:calc(100vw - 16px)}
+ .sideBySide .mapBar{height:36px}
+ .sideBySide .mapBar button{width:36px;height:34px}
+ .sideBySide #mapPlan{height:max(60px,calc(100dvh - var(--pairTop) - 36px - (50vw - 11px)*.75 - 10px - 36px - 28px - var(--above)))}
+}
+/* No room under the pair for a readable map, as in a phone browser with its toolbars showing. */
+@media(max-width:800px) and (max-height:799px){.sideBySide :is(#nightMap,#mapShow){display:none}}
+/* Short windows: the card would cover both pictures, and the player already names the track. */
+@media(max-height:819px) and (min-width:801px){.sideBySide .now-track{display:none}}
+
+/* The lineup beside the pictures stays folded away until its heading is pressed. Phones have it in a sheet instead. */
+#lineupToggle{padding:3px 0;border:0;background:none;text-align:left}
+#lineupToggle:hover,#lineupToggle:focus-visible{color:var(--lime);background:none}
+#lineupToggle:focus-visible{outline:1px solid var(--lime);outline-offset:2px}
+#lineupToggle:after{content:' ▸';color:var(--lime)}
+.lineupOpen #lineupToggle:after{content:' ▾'}
+body:not(.lineupOpen) #lineupToggle span{display:none}
+@media(min-width:801px){.lineup-label,body:not(.lineupOpen) #lineupMini{display:none}}
+@media(max-width:800px){#lineupToggle{display:none}}

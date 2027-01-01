@@ -83,7 +83,7 @@ After any change to `eyePath` in `dist/main.js`, or to the guessed stretches in 
 
 ## Footage as the main screen
 
-The original footage fills the main screen and the 3D recreation plays in the small window, matched to the footage by the Sync to video view. The swap button on the small window, or a tap on the small 3D picture, changes them over; a tap on the large footage plays or pauses. `dist/screens.js` holds which one is large and `dist/screens.css` lays them out from `body.footageMain`. The footage is 640 by 480 at 25 frames a second, made from the DVDs. When it is hidden, or the device asks for reduced motion, the 3D recreation keeps the main screen until Show footage is pressed.
+The original footage and the 3D recreation play side by side at the same size, footage on the left, with the recreation matched to the footage by the Sync to video view. The button on either picture's bar makes that one large with the other in a small window, and the button on the small window puts them side by side again. A tap on the footage plays or pauses. Phones keep the two side by side, with the venue map below where there is room; larger windows have no room for the map until one picture is enlarged. On larger windows the lineup is hidden until its heading is pressed. `dist/screens.js` holds the arrangement and `dist/screens.css` lays it out from `body.sideBySide` and `body.footageMain`. The footage is 640 by 480 at 25 frames a second, made from the DVDs. When it is hidden, or the device asks for reduced motion, the 3D recreation fills the window until Show footage is pressed.
 
 ## Zooming the timeline
 

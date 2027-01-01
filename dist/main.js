@@ -2194,6 +2194,7 @@ function updateTrack(at){
  lastTrack=now;$('trackNow').hidden=!now;$('trackNow').textContent=now?'♪ '+now.title:'';
 }
 if(innerHeight<840||innerWidth<=800)$('viewsBox').open=false;
+$('lineupToggle').onclick=()=>{const b=$('lineupToggle'),on=document.body.classList.toggle('lineupOpen');b.setAttribute('aria-expanded',String(on));b.title=on?'Hide lineup':'Show lineup'};
 function buildLineup(){
  for(const act of sets){
   const button=document.createElement('button'),when=document.createElement('time'),name=document.createElement('strong'),detail=document.createElement('small');
@@ -2316,7 +2317,7 @@ window.addEventListener('pointerdown',e=>{
 },true);
 can.addEventListener('pointerup',e=>{
  const a=tap;tap=null;if(!a||a.id!==e.pointerId||performance.now()-a.t>400||Math.hypot(e.clientX-a.x,e.clientY-a.y)>10)return;
- if(footageMain())swapScreens();else stepView(1)
+ if(footageMain())swapScreens('');else stepView(1)
 });
 can.addEventListener('pointercancel',()=>tap=null);
 // The opening screen's UltraSonic button starts at the beginning of their part, 32:30 (Mal).
