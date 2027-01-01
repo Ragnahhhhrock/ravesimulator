@@ -9,7 +9,7 @@ export const tracks=[
  {from:252,to:366,set:4,aboutFrom:true},
  {from:366,to:392,set:5,name:"Unknown Structure - Helixcoid",video:"IeaXrpUZwVs"},
  {from:470,to:479,set:5,name:"Ultra-Sonic - Love Me Right",video:"jWENVrdH9hE"},
- {from:480,to:508,set:5,name:"Silk Cuts - Vol 6 (Shine)",video:"IlPkjJsxT1E"},
+ {from:480,to:508,set:5,name:"Silk Cuts - Vol 6 (Shine)",video:"qCiJC6n2cCs"},
  {from:520,to:578,set:6,name:"Love Nation - Positive (Adman Remix)",video:"vEmQ-QDTpYw"},
  {from:584,to:720,set:6,name:"Supreme & UFO - Paradise",video:"CGO2v9uG-hg"},
  {from:743,to:760,set:6,name:"Underground Movement - Instant Love",video:"Srxghb8WWz8"},
@@ -66,7 +66,7 @@ export const tracks=[
  {from:6627,to:6633,set:11,name:"Sonz of a Loop Da Loop Era - Far Out",video:"3Lzjj7FQr7o"},
  {from:6633,to:6685,set:11,name:"The Hedgehog Affair - Oh My God I'm A DJ",video:"2LGmJn31QVo"},
  {from:6685,to:6768,set:11,name:"DJ Phantasy & DJ Gemini - Switch To 33",video:"wzkMZqmiHFY"},
- {from:6768,to:6843,set:11,name:"DJ's Unite - DJ's Unite Vol 3"},
+ {from:6768,to:6843,set:11,name:"DJ's Unite - DJ's Unite Vol 3 (Vol 1 Remix)",video:"iQE4gdz2lug"},
  {from:6843,to:6928,set:11,aboutTo:true,name:"Edge 1 - Compounded",video:"MacBNj5WLJs"},
  {from:6928,to:7080,set:11,name:"Megadrive - Mega 1A",video:"hGkMu2ftmGA"},
  {from:7080,to:7205,set:11,name:"Megadrive - Mega 2B",video:"nNP1d52cYI8"},
@@ -82,6 +82,6 @@ export const tracks=[
  {from:8395,to:8492,set:11,name:"One II One - I Want You (Manix Remix)",video:"yTCaplje5fk"},
  {from:8492,to:8611,set:11,name:"MC Lethal - The Rave Digger",video:"o0yoCvauREA"},
  {from:8611,to:8884,set:11,name:"Energizer - Energizer 2A",video:"725fCzHJhNI"},
- {from:8920,to:9155,set:11,name:"Cosmo & Dibs - Body Rock",video:"zgv_pTbTq40"},
+ {from:8920,to:9155,set:11,name:"Cosmo & Dibs - Bodywork",video:"zgv_pTbTq40"},
  {from:9155,to:9215,set:12,name:"L.T.J. Bukem - Demon's Theme",video:"cFxtSUc2cZg"}
 ];
