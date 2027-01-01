@@ -99,3 +99,13 @@
 @media(max-width:800px) and (max-height:799px){.sideBySide :is(#nightMap,#mapShow){display:none}}
 /* Short windows: the card would cover both pictures, and the player already names the track. */
 @media(max-height:819px) and (min-width:801px){.sideBySide .now-track{display:none}}
+
+/* The lineup beside the pictures stays folded away until its heading is pressed. Phones have it in a sheet instead. */
+#lineupToggle{padding:3px 0;border:0;background:none;text-align:left}
+#lineupToggle:hover,#lineupToggle:focus-visible{color:var(--lime);background:none}
+#lineupToggle:focus-visible{outline:1px solid var(--lime);outline-offset:2px}
+#lineupToggle:after{content:' ▸';color:var(--lime)}
+.lineupOpen #lineupToggle:after{content:' ▾'}
+body:not(.lineupOpen) #lineupToggle span{display:none}
+@media(min-width:801px){.lineup-label,body:not(.lineupOpen) #lineupMini{display:none}}
+@media(max-width:800px){#lineupToggle{display:none}}

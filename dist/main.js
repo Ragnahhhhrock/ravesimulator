@@ -2194,6 +2194,7 @@ function updateTrack(at){
  lastTrack=now;$('trackNow').hidden=!now;$('trackNow').textContent=now?'♪ '+now.title:'';
 }
 if(innerHeight<840||innerWidth<=800)$('viewsBox').open=false;
+$('lineupToggle').onclick=()=>{const b=$('lineupToggle'),on=document.body.classList.toggle('lineupOpen');b.setAttribute('aria-expanded',String(on));b.title=on?'Hide lineup':'Show lineup'};
 function buildLineup(){
  for(const act of sets){
   const button=document.createElement('button'),when=document.createElement('time'),name=document.createElement('strong'),detail=document.createElement('small');
